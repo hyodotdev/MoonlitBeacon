@@ -123,9 +123,11 @@ fires automatically at the nearest spirit.
 - The dash button's filling graphic and ready-pop show cooldown.
 - **Moonstep.** Dash in the last instant before an attack lands (it would
   have hit within 0.16 seconds of the dash starting) and it costs no heart.
-  The night runs at under half speed for 0.6 seconds, 40% of the dash
-  cooldown comes back, and your hero's next main attack is a heavy one for
-  1.5x damage. One moonstep to a dash.
+  The night runs at under half speed for 0.6 seconds, up to 40% of the dash
+  cooldown comes back (never so much that the next dash is ready before the
+  moment of safety has passed), and your hero's next main attack is a heavy
+  one for 1.5x damage. A blade saves it until the cut itself reaches a
+  spirit, not just its crescent. One moonstep to a dash.
 
 During desktop development, mouse drag is emulated as touch.
 `pointing/emulate_touch_from_mouse=true` in `project.godot` makes the
@@ -152,11 +154,11 @@ virtual stick work from mouse drag alone.
 
 - **The blade throws a crescent.** A swing by the Warden, the Dancer or the
   Eclipse Mage sends a crescent of moonlight on past the tip of the blade,
-  to a bit over twice the blade's reach (one and a half times for the
-  scythe's ring). It carries half the swing's damage
-  (70% for the Dancer, whose blades are the lightest) and cuts each spirit
-  once, and never one the blade itself has just cut, so standing close
-  still pays best. Sidearms throw none.
+  to between two and three times the blade's reach (a little over one and a
+  half for the scythe's ring), and at most 84 beyond the tip. It carries
+  half the swing's damage (70% for the Dancer, whose blades are the
+  lightest) and cuts each spirit once, and never one the blade itself has
+  just cut, so standing close still pays best. Sidearms throw none.
 
 - Every attack is a visible body action, not just a flash: swords sweep
   through their cut with a carried grip and follow-through, twin blades
@@ -212,7 +214,7 @@ one each at 13 and 16.
 | Evolution | Investment needed | Combat after evolution |
 | --- | --- | --- |
 | Starfall | learn all 4 Moon Disc effects and reach 6 tiers | opens a homing volley even before power 3, and later Moon Disc investment keeps stacking on the meteor volley |
-| Full Moon | learn all 4 slash effects and reach 6 tiers | the third slash and the slash right after a dash sweep 360 degrees |
+| Full Moon | learn all 4 slash effects and reach 6 tiers | every third slash that reaches a spirit, and the slash right after a dash, sweep 360 degrees |
 | Moon Dance | learn Moon Ring and Ripple and reach 5 tiers | ring and ripple strengthen together and the dash path attacks too |
 
 - Missile power is a separate growth track from relic cards. A normal
