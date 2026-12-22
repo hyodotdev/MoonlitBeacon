@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -1072,4 +1073,18 @@ test('rejects a release keystore that yields more than one signer certificate', 
     }),
     /Failed to read the signer certificate/,
   );
+});
+
+test('a child told to leave .env alone does not get the release key back', () => {
+  const loader = new URL('./load-env.mjs', import.meta.url).href;
+  const child = spawnSync(process.execPath, [
+    '--input-type=module',
+    '-e',
+    `await import(${JSON.stringify(loader)});`
+      + 'console.log(Object.keys(process.env).filter((n) => n.includes("KEYSTORE_RELEASE")).length);',
+  ], { encoding: 'utf8', env: { PATH: process.env.PATH, MOONLIT_DOTENV: 'off' } });
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout.trim(), '0');
+  const build = readFileSync(new URL('../android-build.mjs', import.meta.url), 'utf8');
+  assert.match(build, /--export-debug'\) \{\s+godotExportEnv = \{ \.\.\.buildEnv, MOONLIT_DOTENV: 'off' \}/);
 });

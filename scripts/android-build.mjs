@@ -120,6 +120,12 @@ if (process.platform === 'darwin') {
   }
 }
 
+// A debug export has no use for the release key. `godot.mjs` reads `.env` by itself, so it has
+// to be told not to: Godot refuses even a debug export when the release keystore is not there.
+if (exportMode === '--export-debug') {
+  godotExportEnv = { ...buildEnv, MOONLIT_DOTENV: 'off' };
+}
+
 mkdirSync(dirname(output), { recursive: true });
 
 function processIsAlive(pid) {
