@@ -113,3 +113,13 @@ Each round: what was looked at, what came out, what changed, how it was checked.
 - Came out: the orbs of the Moon Ring were blue crosses, and most of what a relic, a dash or an awakening does was a hard line beside painted art. Each hero's seeking moonlight was a wire outline. The pointers at the screen's edge were bare triangles that all looked alike. Three lines of English ran out of a relic card, and the lines on the left were too faint over a bright field.
 - Changed: three small sheets baked by `build_world_assets.py` and one helper, `MoonLight`, that draws from them. Each hero's seekers have a shape of their own: a drop, a crescent, a gem, shot, a sun, a star. A pointer is a bright drop with a sign on it: a flame, a gate, a crown, or a star for something beside the road. The cards are taller, and the quiet lines rest at 70% instead of 40%.
 - Checked: `test_skills` opens every relic's card in five languages and fails if a line touches the name or the route. `shot_impact` can now film one relic (`scene=relic:moon_ringx3`), the awakening and a volley.
+
+### Round 8: two readers who had not seen it before
+
+- Looked at: a whole run on a phone, then the whole diff with fresh eyes: one reader for the game code, one for every line of text in five languages.
+- Came out, on the phone: the pointer to a chest was drawn over the result screen, and could cover the ember gauge. A long streak stood on the guardian's name.
+- Came out, in the code: a chest opened, or a rabbit ran off, behind the result screen and paid nothing after a continue. A defeated guardian was carried asleep into the next place. A hero could stay with both arms up after a cheer. A beacon let go kept its small flame. A chest could stand tilted where a mimic had hopped. A detour's clock ran on under the gate's wipe.
+- Came out, in the text: "awakening locked" read as switched off. The six places were called new, and they are rebuilt. The break lesson used another word for the guardian. The heart altar had nearly the shrine's name. A resumed run could say zone 0. Chinese players were told a name could not be Chinese.
+- Changed: all of the above. Trails draw one glow a point instead of two.
+- Checked: each fix was reproduced first and has a test (`test_detours`, `test_combat_feel`, `test_hero_motion`, `test_beacon_choice`, `test_beacon_compass`).
+- Left for a decision: the Eclipse Mage's product text on both stores says crimson rings; they are gold now.

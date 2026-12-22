@@ -149,7 +149,7 @@ Power up with relics, light three beacons, and face a changing Guardian
 등불마을의 신호지기 나리는 봉화길을 고치러 떠났다가 돌아오지 못했다. 집으로 가는 길을 밝혀달라는 부탁, 주전자는 식지 않게 지켜 주세요.
 
 한 순환에 봉화 셋을 밝혀 그녀의 길을 되찾으세요. 봉화마다 그 장소의 기억 — 오솔길 리본, 풀잎 풍경, 주전자, 눈 속 종, 종이배, 돌무지 렌즈 — 가 한 줄로 깨어납니다.
-정령을 쓰러뜨리고, 그들이 남긴 달빛 불씨와 유물로 무기를 키우세요.
+정령을 쓰러뜨리고, 그들이 남긴 달불씨와 유물로 무기를 키우세요.
 봉화 셋을 밝히면 그 지형의 수호자가 깨어납니다. 수호자를 쓰러뜨려 전리품을 얻고,
 현재 기록을 정산해 귀환할지 더 거센 다음 순환으로 들어갈지 직접 고르세요.
 두 번째 순환부터 문은 두 갈래로 열립니다. 두 달빛 문이 가는 곳을 알려 주면,
@@ -244,7 +244,7 @@ Attacks target nearby spirits automatically. Press Dash to burst where you move.
 ■ Combat and growth
 Collect ten spirit embers to awaken Moonfire for 6.5 seconds and empower every weapon.
 Scatter spirits to level up and choose one of three relics. Stack the same relic to grow
-slash, arrows, orbiting rings, and ripples.
+slash, discs, orbiting rings, and ripples.
 Two effects on one route unlock Resonance; invest further for homing Starfall, 360-degree
 Full Moon, or Moon Dance along your dash.
 Nine skills join the level-up cards as the Waves pass. Guardians and spirits fill the air
@@ -259,7 +259,7 @@ rabbit to chase. Dash just before a blow for a Moonstep: the night slows and you
 next strike is a heavy one.
 
 ■ Beacons and the Guardian
-Charge a beacon 1.3 seconds, then safe light or Overcharge. Overcharge defends 6.5 seconds
+Charge a beacon 1.3 seconds, then Safe Kindle or Overcharge. Overcharge defends 6.5 seconds
 against that region's raid for a weapon core and embers. Overcharge all three for two
 Guardian tiers. The first two beacons open Moon Gates; the third summons the Guardian.
 Defeat it for one of three routes and one heart. Each Wave starts in a rotated region.
@@ -273,7 +273,7 @@ Each restored place speaks one memory for the Chronicle.
 After each Guardian, cash out or continue. Wave 8 is a formal victory; past the map
 the count is Depth, each zone an omen, guardians new mutations.
 Completed Waves, lit beacons, survival time, level, and spirits scattered set score and
-S–D rank. Every run grants Moon Shards for six permanent boons. Moon Shrine lets you
+S–D rank. Every run grants Moon Shards for six permanent boons. Moonlit Shrine lets you
 preview six redrawn heroes with distinct colors and attack effects.
 The gate resumes your saved checkpoint. With a cloud account your best hero and score
 join the Hall under your player ID; the local top 10 stays on the device.
@@ -303,11 +303,11 @@ appears only where configured. There are no ads.
 ```text
 灯の里の信号守りナリは、灯の道を直しに出て帰らなかった。家への道を灯してほしいという書き置き、やかんは冷まさないでください。
 
-一巡回に三つの烽火を灯して彼女の足跡を取り戻しましょう。烽火ごとにその場所の記憶 — 小道のリボン、草むらの風鈴、やかん、雪の下の鐘、紙の舟、石積みのレンズ — が一言で目覚めます。
+一巡に三つの烽火を灯して彼女の足跡を取り戻しましょう。烽火ごとにその場所の記憶 — 小道のリボン、草むらの風鈴、やかん、雪の下の鐘、紙の舟、石積みのレンズ — が一言で目覚めます。
 精霊を倒し、残された月の火種と遺物で武器を育てましょう。
 三つの烽火を灯すと、その地域の守護者が目覚めます。守護者を倒して戦利品を受け取り、
-現在の記録を精算して帰還するか、より激しい次の巡回へ進むかを選びましょう。
-二巡回目からは門が二つに分かれます。二つの月の門が行き先を示し、進む道は
+現在の記録を精算して帰還するか、より激しい次の巡へ進むかを選びましょう。
+二巡目からは門が二つに分かれます。二つの月の門が行き先を示し、進む道は
 あなたが選びます。
 
 新しい画面で、手描き風の夜の地形と描き直した英雄・精霊・守護者が、月光に照らされて待っています。
@@ -324,7 +324,7 @@ appears only where configured. There are no ads.
 同じ攻撃経路で異なる効果を二つ集めると、まず共鳴が開き、ダッシュ後の次の攻撃が
 一度だけ変化します。さらに育てると、追尾する流星雨、360度を斬る満月斬り、
 ダッシュの軌跡を斬る月影舞へ進化します。
-巡回を重ねるほど、新しいスキル九つが開きます。守護者と精霊は遅い弾を放ちます。
+巡を重ねるほど、新しいスキル九つが開きます。守護者と精霊は遅い弾を放ちます。
 その弾幕の間を縫って進みましょう。
 傷ついた時は月露で回復し、被弾で落としたコアは時間内に拾い直せます。
 通常の月露は戦場全体で12秒のドロップ間隔があります。残り体力が1で、戦場に
@@ -336,25 +336,25 @@ appears only where configured. There are no ads.
 当たる直前にダッシュすると月渡り。夜が遅くなり、次の一撃が重くなります。
 
 ■ 烽火と守護者
-烽火を1.3秒充填したら、安定点火か過充填を選びます。過充填では6.5秒間、地域固有の
+烽火を1.3秒充填したら、安定点火か過充電を選びます。過充電では6.5秒間、地域固有の
 襲撃から烽火を守る代わりに、武器コアと追加の火種を狙えます。三つすべてに成功すると
 守護者の戦利品が二段階になります。最初の二つは月の門を開き、三つ目は地域ごとに
 異なる守護者を呼び出します。守護者を倒すと攻撃経路を一つ強化し、体力を1回復します。
-巡回ごとに開始地域と襲撃が変わり、敵はさらに強くなります。烽火を灯すたび、夜は
+巡ごとに開始地域と襲撃が変わり、敵はさらに強くなります。烽火を灯すたび、夜は
 蒼い夜明けと暁を経て昼へ移り変わります。
 
 ■ 物語
-灯の里は信号守りを失った。ナリは帰らなかった。第1・3・6・9巡回に三幕と
+灯の里は信号守りを失った。ナリは帰らなかった。第1・3・6・9巡に三幕と
 エピローグが流れる。追うものは憎しみではなく迷いであり、烽火は互いを覚えて
-道となり、第8巡回を終えればナリの信号が応えてナリは帰る。英雄はそれぞれの
+道となり、第8巡を終えればナリの信号が応えてナリは帰る。英雄はそれぞれの
 声で語り、蘇った場所ごとに記憶の一言が年代記に残る。早い帰還はランプを
-待たせたまま、本筋は巡回だけで進む。
+待たせたまま、本筋は巡だけで進む。
 
 ■ 記録と次の挑戦
-守護者を倒すたびに、スコアと欠片を精算して帰還するか、次の巡回へ進むかを選びます。
-第8巡回で帰還すると正式勝利となり、その後も望めば地図の外の忘れられた道へ進めます。
+守護者を倒すたびに、スコアと欠片を精算して帰還するか、次の巡へ進むかを選びます。
+第8巡で帰還すると正式勝利となり、その後も望めば地図の外の忘れられた道へ進めます。
 そこでは深層を数え、地域ごとに前兆がかかり、守護者は新たな変異を得ます。
-巡回数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
+巡の数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
 倒れても月光の欠片を獲得し、六つの永続加護を強化できます。月光の祭壇では、
 描き直され、色と攻撃演出が異なる六人の英雄を購入前に確認できます。
 関門では英雄・遺物・成長とともに保存場所から再開できます。クラウドの
@@ -370,7 +370,7 @@ appears only where configured. There are no ads.
 月明かりの支援者、英雄5人の個別解放、烽火カラーパックです。有料英雄は色・弾道・
 着弾演出と遊び方が異なる性能均衡型の選択肢です。価格差はキャラクターデザインと
 演出スタイルの差であり、強さの段階ではありません。無料の月光の番人だけで全地域、
-守護者、巡回を遊べます。烽火の色は戦闘性能を変えません。
+守護者、巡を遊べます。烽火の色は戦闘性能を変えません。
 消耗型のコンティニューコインは1枚・5枚・10枚の3種類です。1枚使うと、スコア・
 レベル・遺物を維持して倒れた場所から再開できます。使用済みコインは復元されず、
 検証と消費処理の完了後は同じ商品を再購入できます。
@@ -416,8 +416,8 @@ appears only where configured. There are no ads.
 受击前一刻冲刺即可踏月，夜色变慢，下一击更重。
 
 ■ 烽火与守护者
-为烽火充能1.3秒后，可选择稳定点燃或过载。过载需要在烽火旁抵御6.5秒区域袭击，
-成功可获得武器核心和额外火种。三座全部过载成功，守护者战利品会提升两级。
+为烽火充能1.3秒后，可选择稳定点燃或过充能。过充能需要在烽火旁抵御6.5秒区域袭击，
+成功可获得武器核心和额外火种。三座全部过充能成功，守护者战利品会提升两级。
 前两座开启月之门，第三座召唤区域守护者。击败后可强化一条攻击路线并恢复1点生命。
 下一轮的起始区域与袭击会发生变化，敌人也会更加强大。
 每点燃一座烽火，世界都会从夜晚经过蓝色黎明与破晓，逐渐亮至白昼。
@@ -432,7 +432,7 @@ appears only where configured. There are no ads.
 完成轮数、点燃烽火、存活时间、等级与击败数将决定分数和S至D评级。
 每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览重绘的
 六名英雄，他们拥有不同配色与攻击特效。
-月之门会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
+关口会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
 分数会以玩家 ID 登上殿堂榜；个人最佳与本地前10名记录会保存在设备中。
 
 ■ 语言
@@ -478,7 +478,7 @@ appears only where configured. There are no ads.
 在彈幕中穿行。
 受傷時可用月露恢復生命，被擊中後掉落的核心也能在限時內找回。
 普通月露在整個戰場共用12秒掉落冷卻。生命只剩1點且場上沒有月露時，
-擊敗菁英才會保證掉落1個月露。
+擊敗精英才會保證掉落1個月露。
 
 ■ 大路之外
 每片區域的路旁都藏著些什麼：月亮寶箱、露出尖牙逃跑的箱子、獻上一顆心換取遺物的祭壇、
@@ -486,8 +486,8 @@ appears only where configured. There are no ads.
 受擊前一刻衝刺即可踏月，夜色變慢，下一擊更重。
 
 ■ 烽火與守護者
-為烽火充能1.3秒後，可選擇穩定點燃或過載。過載需要在烽火旁抵禦6.5秒區域襲擊，
-成功可獲得武器核心和額外火種。三座全部過載成功，守護者戰利品會提升兩階。
+為烽火充能1.3秒後，可選擇穩定點燃或過充能。過充能需要在烽火旁抵禦6.5秒區域襲擊，
+成功可獲得武器核心和額外火種。三座全部過充能成功，守護者戰利品會提升兩階。
 前兩座開啟月之門，第三座召喚區域守護者。擊敗後可強化一條攻擊路線並恢復1點生命。
 下一輪的起始區域與襲擊會發生變化，敵人也會更加強大。
 每點燃一座烽火，世界都會從夜晚經過藍色黎明與破曉，逐漸亮至白晝。
@@ -502,7 +502,7 @@ appears only where configured. There are no ads.
 完成輪數、點燃烽火、存活時間、等級與擊敗數將決定分數和S至D評級。
 每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽重繪的
 六名英雄，他們擁有不同配色與攻擊特效。
-月之門會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
+關口會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
 分數會以玩家 ID 登上殿堂榜；個人最佳與本機前10名紀錄會儲存在裝置中。
 
 ■ 語言
@@ -608,7 +608,7 @@ Moonlit Beacon 5.0.0
 
 The whole night has been painted again.
 
-- Six new places with roads, rivers and landmarks
+- All six places rebuilt with roads, rivers and landmarks
 - Heroes, twelve guardians, spirits, weapons and relics redrawn in one storybook hand
 - Leave the road for moon chests, altars, a potion cart and a moon rabbit to chase
 - Weightier hits: dash just before a blow for a Moonstep, chain defeats, break a resting guardian
@@ -622,7 +622,7 @@ The whole night has been painted again.
 
 지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
 
-- 길과 강, 큰 볼거리가 있는 새 지형 여섯 곳. 봉화와 달빛 문, 첫 화면도 새로 만들었습니다.
+- 여섯 지형을 길과 강, 큰 볼거리가 있는 곳으로 모두 새로 만들었습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
 - 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
 - 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
@@ -636,7 +636,7 @@ The whole night has been painted again.
 
 これまでで最大のアップデート。夜のすべてを描き直しました。
 
-- 道と川と目印のある六つの新しい土地。烽火も月の門もタイトルも新しくなりました。
+- 六つの土地を、道と川と目印のある姿に作り直しました。烽火も月の門もタイトルも新しくなりました。
 - 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
 - 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
@@ -650,7 +650,7 @@ The whole night has been painted again.
 
 迄今最大的更新：整个夜晚都重新绘制了。
 
-- 六片全新的土地，有道路、河流和地标。烽火、月之门和标题画面也焕然一新。
+- 六片土地全部重制，有了道路、河流和地标。烽火、月之门和标题画面也焕然一新。
 - 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
 - 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
@@ -664,7 +664,7 @@ The whole night has been painted again.
 
 迄今最大的更新：整個夜晚都重新繪製了。
 
-- 六片全新的土地，有道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
+- 六片土地全部重製，有了道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
 - 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
 - 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
@@ -678,7 +678,7 @@ Moonlit Beacon 5.0.0
 
 The biggest update so far: the whole night has been painted again.
 
-- Six new places with real roads, rivers and landmarks, and a new hearth, gate and title.
+- All six places rebuilt with real roads, rivers and landmarks, and a new beacon, Moon Gate and title screen.
 - Six heroes, twelve guardians, every spirit, weapon and relic redrawn in one storybook hand.
 - Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
 - Hits have weight. Dash just before a blow for a Moonstep, chain defeats for a burst of moonlight, break a resting guardian.
@@ -692,7 +692,7 @@ The biggest update so far: the whole night has been painted again.
 
 지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
 
-- 길과 강, 큰 볼거리가 있는 새 지형 여섯 곳. 봉화와 달빛 문, 첫 화면도 새로 만들었습니다.
+- 여섯 지형을 길과 강, 큰 볼거리가 있는 곳으로 모두 새로 만들었습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
 - 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
 - 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
@@ -706,7 +706,7 @@ The biggest update so far: the whole night has been painted again.
 
 これまでで最大のアップデート。夜のすべてを描き直しました。
 
-- 道と川と目印のある六つの新しい土地。烽火も月の門もタイトルも新しくなりました。
+- 六つの土地を、道と川と目印のある姿に作り直しました。烽火も月の門もタイトルも新しくなりました。
 - 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
 - 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
@@ -720,7 +720,7 @@ The biggest update so far: the whole night has been painted again.
 
 迄今最大的更新：整个夜晚都重新绘制了。
 
-- 六片全新的土地，有道路、河流和地标。烽火、月之门和标题画面也焕然一新。
+- 六片土地全部重制，有了道路、河流和地标。烽火、月之门和标题画面也焕然一新。
 - 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
 - 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
@@ -734,7 +734,7 @@ The biggest update so far: the whole night has been painted again.
 
 迄今最大的更新：整個夜晚都重新繪製了。
 
-- 六片全新的土地，有道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
+- 六片土地全部重製，有了道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
 - 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
 - 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
