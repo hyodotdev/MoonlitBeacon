@@ -67,3 +67,42 @@ Each round: what was looked at, what came out, what changed, how it was checked.
   body. The body lets a player behind it show through. The damage and health tables did not change.
 - Checked: 87 of 87 regressions; the six-second damage totals of the six heroes are the same as before; the weapons test
   now runs on a fixed clock (178 s to 38 s, same numbers).
+
+### Round 3: the heroes, what they hold and what they pick up
+
+- Looked at: six heroes walking in four directions, their weapons in flight, relic icons, hearts, pickups, spirits and
+  Lumi, all at the size a phone shows them.
+- Came out: heroes were jointed cut-outs whose arms slid; weapons were small pixel pictures beside painted bodies; the
+  dancer's and the scythe hero's colours were the same violet; drops looked like water, not fire.
+- Changed: whole painted figures with one outline and no joints; weapons, bullets, relics and pickups from the same
+  hand; the scythe hero burns gold; an ember is a flame. The old rig, its packers and its tests are gone.
+- Checked: 84 of 84 regressions; weapon reach and damage totals unchanged.
+
+### Round 4: the screens, the entry and the icon
+
+- Looked at: every screen in five languages on a phone and a tablet, the loading and sign-in cards, the lodge, the icon
+  under every mask, the launch picture.
+- Came out: navy boxes with small print; a flat Lumi and a pixel lodge between painted places; the icon showed a hero
+  who no longer exists.
+- Changed: carved wood and cloth frames, plump buttons, larger words; the lodge and the gate picture are painted; new
+  icon and launch picture; the keepsakes by the beacons are painted.
+- Checked: layout tests in five languages; icon limits and safe circle; 84 of 84 regressions.
+
+### Round 5: worth leaving the road for
+
+- Looked at: whole runs. Between beacons there was one thing to do: fight on the way to the next beacon.
+- Changed: every place has one detour, in the clearing farthest from the way: a moon chest that wakes what sleeps round
+  it, a chest that grabs the loot and runs, an altar that takes a heart for a relic, a potion cart, and a moon rabbit to
+  chase. The first of a run is always the chest. A small arrow shows it only from nearby. None is needed to go on.
+- Also: Korean lines break between words; a sentence in the banner is half its old size; the ring at the hero's feet
+  lies on the ground; the thumb stick, the sparks and the mist are painted like the rest; damage numbers are smaller.
+- Came out while testing: the running chest was caught in the same instant it woke, by whoever was standing on it. It
+  now leaps clear first.
+- Checked: `tests/test_detours.tscn`, 600 cases in the real arena.
+
+### Round 6: what the night sounds like, and the last page
+
+- Looked at: every action that had no sound, every Korean line that broke inside a word, and the story and result screens at the end of a run.
+- Came out: losing a heart, dashing, a Moonstep, a heal, a guardian's breath and its landing, a guardian going down, a chest, the rabbit and the gate were all silent. The engine breaks Korean between any two syllables. The result screen had a tiny cottage, a small seal and numbers that did not line up.
+- Changed: ten new cues, made by `build_combat_audio.py` with the others, on two more bounded voices. `Words.kept` joins the syllables of a word so a line breaks only at spaces. The result is three columns: the hero on a stage, a ledger with a gold total, and a large seal.
+- Checked: 85 regressions, and the ones that compare Korean text now compare the plain text. Every result, chronicle, choice and ending screen was photographed.

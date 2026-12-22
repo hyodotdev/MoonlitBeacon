@@ -25,7 +25,8 @@ three legacy/adaptive files made from the same source.
 | `iap/lantern-colors-512.png` | Lantern Colors | 512×512, opaque PNG |
 | `iap/hero-bundle-512.png` | Legacy hero-bundle archive · do not upload new | 512×512, opaque PNG |
 
-The app icon uses the new 1024px master. The feature graphic and existing IAP
+The app icon uses the new 1024px master. The feature graphic is `source/feature-painted.png`,
+composed by `pack_storybook_pictures.py` from the title's hills and the six heroes. The IAP
 images keep the existing locked shapes and the six hero portraits in
 `assets/custom/actors/heroes/` to avoid changing the submission set.
 Generation/edit sources and split originals for the new icon are kept together

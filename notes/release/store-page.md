@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 4.1.0 |
+| Version | 5.0.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-4.1.0.apk` |
+| File | `MoonlitBeacon-5.0.0.apk` |
 | Category | Action · Arcade |
 | Tags | `painted-art`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -175,6 +175,11 @@ Power up with relics, light three beacons, and face a changing Guardian
 일반 이슬은 전장 전체에서 12초에 한 번만 떨어집니다. 하트가 한 칸이고 전장에
 이슬이 없을 때 정예를 쓰러뜨리면 구제 이슬 하나가 보장됩니다.
 
+■ 길 밖의 즐거움
+지형마다 길에서 벗어난 곳에 무언가가 있습니다. 달 상자, 이빨을 드러내고 달아나는
+상자, 하트를 바치면 유물을 주는 제단, 물약 수레, 그리고 쫓아가 잡는 달토끼.
+맞기 직전에 대시하면 달걸음으로 밤이 느려지고 다음 공격이 강해집니다.
+
 ■ 봉화와 수호자
 봉화 곁에 1.3초 서서 충전을 마치면 안정 점화와 과충전 중 하나를 고릅니다.
 과충전은 봉화 곁에서 6.5초 동안 지형별 습격을 버티는 대신 무기 코어와 추가 불씨를
@@ -230,7 +235,7 @@ Nari, signal keeper of Lantern Hollow, went to mend the beacon road and never ca
 
 Light three beacons a Wave to take back her trail across six places. Each beacon restores its place's memory — ribbons, chimes, kettle, bell, boat, lens — with one line. Grow weapons with embers and relics, wake that Guardian, then cash out or face a fiercer Wave. From Wave 2 each gate is a fork: two gates name their destinations.
 
-A painted night world with redrawn heroes, spirits, and guardians under moonlit lighting.
+A storybook night, painted anew: heroes, spirits, guardians, places.
 
 ■ Controls
 Touch anywhere except the bottom-right dash button and a movement stick appears there.
@@ -240,13 +245,18 @@ Attacks target nearby spirits automatically. Press Dash to burst where you move.
 Collect ten spirit embers to awaken Moonfire for 6.5 seconds and empower every weapon.
 Scatter spirits to level up and choose one of three relics. Stack the same relic to grow
 slash, arrows, orbiting rings, and ripples.
-Two distinct effects on one route unlock Resonance first: your next attack after a dash
-changes once. Invest further for homing Starfall, 360-degree Full Moon, or Moon Dance
-along your dash. Cards and the HUD show progress.
+Two effects on one route unlock Resonance; invest further for homing Starfall, 360-degree
+Full Moon, or Moon Dance along your dash.
 Nine skills join the level-up cards as the Waves pass. Guardians and spirits fill the air
 with slow readable bullets — weave through.
 Moon Dew heals; a core knocked loose can be reclaimed. Dew shares a 12-second cooldown;
 at one heart, an elite guarantees one rescue Dew when none is on the field.
+
+■ Off the road
+Every region hides something beside the road: a moon chest, a chest that bares its
+teeth and runs, an altar that trades a heart for a relic, a potion cart, and a moon
+rabbit to chase. Dash just before a blow for a Moonstep: the night slows and your
+next strike is a heavy one.
 
 ■ Beacons and the Guardian
 Charge a beacon 1.3 seconds, then safe light or Overcharge. Overcharge defends 6.5 seconds
@@ -257,8 +267,7 @@ Defeat it for one of three routes and one heart. Each Wave starts in a rotated r
 ■ Story
 Three acts and an epilogue follow Waves 1, 3, 6, 9: the lost, the road that remembers,
 and at Wave 8 her signal answers — Nari is home. Each hero speaks in their own voice.
-Each restored place speaks one memory for the Chronicle, which gathers every beat,
-memory, and ending seen. Early returns keep her lamp waiting; the arc runs on Waves alone.
+Each restored place speaks one memory for the Chronicle.
 
 ■ Records and the next run
 After each Guardian, cash out or continue. Wave 8 is a formal victory; past the map
@@ -266,10 +275,8 @@ the count is Depth, each zone an omen, guardians new mutations.
 Completed Waves, lit beacons, survival time, level, and spirits scattered set score and
 S–D rank. Every run grants Moon Shards for six permanent boons. Moon Shrine lets you
 preview six redrawn heroes with distinct colors and attack effects.
-The gate resumes your saved checkpoint with hero, relics, and growth. When
-your cloud account is reachable, your best hero and score join the Hall
-board under your player ID; personal best and local top 10 stay on
-the device.
+The gate resumes your saved checkpoint. With a cloud account your best hero and score
+join the Hall under your player ID; the local top 10 stays on the device.
 
 ■ Language
 Korean, English, Japanese, Simplified Chinese, and Traditional Chinese.
@@ -322,6 +329,11 @@ appears only where configured. There are no ads.
 傷ついた時は月露で回復し、被弾で落としたコアは時間内に拾い直せます。
 通常の月露は戦場全体で12秒のドロップ間隔があります。残り体力が1で、戦場に
 月露がない時だけ、精鋭を倒すと救済の月露が一つ確定します。
+
+■ 道の外の楽しみ
+どの地域にも、道をそれた場所に何かがあります。月の箱、牙をむいて逃げる箱、
+ハートを捧げると遺物をくれる祭壇、薬の荷車、そして追いかけて捕まえる月うさぎ。
+当たる直前にダッシュすると月渡り。夜が遅くなり、次の一撃が重くなります。
 
 ■ 烽火と守護者
 烽火を1.3秒充填したら、安定点火か過充填を選びます。過充填では6.5秒間、地域固有の
@@ -398,6 +410,11 @@ appears only where configured. There are no ads.
 普通月露在整个战场共享12秒掉落冷却。生命只剩1点且场上没有月露时，
 击败精英才会保证掉落1个月露。
 
+■ 大路之外
+每片区域的路旁都藏着些什么：月亮宝箱、露出尖牙逃跑的箱子、献上一颗心换取遗物的祭坛、
+药水推车，还有等你去追的月兔。
+受击前一刻冲刺即可踏月，夜色变慢，下一击更重。
+
 ■ 烽火与守护者
 为烽火充能1.3秒后，可选择稳定点燃或过载。过载需要在烽火旁抵御6.5秒区域袭击，
 成功可获得武器核心和额外火种。三座全部过载成功，守护者战利品会提升两级。
@@ -462,6 +479,11 @@ appears only where configured. There are no ads.
 受傷時可用月露恢復生命，被擊中後掉落的核心也能在限時內找回。
 普通月露在整個戰場共用12秒掉落冷卻。生命只剩1點且場上沒有月露時，
 擊敗菁英才會保證掉落1個月露。
+
+■ 大路之外
+每片區域的路旁都藏著些什麼：月亮寶箱、露出尖牙逃跑的箱子、獻上一顆心換取遺物的祭壇、
+藥水推車，還有等你去追的月兔。
+受擊前一刻衝刺即可踏月，夜色變慢，下一擊更重。
 
 ■ 烽火與守護者
 為烽火充能1.3秒後，可選擇穩定點燃或過載。過載需要在烽火旁抵禦6.5秒區域襲擊，
@@ -582,121 +604,141 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.1.0
+Moonlit Beacon 5.0.0
 
-- Every hit lands: spirits flinch, fly back and tumble, and heavy blows stop the night for a beat.
-- The Warden, the Dancer and the Eclipse Mage send a crescent of moonlight past their blades.
-- Dash just before a hit for a Moonstep: the night slows and your next blow is a heavy one.
-- Chain defeats to set off a moonlight burst, and strike a resting guardian to break it.
-- Seven spirits redrawn, a livelier first minute, and switches for effects, numbers and vibration.
+The whole night has been painted again.
+
+- Six new places with roads, rivers and landmarks
+- Heroes, twelve guardians, spirits, weapons and relics redrawn in one storybook hand
+- Leave the road for moon chests, altars, a potion cart and a moon rabbit to chase
+- Weightier hits: dash just before a blow for a Moonstep, chain defeats, break a resting guardian
+- Larger words, new sounds, and switches for effects, numbers and vibration
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 4.1.0
+달빛 봉화 5.0.0
 
-- 때리는 맛이 살아났습니다. 정령이 움찔하고 밀려나 구르며, 묵직한 일격에는 밤이 잠깐 멈춥니다.
-- 달빛 파수꾼, 그림자 무희, 월식 마도사의 칼끝에서 초승달이 날아갑니다.
-- 맞기 직전에 대시하면 달걸음! 밤이 느려지고 다음 공격이 강해집니다.
-- 연속으로 처치하면 달빛이 터지고, 쉬는 수호령을 몰아치면 무너집니다.
-- 정령 일곱 종을 새로 그렸고 첫 1분이 더 활기찹니다. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
+
+- 길과 강, 큰 볼거리가 있는 새 지형 여섯 곳. 봉화와 달빛 문, 첫 화면도 새로 만들었습니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
+- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
+- 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
+- 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 4.1.0
+月明かりの烽火 5.0.0
 
-- 手応えが変わりました。精霊はひるみ、吹き飛び、転がり、重い一撃では夜が一瞬止まります。
-- 月光の番人、影の舞姫、月蝕の魔導士の刃先から三日月が飛びます。
-- 当たる直前のダッシュで月渡り!夜が遅くなり、次の一撃が重くなります。
-- 連続で倒すと月光がはじけ、休む守護霊を攻めると崩れます。
-- 七体の精霊を描き直し、最初の一分もにぎやかに。画面効果、ダメージ数字、振動は設定で切れます。
+これまでで最大のアップデート。夜のすべてを描き直しました。
+
+- 道と川と目印のある六つの新しい土地。烽火も月の門もタイトルも新しくなりました。
+- 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
+- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
+- 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
+- 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 4.1.0
+月光烽火 5.0.0
 
-- 打击感全面提升:精灵会退缩、击飞、翻滚，重击时夜色会停顿一瞬。
-- 月光守望者、暗影舞者、月蚀法师的刀刃会甩出一道月牙。
-- 受击前一刻冲刺即可踏月！夜色变慢，下一击更重。
-- 连续击败敌人会引爆月光，趁守护灵休息时猛攻可将其击破。
-- 七种精灵全新绘制，开局一分钟更热闹。屏幕效果、伤害数字和振动可在设置中关闭。
+迄今最大的更新：整个夜晚都重新绘制了。
+
+- 六片全新的土地，有道路、河流和地标。烽火、月之门和标题画面也焕然一新。
+- 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
+- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
+- 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
+- 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 4.1.0
+月光烽火 5.0.0
 
-- 打擊感全面提升:精靈會退縮、擊飛、翻滾，重擊時夜色會停頓一瞬。
-- 月光守望者、暗影舞者、月蝕法師的刀刃會甩出一道月牙。
-- 受擊前一刻衝刺即可踏月！夜色變慢，下一擊更重。
-- 連續擊敗敵人會引爆月光，趁守護靈休息時猛攻可將其擊破。
-- 七種精靈全新繪製，開局一分鐘更熱鬧。畫面效果、傷害數字和震動可在設定中關閉。
+迄今最大的更新：整個夜晚都重新繪製了。
+
+- 六片全新的土地，有道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
+- 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
+- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
+- 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
+- 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
 ```
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.1.0
+Moonlit Beacon 5.0.0
 
-- Every hit lands: spirits flinch, fly back and tumble, and heavy blows stop the night for a beat.
-- The Warden, the Dancer and the Eclipse Mage send a crescent of moonlight past their blades.
-- Dash just before a hit for a Moonstep: the night slows and your next blow is a heavy one.
-- Chain defeats to set off a moonlight burst, and strike a resting guardian to break it.
-- Seven spirits redrawn, a livelier first minute, and switches for effects, numbers and vibration.
+The biggest update so far: the whole night has been painted again.
+
+- Six new places with real roads, rivers and landmarks, and a new hearth, gate and title.
+- Six heroes, twelve guardians, every spirit, weapon and relic redrawn in one storybook hand.
+- Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
+- Hits have weight. Dash just before a blow for a Moonstep, chain defeats for a burst of moonlight, break a resting guardian.
+- New screens with larger words, new sounds, and switches for effects, numbers and vibration.
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 4.1.0
+달빛 봉화 5.0.0
 
-- 때리는 맛이 살아났습니다. 정령이 움찔하고 밀려나 구르며, 묵직한 일격에는 밤이 잠깐 멈춥니다.
-- 달빛 파수꾼, 그림자 무희, 월식 마도사의 칼끝에서 초승달이 날아갑니다.
-- 맞기 직전에 대시하면 달걸음! 밤이 느려지고 다음 공격이 강해집니다.
-- 연속으로 처치하면 달빛이 터지고, 쉬는 수호령을 몰아치면 무너집니다.
-- 정령 일곱 종을 새로 그렸고 첫 1분이 더 활기찹니다. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
+
+- 길과 강, 큰 볼거리가 있는 새 지형 여섯 곳. 봉화와 달빛 문, 첫 화면도 새로 만들었습니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
+- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
+- 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
+- 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 4.1.0
+月明かりの烽火 5.0.0
 
-- 手応えが変わりました。精霊はひるみ、吹き飛び、転がり、重い一撃では夜が一瞬止まります。
-- 月光の番人、影の舞姫、月蝕の魔導士の刃先から三日月が飛びます。
-- 当たる直前のダッシュで月渡り!夜が遅くなり、次の一撃が重くなります。
-- 連続で倒すと月光がはじけ、休む守護霊を攻めると崩れます。
-- 七体の精霊を描き直し、最初の一分もにぎやかに。画面効果、ダメージ数字、振動は設定で切れます。
+これまでで最大のアップデート。夜のすべてを描き直しました。
+
+- 道と川と目印のある六つの新しい土地。烽火も月の門もタイトルも新しくなりました。
+- 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
+- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
+- 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
+- 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 4.1.0
+月光烽火 5.0.0
 
-- 打击感全面提升:精灵会退缩、击飞、翻滚，重击时夜色会停顿一瞬。
-- 月光守望者、暗影舞者、月蚀法师的刀刃会甩出一道月牙。
-- 受击前一刻冲刺即可踏月！夜色变慢，下一击更重。
-- 连续击败敌人会引爆月光，趁守护灵休息时猛攻可将其击破。
-- 七种精灵全新绘制，开局一分钟更热闹。屏幕效果、伤害数字和振动可在设置中关闭。
+迄今最大的更新：整个夜晚都重新绘制了。
+
+- 六片全新的土地，有道路、河流和地标。烽火、月之门和标题画面也焕然一新。
+- 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
+- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
+- 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
+- 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 4.1.0
+月光烽火 5.0.0
 
-- 打擊感全面提升:精靈會退縮、擊飛、翻滾，重擊時夜色會停頓一瞬。
-- 月光守望者、暗影舞者、月蝕法師的刀刃會甩出一道月牙。
-- 受擊前一刻衝刺即可踏月！夜色變慢，下一擊更重。
-- 連續擊敗敵人會引爆月光，趁守護靈休息時猛攻可將其擊破。
-- 七種精靈全新繪製，開局一分鐘更熱鬧。畫面效果、傷害數字和震動可在設定中關閉。
+迄今最大的更新：整個夜晚都重新繪製了。
+
+- 六片全新的土地，有道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
+- 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
+- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
+- 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
+- 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
 ```
 
 ## Bug reports
