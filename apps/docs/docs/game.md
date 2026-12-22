@@ -702,20 +702,26 @@ changes, so what just changed is what you see. Relics are emblem icons with a
 `×N` corner badge instead of a wall of names, and the boss bar wears each
 guardian's accent.
 
-**A night that has depth.** The camp and field floors used to be a single flat
-colour; they now repeat a seamless textured tile (`tools/build_ground_tiles.py`),
-the arena carries a screen-space vignette, and the camp's lanterns and lit barrels
-throw a warm pool of light on the ground (`RoomLights`, one node for every pool).
+**Places you can find your way in.** Every place is laid out before it is
+dressed (`RoomPlan`): roads run in from the four gates to a clearing in the
+middle, four more clearings lie off them, and ponds and streams fill some of the
+land between. Only then does `Room` set the pieces down: a few landmarks big
+enough to steer by (a windmill, a great tree, a crystal arch), trees and rocks
+in groves with gaps between, a wall of growth around the edge, lamps and signs
+along the roads. The road and the water are painted into the ground by one
+shader, so they bend freely and never show a tile. The same seed always gives
+the same map.
+
+Everything standing comes from the place's own painted kit
+(`resources/rooms/kits/<place>.tres`), one atlas a place.
 
 On top of that the room is lit as one scene, with moonlight from the upper left:
 
 - every tree, rock, tent and structure casts a soft shadow that leans away from the
-  moon, and the pieces themselves catch a pale rim on that side
-  (`RoomShadows`, `shaders/world_polish.gdshader`);
-- the floor has life: wide patches of moss and moonlit blue break up the repeating
-  tile, dappled light breathes through the canopy, and small mushrooms, flowers and
-  grass tufts glow on the ground (`RoomTone`, `RoomFlora`, and the additive
-  `RoomLights`);
+  moon, sways a little if it is a plant, and turns see-through when you walk behind it
+  (`RoomShadows`, `shaders/storybook_piece.gdshader`);
+- lanterns, fires and glowing plants throw a pool of light on the ground
+  (`RoomLights`, one node for every pool);
 - the air moves: two banks of mist slide at different speeds so walking through a
   room shows its depth, slanted shafts of moonlight sway, and motes drift
   (`RoomAtmosphere`);
@@ -730,10 +736,9 @@ On top of that the room is lit as one scene, with moonlight from the upper left:
 - a defeated spirit bursts into moon dust in its own colour (`KillSparks`, one node
   for every burst).
 
-Every terrain describes its own palette in its `RoomKind` resource (colour patches,
-plants, mist, shafts, motes), so a new terrain needs numbers and no new art. All of
-it is drawn by code in a handful of nodes, and the arena's node budget is unchanged
-in kind: the late-game test still caps the standing node count.
+Every terrain describes itself in its `RoomKind` resource (kit, roads, water,
+landmarks, mist, shafts, motes), so a new terrain needs one painted kit and no new
+code. The arena's node budget is unchanged in kind: the late-game test still caps the standing node count.
 
 **The story.** Home is Lantern Hollow, and Nari, its signal keeper, went to
 repair the beacon road and never came back. Her last message asks the hero to

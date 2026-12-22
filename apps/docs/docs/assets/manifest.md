@@ -298,72 +298,38 @@ Grab 32x32 and 1px of the neighboring tile comes in at the bottom.
 
 ---
 
-## Combat terrain structures (Night Forest · Moonlit Field · Abandoned Camp)
+## The storybook world (six places · beacon · moon gate · title view)
 
 ```text
-Source:         original painted masters (built-in image generation, 4.0.0),
-                packed deterministically
+Source:         original painted sheets, generated for this project with an
+                image model from written descriptions (5.0.0)
 Creator:        Moonlit Beacon
 License:        follows the project license
-Project path:   res://assets/custom/world/terrain/
-Used:           nature.png, field_nature.png, camp_nature.png,
-                forest_floor.png, ground_field.png, ground_camp.png,
-                field.png, camp.png, floor.png,
-                forest_props.png, field_props.png, camp_props.png
-Modification:   tools/pack_painted_world.py packs the biome atlases into 3x
-                runtime sheets (--check keeps them current; source mapping in
-                notes/plans/4-0-0-art-build-log.md). World rects are unchanged:
-                Room scales regions by RoomKind.art_zoom and draws at 1/3 with
-                a smooth filter, so pivots, feet and collision never move.
-                floor.png stays with tools/build_world_assets.py
+Project path:   res://assets/custom/world/storybook/
+Used:           <place>.png, <place>_ground.png, <place>_road.png and
+                <place>_water.png for forest, field, camp, frost, marsh, ruins;
+                beacon.png, gate.png, title.png
+Modification:   tools/pack_storybook_world.py cuts each picture out of its flat
+                magenta sheet, removes the spill, scales it to 3 texels per
+                world pixel, packs one atlas per place, makes the grounds
+                repeat, and writes resources/rooms/kits/<place>.tres
+                (--check compares the committed files with a fresh bake)
 ```
 
-Floors are seamless painted `512×512` panels that repeat across the
-1720x1000 play area; the pack check fails on any visible edge step. Scatter
-sheets are `1152×1008` (`Room.KIND` world rects times three): the shared
-`nature.png` plus one sheet per place, with every tree above sheet row 384
-and rocks, logs and stumps below it so the sway shader only moves crowns.
-Prop sheets keep their logical coords times three — `field.png` `240×720`,
-`camp.png` `1104×432` — including the beacon-hearth canvas at world
-`192,80,32,30`. Each `*_props` sheet holds four `192×192` blocking
-structures with feet at world y=50; collision still comes from
-`Room.OBSTACLE_RADII`, never from the art. Forest is birch, standing stone,
-thorn brush, moonstone; field is wind standing-stone, cairn, silver grass,
-observation ring; camp is palisade, crate, cart, lantern stone. The same
-seed makes the same coordinates and variants, and player, spirits, beacons,
-and loot all compute safe positions from the same structure list.
+The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/world/*.webp`.
 
----
+| File | Size | What it holds |
+| --- | --- | --- |
+| `<place>.png` | varies | every standing and lying piece of the place on one atlas, so a whole map draws in a few batches |
+| `<place>_ground.png` · `_road.png` · `_water.png` | 512×512 | repeating paint; the ground shader lays the road and the water into the ground along the plan of the map |
+| `beacon.png` | 4 frames | the hearth cold, catching, burning and burning high, on the same stones |
+| `gate.png` | 2 frames | the moon gate asleep and open |
+| `title.png` | 1780×900 | the view behind the title: the hilltop, the paved spot the hearth stands on, and the places of the journey beyond it |
 
-## Later terrain (Frost Pass · Mirewood Marsh · Moonlit Ruins)
-
-```text
-Source:         original painted masters (built-in image generation, 4.0.0),
-                packed deterministically
-Creator:        Moonlit Beacon
-License:        follows the project license
-Project path:   res://assets/custom/world/terrain/
-Used:           frost_props.png, marsh_props.png, ruins_props.png,
-                ground_frost.png, ground_marsh.png, ground_ruins.png,
-                frost_nature.png, marsh_nature.png, ruins_nature.png
-Modification:   tools/pack_painted_world.py packs the biome atlases into 3x
-                runtime sheets (--check keeps them current; source mapping in
-                notes/plans/4-0-0-art-build-log.md). World rects are unchanged:
-                Room scales regions by RoomKind.art_zoom and draws at 1/3 with
-                a smooth filter, so pivots, feet and collision never move
-```
-
-| Place | Floor | Trees and stones | The four structures |
-| --- | --- | --- | --- |
-| Frost Pass | windblown snow with all its streaks leaning one way, snow-capped pebbles, six ice glints | icy-blue pines with a near-white tip | ice-crystal cluster, scarfed snowman, snow-capped stone lantern with a warm glow, frozen log with icicles |
-| Mirewood Marsh | dark bog water with moss banks, lily pads and broken ripples | olive and moss pines, bare willows, wet dark wood | glowing mushroom cluster, mossy log with reeds, wisp jar on a post, mossy frog statue |
-| Moonlit Ruins | weathered flagstones in running bond, cracked, mossed at the joints | dusk-indigo growth and violet-grey rubble | broken pillar, moon altar, crumbling arch, glowing menhir |
-
-Floors are seamless painted `512×512` panels; scatter sheets are `1152×1008`
-per place. The four structures of each place keep the world shape `Room`
-already reads: four `192×192` cells on one row, feet at world y=50, collision
-from `Room.OBSTACLE_RADII`. Each drawing keeps its baked contact shadow, like
-the structures it stands beside.
+`resources/rooms/kits/<place>.tres` says for each piece where it is in the
+atlas, which point of it stands on the floor, how far it blocks, and what it
+is for (landmark, tree, block, bush, plant, lamp, sign, flat). Collision comes
+from that table, never from the pixels. The same seed gives the same map.
 
 ---
 
@@ -603,8 +569,8 @@ Modification:   filenames lowercased. audio not re-encoded
 Only the old guardian sheet had a different layout. No facing, so the
 picture is the same from every side.
 To absorb that spec difference, `SpiritKind` got separate `cell` ·
-`facings` · `frames`, and the current original 64px guardians use the
-same data structure.
+`facings` · `frames`, and the current original guardians use the same
+data structure.
 
 `guardian_theme.ogg` is `17 - Fight`. Opposite of the arena track
 (`27 - Chill`): big swings and fast — the ear has to know first that
@@ -752,22 +718,19 @@ and that labels, focus and hitboxes are unaffected.
 
 ---
 
-## Objectives · projectiles (moonlight gate · Moon Disc · enemy moonshot)
+## Projectiles (Moon Disc · enemy moonshot)
 
 ```text
 Source:         original (deterministic pixel production)
 Creator:        Moonlit Beacon
 License:        follows the project license
-Project path:   res://assets/custom/world/gate/
 Project path:   res://assets/custom/items/projectiles/
-Used:           moonlight gate that opens when every beacon is lit, player Moon Disc, enemy moonshot
+Used:           player Moon Disc, enemy moonshot
 Modification:   tools/build_gate_projectile_assets.py generates with a limited
                 palette and integer coordinates while preserving existing
                 runtime cell size and frame consumption
 ```
 
-The gate is a 34×52 single image: teal threshold and vermilion runes
-between ink-navy stone pillars.
 Moon Disc is a 128×32 sheet of four 32×32 frames; each rotation changes
 crescent direction and star shards. Enemy moonshot is a 40×40 single
 image with a magenta eclipse core and vermilion thorns so it separates
@@ -968,21 +931,25 @@ No pack-tool input changed.
 
 ```text
 Source:         normal enemies: original masters made with Google Gemini image
-                generation (Nano Banana), 4.1.0; guardians: original painted
-                masters (built-in image generation), 4.0.0. Packed
+                generation (Nano Banana), 4.1.0; guardians: original
+                pose sheets made the same way, 5.0.0. Packed
                 deterministically
 Creator:        Moonlit Beacon
 License:        follows the project license
 Original path:  notes/workflow/muse/art/4-1-0/spirits/,
-                notes/workflow/muse/art/4-0-0/guardian-states.png
+                notes/workflow/muse/art/5-0-0/guardians/
 Project path:   res://assets/custom/actors/spirits/, res://assets/custom/actors/guardians/
 Used:           4-facing movement, hurt and defeat for 7 normal enemies
-                idle, wind-up, charge, recover motion for all 12 guardians
+                eight poses for each of the 12 guardians
 Modification:   tools/pack_painted_world.py packs the turnaround atlases into
                 3x runtime sheets as graded-alpha RGBA (--check keeps them
                 current; source mapping in notes/plans/4-0-0-art-build-log.md).
                 Every facing is true turnaround art. SpiritKind.visual_scale
-                (1/3) renders the legacy world body with a smooth filter
+                (1/3) renders the legacy world body with a smooth filter.
+                tools/pack_storybook_guardians.py cuts the eight poses of each
+                guardian out of a flat magenta sheet, takes the spill and the
+                generator's mark away, turns every guardian to face left,
+                keeps one scale for all eight and stands them on one floor
 ```
 
 | Normal enemy | Design | Behavior cue |
@@ -1003,20 +970,27 @@ full-image hashes differ. Down and up are views of their own; left and right mir
 each other. The four movement frames belong to the creature: the moth and the bat
 flap, the puppy runs, the ember hops, the ghosts drift.
 
-| Guardian | Idle | State sheets | Design |
-| --- | --- | --- | --- |
-| Forest | `forest.png` 6 frames | wind-up, charge, recover 4 frames each | mossy golem with leaf wings and a glowing core; the thorn form is cracked with red veins and horned |
-| Field | `field.png` 6 frames | cross wind-up, radial wind-up, recover 4 frames each | blue moth sprite with big wings holding a glowing orb; the storm form is purple with lightning wings |
-| Camp | `camp.png` 6 frames | wind-up, recover 4 frames each | stone furnace golem with a lit hatch; the siege form is riveted iron with cannons on its flanks |
-| Frost (owl) | `frost.png` 6 frames | wind-up, charge, recover 4 frames each | snowy owl with crystal crown and big blue wings holding an ice gem; the Rimecrown form has antlers of ice and icicle feathers |
-| Marsh (toad) | `marsh.png` 6 frames | wind-up, charge, recover 4 frames each | round toad with a lily-pad hat holding a glowing orb; the Glowcap form wears a crown of glowing mushrooms and cattails |
-| Ruins (sentinel) | `ruins.png` 6 frames | wind-up, recover 4 frames each | stone cat with a gold crescent on its brow and floating stones round it; the Halo form has a ring of stones and gold plating |
+| Guardian | File | Design |
+| --- | --- | --- |
+| Forest stag | `forest.png` | round stag with a mossy mane and lanterns on blossoming antlers |
+| Thornheart | `forest_thorn.png` | the grown stag: dark coat, thorn crown, red roses |
+| Fieldwing | `field.png` | fluffy pale-blue moth that wraps itself in its moon wings |
+| Storm Fieldwing | `field_storm.png` | the grown moth: midnight blue with lightning drawn on its wings |
+| Camp tortoise | `camp.png` | old tortoise carrying a lit lantern tower; its shell opens into a furnace |
+| Fortress Warden | `camp_siege.png` | the grown tortoise: battlements, a flag, a white beard |
+| Snow owl | `frost.png` | round snowy owl in an orange scarf |
+| Rimecrown | `frost_rime.png` | the grown owl: crown and feathers of ice |
+| Marsh toad | `marsh.png` | wide green toad with mushrooms on its back |
+| Glowcap King | `marsh_glow.png` | the grown toad under a glowing mushroom cap |
+| Ruins sentinel | `ruins.png` | blocky stone sentinel with moon runes |
+| Halo Sentinel | `ruins_halo.png` | the grown sentinel: silver pauldrons and a ring of moons |
 
-Guardian cells are `192×192`. Idle is `1152×192` (6 frames), state sheets
-`768×192` (4 frames), horizontal layout with no facing. Variant forms keep
-the base silhouette with restrained channel grades and shifted breathing so
-they stay distinct. Every `SpiritKind` state slot is filled with a custom
-sheet so mid-states do not fall back to the old free boss picture.
+Every guardian sheet is `1536×768`: eight poses in `384×384` cells, four across and
+two down, in the order calm, breathing, winding up, ready, striking, following
+through, worn out, asleep (`Spirit.Pose`). The pictures face left and the game
+mirrors them toward the player. Weight between the poses, such as the squash of a
+landing or the lean of a charge, is added by the game and always keeps the feet on
+the floor.
 
 ---
 
@@ -1116,7 +1090,7 @@ receives light. It is something that blocks light.
 
 ---
 
-## FX (custom beacon flame / smoke / moonlight shafts)
+## FX (custom flame / spark / moonlight shafts)
 
 ```text
 Source:         original (deterministic pixel production)
@@ -1124,21 +1098,20 @@ Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/world/beacon/
 Project path:   res://assets/custom/world/atmosphere/
-Used:           flame.png, spark.png, smoke.png, raylight.png
+Used:           flame.png, spark.png, raylight.png
 Modification:   tools/build_world_assets.py preserves existing frame and
                 region specs and generates new RGBA sheets with a limited
                 palette and fixed integer coordinates
 ```
 
-The first three are frame sheets laid out horizontally.
+The first two are frame sheets laid out horizontally.
 `CanvasItemMaterial` `particles_animation` plays them once over a
 particle lifetime.
 
 | File | Design | Size | Frames | Frame size | Use |
 | --- | --- | --- | --- | --- | --- |
-| `flame.png` | vermilion wick and moon-white core | 96x12 | 8 | 12x12 | beacon flame body |
+| `flame.png` | vermilion wick and moon-white core | 96x12 | 8 | 12x12 | flames in the shop preview |
 | `spark.png` | moon-white cross sparks | 70x8 | 7 | 10x8 | sparks, forest-spirit light |
-| `smoke.png` | blue-gray stacked clouds | 192x32 | 6 | 32x32 | beacon smoke column |
 | `raylight.png` | cyan-white shafts of different thickness | 216x102 | - | 72x102 x 3 | moonlight falling between canopies |
 
 `flame.png` is drawn to shrink as frames advance. Lay that on particle
@@ -1159,36 +1132,21 @@ Used:           currently unused at runtime, kept for course compatibility and f
 
 ---
 
-## Custom textures (title · beacon background)
+## Custom textures (drifting mist)
 
 ```text
 Source:         original (deterministic pixel production)
 Creator:        Moonlit Beacon
 License:        follows the project license
-Project path:   res://assets/custom/world/terrain/forest_floor.png
-                res://assets/custom/world/beacon/clearing.png
-                res://assets/custom/world/atmosphere/night_mist.png
-Used:           forest_floor.png, clearing.png, night_mist.png
+Project path:   res://assets/custom/world/atmosphere/night_mist.png
+Used:           night_mist.png
 Modification:   tools/build_world_assets.py generates with a fixed palette and integer coordinates
 ```
 
-| File | Size | Source tile | How it was made |
-| --- | --- | --- | --- |
-| `forest_floor.png` | 256x256 | none | low-contrast moon-teal clusters on a tileable opaque floor |
-| `clearing.png` | 288x160 | none | oval clearing with moonstone rim and beacon-vermilion traces |
-| `night_mist.png` | 1024x420 | none (procedural) | low-frequency noise dithered to 4 alpha steps. tiles on a 1024px horizontal period |
-
-The forest floor hides repeat seams with opaque low-contrast clusters;
-the clearing keeps combat readability with a binary-alpha moonstone rim.
-Only mist uses large four-step-alpha cloud masses so it does not cover
-actors and projectiles while drifting slowly.
-
-The floor is one `Sprite2D` with `region_rect` larger than the screen and
-`texture_repeat = 2`. You do not need a node per tile, and you do not
-need a `TileSet` resource.
-
-`night_mist.png` tiles horizontally, so shifting position by exactly
-1024px hides the loop point. We drift it that way over 48 seconds.
+`night_mist.png` is 1024x420, low-frequency noise dithered to 4 alpha steps.
+It repeats horizontally, so moving it by exactly 1024px hides the loop point.
+We drift it that way over 48 seconds, in large masses that do not cover actors
+or projectiles.
 
 Existing CC0 derivatives also stay in the repo to reproduce the course-
 era screen, but are not referenced at runtime.

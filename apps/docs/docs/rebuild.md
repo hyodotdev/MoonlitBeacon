@@ -201,8 +201,7 @@ out of the dark is what makes tension.**
 
 ### Do not put the background in a scene file
 
-The title forest (`night_forest.tscn`) has 1,294 trees baked into the
-scene. 295KB. Do a large map that way and tens of thousands of lines
+The first title forest had 1,294 trees baked into its scene. 295KB. Do a large map that way and tens of thousands of lines
 enter the repo, and moving one tree is work.
 
 We split it into `RoomKind` (one `.tres` is one map) + `Room` (layout
