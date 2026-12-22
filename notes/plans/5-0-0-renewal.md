@@ -106,3 +106,10 @@ Each round: what was looked at, what came out, what changed, how it was checked.
 - Came out: losing a heart, dashing, a Moonstep, a heal, a guardian's breath and its landing, a guardian going down, a chest, the rabbit and the gate were all silent. The engine breaks Korean between any two syllables. The result screen had a tiny cottage, a small seal and numbers that did not line up.
 - Changed: ten new cues, made by `build_combat_audio.py` with the others, on two more bounded voices. `Words.kept` joins the syllables of a word so a line breaks only at spaces. The result is three columns: the hero on a stage, a ledger with a gold total, and a large seal.
 - Checked: 85 regressions, and the ones that compare Korean text now compare the plain text. Every result, chronicle, choice and ending screen was photographed.
+
+### Round 7: the last things still drawn with a ruler
+
+- Looked at: the build on a phone, one relic at a time, and every `draw_arc`, `draw_line` and polygon left in the scripts.
+- Came out: the orbs of the Moon Ring were blue crosses, and most of what a relic, a dash or an awakening does was a hard line beside painted art. Each hero's seeking moonlight was a wire outline. The pointers at the screen's edge were bare triangles that all looked alike. Three lines of English ran out of a relic card, and the lines on the left were too faint over a bright field.
+- Changed: three small sheets baked by `build_world_assets.py` and one helper, `MoonLight`, that draws from them. Each hero's seekers have a shape of their own: a drop, a crescent, a gem, shot, a sun, a star. A pointer is a bright drop with a sign on it: a flame, a gate, a crown, or a star for something beside the road. The cards are taller, and the quiet lines rest at 70% instead of 40%.
+- Checked: `test_skills` opens every relic's card in five languages and fails if a line touches the name or the route. `shot_impact` can now film one relic (`scene=relic:moon_ringx3`), the awakening and a volley.
