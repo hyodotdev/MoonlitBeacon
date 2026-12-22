@@ -32,6 +32,10 @@ const EDGE_INSET: float = ARROW_REACH + 12.0
 ## Leave the edge intersection as-is and an upward target's arrow and text
 ## hide fully behind the HUD.
 const TOP_HUD_SAFE_Y: float = 126.0
+## Down the left side the chips, the build lines and the ember gauge reach lower than that.
+const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
+## Two pointers closer than this would write their words over each other.
+const APART: float = 46.0
 
 ## Hide threshold and show threshold differ (hysteresis).
 ##
@@ -60,6 +64,9 @@ const LABEL_FONT: Font = preload(
 const SHEET: Texture2D = preload("res://assets/custom/ui/compass.png")
 const CELL: float = 96.0
 const SIGNS: Dictionary = {Mark.BEACON: 1, Mark.EXIT: 2, Mark.GUARDIAN: 3, Mark.FIND: 4}
+
+## The pointer that was here first. This one makes way for it.
+var first: BeaconCompass = null
 
 var _mark: Mark = Mark.NONE
 var _tint: Color = BEACON_COLOR
@@ -166,7 +173,7 @@ func point_to(
 
 	_fade(true)
 	var direction: Vector2 = offset.normalized()
-	position = _edge_point(direction, safe_rect)
+	position = _clear_of_first(_edge_point(direction, safe_rect), safe_rect)
 	rotation = direction.angle()
 	# The parent arrow rotates toward the target; the text always stands upright on screen.
 	_label.rotation = -rotation
@@ -192,8 +199,21 @@ func _edge_point(direction: Vector2, safe_rect: Rect2) -> Vector2:
 	var edge: Vector2 = safe_rect.get_center() + direction * minf(tx, ty)
 	# Drop it to the first empty row under the top HUD. Rotation still aims
 	# at the real target, so a slight drop does not change which way to go.
-	edge.y = maxf(edge.y, safe_rect.position.y + TOP_HUD_SAFE_Y)
+	var top: float = LEFT_HUD_SAFE.y if edge.x < safe_rect.position.x + LEFT_HUD_SAFE.x \
+		else TOP_HUD_SAFE_Y
+	edge.y = maxf(edge.y, safe_rect.position.y + top)
 	return edge
+
+
+func _clear_of_first(at: Vector2, safe_rect: Rect2) -> Vector2:
+	if first == null or not is_instance_valid(first) or not first._showing \
+			or absf(at.x - first.position.x) > APART * 2.0 \
+			or absf(at.y - first.position.y) >= APART:
+		return at
+	# Below if there is room for it and its word, otherwise above.
+	var below: float = first.position.y + APART
+	var fits: bool = below <= safe_rect.end.y - EDGE_INSET
+	return Vector2(at.x, below if fits else first.position.y - APART)
 
 
 func _fade(on: bool) -> void:

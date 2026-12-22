@@ -178,6 +178,7 @@ var _face_hold: float = 0.0
 var _since_aim: float = 999.0
 var _land_left: float = 0.0
 var _cheer_left: float = 0.0
+var _was_cheering: bool = false
 var _won: bool = false
 ## Pictures without effects: cues stay dark while body and weapon move as in play.
 var _vfx_suppressed: bool = false
@@ -1039,9 +1040,9 @@ func _physics_process(delta: float) -> void:
 	if _face_hold <= 0.0 and not _weapon_live():
 		face_toward(_wish)
 	set_walking(velocity.length() > WALK_THRESHOLD)
-	var cheering: bool = _cheering()
 	_pose_body(delta)
-	if cheering != _cheering():
+	# Kept from tick to tick: a swing may begin, or the cheer run out, between two of these.
+	if _was_cheering != _cheering():
 		_play_current()
 
 
@@ -1186,6 +1187,7 @@ func _body_animation() -> StringName:
 
 ## Turning keeps the stride: the same step goes on in the new direction.
 func _play_current() -> void:
+	_was_cheering = _cheering()
 	if _sprite == null:
 		return
 	var want: StringName = _body_animation()

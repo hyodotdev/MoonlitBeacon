@@ -825,6 +825,9 @@ func set_boss(
 		detail: String = "") -> void:
 	if _boss.visible != alive:
 		_boss.visible = alive
+		# The streak steps up, clear of the guardian's name and health.
+		_combo.offset_top = COMBO_TOP - (COMBO_LIFT if alive else 0.0)
+		_combo.offset_bottom = _combo.offset_top + COMBO_TALL
 		_place_nova_bar()
 		if alive:
 			_boss.modulate.a = 0.0
@@ -890,14 +893,13 @@ func set_nova_ratio(ratio: float) -> void:
 	_nova_bar.show_ratio(ratio, Color(1.0, 0.82, 0.42))
 
 
-## Under the count, or over it while a guardian's name stands there.
+## Under the count.
 func _place_nova_bar() -> void:
 	if _nova_bar == null:
 		return
 	var bottom: float = _combo.offset_top + 9.0 + float(
 		_combo.get_theme_font_size("font_size"))
-	_nova_bar.position = Vector2(size.x * 0.5 - 32.0,
-		_combo.offset_top - 1.0 if _boss.visible else bottom)
+	_nova_bar.position = Vector2(size.x * 0.5 - 32.0, bottom)
 
 
 ## `left` is how much of the streak's window remains, 0 to 1. Its last second blinks.
@@ -935,6 +937,11 @@ const COMBO_TONES: Array[Color] = [
 	Color(0.85, 0.9, 1, 1), Color(1, 0.92, 0.7, 1), Color(1, 0.82, 0.5, 1),
 	Color(1, 0.68, 0.4, 1), Color(1, 0.52, 0.36, 1), Color(1, 0.38, 0.34, 1),
 ]
+
+## Where the streak stands, and how far it steps up while a guardian is there.
+const COMBO_TOP: float = 58.0
+const COMBO_TALL: float = 24.0
+const COMBO_LIFT: float = 26.0
 
 var _combo_tier: int = 0
 

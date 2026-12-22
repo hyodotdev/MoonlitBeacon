@@ -221,8 +221,9 @@ func _test_paid_hero_descriptions() -> void:
 				Relic.Effect.DASH_COOLDOWN:
 					effective_dash *= relic.amount
 
+		# The card shows whole percents; it must be the live value, rounded.
 		var speed_marker: String = _signed_percent(
-			(effective_speed / Player.DEFAULT_SPEED - 1.0) * 100.0)
+			roundf((effective_speed / Player.DEFAULT_SPEED - 1.0) * 100.0))
 		var dash_marker: String = _signed_percent((effective_dash - 1.0) * 100.0)
 		# Damage multipliers stay on the resource: the weapon table gives each
 		# hero private bases, lanes and cooldowns, so no flat cross-hero

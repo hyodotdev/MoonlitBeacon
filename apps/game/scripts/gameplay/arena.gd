@@ -390,7 +390,9 @@ const MOONSTEP_REST: float = 0.1
 const OPENING_SECONDS: float = 45.0
 const OPENING_NEAR: float = 205.0
 const OPENING_FAR: float = 265.0
-const GUARDIAN_FALL_SECONDS: float = 0.95
+const SpiritBody := preload("res://scripts/actors/spirit.gd")
+## The loot waits until the fallen guardian has gone home, so it is never carried along.
+const GUARDIAN_FALL_SECONDS: float = SpiritBody.GUARDIAN_GONE_SECONDS + 0.06
 ## Kills per tier step.
 const COMBO_STEP: int = 5
 ## Max tier. Unlimited climb breaks late game.
@@ -3366,6 +3368,8 @@ func _finish(won: bool) -> void:
 	# Beacons run on their own clocks. Die shoved against one and it keeps charging behind the panel.
 	for beacon in _beacons:
 		beacon.freeze()
+	# So does a detour: a chest would open, or a rabbit run off, with nobody there to take it.
+	_detour.hold_still(true)
 	_hud.set_boss(false)
 	_prepare_missile_cores_for_result()
 	# Loot moves on its own physics tick. Turning off only the arena's `_process()` still lets it chase
@@ -3541,6 +3545,7 @@ func continue_run() -> bool:
 	# Beacons run on their own clocks. Restart what `_finish()` stopped.
 	for beacon in _beacons:
 		beacon.thaw()
+	_detour.hold_still(false)
 
 	# Side weapons were freed as nodes by `_finish()`. Rebuild them from relics held now.
 	_rebuild_aux_weapons()
@@ -4325,6 +4330,7 @@ func _on_gate_entered(which: int = 0) -> void:
 	_zone_serial += 1
 	_end_moment()
 	_escape_active = false
+	_detour.hold_still(true)
 	_gate.close()
 	_stick.set_active(false)
 	_pause.set_available(false)
@@ -5668,7 +5674,7 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	_play_kill_sfx(was_elite or was_guardian)
 	if was_guardian:
 		# The fall is a moment of its own, and nothing left on the floor may spoil it.
-		_invulnerable = maxf(_invulnerable, 2.0)
+		_invulnerable = maxf(_invulnerable, GUARDIAN_FALL_SECONDS + 1.0)
 		if _effects_full():
 			_hit_stop.fall(0.14, 0.6, 0.35)
 		_shake(6.0)
@@ -7325,10 +7331,8 @@ func _point_compass(delta: float) -> void:
 ## has to be done first.
 func _point_detour(safe_rect: Rect2, delta: float) -> void:
 	if _compass_detour == null or not is_instance_valid(_compass_detour):
-		_compass_detour = BeaconCompass.new()
-		_compass_detour.scale = Vector2.ONE
-		_compass.get_parent().add_child(_compass_detour)
-	var busy: bool = _detour == null or not _detour.beckons() or _overcharge_beacon != null \
+		_compass_detour = _second_compass()
+	var busy: bool = _over or _detour == null or not _detour.beckons() or _overcharge_beacon != null \
 		or (_guardian != null and is_instance_valid(_guardian)) \
 		or (_escape_active and _fork_options.size() == 2) \
 		or _detour.position.distance_to(_player.position) > DETOUR_ARROW_RANGE
@@ -7341,11 +7345,19 @@ func _point_detour(safe_rect: Rect2, delta: float) -> void:
 		_detour.tint(), tr(_detour.label_key()))
 
 
+## Another pointer, right above the first and so below every panel. Added last, it lay on top of
+## the result of the run.
+func _second_compass() -> BeaconCompass:
+	var made := BeaconCompass.new()
+	made.first = _compass as BeaconCompass
+	_compass.add_sibling(made)
+	return made
+
+
 ## One arrow per gate of a fork, tinted and named for the place it leads to.
 func _point_fork_compasses(safe_rect: Rect2, delta: float) -> void:
 	if _compass_b == null or not is_instance_valid(_compass_b):
-		_compass_b = BeaconCompass.new()
-		_compass.get_parent().add_child(_compass_b)
+		_compass_b = _second_compass()
 	var first: Dictionary = WORLD_STEPS[_fork_options[0]]
 	var second: Dictionary = WORLD_STEPS[_fork_options[1]]
 	_compass.point_to(

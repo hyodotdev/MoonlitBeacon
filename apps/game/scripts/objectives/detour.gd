@@ -133,9 +133,16 @@ func stand(new_kind: Kind, at: Vector2, player: Node2D) -> void:
 	_picture.position = Vector2(0.0, FEET)
 	_shadow.position = Vector2(0.0, FEET - 2.0)
 	_shadow.scale = Vector2(1.3, 1.1) if runs else Vector2(2.6, 1.9)
+	# The one before may have been caught mid-hop.
+	_settle()
 	_show(_resting_frame())
 	set_physics_process(true)
 	queue_redraw()
+
+
+## Stop its clock while the run is over or the screen is covered; `false` lets it go on.
+func hold_still(value: bool) -> void:
+	set_physics_process(not value and stage != Stage.SPENT)
 
 
 func _resting_frame() -> int:

@@ -5,6 +5,7 @@ extends Node
 ## clock is given back.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
+const SpiritBody := preload("res://scripts/actors/spirit.gd")
 
 var _checked: int = 0
 var _failed: int = 0
@@ -485,6 +486,8 @@ func _test_streak_gauge_makes_way() -> void:
 	var name_top: float = (hud.get("_boss") as Control).offset_top \
 		+ (hud.get("_boss_name") as Control).offset_top
 	_true(gauge.position.y + gauge.size.y <= name_top, "the gauge is clear of the name")
+	var count: Label = hud.get("_combo") as Label
+	_true(count.offset_top + count.get_minimum_size().y <= name_top, "and so is the count")
 	hud.call("set_boss", false)
 	_near(gauge.position.y, plain, 0.01, "and back under the count afterwards")
 	hud.call("set_combo", 0, 0)
@@ -516,7 +519,8 @@ func _test_beacons_outlast_the_fall() -> void:
 	for beacon: Node2D in beacons:
 		beacon.call("ignite")
 	_arena.call("_finish_cycle")
-	_true(float(_arena.get("_fall_left")) > 0.0, "the fall takes its time")
+	_true(float(_arena.get("_fall_left")) > SpiritBody.GUARDIAN_GONE_SECONDS,
+		"the loot waits until the guardian has gone home")
 	_true(beacons.all(func(one: Node2D) -> bool: return bool(one.get("lit"))),
 		"the beacons are lit while it falls")
 	_arena.call("_tick_moment", 2.0)

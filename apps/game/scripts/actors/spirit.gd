@@ -304,7 +304,14 @@ const PERISH_SECONDS: float = 0.25
 ## A guardian does not pop. It shudders, light breaking out of it, and then goes.
 const GUARDIAN_PERISH_SECONDS: float = 0.62
 ## Then it lies asleep for a moment before it goes home as light.
-const GUARDIAN_SLEEP_SECONDS: float = 0.75
+const GUARDIAN_SLEEP_SECONDS: float = 0.5
+## Flopping down, and going home as light.
+const GUARDIAN_FLOP_SECONDS: float = 0.3
+const GUARDIAN_LEAVE_SECONDS: float = 0.22
+## The whole fall. The arena waits this long before it opens the loot and changes the place, or
+## the sleeper would be carried into the next one.
+const GUARDIAN_GONE_SECONDS: float = GUARDIAN_PERISH_SECONDS + GUARDIAN_FLOP_SECONDS \
+	+ GUARDIAN_SLEEP_SECONDS + GUARDIAN_LEAVE_SECONDS
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _shadow: Sprite2D = $Shadow
@@ -806,16 +813,16 @@ func _perish_slowly() -> void:
 		_sprite.modulate = _tone
 		_sprite.frame = 1)
 	# It flops down, settles, and sleeps.
-	out.tween_method(set_shape, Vector2(1.22, 0.74), Vector2.ONE, 0.3) \
+	out.tween_method(set_shape, Vector2(1.22, 0.74), Vector2.ONE, GUARDIAN_FLOP_SECONDS) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	out.tween_interval(GUARDIAN_SLEEP_SECONDS)
 	out.tween_callback(func() -> void:
 		get_tree().call_group(KillSparks.GROUP, "burst", global_position + Vector2(0.0, -16.0),
 			kind.boss_accent, true)
 		_sprite.modulate = _white_flash_modulate())
-	out.tween_property(self, "scale", scale * Vector2(1.12, 1.25), 0.22) \
+	out.tween_property(self, "scale", scale * Vector2(1.12, 1.25), GUARDIAN_LEAVE_SECONDS) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	out.parallel().tween_property(self, "modulate:a", 0.0, 0.22)
+	out.parallel().tween_property(self, "modulate:a", 0.0, GUARDIAN_LEAVE_SECONDS)
 	out.tween_callback(queue_free)
 
 

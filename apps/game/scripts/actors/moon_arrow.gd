@@ -305,8 +305,8 @@ func _draw() -> void:
 	for step in _trail.size():
 		var left: float = 1.0 - float(step) / float(_trail.size())
 		var at: Vector2 = to_local(_trail[step])
-		MoonLight.glow(self, at, width * (0.45 + 0.55 * left), Color(outer, 0.42 * left))
-		MoonLight.glow(self, at, width * 0.5 * left, Color(core, 0.5 * left))
+		MoonLight.glow(self, at, width * (0.45 + 0.55 * left),
+			Color(outer.lerp(core, 0.45 * left), 0.6 * left))
 
 
 func _cache_body_geometry() -> void:

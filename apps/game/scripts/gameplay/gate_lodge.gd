@@ -1110,7 +1110,7 @@ func _enter_departure() -> void:
 		var where: String = GateEntryStrings.text(
 			"gate.lodge.depart_where") % [
 				int(saved.get("cycle", 1)),
-				int(saved.get("zone_index", 0))]
+				int(saved.get("zone_index", 0)) + 1]
 		_depart_saved.text = GateEntryStrings.text(
 			"gate.lodge.depart_saved") % where
 	else:

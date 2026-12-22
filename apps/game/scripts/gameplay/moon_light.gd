@@ -73,8 +73,13 @@ static func _stamp(
 	canvas: CanvasItem, shape: Shape, at: Vector2, half: float, angle: float, tint: Color,
 	stretch: Vector2 = Vector2.ONE
 ) -> void:
-	canvas.draw_set_transform(at, angle, stretch)
 	# A pixel in from the cell's sides, so a neighbour never shows.
-	canvas.draw_texture_rect_region(SHEET, Rect2(-half, -half, half * 2.0, half * 2.0),
-		Rect2(float(shape) * CELL + 1.0, 1.0, CELL - 2.0, CELL - 2.0), tint)
+	var from := Rect2(float(shape) * CELL + 1.0, 1.0, CELL - 2.0, CELL - 2.0)
+	# Most of these are round and need no turning, and a volley draws a few hundred of them.
+	if angle == 0.0 and stretch == Vector2.ONE:
+		canvas.draw_texture_rect_region(
+			SHEET, Rect2(at.x - half, at.y - half, half * 2.0, half * 2.0), from, tint)
+		return
+	canvas.draw_set_transform(at, angle, stretch)
+	canvas.draw_texture_rect_region(SHEET, Rect2(-half, -half, half * 2.0, half * 2.0), from, tint)
 	canvas.draw_set_transform(Vector2.ZERO)

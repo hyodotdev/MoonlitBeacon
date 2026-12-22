@@ -170,6 +170,7 @@ func _show_overcharge_visual(value: bool) -> void:
 		return
 	_light.visible = false
 	_glow.visible = false
+	_kindle.modulate.a = 0.0
 	for emitter in _emitters:
 		emitter.emitting = false
 	_flicker.stop()

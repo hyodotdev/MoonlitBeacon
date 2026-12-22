@@ -891,6 +891,5 @@ func _draw_trail(trail: Array, outer: Color, core: Color, width: float) -> void:
 	for j in steps:
 		var left: float = 1.0 - float(j) / float(steps)
 		var at: Vector2 = to_local(trail[j])
-		MoonLight.glow(self, at, width * (0.5 + 0.9 * left), Color(outer, 0.6 * left))
-		if j % 2 == 0:
-			MoonLight.glow(self, at, width * 0.7 * left, Color(core, 0.7 * left))
+		MoonLight.glow(self, at, width * (0.5 + 0.9 * left),
+			Color(outer.lerp(core, 0.45 * left), 0.8 * left))

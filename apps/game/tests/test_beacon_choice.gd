@@ -152,6 +152,8 @@ func _test_freeze_and_thaw_discard_progress() -> void:
 	_expect_false(_monitoring(beacon), "monitoring stopped during freeze")
 	_expect_false(beacon.is_processing(), "clock stopped during freeze")
 	_expect_color(_light(beacon).color, normal_light, "chosen light color restored after freeze")
+	_expect_approx((beacon.get_node("Kindle") as CanvasItem).modulate.a, 0.0, 0.0001,
+		"no small flame is left on a beacon that was let go")
 
 	beacon.call("thaw")
 	_expect_true(_monitoring(beacon), "unlit beacon monitoring resumes after thaw")

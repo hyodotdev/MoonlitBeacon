@@ -106,6 +106,21 @@ func _run() -> void:
 		_showing(compass),
 		"arrow hides when a zoomed guardian body still overlaps the screen")
 
+	# Nothing is written over the lines on the left, and two pointers keep apart.
+	camera.queue_free()
+	await get_tree().process_frame
+	for _i in 30:
+		_point(compass, Vector2(-900, -500), from, FRAME)
+	_expect_true(compass.position.y >= BeaconCompass.LEFT_HUD_SAFE.y,
+		"an arrow at the top left stands below the ember gauge")
+	var second: BeaconCompass = BeaconCompass.new()
+	second.first = compass as BeaconCompass
+	add_child(second)
+	for _i in 30:
+		_point(second, Vector2(-920, -500), from, FRAME)
+	_expect_true(_showing(second) and second.position.distance_to(compass.position) \
+			>= BeaconCompass.APART - 0.1, "a second arrow makes way for the first")
+
 	if _failed > 0:
 		printerr("compass off-screen test failed — ", _failed, "/", _checked, " case(s)")
 		get_tree().quit(1)

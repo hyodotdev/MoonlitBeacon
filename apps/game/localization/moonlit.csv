@@ -50,10 +50,10 @@ SETTINGS_REMINDERS_UNKNOWN,확인 필요,Check needed,確認が必要,需要检�
 SETTINGS_REMINDERS_UNSUPPORTED,이 기기 미지원,Not on this device,この端末は未対応,此设备不支持,此裝置不支援
 SETTINGS_REMINDERS_OPEN,알림 설정 열기,Open notification settings,通知設定を開く,打开通知设置,開啟通知設定
 REMINDER_TITLE,달빛 봉화,Moonlit Beacon,月明かりの烽火,月光烽火,月光烽火
-REMINDER_BODY,지금 출석하면 2코인을 받을 수 있어요,Check in now for 2 continue coins,今出席すると2コインがもらえます,现在签到可领取2枚续关币,現在簽到可領取2枚續關幣
+REMINDER_BODY,지금 출석하면 2코인을 받을 수 있어요,Check in now for 2 continue coins,今出席すると2コインがもらえます,现在签到可领取2枚继续游戏金币,現在簽到可領取2枚繼續遊戲金幣
 REMINDER_OFFER,출석 알림 받기,Get attendance reminders,出席リマインダーを受け取る,接收签到提醒,接收簽到提醒
 ANALYTICS_CONSENT_TITLE,익명 플레이 지표를 공유할까요?,Share anonymous gameplay metrics?,匿名のプレイ指標を共有しますか？,要分享匿名游玩指标吗？,要分享匿名遊玩指標嗎？
-ANALYTICS_CONSENT_BODY,익명 플레이 지표를 공유해 게임 개선을 돕습니다. 공유 지표에는 이름 · 구매 내역 · 기기 식별자가 포함되지 않습니다. 구매는 앱 스토어가 별도로 처리하며 공유 여부는 설정에서 언제든 바꿀 수 있습니다.,Share anonymous gameplay metrics to help improve the game. Shared metrics exclude your name · purchase history · and device ID. Purchases are processed separately by the app store. You can change sharing anytime in Settings.,ゲーム改善のため匿名のプレイ指標を共有します。共有される指標に名前・購入履歴・端末識別子は含まれません。購入はアプリストアが別途処理します。共有は設定でいつでも変更できます。,分享匿名游玩指标以帮助改进游戏。分享的指标不包含姓名・购买记录或设备标识符。购买由应用商店单独处理。你可以随时在设置中更改分享选择。,分享匿名遊玩指標以協助改善遊戲。分享的指標不包含姓名・購買紀錄或裝置識別碼。購買由應用程式商店另行處理。你可以隨時在設定中更改分享選擇。
+ANALYTICS_CONSENT_BODY,익명 플레이 지표를 공유해 게임 개선을 돕습니다. 공유 지표에는 이름 · 구매 내역 · 기기 식별자가 포함되지 않습니다. 구매는 앱 스토어가 별도로 처리하며 공유 여부는 설정에서 언제든 바꿀 수 있습니다.,Share anonymous gameplay metrics to help improve the game. Shared metrics exclude your name · purchase history · and device ID. Purchases are processed separately by the app store. You can change sharing anytime in Settings.,ゲーム改善のため匿名のプレイ指標を共有します。共有される指標に名前・購入履歴・端末識別子は含まれません。購入はアプリストアが別途処理します。共有は設定でいつでも変更できます。,分享匿名游玩指标以帮助改进游戏。分享的指标不包含姓名、购买记录或设备标识符。购买由应用商店单独处理。你可以随时在设置中更改分享选择。,分享匿名遊玩指標以協助改善遊戲。分享的指標不包含姓名、購買紀錄或裝置識別碼。購買由應用程式商店另行處理。你可以隨時在設定中更改分享選擇。
 ANALYTICS_CONSENT_PRIVACY,개인정보 처리방침,Privacy policy,プライバシーポリシー,隐私政策,隱私權政策
 ANALYTICS_CONSENT_SHARE,익명 지표 공유,Share anonymously,匿名で共有,匿名分享,匿名分享
 ANALYTICS_CONSENT_NOT_NOW,지금은 공유 안 함,Not now,今は共有しない,暂不分享,暫不分享
@@ -135,7 +135,7 @@ HUD_LEVEL_INIT,Lv 1,Lv 1,Lv 1,Lv 1,Lv 1
 HUD_MOONFIRE,달불씨 0/10,Embers 0/10,月の火種 0/10,月火种 0/10,月火種 0/10
 HUD_EMBERS,달불씨 %d/10,Embers %d/10,月の火種 %d/10,月火种 %d/10,月火種 %d/10
 HUD_MOONFIRE_ACTIVE,월광 각성,Moonfire,月光覚醒,月光觉醒,月光覺醒
-HUD_MOONFIRE_LOCKED,보스전 각성,Boss Awakened,ボス戦覚醒,首领战觉醒,首領戰覺醒
+HUD_MOONFIRE_LOCKED,보스전 각성,Moonfire held,ボス戦覚醒,首领战觉醒,首領戰覺醒
 HUD_WAVE,%d순환,Wave %d,第%d巡,第%d轮,第%d輪
 HUD_DISC_PROGRESS,월륜 %d/%d → 유성우,Moon Disc %d/%d → Starfall,月輪 %d/%d → 流星雨,月轮 %d/%d → 流星雨,月輪 %d/%d → 流星雨
 HUD_DISC_INIT,월륜 0/3 → 유성우,Moon Disc 0/3 → Starfall,月輪 0/3 → 流星雨,月轮 0/3 → 流星雨,月輪 0/3 → 流星雨
@@ -172,7 +172,7 @@ MISSILE_DROPPED,미사일 출력 %d→%d · 9초 안에 회수,Missile power %d�
 MISSILE_RESTORED,코어 회수 · 출력 진행 +%d,Core reclaimed · power progress +%d,コア回収 · 出力進行 +%d,核心找回 · 火力进度 +%d,核心找回 · 火力進度 +%d
 MISSILE_LOST,코어 소실 · 미사일 출력 %d,Core lost · missile power remains %d,コア消失 · ミサイル出力 %d,核心丢失 · 导弹火力保持%d,核心遺失 · 飛彈火力保持%d
 MOONFIRE_AWAKENED,월광 각성! 모든 무기가 달아오른다,Moonfire awakened! All weapons surge,月光覚醒！すべての武器が燃え上がる,月光觉醒！所有武器全面爆发,月光覺醒！所有武器全面爆發
-GUARDIAN_APPEARS,각성 고정 · 붉은 수호자 표식을 따라가라,Awakening locked · follow the red Guardian marker,覚醒維持 · 赤い守護者マーカーを追え,觉醒锁定 · 跟随红色守护者标记,覺醒鎖定 · 跟隨紅色守護者標記
+GUARDIAN_APPEARS,각성 고정 · 붉은 수호자 표식을 따라가라,Moonfire holds · follow the red Guardian marker,覚醒維持 · 赤い守護者マーカーを追え,觉醒持续 · 跟随红色守护者标记,覺醒持續 · 跟隨紅色守護者標記
 GUARDIAN_INTRO,%s 출현 · %s,%s appears · %s,%s 出現 · %s,%s 出现 · %s,%s 出現 · %s
 GUARDIAN_FOREST_NAME,가시숲 추격자,Thornwood Pursuer,茨森の追跡者,荆棘林追猎者,荊棘林追獵者
 GUARDIAN_FOREST_RULE,연속 돌진을 옆 대시로 피해라,side-dash its chained charges,連続突進を横ダッシュで避けろ,侧向冲刺躲开连续突进,側向衝刺躲開連續突進
@@ -181,7 +181,7 @@ GUARDIAN_FIELD_RULE,교차 탄막의 빈 길을 선점하라,claim the gap in it
 GUARDIAN_CAMP_NAME,잿불 철갑장군,Emberclad Warden,残り火の鉄甲将,余烬铁甲将,餘燼鐵甲將
 GUARDIAN_CAMP_RULE,부채꼴 뒤 열린 갑옷을 노려라,strike its open armor after the fan,扇状攻撃の後、装甲の隙を狙え,扇形攻击后攻击装甲空隙,扇形攻擊後攻擊裝甲空隙
 GUARDIAN_FOREST_THORN_NAME,가시왕 추격자,Thorn King Pursuer,茨王の追跡者,荆棘王追猎者,荊棘王追獵者
-GUARDIAN_FOREST_THORN_RULE,세 번 이어지는 돌진을 끊지 마라,do not stop between its triple charges,三段突進の間を止めるな,别在三段突进之间停下,別在三段突進之間停下
+GUARDIAN_FOREST_THORN_RULE,세 번 이어지는 돌진 사이에 멈추지 마라,do not stop between its triple charges,三段突進の間を止めるな,别在三段突进之间停下,別在三段突進之間停下
 GUARDIAN_FIELD_STORM_NAME,벼락 들판의 날개,Storm Fieldwing,雷野の翼,雷原之翼,雷原之翼
 GUARDIAN_FIELD_STORM_RULE,더 촘촘한 탄막의 한 칸만 노려라,take the single gap in denser fire,より密な弾幕の隙間一つを狙え,只抢更密弹幕的那一格空隙,只搶更密彈幕的那一格空隙
 GUARDIAN_CAMP_SIEGE_NAME,공성 철갑장군,Siegeclad Warden,攻城の鉄甲将,攻城铁甲将,攻城鐵甲將
@@ -229,7 +229,7 @@ RAID_CROSSFIRE,들판의 교차사격 · 한쪽 술사를 먼저 끊어라,Cross
 RAID_CARAVAN,불씨 호송대 · 정예 운반자를 노려라,Ember caravan · strike the elite carrier,火種の輸送隊 · 精鋭運搬者を狙え,火种护送队 · 攻击精英运送者,火種護送隊 · 攻擊精英運送者
 RAID_SQUALL,눈보라의 벽 · 틈을 찾아 빠져나가라,Whiteout wall · slip through the gap,吹雪の壁 · 隙間をすり抜けろ,暴风雪之墙 · 从缺口穿过去,暴風雪之牆 · 從缺口穿過去
 RAID_TIDE,늪의 밀물 · 세 무리 사이로 빠져라,Bog tide · slip between the three pods,沼の満ち潮 · 三つの群れの間を抜けろ,沼泽涨潮 · 从三群之间穿出,沼澤漲潮 · 從三群之間穿出
-RAID_VIGIL,달빛 파수 · 첫 무리 뒤로 두 번째가 온다,Moon vigil · a second group follows behind,月明かりの番 · 二つ目の群れが背後から来る,月光守夜 · 第二批会从身后逼近,月光守夜 · 第二批會從身後逼近
+RAID_VIGIL,달빛 파수 · 두 번째 무리가 등 뒤에서 온다,Moon vigil · a second group comes from behind you,月明かりの番 · 二つ目の群れが背後から来る,月光守夜 · 第二批会从身后逼近,月光守夜 · 第二批會從身後逼近
 RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
 RELIC_DROPPED,유물 드롭 · %s · 9초 안에 회수,Dropped %s · reclaim within 9 seconds,遺物落下 · %s · 9秒以内に回収,遗物掉落 · %s · 9秒内找回,遺物掉落 · %s · 9秒內找回
 RELIC_RECLAIMED,%s 회수,Reclaimed %s,%s 回収,%s 已找回,%s 已找回
@@ -237,7 +237,7 @@ RELIC_LOST,%s 소실,%s was lost,%s 消失,%s 已丢失,%s 已遺失
 TUTORIAL_MOVE,화면 아무 곳을 눌러 이동 · 화살표를 따라 봉화로,Touch anywhere to move · follow the arrow,画面のどこでもタッチして移動 · 矢印に沿って烽火へ,触摸任意位置移动 · 跟随箭头前往烽火,觸碰任意位置移動 · 跟隨箭頭前往烽火
 TUTORIAL_DASH,오른쪽 버튼으로 대시,Dash with the right button,右のボタンでダッシュ,点击右侧按钮冲刺,點擊右側按鈕衝刺
 TUTORIAL_BEACON,봉화 곁에 머무르면 불이 붙습니다 · 셋을 지피면 어둠이 수호자를 보냅니다,Stay beside a beacon to kindle it · light all three and the dark sends its Guardian,烽火のそばに留まると火がつく · 三つ灯すと闇が守護者を送る,在烽火旁停留即可点燃 · 点亮三座后黑暗会派出守护者,在烽火旁停留即可點燃 · 點亮三座後黑暗會派出守護者
-TUTORIAL_AUTO_ATTACK,공격은 저절로 나갑니다 · 피하는 데만 집중하세요,You attack automatically · just focus on dodging,攻撃は自動で出ます · 回避だけに集中しよう,攻击会自动发出 · 只需专心闪避,攻擊會自動發出 · 只需專心閃避
+TUTORIAL_AUTO_ATTACK,공격은 저절로 나갑니다 · 피하는 데만 집중하세요,You attack automatically · just focus on dodging,攻撃は自動で出る · 回避だけに集中しよう,攻击会自动发出 · 只需专心闪避,攻擊會自動發出 · 只需專心閃避
 TUTORIAL_HEART,부딪히면 하트가 하나 줄어듭니다 · 다 닳으면 어둠이 이깁니다,Each hit costs a heart · lose them all and the dark wins,当たるとハートが一つ減る · 尽きると闇の勝ちだ,被撞到会少一颗心 · 心耗尽黑暗就赢了,被撞到會少一顆心 · 心耗盡黑暗就贏了
 TUTORIAL_CORE,떨어진 코어를 주우면 달빛 미사일이 늘어납니다,Pick up dropped cores to gain more moonlight missiles,落ちたコアを拾うと月光ミサイルが増える,拾取掉落的核心可增加月光导弹,拾取掉落的核心可增加月光導彈
 COMPASS_BEACON,봉화,BEACON,烽火,烽火,烽火
@@ -289,7 +289,7 @@ BOON_SHARD_SENSE_DESC,조각 획득 +%s%%,Shard gain +%s%%,欠片獲得量 +%s%%
 HERO_WARDEN_NAME,달빛 파수꾼,Moonlit Warden,月光の番人,月光守望者,月光守望者
 HERO_WARDEN_DESC,넓은 검 베기 · 하트 5칸 · 고른 성능,Wide sword cuts · 5 hearts · balanced,広い剣の斬撃 · ハート5 · バランス型,宽阔剑斩 · 5颗心 · 均衡型,寬闊劍斬 · 5顆心 · 均衡型
 HERO_DANCER_NAME,그림자 무희,Shadow Dancer,影の舞姫,暗影舞者,暗影舞者
-HERO_DANCER_DESC,쌍검 연타 · 하트 3칸 · 이속 +41.07% · 대시 쿨 -40% · 달빛 고리·잰걸음,Twin-blade flurry · 3 hearts · move +41.07% · dash CD -40% · Moon Ring/Light Step,双剣の連撃 · ハート3 · 移速 +41.07% · ダッシュCD -40% · 月光の輪・軽快な足さばき,双刃连击 · 3颗心 · 移速 +41.07% · 冲刺冷却 -40% · 月光环·轻捷步法,雙刃連擊 · 3顆心 · 移速 +41.07% · 衝刺冷卻 -40% · 月光環·輕捷步法
+HERO_DANCER_DESC,쌍검 연타 · 하트 3칸 · 이속 +41% · 대시 쿨 -40% · 달빛 고리·잰걸음,Twin-blade flurry · 3 hearts · move +41% · dash CD -40% · Moon Ring/Light Step,双剣の連撃 · ハート3 · 移速 +41% · ダッシュCD -40% · 月光の輪・軽快な足さばき,双刃连击 · 3颗心 · 移速 +41% · 冲刺冷却 -40% · 月光环·轻捷步法,雙刃連擊 · 3顆心 · 移速 +41% · 衝刺冷卻 -40% · 月光環·輕捷步法
 HERO_KEEPER_NAME,봉화지기,Beacon Keeper,烽火の守り人,烽火守护者,烽火守護者
 HERO_KEEPER_DESC,랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨,Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life,ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命,灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命,燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命
 HERO_KNIGHT_NAME,백월 기사,Silver Moon Knight,白月の騎士,白月骑士,白月騎士
@@ -316,7 +316,7 @@ IAP_PRINCIPLE,승리 판매 없음 · 캐릭터는 영구 소유,No pay-to-win �
 IAP_SUPPORTER_TITLE,달빛 후원자,Moonlit Supporter,月明かりの支援者,月光支持者,月光贊助者
 IAP_SUPPORTER_DESC,개발을 후원하고 크레딧에 순위표 이름과 후원자 표식을 영구히 새깁니다,Support development and add your leaderboard name to the credits,開発を支援しランキング名と支援者印をクレジットに永久表示します,支持开发并在制作名单中永久显示排行榜名称与支持者标记,贊助開發並在製作名單中永久顯示排行榜名稱與贊助者標記
 IAP_HERO_BUNDLE_TITLE,영웅 묶음,Hero Bundle,英雄セット,英雄组合包,英雄組合包
-IAP_HERO_BUNDLE_DESC,과거 구매를 복원해 그림자 무희와 봉화지기를 다시 엽니다,Restore a past purchase to unlock Dancer and Keeper again,過去の購入を復元して影の舞姫と烽火守を再解放します,恢复历史购买以再次解锁暗影舞者与烽火守护者,恢復歷史購買以再次解鎖暗影舞者與烽火守護者
+IAP_HERO_BUNDLE_DESC,과거 구매를 복원해 그림자 무희와 봉화지기를 다시 엽니다,Restore a past purchase to unlock Dancer and Keeper again,過去の購入を復元して影の舞姫と烽火の守り人を再解放します,恢复历史购买以再次解锁暗影舞者与烽火守护者,恢復歷史購買以再次解鎖暗影舞者與烽火守護者
 IAP_LANTERN_TITLE,봉화 색상 꾸러미,Lantern Colors,烽火カラーパック,烽火颜色包,烽火顏色包
 IAP_LANTERN_DESC,봉화 불빛 4색을 고릅니다 · 감지 범위와 전투 성능은 변하지 않습니다,Choose four flame colors · no range or combat advantage,烽火の炎を4色から選択 · 範囲や戦闘性能は変わりません,可从4种烽火颜色中选择 · 不改变范围或战斗性能,可從4種烽火顏色中選擇 · 不改變範圍或戰鬥性能
 IAP_BUY,구매,Buy,購入,购买,購買
@@ -360,7 +360,7 @@ HERO_MOTION_ORBIT,한쪽으로 감기는 궤도,Orbit that curls,片側へ巻く
 HERO_MOTION_STEP,툭툭 꺾이는 각진 계단,Sharp zigzag steps,カクカク折れる階段,棱角分明的折线,稜角分明的折線
 RESULT_CONTINUE,이어하기,Continue,コンティニュー,继续游戏,繼續遊戲
 RESULT_CONTINUE_COINS,이어하기 (코인 %d),Continue (%d coins),コンティニュー (コイン %d),继续游戏（金币 %d）,繼續遊戲（金幣 %d）
-ATTENDANCE_RECEIPT,출석 보상 · 이어하기 코인 +%d,Attendance reward · Continue coins +%d,出席報酬 · コンティニューコイン +%d,出勤奖励 · 继续游戏金币 +%d,出勤獎勵 · 繼續遊戲金幣 +%d
+ATTENDANCE_RECEIPT,출석 보상 · 이어하기 코인 +%d,Attendance reward · Continue coins +%d,出席報酬 · コンティニューコイン +%d,签到奖励 · 继续游戏金币 +%d,簽到獎勵 · 繼續遊戲金幣 +%d
 RESULT_CONTINUE_BUY,판 끝내고 상점으로,End run & open Store,ランを終了してストアへ,结束本局并前往商店,結束本局並前往商店
 RESULT_CONTINUE_RETRY,저장 다시 시도,Retry Save,セーブを再試行,重试保存,重試保存
 CONTINUE_RESUMED,다시 일어섰다,Back on your feet,再び立ち上がった,重新站起来了,重新站起來了
@@ -430,7 +430,7 @@ VOICE_MEET_GUARDIAN_FROST_1,서리 부엉이 · 삼킨 고개를 아직 지킨�
 VOICE_MEET_GUARDIAN_FROST_RIME_1,서릿발 왕관 · 얼음이 자라 뿔이 되었다,Rimecrown · the ice grew into antlers,霜冠 · 氷が伸びて角になった,霜冠 · 冰长成了角,霜冠 · 冰長成了角
 VOICE_MEET_GUARDIAN_MARSH_1,늪 두꺼비 · 옛 나루 돌을 아직 뛴다,Mirewood toad · it hops the old ferry stones,沼の蝦蟇 · 古の渡し石をまだ跳ぶ,沼泽蟾蜍 · 还在跳旧的渡口石,沼澤蟾蜍 · 還在跳舊的渡口石
 VOICE_MEET_GUARDIAN_MARSH_GLOW_1,빛버섯 두꺼비 · 머리 위에 작은 등불이 돋았다,Glowcap toad · little lamps grew on its head,光茸のヒキガエル · 頭に小さな灯りが生えた,荧菇蟾蜍 · 头上长出了小灯,螢菇蟾蜍 · 頭上長出了小燈
-VOICE_MEET_GUARDIAN_RUINS_1,달돌 파수꾼 · 아무도 명하지 않은 파수를 선다,Moonstone sentinel · it keeps a vigil no one set,月石の番人 · 誰も命じない見張りを続ける,月石哨兵 · 守着无人安排的夜,月石哨兵 · 守著無人安排的夜
+VOICE_MEET_GUARDIAN_RUINS_1,달석 파수꾼 · 아무도 명하지 않은 파수를 선다,Moonstone sentinel · it keeps a vigil no one set,月石の番人 · 誰も命じない見張りを続ける,月石守卫 · 守着无人安排的夜,月石守衛 · 守著無人安排的夜
 VOICE_MEET_GUARDIAN_RUINS_HALO_1,후광 파수꾼 · 돌들이 고리가 되어 돈다,Halo sentinel · the stones circle it now,光輪の番人 · 石が輪になって回る,光环守卫 · 石头围成圈转动,光環守衛 · 石頭圍成圈轉動
 VOICE_CYCLE_3,지도 밖 밤은 깊이를 모른다 · 한 선씩 긋자,No bottom out here · draw one line at a time,地図外れの夜に底はない · 一本ずつ線を引こう,地图外的夜没底 · 一条一条画线吧,地圖外的夜沒底 · 一條一條畫線吧
 VOICE_CYCLE_4,꺼진 봉화가 밤을 먹인다 · 굶겨라,Each snuffed beacon feeds the night · starve it,消える烽火が夜を肥やす · 飢えさせろ,灭一座烽火夜就饱一分 · 饿着它,滅一座烽火夜就飽一分 · 餓著它
@@ -483,12 +483,12 @@ HVOICE_KEEPER_OPEN_B,그녀가 집으로 걸어올 때까지 내가 지키겠다
 HVOICE_KEEPER_BEACON_FIRST,화덕 하나에 불이 붙었다 · 주전자가 노래한다,One hearth lit. The kettle sings,ひとつのかまどに火がついた · やかんが歌う,一座火塘点亮了 · 水壶唱起歌来,一座火塘點亮了 · 水壺唱起歌來
 HVOICE_KEEPER_GUARDIAN_DOWN,쉬어라 오래된 빛 · 화덕은 무사하다,Rest now old light. The hearth is safe,休め古い光 · かまどは無事だ,歇吧 古老的光 · 火塘安然无恙,歇吧 古老的光 · 火塘安然無恙
 HVOICE_KEEPER_LOW,아직이야. 지기는 불이 안전할 때까지 서 있어,Not yet. A keeper stands until the fire is safe,まだだ。守り人は火が安全になるまで立つ,还不行。守护者要站到火安全为止,還不行。守護者要站到火安全為止
-HVOICE_KNIGHT_OPEN_A,수호자들이 쓰러지기 전부터 이 길을 지켰다,I guarded this road before the Wardens fell,守り手が倒れる前から この道を守った,在守望者倒下之前 我就守着这条路,在守望者倒下之前 我就守著這條路
+HVOICE_KNIGHT_OPEN_A,파수꾼들이 쓰러지기 전부터 이 길을 지켰다,I guarded this road before the Wardens fell,守り手が倒れる前から この道を守った,在守望者倒下之前 我就守着这条路,在守望者倒下之前 我就守著這條路
 HVOICE_KNIGHT_OPEN_B,나리가 돌아올 길을 지키겠다,I will guard Nari's trail home,ナリの帰る道を守る,我要守住娜莉回家的路,我要守住娜莉回家的路
 HVOICE_KNIGHT_BEACON_FIRST,첫 봉화 · 길이 다시 이어진다,First beacon. The road reforms,最初の灯 · 道が結び直す,第一座灯 · 路重新连起来了,第一座燈 · 路重新連起來了
 HVOICE_KNIGHT_GUARDIAN_DOWN,빛을 내어라 · 이 길을 지키는 빛이다,Yield the light. It guards this road,光を返せ · この道を守る光だ,交出光来 · 它属于这条路,交出光來 · 它屬於這條路
 HVOICE_KNIGHT_LOW,기사는 불을 다시 지필 때만 무릎을 꿇는다,A knight kneels only to relight a flame,騎士が膝をつくのは火を灯し直すときだけ,骑士只在重燃火焰时才会下跪,騎士只在重燃火焰時才會下跪
-HVOICE_ECLIPSE_OPEN_A,처음으로 꺼진 빛을 월식에서 읽었다,I read the first missing light in the eclipse,最初に消えた光を蝕に読んだ,我在月食里读到了第一盏熄灭的灯,我在月食裡讀到了第一盞熄滅的燈
+HVOICE_ECLIPSE_OPEN_A,처음으로 꺼진 빛을 월식에서 읽었다,I read the first missing light in the eclipse,最初に消えた光を蝕に読んだ,我在月蚀里读到了第一盏熄灭的灯,我在月蝕裡讀到了第一盞熄滅的燈
 HVOICE_ECLIPSE_OPEN_B,나리의 신호 · 어디로 갔는지 찾겠다,Nari's signal. I will find where it went,ナリの信号 · 行方を見つける,娜莉的信号 · 我要找到它的去向,娜莉的信號 · 我要找到它的去向
 HVOICE_ECLIPSE_BEACON_FIRST,빛 하나 · 별자리가 다시 이어진다,One point of light. The pattern resumes,ひとつの光 · 星図が再びつながる,一点光 · 星图重新连上了,一點光 · 星圖重新連上了
 HVOICE_ECLIPSE_GUARDIAN_DOWN,월식은 내 쪽으로 끝났다,The eclipse ended in my favor,月蝕は私の側で終わった,这场月蚀以我的胜利收场,這場月蝕以我的勝利收場
@@ -500,7 +500,7 @@ HVOICE_SAGE_GUARDIAN_DOWN,삼켜진 빛이 제 하늘로 돌아갔다,A swallowe
 HVOICE_SAGE_LOW,별도 더 밝게 타오르기 전엔 깜빡인다,Even a star flickers before it burns brighter,星も明るく燃える前には瞬く,星星在燃得更亮之前也会闪烁,星星在燃得更亮之前也會閃爍
 HUD_DEPTH,심층 %d,Depth %d,深層 %d,深度 %d,深度 %d
 OMEN_BLOOD_MOON,핏빛 달,Blood Moon,血の月,血月,血月
-OMEN_BLOOD_MOON_DESC,정예가 늘고 불씨가 많이 나온다,More elites and more embers,精鋭が増え 残り火も多く落ちる,精英增多 火种掉落更多,精英增多 火種掉落更多
+OMEN_BLOOD_MOON_DESC,정예가 늘고 불씨가 많이 나온다,More elites and more embers,精鋭が増え 火種も多く落ちる,精英增多 火种掉落更多,精英增多 火種掉落更多
 OMEN_SWARM_TIDE,정령 물결,Swarm Tide,精霊の潮,精灵潮,精靈潮
 OMEN_SWARM_TIDE_DESC,더 빨리 몰려오지만 더 빨리 쓰러진다,They arrive faster and fall faster,早く押し寄せるが 早く倒れる,来得更快 倒得也更快,來得更快 倒得也更快
 OMEN_IRON_NIGHT,강철 밤,Iron Night,鉄の夜,铁之夜,鐵之夜
@@ -508,7 +508,7 @@ OMEN_IRON_NIGHT_DESC,수는 줄지만 훨씬 단단하다,Fewer spirits and much
 OMEN_LANTERN_BLOOM,등불 만개,Lantern Bloom,灯の開花,灯火绽放,燈火綻放
 OMEN_LANTERN_BLOOM_DESC,봉화가 훨씬 빨리 켜진다,Beacons kindle much faster,烽火がずっと早く灯る,烽火点燃快得多,烽火點燃快得多
 OMEN_DEW_RAIN,이슬비,Dew Rain,露の雨,露雨,露雨
-OMEN_DEW_RAIN_DESC,달이슬이 훨씬 자주 떨어진다,Moon dew falls much more often,月露がよく降る,月露更常掉落,月露更常掉落
+OMEN_DEW_RAIN_DESC,달빛 이슬이 훨씬 자주 떨어진다,Moon dew falls much more often,月露がよく降る,月露更常掉落,月露更常掉落
 OMEN_GALE,질풍,Gale,疾風,疾风,疾風
 OMEN_GALE_DESC,정령이 더 빠르게 움직인다,Spirits move faster,精霊の動きが速い,精灵移动更快,精靈移動更快
 MUTATION_ECHO,메아리,Echo,こだま,回响,回響
@@ -521,7 +521,7 @@ MUTATION_FRENZY,광란,Frenzy,狂乱,狂乱,狂亂
 MUTATION_FRENZY_DESC,모든 동작이 더 빨라진다,Everything it does is faster,すべての動きが速くなる,一切动作都更快,一切動作都更快
 MUTATION_AEGIS,수호막,Aegis,守りの輪,护盾,護盾
 MUTATION_AEGIS_DESC,보호막이 떠 있는 동안 상처 입지 않는다,Unhurtable while its shield ring shows,盾の輪がある間は傷つかない,护盾环存在时无法受伤,護盾環存在時無法受傷
-MUTATION_METEORS,유성우,Meteors,流星雨,流星雨,流星雨
+MUTATION_METEORS,유성 낙하,Meteors,流星落下,流星坠落,流星墜落
 MUTATION_METEORS_DESC,표시된 원 위로 유성이 떨어진다,Marked circles rain meteors,印の円に流星が降る,标记的圆圈会落下流星,標記的圓圈會落下流星
 TRIAL_NAME,달 없는 시련,Moonless Trial,月なき試練,无月试炼,無月試煉
 GUARDIAN_MUTATIONS,변이: %s,Mutations: %s,変異: %s,变异: %s,變異: %s
@@ -575,14 +575,14 @@ JOURNEY_CONFIRM_TITLE,처음부터 시작할까요,Start over?,はじめから�
 JOURNEY_CONFIRM_DESC,저장된 문이 지워지고 새 여정이 시작됩니다,The saved gate is erased and a new journey begins,保存された門は消えて 新しい旅が始まる,已保存的门将被删除并开始新的旅程,已儲存的門將被刪除並開始新的旅程
 JOURNEY_CONFIRM_ERASE,지우고 시작,Erase and start,消して始める,删除并开始,刪除並開始
 JOURNEY_CONFIRM_KEEP,여정 유지,Keep journey,旅をつづける,保留旅程,保留旅程
-JOURNEY_SAVE_FAILED,여정을 저장하지 못했습니다 · 마지막 문 이후의 기록이 위험합니다,Could not save the journey · progress past the last gate is at risk,旅を保存できなかった · 最後の門からの記録が危険だ,无法保存旅程 · 上一道门之后的进度面临风险,無法儲存旅程 · 上一道門之後的進度面臨風險
-JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못했습니다 · 새로 시작합니다,The saved journey could not be read · starting over,保存された旅を読めなかった · はじめから始める,无法读取已保存的旅程 · 重新开始,無法讀取已儲存的旅程 · 重新開始
+JOURNEY_SAVE_FAILED,여정을 저장하지 못했습니다 · 마지막 문 이후의 기록이 위험합니다,Could not save the journey · progress past the last gate is at risk,旅を保存できませんでした · 最後の門以降の記録が失われるおそれがあります,无法保存旅程 · 上一道门之后的进度面临风险,無法儲存旅程 · 上一道門之後的進度面臨風險
+JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못했습니다 · 새로 시작합니다,The saved journey could not be read · starting over,保存された旅を読み込めませんでした · はじめから始めます,无法读取已保存的旅程 · 重新开始,無法讀取已儲存的旅程 · 重新開始
 JOURNEY_RESUMED,마지막 문으로 · %d순환,Back at the last gate · Wave %d,最後の門へ · 第%d巡,回到上一道门 · 第%d轮,回到上一道門 · 第%d輪
 MOONSTEP,달걸음!,Moonstep!,月渡り!,踏月!,踏月!
 GUARDIAN_BROKEN,무너졌다!,Broken!,崩れた!,破防!,破防!
 TUTORIAL_MOONSTEP,맞기 직전에 대시하면 밤이 느려집니다,Dash just before a hit to slow the night,当たる直前のダッシュで夜が遅くなる,受击前一刻冲刺，夜色会变慢,受擊前一刻衝刺，夜色會變慢
 TUTORIAL_NOVA,연속으로 처치하면 달빛이 터집니다,Chain kills to set off a moonlight burst,連続で倒すと月光がはじける,连续击败敌人会引爆月光,連續擊敗敵人會引爆月光
-TUTORIAL_BREAK,수호령이 쉴 때 몰아치면 무너집니다,Strike a resting guardian to break it,休む守護霊を攻めると崩れる,趁守护灵休息时猛攻可将其击破,趁守護靈休息時猛攻可將其擊破
+TUTORIAL_BREAK,수호자가 쉴 때 몰아치면 무너집니다,Strike a resting guardian to break it,休む守護者を攻めると崩れる,趁守护者休息时猛攻可将其击破,趁守護者休息時猛攻可將其擊破
 SETTINGS_EFFECTS,화면 효과,Screen effects,画面効果,屏幕效果,畫面效果
 SETTINGS_NUMBERS,피해 숫자,Damage numbers,ダメージ数字,伤害数字,傷害數字
 SETTINGS_VIBRATION,진동,Vibration,振動,振动,震動
@@ -591,11 +591,11 @@ SETTINGS_OFF,꺼짐,Off,オフ,关,關
 DETOUR_CHEST,달 상자,Moon chest,月の箱,月亮宝箱,月亮寶箱
 DETOUR_CHEST_HINT,달 상자다 · 곁에 서면 열린다,A moon chest · stand by it to open,月の箱だ · そばに立つと開く,月亮宝箱 · 站在旁边就会打开,月亮寶箱 · 站在旁邊就會打開
 DETOUR_CHEST_OPEN,열렸다! 잠든 정령도 깨어난다,Open! The sleepers wake too,開いた！眠っていた精霊も起きる,打开了！沉睡的精灵也醒了,打開了！沉睡的精靈也醒了
-DETOUR_TABLE,달의 제단,Moon altar,月の祭壇,月之祭坛,月之祭壇
-DETOUR_TABLE_HINT,달의 제단 · 하트 하나를 바치면 유물 하나,Moon altar · one heart for one relic,月の祭壇 · ハート1つで遺物1つ,月之祭坛 · 一颗心换一件遗物,月之祭壇 · 一顆心換一件遺物
+DETOUR_TABLE,하트 제단,Heart altar,ハートの祭壇,献心祭坛,獻心祭壇
+DETOUR_TABLE_HINT,하트 제단 · 하트 하나를 바치면 유물 하나,Heart altar · one heart for one relic,ハートの祭壇 · ハート1つで遺物1つ,献心祭坛 · 一颗心换一件遗物,獻心祭壇 · 一顆心換一件遺物
 DETOUR_TABLE_WEAK,지금은 바칠 하트가 모자라다,You have no heart to spare,今は捧げるハートが足りない,现在没有多余的心可以献上,現在沒有多餘的心可以獻上
 DETOUR_CART,물약 수레,Potion cart,薬の荷車,药水推车,藥水推車
-DETOUR_CART_HINT,물약 수레다 · 한 병은 그냥 준다,A potion cart · the first one is free,薬の荷車だ · 一本は無料,药水推车 · 送你一瓶,藥水推車 · 送你一瓶
+DETOUR_CART_HINT,물약 수레다 · 한 병은 그냥 준다,A potion cart · one bottle is yours,薬の荷車だ · 一本は無料,药水推车 · 送你一瓶,藥水推車 · 送你一瓶
 DETOUR_RABBIT,달토끼,Moon rabbit,月うさぎ,月兔,月兔
 DETOUR_RABBIT_HINT,달토끼다! 달아나기 전에 잡아라,A moon rabbit! Catch it,月うさぎだ！逃げる前に捕まえろ,是月兔！快抓住它,是月兔！快抓住牠
 DETOUR_CAUGHT,잡았다!,Caught it!,捕まえた！,抓住了！,抓住了！

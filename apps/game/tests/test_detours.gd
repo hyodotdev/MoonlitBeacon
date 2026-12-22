@@ -33,6 +33,8 @@ func _run() -> void:
 	await _test_rabbit()
 	await _test_rabbit_escapes()
 	await _test_quiet_while_busy()
+	await _test_waits_for_a_continue()
+	await _test_stands_straight()
 	TranslationServer.set_locale(locale)
 	get_tree().paused = false
 	if _failed > 0:
@@ -254,9 +256,46 @@ func _test_quiet_while_busy() -> void:
 	await get_tree().process_frame
 	var arrow: BeaconCompass = arena.get("_compass_detour") as BeaconCompass
 	_check(arrow != null, "a near detour has an arrow of its own")
+	for panel: String in ["Hud", "Result", "Relic", "Pause"]:
+		_check(arrow.get_index() < arena.get_node("Ui/" + panel).get_index(),
+			"the arrow lies under %s" % panel)
 	var embers: int = _embers(arena)
 	arena.set("_over", true)
 	arena.call("_on_detour_resolved", Detour.Kind.CHEST, Vector2.ZERO)
 	_check(_embers(arena) == embers, "nothing is paid out after a run is over")
 	arena.set("_over", false)
+	await _drop(arena)
+
+
+## Falling next to a chest must not open it behind the result screen.
+func _test_waits_for_a_continue() -> void:
+	var arena: Node2D = await _new_arena()
+	var detour: Detour = _stand(arena, Detour.Kind.CHEST, 10.0)
+	await _pass(0.2)
+	arena.call("_finish", false)
+	await _pass(1.5)
+	_check(detour.beckons(), "a chest waits while the result is up")
+	Vault.continue_coins = 1
+	_check(bool(arena.call("continue_run")), "the run goes on")
+	(arena.get("_player") as Node2D).position = detour.position + Vector2(10.0, 0.0)
+	var embers: int = _embers(arena)
+	await _pass(1.2)
+	_check(not detour.beckons() and _embers(arena) >= embers + 4,
+		"and the chest still pays after a continue")
+	detour.hold_still(false)
+	_check(not detour.is_physics_processing(), "a spent detour stays asleep")
+	await _drop(arena)
+
+
+## A chest set down where a mimic was hopping stands straight on a full shadow.
+func _test_stands_straight() -> void:
+	var arena: Node2D = await _new_arena()
+	var detour: Detour = _stand(arena, Detour.Kind.CHEST, 300.0)
+	var picture: Sprite2D = detour.get("_picture") as Sprite2D
+	var shadow: Sprite2D = detour.get("_shadow") as Sprite2D
+	picture.rotation = 0.14
+	shadow.modulate.a = 0.5
+	_stand(arena, Detour.Kind.TABLE, 300.0)
+	_check(is_zero_approx(picture.rotation) and is_equal_approx(shadow.modulate.a, 1.0),
+		"nothing of the last detour is left on the next")
 	await _drop(arena)

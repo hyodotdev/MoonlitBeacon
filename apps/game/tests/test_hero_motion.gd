@@ -174,6 +174,14 @@ func _test_poses(player: Player, rig: WeaponRig) -> void:
 	player.call("_pose_body", STEP)
 	player.call("_play_current")
 	_expect(sprite.animation != &"cheer" and not rig.put_away, "a blow ends the cheer")
+	# The cheer runs out while the weapon is still out: the arms must not stay up.
+	player.call("_settle_weapon")
+	player.cheer()
+	player.set("_attack_cooldown", 0.0)
+	_strike(player, Vector2.RIGHT)
+	player.set("_cheer_left", 0.0)
+	player._physics_process(STEP)
+	_expect(sprite.animation != &"cheer", "a cheer that ended under a blow is over")
 	for won in [true, false]:
 		player.stop_for_result(won)
 		_expect(sprite.animation == (&"cheer" if won else &"tired"),
