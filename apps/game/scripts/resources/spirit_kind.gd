@@ -106,20 +106,7 @@ static func guardian_toughness_scale(cycle: int) -> float:
 	# Past the official win the growth eases (see `Expedition`), so the rule lives in one place.
 	return Expedition.guardian_scale(cycle)
 
-## Optional per-state sheets for the guardian.
-##
-## `sheet` is the idle hover; the four below match combat patterns to art.
-## Leave them empty and the idle sheet keeps being used, so existing resources
-## still work. All are facing-less horizontal sheets with `guardian_state_frames`
-## cells of size `cell`.
-@export_group("Guardian Visuals")
-@export var guardian_windup_sheet: Texture2D = null
-## Used when the same state telegraphs a different pattern, like the field guardian's second volley.
-@export var guardian_alt_windup_sheet: Texture2D = null
-@export var guardian_charge_sheet: Texture2D = null
-@export var guardian_recover_sheet: Texture2D = null
-@export_range(1, 12, 1) var guardian_state_frames: int = 4
-@export_range(1.0, 24.0, 0.5) var guardian_state_fps: float = 6.0
+@export_group("Guardian Fight")
 ## Extra follow-up count for the forest charge. 1 means two telegraphed charges.
 ## (The barrage fields below are for the ordinary spirits; they are further down.)
 @export_range(1, 6, 1) var guardian_combo: int = 1
@@ -163,14 +150,11 @@ static func guardian_toughness_scale(cycle: int) -> float:
 
 ## Sprite sheet.
 ##
-## Two layouts. **With facing, columns = facing, rows = frames.**
-## Without facing (guardian), **frames run horizontally on one row.**
-## Original sheets follow this spec too, so the same assembly code works with
-## pre-course compatibility resources.
+## Two layouts. **With facing, columns = facing, rows = frames.** A guardian has no facing: its
+## sheet is eight poses, four across and two down (`Spirit.Pose`).
 @export var sheet: Texture2D = null
 
-## Cell size. Painted regular spirits are 144, guardians 192 (3× the legacy
-## 48/64 pixels, rendered at visual_scale 1/3 for the same world footprint).
+## Cell size. Painted regular spirits are 144, guardians 384, both drawn at visual_scale 1/3.
 @export var cell: int = 16
 ## Sprite-node scale for the sheets. Default 1.0 keeps compatibility resources.
 @export var visual_scale: float = 1.0

@@ -2362,13 +2362,13 @@ func _test_light_isolation() -> void:
 	await _frames(3)
 	var title: Variant = production.get_node("Title")
 	var gate: GateEntry = production.get_node("Gate") as GateEntry
-	_expect_true(_flare_peak(title) == 9.92,
-		"light: flare peak reads the real 9.92")
+	_expect_true(_flare_peak(title) == 2.2,
+		"light: flare peak reads the real 2.2")
 	var light: PointLight2D = title.get_node(
 		"Beacon/Light") as PointLight2D
 	_expect_true(light.range_item_cull_mask == 1,
 		"light: the title beacon keeps its own cull mask")
-	light.energy = 9.92
+	light.energy = 2.2
 	title.request_start()
 	await _frames(3)
 	gate.set_providers(NOTE_PROVIDERS_UNREADY)
@@ -2377,8 +2377,8 @@ func _test_light_isolation() -> void:
 	await _frames(1)
 	# The beacon's own flicker drives energy every frame, so the peak
 	# is set synchronously with each walk: no frame lands between.
-	light.energy = 9.92
-	_expect_true(absf(light.energy - 9.92) <= 0.001,
+	light.energy = 2.2
+	_expect_true(absf(light.energy - 2.2) <= 0.001,
 		"light: peak holds for the terms walk")
 	_check_modal_dark(gate, "light/terms")
 	gate.close_panels()
@@ -2388,8 +2388,8 @@ func _test_light_isolation() -> void:
 			"hero": warden},
 	], {"cached": true, "offline": true})
 	await _frames(1)
-	light.energy = 9.92
-	_expect_true(absf(light.energy - 9.92) <= 0.001,
+	light.energy = 2.2
+	_expect_true(absf(light.energy - 2.2) <= 0.001,
 		"light: peak holds for the hall walk")
 	_check_modal_dark(gate, "light/hall")
 	var keeper: Hero = load(KEEPER_PATH) as Hero
@@ -2399,8 +2399,8 @@ func _test_light_isolation() -> void:
 		"show_links": true,
 		"link_providers": NOTE_PROVIDERS_READY})
 	await _frames(1)
-	light.energy = 9.92
-	_expect_true(absf(light.energy - 9.92) <= 0.001,
+	light.energy = 2.2
+	_expect_true(absf(light.energy - 2.2) <= 0.001,
 		"light: peak holds for the account walk")
 	_check_modal_dark(gate, "light/account")
 	gate.open_conflict(
@@ -2409,8 +2409,8 @@ func _test_light_isolation() -> void:
 		{"title": "TEST cloud 5", "detail": "TEST 2",
 			"updated": "TEST u2"})
 	await _frames(1)
-	light.energy = 9.92
-	_expect_true(absf(light.energy - 9.92) <= 0.001,
+	light.energy = 2.2
+	_expect_true(absf(light.energy - 2.2) <= 0.001,
 		"light: peak holds for the conflict walk")
 	_check_modal_dark(gate, "light/conflict")
 	_expect_true(light.range_item_cull_mask == 1,
@@ -2418,7 +2418,7 @@ func _test_light_isolation() -> void:
 	light.energy = 4.64
 	await _frames(1)
 	var idle: Array = _ui_colors(gate)
-	light.energy = 9.92
+	light.energy = 2.2
 	await _frames(1)
 	_expect_true(_ui_colors(gate) == idle,
 		"light: UI colors stable from idle to flare")

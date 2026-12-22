@@ -31,1062 +31,6 @@
       "max_alpha_levels": 5
     },
     {
-      "id": "boss.camp",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 43930,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.camp.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 57397,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.camp.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 65044,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.camp_siege",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_siege.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 43904,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.camp_siege.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_siege_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 58300,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.camp_siege.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_siege_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 65476,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 34737,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52307,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field.windup_cross",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_windup_cross.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52864,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field.windup_radial",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_windup_radial.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52864,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field_storm",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_storm.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 35319,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field_storm.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_storm_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 53774,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field_storm.windup_cross",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_storm_windup_cross.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 53283,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.field_storm.windup_radial",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_storm_windup_radial.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 53283,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 34488,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 55074,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52504,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 58991,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest_thorn",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_thorn.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 36212,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest_thorn.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_thorn_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 60620,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest_thorn.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_thorn_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 55773,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.forest_thorn.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_thorn_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62162,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 38681,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 48072,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 50995,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 46179,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost_rime",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_rime.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 37413,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost_rime.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_rime_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 42456,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost_rime.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_rime_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 46897,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.frost_rime.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_rime_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 44820,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 37571,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 49568,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54924,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 44514,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh_glow",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_glow.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 38751,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh_glow.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_glow_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 51465,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh_glow.charge",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_glow_charge.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 58084,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.marsh_glow.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_glow_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 46633,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 45315,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 58482,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 49798,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins_halo",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_halo.png",
-      "width": 1152,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 46939,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins_halo.windup",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_halo_windup.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 60900,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "boss.ruins_halo.recover",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_halo_recover.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52013,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
       "id": "enemy.caster",
       "category": "enemy",
       "status": "final",
@@ -1269,25 +213,6 @@
         "rows": 1,
         "cell_width": 12,
         "cell_height": 12,
-        "allow_blank_frames": false,
-        "edge_padding": 0
-      }
-    },
-    {
-      "id": "fx.beacon_smoke",
-      "category": "fx",
-      "status": "final",
-      "path": "assets/custom/world/beacon/smoke.png",
-      "width": 192,
-      "height": 32,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 16,
-      "max_alpha_levels": 32,
-      "frame_grid": {
-        "columns": 6,
-        "rows": 1,
-        "cell_width": 32,
-        "cell_height": 32,
         "allow_blank_frames": false,
         "edge_padding": 0
       }
@@ -1762,41 +687,6 @@
       "max_alpha_levels": 249
     },
     {
-      "id": "objective.beacon_clearing",
-      "category": "objective",
-      "status": "final",
-      "path": "assets/custom/world/beacon/clearing.png",
-      "width": 288,
-      "height": 160,
-      "alpha_mode": "binary",
-      "max_visible_rgb_colors": 16,
-      "max_alpha_levels": 2
-    },
-    {
-      "id": "objective.moon_gate",
-      "category": "objective",
-      "status": "final",
-      "path": "assets/custom/world/gate/moon_gate.png",
-      "width": 34,
-      "height": 52,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32,
-      "max_alpha_levels": 8,
-      "frame_grid": {
-        "columns": 1,
-        "rows": 1,
-        "cell_width": 34,
-        "cell_height": 52,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      }
-    },
-    {
       "id": "pickup.moon_dew",
       "category": "pickup",
       "status": "final",
@@ -1862,309 +752,6 @@
         "allow_blank_frames": false,
         "edge_padding": 2
       }
-    },
-    {
-      "id": "terrain.camp_atlas",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/camp.png",
-      "width": 1104,
-      "height": 432,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 34321,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.camp_floor_atlas",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/floor.png",
-      "width": 352,
-      "height": 417,
-      "alpha_mode": "binary",
-      "max_visible_rgb_colors": 16,
-      "max_alpha_levels": 2
-    },
-    {
-      "id": "terrain.camp_ground",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ground_camp.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 48111
-    },
-    {
-      "id": "terrain.camp_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/camp_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 38507,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.field_atlas",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/field.png",
-      "width": 240,
-      "height": 720,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 13324,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.field_ground",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ground_field.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 66561
-    },
-    {
-      "id": "terrain.field_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/field_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 41119,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.forest_floor",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/forest_floor.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 73490
-    },
-    {
-      "id": "terrain.forest_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/forest_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 41990,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.nature_atlas",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 37201,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.frost_ground",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ground_frost.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 19433
-    },
-    {
-      "id": "terrain.frost_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/frost_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 41294,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.frost_nature",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/frost_nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 36340,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.marsh_ground",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ground_marsh.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 51590
-    },
-    {
-      "id": "terrain.marsh_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/marsh_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 48359,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.marsh_nature",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/marsh_nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 51375,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.ruins_ground",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ground_ruins.png",
-      "width": 512,
-      "height": 512,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 62936
-    },
-    {
-      "id": "terrain.ruins_props",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ruins_props.png",
-      "width": 768,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 39897,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 0,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.ruins_nature",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/ruins_nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54131,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.camp_nature",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/camp_nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 48197,
-      "max_alpha_levels": 249
-    },
-    {
-      "id": "terrain.field_nature",
-      "category": "terrain",
-      "status": "final",
-      "path": "assets/custom/world/terrain/field_nature.png",
-      "width": 1152,
-      "height": 1008,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54066,
-      "max_alpha_levels": 249
     },
     {
       "id": "ui.app_icon_background",
@@ -4688,6 +3275,514 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 30284,
       "max_alpha_levels": 256
+    },
+    {
+      "id": "storybook.beacon",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/beacon.png",
+      "width": 1188,
+      "height": 315,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 99268,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 1,
+        "cell_width": 297,
+        "cell_height": 315,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "storybook.camp",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/camp.png",
+      "width": 1024,
+      "height": 1574,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 355474,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.camp_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/camp_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 5647
+    },
+    {
+      "id": "storybook.camp_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/camp_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 13743
+    },
+    {
+      "id": "storybook.camp_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/camp_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 21996
+    },
+    {
+      "id": "storybook.field",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/field.png",
+      "width": 1024,
+      "height": 1052,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 230205,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.field_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/field_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 21405
+    },
+    {
+      "id": "storybook.field_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/field_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 17417
+    },
+    {
+      "id": "storybook.field_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/field_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 9142
+    },
+    {
+      "id": "storybook.forest",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/forest.png",
+      "width": 1024,
+      "height": 953,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 186086,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.forest_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/forest_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 13786
+    },
+    {
+      "id": "storybook.forest_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/forest_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 34230
+    },
+    {
+      "id": "storybook.forest_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/forest_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 22482
+    },
+    {
+      "id": "storybook.frost",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/frost.png",
+      "width": 1024,
+      "height": 830,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 164676,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.frost_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/frost_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 3279
+    },
+    {
+      "id": "storybook.frost_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/frost_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 25434
+    },
+    {
+      "id": "storybook.frost_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/frost_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 17671
+    },
+    {
+      "id": "storybook.gate",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/gate.png",
+      "width": 536,
+      "height": 288,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 54615,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 2,
+        "rows": 1,
+        "cell_width": 268,
+        "cell_height": 288,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "storybook.marsh",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/marsh.png",
+      "width": 1024,
+      "height": 893,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 255351,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.marsh_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/marsh_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 24725
+    },
+    {
+      "id": "storybook.marsh_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/marsh_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 20538
+    },
+    {
+      "id": "storybook.marsh_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/marsh_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 16783
+    },
+    {
+      "id": "storybook.ruins",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/ruins.png",
+      "width": 1024,
+      "height": 1016,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 214461,
+      "max_alpha_levels": 251
+    },
+    {
+      "id": "storybook.ruins_ground",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/ruins_ground.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 22138
+    },
+    {
+      "id": "storybook.ruins_road",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/ruins_road.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 31642
+    },
+    {
+      "id": "storybook.ruins_water",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/ruins_water.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 11041
+    },
+    {
+      "id": "storybook.title",
+      "category": "world",
+      "status": "final",
+      "path": "assets/custom/world/storybook/title.png",
+      "width": 1780,
+      "height": 900,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 114198
+    },
+    {
+      "id": "boss.camp",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/camp.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 191734,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.camp_siege",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/camp_siege.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 205175,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.field",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/field.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 195362,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.field_storm",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/field_storm.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 144200,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.forest",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/forest.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 150532,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.forest_thorn",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/forest_thorn.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 145462,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.frost",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/frost.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 139203,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.frost_rime",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/frost_rime.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 139302,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.marsh",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/marsh.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 156910,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.marsh_glow",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/marsh_glow.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 152020,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.ruins",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/ruins.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 164406,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
+    },
+    {
+      "id": "boss.ruins_halo",
+      "category": "boss",
+      "status": "final",
+      "path": "assets/custom/actors/guardians/ruins_halo.png",
+      "width": 1536,
+      "height": 768,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 141579,
+      "max_alpha_levels": 251,
+      "frame_grid": {
+        "columns": 4,
+        "rows": 2,
+        "cell_width": 384,
+        "cell_height": 384,
+        "allow_blank_frames": false
+      }
     }
   ]
 }

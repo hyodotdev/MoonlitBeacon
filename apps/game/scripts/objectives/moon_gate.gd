@@ -14,7 +14,7 @@ const OPEN_SECONDS: float = 1.2
 ## Destination caption geometry. It sits above the gate; `_process` nudges it
 ## the smallest distance that lands it fully inside the usable screen.
 const LABEL_SIZE: Vector2 = Vector2(150, 39)
-const LABEL_ABOVE: Vector2 = Vector2(-75, -95)
+const LABEL_ABOVE: Vector2 = Vector2(-75, -130)
 ## Screen margin kept between the caption and the safe rect while nudging.
 const LABEL_EDGE_MARGIN: float = 6.0
 ## Screen margin cleared around the hero before the caption may touch them.
@@ -219,7 +219,7 @@ func set_destination(
 	_label.add_theme_color_override("font_color", accent.lerp(Color.WHITE, 0.25))
 	_label.visible = true
 	set_process(true)
-	_sprite.modulate = accent.lerp(Color.WHITE, 0.45)
+	_sprite.modulate = accent.lerp(Color.WHITE, 0.62)
 	_halo.modulate = accent
 	_light.color = accent
 

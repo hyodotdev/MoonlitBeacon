@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/storybook_piece.gdshader" id="shader"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/crown_lift = 0.08
+shader_parameter/foot_shade = 0.2
+shader_parameter/sway = 0.011
+shader_parameter/sway_speed = 0.9

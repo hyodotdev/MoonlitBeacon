@@ -1,88 +1,26 @@
 class_name Room
 extends Node2D
 
-## One room. Bake the backdrop from a seed.
+## One room. Bake the place from a seed.
 ##
-## The title forest embeds 1,294 trees in the scene file. Three maps that way
-## would dump 30,000 lines into the repo and make moving one tree a chore.
-## Here **`RoomKind` and a seed alone build it on the spot.**
+## A place is described by two things: a `RoomKit` (its painted pieces and its three
+## grounds) and a `RoomPlan` (where its roads, water and clearings run). This script
+## puts the first on the second. **The same seed always yields the same room.**
 ##
-## The same seed always yields the same room. Change only the seed to vary each run.
-
-## Copied straight from the KIND table in `tools/build_title_forest.py`.
+## Building goes from what matters most in a fight to what matters least:
 ##
-## **Every entry is a full tile verified by alpha bounding box.** Cutting a large
-## tree at 48px once sheared the canopy's right edge into a straight line. Real
-## width is 64. Re-measure alpha before adding new values.
-const KIND: Dictionary = {
-	"bigA": Rect2(0, 32, 64, 48), "bigB": Rect2(64, 32, 64, 48),
-	"bigC": Rect2(256, 32, 64, 48), "bigD": Rect2(320, 32, 64, 48),
-	"dead": Rect2(0, 80, 64, 48),
-	"sm0": Rect2(0, 0, 32, 32), "sm1": Rect2(32, 0, 32, 32),
-	"sm2": Rect2(64, 0, 32, 32), "sm3": Rect2(96, 0, 32, 32),
-	"sm8": Rect2(256, 0, 32, 32), "sm9": Rect2(288, 0, 32, 32),
-	"mid": Rect2(96, 128, 32, 32),
-	"log": Rect2(0, 128, 32, 32), "stump": Rect2(32, 128, 32, 32),
-	"stump2": Rect2(64, 128, 16, 16), "branch": Rect2(80, 128, 16, 16),
-	"deadstub": Rect2(64, 144, 16, 16), "twig": Rect2(80, 144, 16, 16),
-	"rockA": Rect2(208, 128, 32, 32), "rockB": Rect2(256, 128, 32, 32),
-	"rockS": Rect2(240, 144, 16, 16), "rockS2": Rect2(288, 144, 16, 16),
-	"bush": Rect2(192, 144, 16, 16),
-}
+##   1. the plan, and from it the painted floor;
+##   2. solid pieces: landmarks beside the clearings, then groves in the open ground;
+##   3. everything you can walk through: road edges, shores, litter, plants;
+##   4. shadows and light, once every foot is known.
 
-## Intact props picked from the terrain-only sheet.
-##
-## Field 48px grass islands are one rounded tile; camp props were checked against
-## their alpha edges. The camp hearth (192,80,32,30) looks like a beacon, so it
-## is left out on purpose.
-const PROP_KIND: Dictionary = {
-	"field_grass_light": Rect2(0, 48, 48, 48),
-	"field_grass_dark": Rect2(0, 96, 48, 48),
-	"camp_tent_a": Rect2(64, 0, 48, 48),
-	"camp_tent_b": Rect2(112, 0, 48, 48),
-	"camp_tent_torn": Rect2(160, 0, 48, 48),
-	"camp_barrels": Rect2(48, 16, 16, 32),
-	"camp_barrels_light": Rect2(48, 48, 16, 32),
-	"camp_chest": Rect2(64, 96, 32, 32),
-	"camp_bench": Rect2(0, 112, 48, 16),
-	"camp_crate": Rect2(48, 112, 16, 16),
-	"camp_bedroll": Rect2(112, 128, 16, 16),
-}
+const GROUND_SHADER: Shader = preload("res://shaders/storybook_ground.gdshader")
+## One material for pieces that sway and one for pieces that do not, for all places.
+const GROW_MATERIAL: Material = preload("res://resources/fx/storybook_grow.tres")
+const STILL_MATERIAL: Material = preload("res://resources/fx/storybook_still.tres")
 
-## Lighting for upright pieces: one material for the nature sheet (its trees sway)
-## and one for every other sheet. Two, not one per tile, so the y-sorted decor
-## keeps drawing in a few batches. See `world_polish.gdshader`.
-const NATURE_MATERIAL: Material = preload("res://resources/fx/world_nature.tres")
-const STILL_MATERIAL: Material = preload("res://resources/fx/world_still.tres")
-
-## Pieces that lie flat on the floor and so take no rim or crown light.
-const FLAT: PackedStringArray = [
-	"twig", "branch", "field_grass_light", "field_grass_dark", "camp_bedroll"]
-
-## Shadow footprint per tile, measured from each tile's alpha.
-##
-## `Vector3(half base width, height, strength)`. Wide and short props (a log)
-## cast a fat, short shadow; a tall thin conifer casts a narrow, long one. A
-## tile left out of the table casts nothing: 16px scraps and flat ground cover
-## are too small for a shadow to read, and the room already holds ~700 pieces.
-const SHADOW: Dictionary = {
-	"bigA": Vector3(20, 34, 0.36), "bigB": Vector3(14, 34, 0.36),
-	"bigC": Vector3(17, 33, 0.36), "bigD": Vector3(22, 36, 0.36),
-	"dead": Vector3(12, 34, 0.32),
-	"sm0": Vector3(6, 28, 0.34), "sm1": Vector3(6, 28, 0.34),
-	"sm2": Vector3(6, 28, 0.34), "sm3": Vector3(6, 28, 0.34),
-	"sm8": Vector3(6, 28, 0.34), "sm9": Vector3(6, 28, 0.34),
-	"mid": Vector3(12, 16, 0.3),
-	"log": Vector3(12, 8, 0.28), "stump": Vector3(10, 10, 0.3),
-	"rockA": Vector3(11, 15, 0.32), "rockB": Vector3(11, 15, 0.32),
-	"stump2": Vector3(5, 7, 0.26), "rockS": Vector3(5, 6, 0.26),
-	"rockS2": Vector3(5, 6, 0.26), "bush": Vector3(6, 8, 0.24),
-	"camp_tent_a": Vector3(18, 34, 0.36), "camp_tent_b": Vector3(18, 34, 0.36),
-	"camp_tent_torn": Vector3(18, 34, 0.36),
-	"camp_barrels": Vector3(6, 20, 0.32), "camp_barrels_light": Vector3(6, 20, 0.32),
-	"camp_chest": Vector3(11, 14, 0.32), "camp_bench": Vector3(18, 8, 0.28),
-	"camp_crate": Vector3(6, 12, 0.3), "camp_bedroll": Vector3(6, 4, 0.22),
-}
+## Roles whose leaves move in the wind.
+const GROWING: PackedStringArray = ["tree", "bush", "plant"]
 
 ## Full map size. **Much larger than the screen (808×360).**
 ##
@@ -102,35 +40,24 @@ const WORLD_CAMERA_ZOOM: float = 4.0 / 3.0
 ## walled on all sides, so the top can open further. Area grows about 1.3×.
 const PLAY: Rect2 = Rect2(90, 90, 1720, 1000)
 
-## Vertical span where doors open. Only at this height do you cross to the next room.
-##
-## At 34, walking down and hugging the right edge did nothing. Players scraped
-## the wall without knowing a door was there. At 46 the passage matches the visible width.
-const DOOR_HALF_HEIGHT: float = 46.0
+## The painted floor runs this far past the map on every side.
+const FLOOR_MARGIN: float = 100.0
+## World pixels per pixel of the road and water masks.
+const MASK_STEP: float = 3.0
+## How softly a road or a shore fades out, in world pixels.
+const MASK_FADE: float = 16.0
 
-## Moonlight under the door. Reuses the beacon ring — already a round moonlight graphic.
-const DOOR_GLOW: Texture2D = preload("res://assets/derived/ui/charge_ring.png")
-
-## Four cells on the first row of the custom obstacle sheet, in world rects
-## (the sheet holds art_zoom pixels per world pixel). Art is drawn in 64×64
-## with feet at y=50; the collision circle fits the ground part of the silhouette.
-const OBSTACLE_REGIONS: Array[Rect2] = [
-	Rect2(0, 0, 64, 64),
-	Rect2(64, 0, 64, 64),
-	Rect2(128, 0, 64, 64),
-	Rect2(192, 0, 64, 64),
-]
-const OBSTACLE_RADII: Array[float] = [25.0, 24.0, 26.0, 27.0]
-const OBSTACLE_SPRITE_OFFSET: Vector2 = Vector2(-32, -50)
 const OBSTACLE_GAP: float = 34.0
-## How tall a structure stands, for the length of the shadow it throws.
-const STRUCTURE_HEIGHT: float = 34.0
 const MOTION_STEP: float = 4.0
-const OBSTACLE_COLUMNS: Array[float] = [0.12, 0.28, 0.42, 0.58, 0.72, 0.88]
-const OBSTACLE_ROWS: Array[float] = [0.18, 0.34, 0.66, 0.82]
-const MIDDLE_COLUMNS: Array[float] = [0.18, 0.365, 0.635, 0.82]
-const OBSTACLE_JITTER: Vector2 = Vector2(54.0, 42.0)
-const COVERAGE_JITTER_SCALE: float = 0.45
+## Every part of the map holds at least this many solid pieces, so no screen is a lawn.
+const VIEW_COLUMNS: int = 3
+const VIEW_ROWS: int = 3
+const SOLIDS_PER_VIEW: int = 2
+
+## A tall piece turns see-through while someone stands behind it.
+const VEIL_ALPHA: float = 0.42
+const VEIL_SPEED: float = 5.0
+const VEIL_EVERY: int = 4
 
 ## Map start, four doors, and eight normal spawns stay clear regardless of seed.
 ##
@@ -154,60 +81,100 @@ const RESERVED_RADII: Array[float] = [
 
 @onready var _ground: Sprite2D = $Ground
 @onready var _tone: RoomTone = $Tone
+@onready var _flats: Node2D = $Flats
 @onready var _shadows: RoomShadows = $Shadows
-@onready var _flora: RoomFlora = $Flora
 @onready var _atmosphere: RoomAtmosphere = $Atmosphere
 @onready var _lights: RoomLights = $Lights
 @onready var _structures: Node2D = $Structures
 @onready var _decor: Node2D = $Decor
 
 var kind: RoomKind = null
-## Feet points of props that carry a flame, filled during `_place_prop`.
-var _lit_props: Array[Vector2] = []
-## `{at: Vector2, radius: float, variant: int}`. No dozens of engine physics nodes —
-## the player and every spirit slide on the same small circle list.
-var _obstacles: Array[Dictionary] = []
+var plan: RoomPlan = null
+## Someone who must never be hidden. The arena sets the player; spirits are found by group.
+var watched: Node2D = null
 
-## Do not re-upload the same small floor tile to the GPU each cycle.
-##
-## Forest uses a finished 128px texture as-is; field and camp cut once from the
-## atlas and store here. Cache size is at most the terrain count, so memory stays flat.
-static var _floor_cache: Dictionary = {}
+## `{at: Vector2, radius: float, variant: int, piece: String}`. No dozens of engine
+## physics nodes: the player and every spirit slide on the same small circle list.
+var _obstacles: Array[Dictionary] = []
+## Pieces that lie on the floor or float: `{region, at, turned, shade}`. Nobody walks behind
+## them, so one node draws them all.
+var _lying: Array[Dictionary] = []
+## Tall solid pieces: `{sprite, cover: Rect2, foot: float, alpha: float}`.
+var _veils: Array[Dictionary] = []
+var _pools: Array[Dictionary] = []
+var _glows: Array[Dictionary] = []
+var _veil_turn: int = 0
+
+## Soft round stamps for the masks, by radius in mask pixels.
+static var _stamps: Dictionary = {}
+static var _grain: NoiseTexture2D = null
+
+
+func _ready() -> void:
+	_flats.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_flats.draw.connect(_draw_flats)
 
 
 ## Bake the room. The arena calls this.
-##
 func build(room_kind: RoomKind, seed_value: int) -> void:
 	kind = room_kind
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var obstacle_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	obstacle_rng.seed = hash([seed_value, "terrain-obstacles", int(kind.encounter)])
-
 	modulate = kind.tint
-	_ground.texture = _floor_tile()
-	_ground.modulate = kind.floor_tint
-
-	_clear_children(_decor)
-	_clear_children(_structures)
+	for layer: Node in [_decor, _structures]:
+		_clear_children(layer)
+	_lying.clear()
 	_obstacles.clear()
-	_lit_props.clear()
+	_veils.clear()
+	_pools.clear()
+	_glows.clear()
 	_shadows.clear()
 	_tone.clear()
-	_flora.clear()
 
-	# Place collision structures first. Later decor reads these circles and sidesteps big silhouettes.
-	# Separate RNG, so tweaking decor count alone does not move combat terrain.
-	_scatter_obstacles(obstacle_rng)
-	_scatter_border(rng)
-	_scatter_inside(rng)
+	plan = RoomPlan.draw(int(kind.encounter), seed_value, PLAY, _gates())
+	_paint_floor()
 
-	# Light and shadow last. Both scatter passes have to finish before their feet
-	# points exist.
-	_lights.set_pools(_light_pools())
+	# Solid pieces have their own dice, so changing how many flowers there are never
+	# moves the walls of a fight.
+	var solid_rng: RandomNumberGenerator = _dice(seed_value, "solids")
+	_place_landmarks(solid_rng)
+	_place_groves(solid_rng)
+	_fill_views(solid_rng)
+
+	var rng: RandomNumberGenerator = _dice(seed_value, "decor")
+	_dress_border(rng)
+	_dress_roads(rng)
+	_dress_shores(rng)
+	_dress_solids(rng)
+	_dress_meadow(rng)
+	_flats.queue_redraw()
+
+	_lights.set_pools(_pools)
+	_lights.set_glows(_glows)
+	_scatter_light(_dice(seed_value, "floor-light"))
 	_shadows.finish()
-	_scatter_floor(seed_value)
 	_atmosphere.configure(kind, seed_value, PLAY)
+
+
+## Open ground a beacon may stand in, one point per clearing.
+func beacon_sites() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if plan != null:
+		for clearing in plan.clearings:
+			result.append(nearest_clear(clearing, 42.0, 10.0))
+	return result
+
+
+func _dice(seed_value: int, purpose: String) -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, purpose, int(kind.encounter)])
+	return rng
+
+
+func _gates() -> Array[Vector2]:
+	var middle: Vector2 = PLAY.get_center()
+	return [
+		Vector2(PLAY.position.x - 20.0, middle.y), Vector2(PLAY.end.x + 20.0, middle.y),
+		Vector2(middle.x, PLAY.position.y - 20.0), Vector2(middle.x, PLAY.end.y + 20.0),
+	]
 
 
 func _clear_children(parent: Node) -> void:
@@ -216,130 +183,505 @@ func _clear_children(parent: Node) -> void:
 		child.queue_free()
 
 
-## Place real blocking structures in a layout that differs per terrain.
-##
-## Forest bends paths between corner thickets; field spaces cover far apart;
-## camp leaves a central escape between upper and lower barricades. Coordinates
-## add only seed jitter on normalized anchors, so the same seed makes the same path.
-func _scatter_obstacles(rng: RandomNumberGenerator) -> void:
-	if kind.obstacle_tileset == null or kind.obstacle_count <= 0:
+# --- floor -------------------------------------------------------------------------
+
+
+func _paint_floor() -> void:
+	var kit: RoomKit = kind.kit
+	var size: Vector2 = MAP + Vector2.ONE * FLOOR_MARGIN * 2.0
+	_ground.texture = kit.ground
+	_ground.region_enabled = false
+	_ground.position = Vector2.ONE * -FLOOR_MARGIN
+	_ground.scale = size / kit.ground.get_size()
+	_ground.modulate = kind.floor_tint
+
+	var roads: Image = _blank_mask(size)
+	for road in plan.roads:
+		for index in range(0, road.size(), 2):
+			_stamp(roads, road[index], RoomPlan.ROAD_WIDTH)
+	_stamp(roads, plan.center(), kind.plaza)
+	for clearing in plan.clearings:
+		_stamp(roads, clearing, kind.plaza * 0.72)
+	var water: Image = _blank_mask(size)
+	for disc in plan.water:
+		_stamp(water, Vector2(disc.x, disc.y), disc.z)
+
+	var paint: ShaderMaterial = _ground.material as ShaderMaterial
+	if paint == null:
+		paint = ShaderMaterial.new()
+		paint.shader = GROUND_SHADER
+		_ground.material = paint
+	paint.set_shader_parameter("ground_tex", kit.ground)
+	paint.set_shader_parameter("road_tex", kit.road)
+	paint.set_shader_parameter("water_tex", kit.water)
+	paint.set_shader_parameter("road_mask", _mask_texture(roads))
+	paint.set_shader_parameter("water_mask", _mask_texture(water))
+	paint.set_shader_parameter("grain", _grain_texture())
+	paint.set_shader_parameter("map_origin", Vector2.ONE * -FLOOR_MARGIN)
+	paint.set_shader_parameter("map_size", size)
+	paint.set_shader_parameter("flow", kind.water_flow)
+	paint.set_shader_parameter("foam", kind.foam_color)
+
+
+func _blank_mask(size: Vector2) -> Image:
+	var mask: Image = Image.create_empty(
+		ceili(size.x / MASK_STEP), ceili(size.y / MASK_STEP), false, Image.FORMAT_RGBA8)
+	mask.fill(Color.BLACK)
+	return mask
+
+
+func _mask_texture(mask: Image) -> ImageTexture:
+	mask.convert(Image.FORMAT_R8)
+	return ImageTexture.create_from_image(mask)
+
+
+func _stamp(mask: Image, at: Vector2, radius: float) -> void:
+	var disc: Image = _soft_disc(radius)
+	var half: Vector2 = Vector2(disc.get_size()) * 0.5
+	var spot: Vector2 = (at + Vector2.ONE * FLOOR_MARGIN) / MASK_STEP - half
+	mask.blend_rect(disc, Rect2i(Vector2i.ZERO, disc.get_size()), Vector2i(spot.round()))
+
+
+## A white disc whose edge fades over `MASK_FADE`, half way at `radius`.
+static func _soft_disc(radius: float) -> Image:
+	var key: int = roundi(radius / MASK_STEP)
+	if _stamps.has(key):
+		return _stamps[key] as Image
+	var solid: float = float(key)
+	var fade: float = MASK_FADE / MASK_STEP
+	var side: int = ceili((solid + fade) * 2.0)
+	var disc: Image = Image.create_empty(side, side, false, Image.FORMAT_RGBA8)
+	var middle: float = float(side) * 0.5 - 0.5
+	for y in side:
+		for x in side:
+			var distance: float = Vector2(float(x) - middle, float(y) - middle).length()
+			var strength: float = 1.0 - smoothstep(solid - fade * 0.5, solid + fade * 0.5, distance)
+			disc.set_pixel(x, y, Color(1.0, 1.0, 1.0, strength))
+	_stamps[key] = disc
+	return disc
+
+
+## Two channels of soft noise that repeat, shared by every place.
+static func _grain_texture() -> Texture2D:
+	if _grain == null:
+		var noise := FastNoiseLite.new()
+		noise.seed = 5
+		noise.frequency = 0.022
+		noise.fractal_octaves = 3
+		_grain = NoiseTexture2D.new()
+		_grain.width = 256
+		_grain.height = 256
+		_grain.seamless = true
+		_grain.noise = noise
+	return _grain
+
+
+# --- solid pieces ------------------------------------------------------------------
+
+
+## Something worth walking to stands beside the clearings: a house, a windmill, a shrine.
+func _place_landmarks(rng: RandomNumberGenerator) -> void:
+	var names: PackedStringArray = kind.kit.names(["landmark"])
+	if names.is_empty():
 		return
-	var anchors: Array[Vector2] = _obstacle_anchors()
-	var count: int = mini(kind.obstacle_count, anchors.size())
-	for index in count:
-		var base: Vector2 = PLAY.position + Vector2(
-			anchors[index].x * PLAY.size.x,
-			anchors[index].y * PLAY.size.y)
-		var placed: bool = false
-		for attempt in 24:
-			# Every tactical grid keeps real 4/3 screen density even on retries.
-			# Wide re-search can push edge-sample structures off screen.
-			var at: Vector2 = base + Vector2(
-				rng.randf_range(-OBSTACLE_JITTER.x, OBSTACLE_JITTER.x) \
-					* COVERAGE_JITTER_SCALE,
-				rng.randf_range(-OBSTACLE_JITTER.y, OBSTACLE_JITTER.y) \
-					* COVERAGE_JITTER_SCALE)
-			var variant: int = rng.randi_range(0, OBSTACLE_REGIONS.size() - 1)
-			var radius: float = OBSTACLE_RADII[variant]
-			if not _can_place_obstacle(at, radius):
-				continue
-			_add_obstacle(at, radius, variant)
-			placed = true
-			break
-		if not placed:
-			push_warning("Room could not place structural obstacle %d in %s" % [
-				index, kind.display_name])
+	var order: Array[int] = [0, 1, 2, 3]
+	for index in range(order.size() - 1, 0, -1):
+		var other: int = rng.randi_range(0, index)
+		var kept: int = order[index]
+		order[index] = order[other]
+		order[other] = kept
+	for index in mini(kind.landmark_count, order.size()):
+		var piece: String = names[index % names.size()]
+		var radius: float = kind.kit.radius(piece)
+		var clearing: Vector2 = plan.clearings[order[index]]
+		# Behind the clearing first: a tall roof there hides nobody in the open ground.
+		for attempt in 40:
+			var lean: float = rng.randf_range(-0.5, 0.5) + float(attempt) * 0.16 \
+				* (1.0 if attempt % 2 == 0 else -1.0)
+			var at: Vector2 = clearing + Vector2.UP.rotated(lean) \
+				* (RoomPlan.CLEARING_RADIUS + radius + 6.0)
+			if _can_stand(at, radius, 4.0):
+				_add_solid(piece, at, rng)
+				break
 
 
-func _obstacle_anchors() -> Array[Vector2]:
-	match kind.encounter:
-		RoomKind.Encounter.CROSSFIRE:
-			# Cover alternating left/right across a crossfire field. Each 3×3 sample
-			# screen gets at least two structures without forming a straight wall.
-			return _coverage_anchors(
-				PackedFloat32Array([-0.025, 0.015, -0.015, 0.025]))
-		RoomKind.Encounter.CARAVAN:
-			# Upper/lower camp barricades and side posts. Keep the middle crossroad and
-			# vertical escape clear; two side covers even out chase directions.
-			var camp: Array[Vector2] = _coverage_anchors(
-				PackedFloat32Array([0.015, -0.01, 0.01, -0.015]))
-			camp.append_array([Vector2(0.11, 0.50), Vector2(0.89, 0.50)])
-			return camp
-		_:
-			# Forest adds top/bottom spine and left/right thickets to the outer clumps.
-			# Leave the center start clear so an S-shaped escape runs between them.
-			var forest: Array[Vector2] = _coverage_anchors(
-				PackedFloat32Array([0.0, 0.025, -0.02, 0.015]))
-			forest.append_array([
-				Vector2(0.50, 0.26), Vector2(0.50, 0.74),
-				Vector2(0.10, 0.50), Vector2(0.90, 0.50),
-			])
-			return forest
+## Trees and rocks stand in groups with ways between them, off the roads and the water.
+func _place_groves(rng: RandomNumberGenerator) -> void:
+	var trees: PackedStringArray = kind.kit.names(["tree"])
+	var blocks: PackedStringArray = kind.kit.names(["block"])
+	var tries: int = 0
+	while _obstacles.size() < kind.obstacle_count and tries < 260:
+		tries += 1
+		var heart: Vector2 = _random_spot(rng, 40.0)
+		if not _can_stand(heart, 26.0, 8.0):
+			continue
+		for index in rng.randi_range(1, 3):
+			var names: PackedStringArray = trees \
+				if rng.randf() < kind.tree_share else blocks
+			var piece: String = names[rng.randi_range(0, names.size() - 1)]
+			var radius: float = kind.kit.radius(piece)
+			var at: Vector2 = heart if index == 0 else heart + Vector2.RIGHT.rotated(
+				rng.randf_range(0.0, TAU)) * rng.randf_range(66.0, 104.0)
+			if _obstacles.size() < kind.obstacle_count and _can_stand(at, radius, 6.0):
+				_add_solid(piece, at, rng)
 
 
-## Sparse tactical grid scaled from screen size versus map size.
-##
-## Four plain rows look like a corridor, so each row shifts in x and alternates
-## up/down within the row. The middle row keeps only four cells, clear of start and doors.
-func _coverage_anchors(row_shifts: PackedFloat32Array) -> Array[Vector2]:
-	var result: Array[Vector2] = []
-	for row_index in OBSTACLE_ROWS.size():
-		for column_index in OBSTACLE_COLUMNS.size():
-			var alternating: float = 0.012 \
-				if (row_index + column_index) % 2 == 0 else -0.012
-			result.append(Vector2(
-				clampf(
-					OBSTACLE_COLUMNS[column_index] + row_shifts[row_index],
-					0.10,
-					0.90),
-				OBSTACLE_ROWS[row_index] + alternating))
+func _fill_views(rng: RandomNumberGenerator) -> void:
+	var names: PackedStringArray = kind.kit.names(["tree", "block"])
+	for view in view_samples():
+		var inside: Rect2 = view.grow(-24.0)
+		var missing: int = SOLIDS_PER_VIEW - _solids_in(view)
+		for attempt in 220:
+			if missing <= 0:
+				break
+			var piece: String = names[rng.randi_range(0, names.size() - 1)]
+			var at: Vector2 = inside.position + Vector2(rng.randf(), rng.randf()) * inside.size
+			# The last tries may stand at the very edge of a road.
+			if _can_stand(at, kind.kit.radius(piece), 6.0 if attempt < 50 else -8.0):
+				_add_solid(piece, at, rng)
+				missing -= 1
 
-	# Keep a 140px radius clear around the center start (0.5, 0.5), yet place four
-	# side cells so cover does not vanish from the 4/3 camera view. The inner two
-	# stay inside the real visible width even at full allowed jitter.
-	for middle_index in MIDDLE_COLUMNS.size():
-		var middle_x: float = MIDDLE_COLUMNS[middle_index]
-		var middle_y: float = 0.465 if middle_index % 2 == 0 else 0.535
-		result.append(Vector2(middle_x, middle_y))
+
+## Nine camera views spread over the map, as far apart as the camera can go.
+static func view_samples() -> Array[Rect2]:
+	var size: Vector2 = VIEW / WORLD_CAMERA_ZOOM
+	var result: Array[Rect2] = []
+	for row in VIEW_ROWS:
+		for column in VIEW_COLUMNS:
+			result.append(Rect2(Vector2(
+				(MAP.x - size.x) * float(column) / float(VIEW_COLUMNS - 1),
+				(MAP.y - size.y) * float(row) / float(VIEW_ROWS - 1)), size))
 	return result
 
 
-func _can_place_obstacle(at: Vector2, radius: float) -> bool:
-	var inset: Rect2 = PLAY.grow(-(radius + 18.0))
-	if not inset.has_point(at):
+func _solids_in(view: Rect2) -> int:
+	var count: int = 0
+	for obstacle in _obstacles:
+		count += int(view.has_point(obstacle["at"]))
+	return count
+
+
+func _random_spot(rng: RandomNumberGenerator, inset: float) -> Vector2:
+	return Vector2(
+		rng.randf_range(PLAY.position.x + inset, PLAY.end.x - inset),
+		rng.randf_range(PLAY.position.y + inset, PLAY.end.y - inset))
+
+
+## Whether a solid piece may stand here: inside, off roads, water and clearings, clear of
+## every point the game needs open, and far enough from its neighbours to walk between.
+func _can_stand(at: Vector2, radius: float, off_road: float) -> bool:
+	if not PLAY.grow(-(radius + 18.0)).has_point(at):
+		return false
+	if plan.open_distance(at) < radius + off_road or plan.water_distance(at) < radius + 6.0:
 		return false
 	for index in RESERVED_POINTS.size():
-		var reserved_distance: float = radius + RESERVED_RADII[index]
-		if at.distance_squared_to(RESERVED_POINTS[index]) \
-				< reserved_distance * reserved_distance:
+		var kept: float = radius + RESERVED_RADII[index]
+		if at.distance_squared_to(RESERVED_POINTS[index]) < kept * kept:
 			return false
 	for obstacle in _obstacles:
-		var other_at: Vector2 = obstacle["at"]
-		var other_radius: float = float(obstacle["radius"])
-		var distance: float = radius + other_radius + OBSTACLE_GAP
-		if at.distance_squared_to(other_at) < distance * distance:
+		var apart: float = radius + float(obstacle["radius"]) + OBSTACLE_GAP
+		if at.distance_squared_to(obstacle["at"] as Vector2) < apart * apart:
 			return false
 	return true
 
 
-func _add_obstacle(at: Vector2, radius: float, variant: int) -> void:
-	var structure: Node2D = Node2D.new()
-	structure.position = at
+func _add_solid(piece: String, at: Vector2, rng: RandomNumberGenerator) -> void:
+	var kit: RoomKit = kind.kit
+	var role: String = kit.role(piece)
+	var radius: float = kit.radius(piece)
+	var sprite: Sprite2D = _add_piece(
+		_structures, piece, at, role == "tree" and rng.randf() < 0.5, rng.randf_range(0.95, 1.0))
+	_obstacles.append({
+		"at": at, "radius": radius,
+		"variant": kit.pieces.keys().find(piece), "piece": piece,
+	})
+	if role != "block":
+		var size: Vector2 = kit.size(piece)
+		var foot: Vector2 = kit.foot(piece)
+		# Leave the trunk out: whoever stands beside it is in plain sight.
+		_veils.append({
+			"sprite": sprite, "alpha": 1.0, "foot": at.y,
+			"cover": Rect2(at.x - size.x * 0.42, at.y - foot.y + 6.0,
+				size.x * 0.84, foot.y - 4.0),
+		})
+
+
+# --- pieces you walk through -------------------------------------------------------
+
+
+## A ring of trees and thickets outside the playable ground. No collision bodies: the
+## player is held in by clamping coordinates.
+func _dress_border(rng: RandomNumberGenerator) -> void:
+	var trees: PackedStringArray = _names_or(["tree"], kind.border_pieces)
+	var low: PackedStringArray = kind.kit.names(["bush", "stone"])
+	var step: float = kind.border_step
+	for row in 2:
+		var x: float = -20.0 + step * 0.5 * float(row)
+		while x < MAP.x + 40.0:
+			var sway: float = rng.randf_range(-0.25, 0.25) * step
+			_add_decor(rng, trees, Vector2(x + sway, 34.0 + 40.0 * row + rng.randf_range(-8, 8)))
+			# Crowns are tall: at the bottom they start further out, so they never cover
+			# the ground somebody is fighting on.
+			_add_decor(rng, trees, Vector2(
+				x - sway, PLAY.end.y + 104.0 + 34.0 * row + rng.randf_range(-6, 6)))
+			x += step
+	for row in 2:
+		var y: float = 110.0 + 30.0 * float(row)
+		while y < PLAY.end.y + 70.0:
+			for side: float in [0.0, 1.0]:
+				var inset: float = 58.0 - 46.0 * float(row) + rng.randf_range(-8.0, 8.0)
+				_add_decor(rng, trees, Vector2(lerpf(inset, MAP.x - inset, side), y
+					+ rng.randf_range(-10.0, 10.0)))
+			y += step * 0.95
+	# A low hedge in front ties the trunks to the ground.
+	var along: float = 0.0
+	while along < MAP.x:
+		_add_decor(rng, low, Vector2(along, PLAY.position.y - rng.randf_range(-4.0, 14.0)))
+		_add_decor(rng, low, Vector2(along + 20.0, PLAY.end.y + rng.randf_range(18.0, 40.0)))
+		along += rng.randf_range(54.0, 92.0)
+
+
+func _dress_roads(rng: RandomNumberGenerator) -> void:
+	var small: PackedStringArray = kind.kit.names(["plant", "stone"])
+	var lamps: PackedStringArray = kind.kit.names(["lamp"])
+	var flats: PackedStringArray = _names_or(["flat"], kind.road_flats)
+	var lit: Array[Vector2] = []
+	for road in plan.roads:
+		var since: float = rng.randf_range(20.0, 60.0)
+		for index in range(1, road.size() - 1):
+			since -= RoomPlan.STEP
+			if since > 0.0:
+				continue
+			since = rng.randf_range(30.0, 62.0)
+			var side: Vector2 = (road[index + 1] - road[index - 1]).orthogonal().normalized() \
+				* (1.0 if rng.randf() < 0.5 else -1.0)
+			var at: Vector2 = road[index] + side * (RoomPlan.ROAD_WIDTH + rng.randf_range(7.0, 16.0))
+			if not PLAY.has_point(at) or not is_clear(at, 9.0) or plan.water_distance(at) < 8.0 \
+					or plan.road_distance(at) < 2.0:
+				continue
+			if _far_from(lit, at, kind.lamp_spacing) and _far_from(plan.clearings, at, 70.0):
+				lit.append(at)
+				_add_decor(rng, lamps, at)
+			elif not flats.is_empty() and rng.randf() < 0.14:
+				_add_flat(flats[rng.randi_range(0, flats.size() - 1)], at, rng)
+			else:
+				_add_decor(rng, small, at)
+	# A signpost where the way to each clearing leaves the bigger road.
+	for index in range(4, mini(8, plan.roads.size())):
+		var branch: PackedVector2Array = plan.roads[index]
+		if branch.size() < 6:
+			continue
+		var side: Vector2 = (branch[5] - branch[2]).orthogonal().normalized()
+		for reach: float in [40.0, -40.0]:
+			var at: Vector2 = branch[4] + side * reach
+			if is_clear(at, 14.0) and plan.road_distance(at) > 4.0 and plan.water_distance(at) > 8.0 \
+					and at.distance_to(plan.center()) > 90.0:
+				_add_decor(rng, kind.kit.names(["sign"]), at)
+				break
+
+
+func _dress_shores(rng: RandomNumberGenerator) -> void:
+	var shore: PackedStringArray = _names_or(["plant", "stone"], kind.shore_pieces)
+	var floats: PackedStringArray = kind.kit.names(["float"])
+	var used: Array[Vector2] = []
+	for disc in plan.water:
+		for attempt in kind.shore_density:
+			var turn: Vector2 = Vector2.RIGHT.rotated(rng.randf_range(0.0, TAU))
+			var middle: Vector2 = Vector2(disc.x, disc.y)
+			var at: Vector2 = middle + turn * (disc.z + rng.randf_range(5.0, 12.0))
+			if PLAY.has_point(at) and plan.water_distance(at) > 3.0 and plan.road_distance(at) > 5.0 \
+					and is_clear(at, 9.0) and _far_from(used, at, 27.0):
+				used.append(at)
+				_add_decor(rng, shore, at)
+			var wet: Vector2 = middle + turn * disc.z * rng.randf_range(0.0, 0.7)
+			if not floats.is_empty() and rng.randf() < 0.3 and PLAY.has_point(wet) \
+					and plan.water_distance(wet) < -13.0 and plan.road_distance(wet) > 15.0 \
+					and _far_from(used, wet, 40.0):
+				used.append(wet)
+				_add_flat(floats[rng.randi_range(0, floats.size() - 1)], wet, rng)
+
+
+## Plants gather at the foot of a tree; barrels and rugs gather round a home.
+func _dress_solids(rng: RandomNumberGenerator) -> void:
+	var plants: PackedStringArray = kind.kit.names(["bush", "plant"])
+	var things: PackedStringArray = kind.kit.names(["thing"])
+	var flats: PackedStringArray = _names_or(["flat"], kind.home_flats)
+	var taken: Array[Vector2] = []
+	for obstacle in _obstacles.duplicate():
+		var home: bool = kind.kit.role(str(obstacle["piece"])) == "landmark"
+		var center: Vector2 = obstacle["at"]
+		var radius: float = float(obstacle["radius"])
+		_shadows.add_shade(center + Vector2(4.0, 3.0), Vector2(radius * 2.1, radius * 0.95), 0.18)
+		for index in rng.randi_range(4, 6) if home else rng.randi_range(1, 3):
+			var at: Vector2 = center + Vector2.RIGHT.rotated(rng.randf_range(0.0, TAU)) \
+				* (radius + rng.randf_range(12.0, 40.0 if home else 24.0))
+			if not PLAY.has_point(at) or not is_clear(at, 9.0) or plan.water_distance(at) < 8.0 \
+					or plan.road_distance(at) < 4.0 or not _far_from(taken, at, 20.0):
+				continue
+			taken.append(at)
+			if home and rng.randf() < 0.3 and not flats.is_empty():
+				_add_flat(flats[rng.randi_range(0, flats.size() - 1)], at, rng)
+			else:
+				_add_decor(rng, things if home or rng.randf() < kind.litter_share else plants, at)
+
+
+## Drifts of flowers and grass in what is left: a few kinds together, not one of each.
+func _dress_meadow(rng: RandomNumberGenerator) -> void:
+	var plants: PackedStringArray = kind.kit.names(["plant"])
+	var bushes: PackedStringArray = kind.kit.names(["bush", "stone"])
+	for drift in kind.drift_count:
+		var heart: Vector2 = _random_spot(rng, 20.0)
+		if plan.road_distance(heart) < 10.0 or plan.water_distance(heart) < 14.0:
+			continue
+		var plant: String = plants[rng.randi_range(0, plants.size() - 1)]
+		for index in rng.randi_range(2, 4):
+			var at: Vector2 = heart + Vector2(rng.randf_range(-40, 40), rng.randf_range(-24, 24))
+			if not PLAY.has_point(at) or not is_clear(at, 9.0) or plan.road_distance(at) < 5.0 \
+					or plan.water_distance(at) < 8.0:
+				continue
+			if index == 0 and rng.randf() < 0.45 and plan.open_distance(at) > 0.0:
+				_add_decor(rng, bushes, at)
+			else:
+				_add_decor(rng, PackedStringArray([plant]), at)
+
+
+func _names_or(roles: PackedStringArray, chosen: PackedStringArray) -> PackedStringArray:
+	return chosen if not chosen.is_empty() else kind.kit.names(roles)
+
+
+func _far_from(points: Array[Vector2], at: Vector2, distance: float) -> bool:
+	for point in points:
+		if at.distance_squared_to(point) < distance * distance:
+			return false
+	return true
+
+
+func _add_decor(rng: RandomNumberGenerator, names: PackedStringArray, at: Vector2) -> void:
+	if names.is_empty():
+		return
+	var piece: String = names[rng.randi_range(0, names.size() - 1)]
+	var turned: bool = kind.kit.role(piece) != "sign" and rng.randf() < 0.5
+	_add_piece(_decor, piece, at, turned, rng.randf_range(0.9, 1.0))
+
+
+func _add_flat(piece: String, at: Vector2, rng: RandomNumberGenerator) -> void:
+	_lying.append({
+		"region": kind.kit.pieces[piece]["region"], "at": at,
+		"turned": rng.randf() < 0.5, "shade": rng.randf_range(0.9, 1.0),
+	})
+
+
+func _draw_flats() -> void:
+	for flat in _lying:
+		var region: Rect2 = flat["region"]
+		var size: Vector2 = region.size / RoomKit.TEXELS
+		var shade: float = flat["shade"]
+		var spot := Rect2((flat["at"] as Vector2) - size * 0.5, size)
+		if flat["turned"]:
+			spot.size.x = -size.x
+		_flats.draw_texture_rect_region(
+			kind.kit.atlas, spot, region, Color(shade, shade, shade))
+
+
+## One picture with its foot on `at`, its shadow and its light.
+func _add_piece(
+		parent: Node2D, piece: String, at: Vector2, turned: bool, shade: float) -> Sprite2D:
+	var kit: RoomKit = kind.kit
+	var region: Rect2 = kit.pieces[piece]["region"]
+	var foot: Vector2 = kit.foot(piece)
+	var role: String = kit.role(piece)
 	var sprite: Sprite2D = Sprite2D.new()
-	sprite.texture = kind.obstacle_tileset
+	sprite.texture = kit.atlas
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	sprite.region_enabled = true
-	sprite.region_rect = _sheet_rect(OBSTACLE_REGIONS[variant])
+	sprite.region_rect = region
 	sprite.centered = false
-	sprite.position = OBSTACLE_SPRITE_OFFSET
-	sprite.scale = Vector2.ONE / kind.art_zoom
-	if kind.art_zoom > 1.0:
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	sprite.material = STILL_MATERIAL
-	structure.add_child(sprite)
-	_structures.add_child(structure)
-	_obstacles.append({"at": at, "radius": radius, "variant": variant})
-	# A structure fills its collision circle, so the circle sizes its shadow too.
-	_shadows.add_cast(at, radius * 0.85, STRUCTURE_HEIGHT, 0.4)
+	sprite.flip_h = turned
+	sprite.scale = Vector2.ONE / RoomKit.TEXELS
+	if turned:
+		foot.x = region.size.x / RoomKit.TEXELS - foot.x
+	sprite.offset = -foot * RoomKit.TEXELS
+	sprite.position = at
+	sprite.modulate = Color(shade, shade, shade)
+	parent.add_child(sprite)
+	sprite.material = GROW_MATERIAL if role in GROWING else STILL_MATERIAL
+
+	var size: Vector2 = kit.size(piece)
+	var base: float = kit.radius(piece) * 0.9
+	if base <= 0.0:
+		base = size.x * (0.12 if role == "lamp" or role == "sign" else 0.34)
+	_shadows.add_cast(at, base, minf(size.y, 84.0) * 0.8, 0.34)
+
+	var light: Vector3 = kit.light(piece)
+	if light.z > 0.0:
+		var lamp: Vector2 = at + Vector2(-light.x if turned else light.x, -light.y * 0.12)
+		if role == "plant":
+			_glows.append({
+				"at": lamp, "radius": light.z, "lag": at.x * 0.13,
+				"color": Color(0.16, 0.5, 0.52, 0.5),
+			})
+		else:
+			_pools.append({"at": lamp, "radius": light.z, "color": kind.light_color})
+	return sprite
+
+
+## Colour patches and moonlight over the floor.
+func _scatter_light(rng: RandomNumberGenerator) -> void:
+	if not kind.tone_colors.is_empty():
+		for i in kind.tone_count:
+			var width: float = rng.randf_range(90.0, 210.0)
+			_tone.add_patch(
+				Vector2(rng.randf_range(0.0, MAP.x), rng.randf_range(0.0, MAP.y)),
+				Vector2(width, width * rng.randf_range(0.42, 0.6)),
+				kind.tone_colors[rng.randi_range(0, kind.tone_colors.size() - 1)])
+	_tone.finish()
+
+	var dapples: Array[Dictionary] = []
+	for i in kind.dapple_count:
+		var width: float = rng.randf_range(46.0, 110.0)
+		dapples.append({
+			"at": _random_spot(rng, 0.0),
+			"size": Vector2(width, width * 0.55),
+			"color": kind.dapple_color,
+			"lag": rng.randf_range(0.0, TAU),
+		})
+	_lights.set_dapples(dapples)
+
+
+# --- seeing past tall pieces -------------------------------------------------------
+
+
+func _process(delta: float) -> void:
+	_veil_turn = (_veil_turn + 1) % VEIL_EVERY
+	var look: bool = _veil_turn == 0
+	var hidden: Array[Vector2] = []
+	if look:
+		hidden = _people()
+	for veil in _veils:
+		if look:
+			var cover: Rect2 = veil["cover"]
+			veil["alpha"] = 1.0
+			for at in hidden:
+				if cover.has_point(at) and at.y < float(veil["foot"]):
+					veil["alpha"] = VEIL_ALPHA
+					break
+		var sprite: Sprite2D = veil["sprite"]
+		var target: float = float(veil["alpha"])
+		if not is_equal_approx(sprite.modulate.a, target):
+			sprite.modulate.a = move_toward(sprite.modulate.a, target, VEIL_SPEED * delta)
+
+
+## Feet of everyone who must stay visible.
+func _people() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	if watched != null and is_instance_valid(watched):
+		result.append(watched.global_position)
+	for spirit in get_tree().get_nodes_in_group("spirits"):
+		result.append((spirit as Node2D).global_position)
+	return result
+
+
+# --- terrain the game asks about ---------------------------------------------------
 
 
 ## Can an object of radius `radius` sit at `at` without hitting structures or bounds.
@@ -600,45 +942,6 @@ func terrain_obstacle_snapshot() -> Array[Dictionary]:
 	return result
 
 
-## Cut the named interior piece from the floor sheet into a repeatable small texture.
-func _floor_tile() -> Texture2D:
-	if kind.floor_texture == null:
-		return null
-	if kind.floor_region.size.x <= 0 or kind.floor_region.size.y <= 0:
-		return kind.floor_texture
-
-	var key: String = "%s:%d,%d,%d,%d" % [
-		kind.floor_texture.resource_path,
-		kind.floor_region.position.x,
-		kind.floor_region.position.y,
-		kind.floor_region.size.x,
-		kind.floor_region.size.y,
-	]
-	if _floor_cache.has(key):
-		return _floor_cache[key] as Texture2D
-
-	var source: Image = kind.floor_texture.get_image()
-	if source == null or source.is_empty():
-		return kind.floor_texture
-	var bounds: Rect2i = Rect2i(Vector2i.ZERO, source.get_size())
-	var region: Rect2i = kind.floor_region.intersection(bounds)
-	if region.size != kind.floor_region.size:
-		push_warning("Room floor_region is outside its texture: %s" % kind.display_name)
-		return kind.floor_texture
-
-	var tile: ImageTexture = ImageTexture.create_from_image(source.get_region(region))
-	_floor_cache[key] = tile
-	return tile
-
-
-
-
-
-
-## Ring trees along the edge to form a wall.
-##
-## No collision bodies. The player is blocked by clamping coordinates —
-## attaching colliders to hundreds of trees would be a whole other story.
 ## Pull into the playable area.
 ##
 ## Raids place spirits on a ring around the player; at the map edge
@@ -648,247 +951,6 @@ func clamp_to_play(at: Vector2) -> Vector2:
 	return Vector2(
 		clampf(at.x, PLAY.position.x, PLAY.end.x),
 		clampf(at.y, PLAY.position.y, PLAY.end.y))
-
-
-func _scatter_border(rng: RandomNumberGenerator) -> void:
-	for i in kind.border_count:
-		_place(rng, kind.tree_kinds, _border_point(rng), rng.randf_range(0.85, 1.0))
-
-
-## Any point inside the border belt.
-func _border_point(rng: RandomNumberGenerator) -> Vector2:
-	var side: int = rng.randi_range(0, 3)
-	match side:
-		0:  # top
-			return Vector2(rng.randf_range(-40, MAP.x + 40), rng.randf_range(-40, PLAY.position.y))
-		1:  # bottom
-			return Vector2(rng.randf_range(-40, MAP.x + 40), rng.randf_range(PLAY.end.y, MAP.y + 40))
-		2:  # left
-			return Vector2(rng.randf_range(-40, PLAY.position.x), rng.randf_range(-40, MAP.y + 40))
-		_:  # right
-			return Vector2(rng.randf_range(PLAY.end.x, MAP.x + 40), rng.randf_range(-40, MAP.y + 40))
-
-
-
-
-## Fill the interior.
-##
-## **Border alone turns the screen into a prairie.** With a 1900×1180 map and trees
-## only on the rim, the 808×360 view showed only grass. That really happened.
-##
-## Scatter trees inside too, **clumped like thickets.** Even scatter looks artificial
-## and makes no terrain to dodge through. Clumps leave escape lanes between them.
-func _scatter_inside(rng: RandomNumberGenerator) -> void:
-	# Tree clumps. Two to five gather in one spot.
-	for i in kind.clump_count:
-		var center: Vector2 = Room.MAP * 0.5
-		for attempt in 10:
-			center = Vector2(
-				rng.randf_range(PLAY.position.x + 60, PLAY.end.x - 60),
-				rng.randf_range(PLAY.position.y + 60, PLAY.end.y - 40))
-			if is_clear(center, 46.0):
-				break
-		for j in rng.randi_range(2, 5):
-			var at: Vector2 = center + Vector2(
-				rng.randf_range(-52, 52), rng.randf_range(-34, 34))
-			_place(rng, kind.tree_kinds, at, rng.randf_range(0.8, 0.98))
-		# A thicket darkens the ground it stands on, beyond each tree's own shadow.
-		_shadows.add_shade(center + Vector2(6.0, 5.0), Vector2(60.0, 24.0), 0.16)
-
-	# Dedicated props take slots from the small-decor budget. Combined count is always
-	# `decor_count`, so field or camp never grow more nodes than forest.
-	var prop_count: int = mini(kind.prop_count, kind.decor_count) \
-		if kind.prop_tileset != null and not kind.prop_kinds.is_empty() else 0
-	var small_count: int = maxi(kind.decor_count - prop_count, 0)
-
-	# Small decor. Scatter evenly so the floor does not look empty.
-	for i in small_count:
-		var at: Vector2 = Vector2(
-			rng.randf_range(PLAY.position.x + 16, PLAY.end.x - 16),
-			rng.randf_range(PLAY.position.y + 16, PLAY.end.y - 8))
-		_place(rng, kind.decor_kinds, at, rng.randf_range(0.7, 0.92))
-
-	_scatter_props(rng, prop_count)
-
-
-## Scatter field grass islands and camp tents/crates.
-##
-## Try a 52px gap first so large props do not fully overlap. Even on a packed map
-## do not reroll forever — after twelve attempts take the last spot.
-func _scatter_props(rng: RandomNumberGenerator, count: int) -> void:
-	var placed: Array[Vector2] = []
-	for i in count:
-		var at: Vector2 = Vector2.ZERO
-		for attempt in 12:
-			at = Vector2(
-				rng.randf_range(PLAY.position.x + 40, PLAY.end.x - 40),
-				rng.randf_range(PLAY.position.y + 48, PLAY.end.y - 24))
-			var clear: bool = is_clear(at, 34.0)
-			for other in placed:
-				if at.distance_squared_to(other) < 52.0 * 52.0:
-					clear = false
-					break
-			if clear:
-				break
-		placed.append(at)
-		_place_prop(rng, at)
-
-
-## KIND/PROP_KIND/OBSTACLE rects are world rects; the sheet holds art_zoom
-## texture pixels per world pixel, so scale regions up and draw at 1/art_zoom.
-func _sheet_rect(world: Rect2) -> Rect2:
-	return Rect2(
-		world.position * kind.art_zoom, world.size * kind.art_zoom)
-
-
-func _place_prop(rng: RandomNumberGenerator, at: Vector2) -> void:
-	var pick: String = kind.prop_kinds[rng.randi_range(0, kind.prop_kinds.size() - 1)]
-	var region: Rect2 = PROP_KIND.get(pick, Rect2())
-	if region.size.x <= 0.0 or region.size.y <= 0.0:
-		push_warning("Unknown room prop: %s" % pick)
-		return
-
-	var sprite: Sprite2D = Sprite2D.new()
-	sprite.texture = kind.prop_tileset
-	sprite.region_enabled = true
-	sprite.region_rect = _sheet_rect(region)
-	sprite.centered = false
-	sprite.scale = Vector2.ONE / kind.art_zoom
-	if kind.art_zoom > 1.0:
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	sprite.position = at - Vector2(region.size.x * 0.5, region.size.y)
-	var shade: float = rng.randf_range(0.86, 1.0)
-	sprite.modulate = Color(shade, shade, minf(shade * 1.04, 1.0), 1.0)
-	if pick not in FLAT:
-		sprite.material = STILL_MATERIAL
-	_decor.add_child(sprite)
-	_cast_for(pick, at)
-	if pick in kind.light_prop_kinds:
-		_lit_props.append(at)
-
-
-## Place one tile.
-##
-## **Anchor at the feet and let `y_sort` decide front/back.** Centering on the
-## sprite sinks a large tree behind a small one.
-func _place(rng: RandomNumberGenerator, names: PackedStringArray, at: Vector2, shade: float) -> void:
-	if names.is_empty():
-		return
-	var pick: String = names[rng.randi_range(0, names.size() - 1)]
-	var region: Rect2 = KIND.get(pick, KIND["bush"])
-
-	var sprite: Sprite2D = Sprite2D.new()
-	sprite.texture = kind.tileset
-	sprite.region_enabled = true
-	sprite.region_rect = _sheet_rect(region)
-	sprite.centered = false
-	sprite.scale = Vector2.ONE / kind.art_zoom
-	if kind.art_zoom > 1.0:
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	sprite.position = at - Vector2(region.size.x * 0.5, region.size.y)
-	sprite.modulate = Color(shade, shade, minf(shade * 1.06, 1.0), 1.0)
-	if pick not in FLAT:
-		sprite.material = NATURE_MATERIAL
-	_decor.add_child(sprite)
-	_cast_for(pick, at)
-
-
-## Colour patches, moonlight and tiny plants for the floor.
-##
-## Its own RNG, keyed on the seed and terrain, so changing the amount of floor life
-## never moves a tree or a structure, and the same seed always gives the same floor.
-func _scatter_floor(seed_value: int) -> void:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash([seed_value, "floor-life", int(kind.encounter)])
-
-	if not kind.tone_colors.is_empty():
-		for i in kind.tone_count:
-			var width: float = rng.randf_range(70.0, 170.0)
-			_tone.add_patch(
-				Vector2(rng.randf_range(0.0, MAP.x), rng.randf_range(0.0, MAP.y)),
-				Vector2(width, width * rng.randf_range(0.42, 0.6)),
-				kind.tone_colors[rng.randi_range(0, kind.tone_colors.size() - 1)])
-	_tone.finish()
-
-	var dapples: Array[Dictionary] = []
-	for i in kind.dapple_count:
-		var width: float = rng.randf_range(46.0, 110.0)
-		dapples.append({
-			"at": Vector2(
-				rng.randf_range(PLAY.position.x, PLAY.end.x),
-				rng.randf_range(PLAY.position.y, PLAY.end.y)),
-			"size": Vector2(width, width * 0.55),
-			"color": kind.dapple_color,
-			"lag": rng.randf_range(0.0, TAU),
-		})
-	_lights.set_dapples(dapples)
-
-	var glows: Array[Dictionary] = []
-	if not kind.flora_plants.is_empty() and not kind.flora_colors.is_empty():
-		for i in kind.flora_count:
-			var center: Vector2 = Vector2(
-				rng.randf_range(PLAY.position.x + 12.0, PLAY.end.x - 12.0),
-				rng.randf_range(PLAY.position.y + 12.0, PLAY.end.y - 6.0))
-			var cluster: int = rng.randi_range(1, 3)
-			for j in cluster:
-				var at: Vector2 = center + Vector2(
-					rng.randf_range(-7.0, 7.0), rng.randf_range(-3.0, 3.0))
-				# Never on a structure; the rest of the floor is fair game. Judge the pixel the plant
-				# is drawn on: `add_plant` rounds, and a point half a pixel inside the edge is
-				# outside it once it is rounded.
-				if not is_clear(at.round(), 8.0):
-					continue
-				var plant: int = kind.flora_plants[rng.randi_range(0, kind.flora_plants.size() - 1)]
-				var color: Color = kind.flora_colors[rng.randi_range(0, kind.flora_colors.size() - 1)]
-				var size: int = rng.randi_range(1, 2)
-				_flora.add_plant(at, plant as RoomFlora.Plant, size, color)
-				if kind.flora_glow <= 0.0 or plant == RoomFlora.Plant.TUFT:
-					continue
-				# Mushrooms are the lamps; a flower only gives off a hint.
-				var strength: float = kind.flora_glow if plant == RoomFlora.Plant.MUSHROOM \
-					else kind.flora_glow * 0.3
-				glows.append({
-					"at": at + Vector2(0.0, -2.0),
-					"radius": 9.0 + float(size) * 5.0,
-					"color": Color(color.r * 0.6, color.g * 0.6, color.b * 0.6, strength * 0.55),
-					"lag": rng.randf_range(0.0, TAU),
-				})
-	_lights.set_glows(glows)
-	_flora.finish()
-
-
-## Register the shadow of one placed piece, if its tile has one.
-func _cast_for(tile: String, at: Vector2) -> void:
-	var footprint: Vector3 = SHADOW.get(tile, Vector3.ZERO)
-	if footprint.z <= 0.0:
-		return
-	_shadows.add_cast(at, footprint.x, footprint.y, footprint.z)
-
-
-## Ground pools for every light source this terrain declared.
-##
-## Structures come from `_obstacles`, which already records the variant that was
-## placed, so a lantern is found by what was drawn and not by re-rolling the RNG.
-## Props report their own feet point as they are placed.
-func _light_pools() -> Array[Dictionary]:
-	var pools: Array[Dictionary] = []
-	if kind == null:
-		return pools
-	for obstacle in _obstacles:
-		if int(obstacle["variant"]) in kind.light_obstacle_variants:
-			pools.append({
-				"at": obstacle["at"] as Vector2,
-				"radius": kind.light_radius,
-				"color": kind.light_color,
-			})
-	# A lit barrel is a smaller flame than a hung lantern. Same colour, less reach.
-	for at in _lit_props:
-		pools.append({
-			"at": at,
-			"radius": kind.light_radius * 0.62,
-			"color": kind.light_color,
-		})
-	return pools
 
 
 ## Freeze this room's firelight for a store capture. See `RoomLights`.

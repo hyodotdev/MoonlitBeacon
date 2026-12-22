@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Cut a magenta-background lineup into one keyed source per creature.
 
-The packers (`pack_grok_spirits.py`, `pack_ludo_guardians.py`, `pack_maple_heroes.py`) want
+The packers (`pack_grok_spirits.py`, `pack_maple_heroes.py`) want
 one image per creature or per pose, with a transparent background. An image generator is
 much better at drawing several creatures that share one style in a single picture than at
 drawing them separately, so a whole set is generated as one picture on flat magenta and cut
 apart here.
 
     python3 tools/cut_lineup.py lineup.png tools/spirit_grok wisp drifter ember caster weaver stalker swarm
-    python3 tools/cut_lineup.py --rows 2 --gap 1 grid.png tools/guardian_ludo forest field camp forest_thorn field_storm camp_siege
+    python3 tools/cut_lineup.py --rows 2 --gap 1 grid.png tools/spirit_grok wisp stalker swarm ember drifter weaver
     python3 tools/cut_lineup.py --rows 6 --frames 4 walk.png out warden_0 warden_1 warden_2 warden_3 dancer_0 ...
 
 The names are given left to right, and with `--rows N` top to bottom, row by row. With

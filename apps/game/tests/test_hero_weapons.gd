@@ -59,25 +59,31 @@ func _run() -> void:
 	# while ticks go on, so it stays off here; tests/test_combat_feel.gd measures it.
 	CombatFeel.effects = false
 	_test_spec_table()
-	await _test_warden_cone()
-	await _test_dancer_twins()
-	await _test_sage_rifle()
-	await _test_keeper_shotgun()
-	await _test_muzzle_coherence()
-	await _test_guided_volley_agreement()
-	await _test_knight_cannon()
-	await _test_eclipse_orbit()
-	await _test_full_circle_antipodal_ring()
-	await _test_full_moon_circle()
-	await _test_wide_arc_full_circle()
-	await _test_swing_arc_precision()
-	await _test_rate_floors()
-	await _test_invalid_targets()
-	await _test_resets_and_growth()
-	await _test_price_tier_never_matters()
-	await _test_cleanup()
-	await _test_same_target_comparison()
-	await _test_grouped_comparison()
+	var tests: Array[Callable] = [
+		_test_warden_cone,
+		_test_dancer_twins,
+		_test_sage_rifle,
+		_test_keeper_shotgun,
+		_test_muzzle_coherence,
+		_test_guided_volley_agreement,
+		_test_knight_cannon,
+		_test_eclipse_orbit,
+		_test_full_circle_antipodal_ring,
+		_test_full_moon_circle,
+		_test_wide_arc_full_circle,
+		_test_swing_arc_precision,
+		_test_rate_floors,
+		_test_invalid_targets,
+		_test_resets_and_growth,
+		_test_price_tier_never_matters,
+		_test_cleanup,
+		_test_same_target_comparison,
+		_test_grouped_comparison,
+	]
+	for test in tests:
+		var began: int = Time.get_ticks_msec()
+		await test.call()
+		print("  %s %.1f s" % [test.get_method(), (Time.get_ticks_msec() - began) / 1000.0])
 	CombatFeel.effects = true
 	if _failed > 0:
 		printerr("hero-weapon test failed — ", _failed, "/", _checked, " case(s)")

@@ -4,9 +4,9 @@ extends Node
 
 const TITLE_SCENE: PackedScene = preload("res://scenes/menus/title_menu.tscn")
 const FOREST_FLOOR_TEXTURE: Texture2D = preload(
-	"res://assets/custom/world/terrain/forest_floor.png")
+	"res://assets/custom/world/storybook/title.png")
 const BEACON_CLEARING_TEXTURE: Texture2D = preload(
-	"res://assets/custom/world/beacon/clearing.png")
+	"res://assets/custom/world/storybook/beacon.png")
 const RELEASE_LOCALES: PackedStringArray = ["en", "ja", "ko", "zh_CN", "zh_TW"]
 const BUTTON_FONT_COLOR_NAMES: Array[StringName] = [
 	&"font_color",
@@ -382,7 +382,7 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 		locale + " forest scene resource")
 	_expect_equal(
 		state.get("night_forest_ground_resource_path"),
-		"res://assets/custom/world/terrain/forest_floor.png",
+		"res://assets/custom/world/storybook/title.png",
 		locale + " forest floor resource")
 	_expect_equal(
 		state.get("vignette_node_class"), "Sprite2D", locale + " vignette node type")
@@ -400,7 +400,7 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 		locale + " beacon scene resource")
 	_expect_equal(
 		state.get("beacon_clearing_resource_path"),
-		"res://assets/custom/world/beacon/clearing.png",
+		"res://assets/custom/world/storybook/beacon.png",
 		locale + " beacon floor resource")
 	_expect_true(
 		is_equal_approx(
@@ -567,7 +567,7 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 	var forest_ground: Sprite2D = title.get_node("NightForest/Ground") as Sprite2D
 	var vignette: Sprite2D = title.get_node("NightForest/Vignette") as Sprite2D
 	var beacon: Node2D = title.get_node("Beacon") as Node2D
-	var beacon_clearing: Sprite2D = title.get_node("Beacon/Clearing") as Sprite2D
+	var beacon_clearing: Sprite2D = title.get_node("Beacon/Hearth") as Sprite2D
 	var art_viewport_rect: Rect2 = title.get_viewport().get_visible_rect()
 
 	forest.visible = false

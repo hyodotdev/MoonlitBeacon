@@ -40,9 +40,9 @@ const KEEPER_PORTRAIT = 'res://assets/custom/actors/heroes/keeper/idle.png';
 const KEEPER_BODY = 'res://assets/custom/actors/heroes/keeper/portrait.png';
 const FIELD_GUARDIAN_FRAME = 'res://assets/custom/actors/guardians/field.png';
 const TITLE_FOREST_SCENE = 'res://scenes/gameplay/night_forest.tscn';
-const TITLE_FOREST_GROUND = 'res://assets/custom/world/terrain/forest_floor.png';
+const TITLE_FOREST_GROUND = 'res://assets/custom/world/storybook/title.png';
 const TITLE_BEACON_SCENE = 'res://scenes/objectives/beacon.tscn';
-const TITLE_BEACON_CLEARING = 'res://assets/custom/world/beacon/clearing.png';
+const TITLE_BEACON_CLEARING = 'res://assets/custom/world/storybook/beacon.png';
 const TITLE_COPY = {
   ko: ['달빛 봉화', '밤을 밝히는 마지막 불빛', '화면을 탭하여 시작', '설정', '제단', '순위', '상점'],
   en: ['MOONLIT BEACON', 'OUTLAST THE NIGHT', 'Tap to start', 'Settings', 'Shrine', 'Ranks', 'Store'],
@@ -1662,7 +1662,7 @@ test('store-state before/after stability allows only a newer observation of the 
       guardian_current_animation: 'windup_cross',
       guardian_current_frame: 1,
       guardian_frame_texture_path:
-        'res://assets/custom/actors/guardians/field_windup_cross.png',
+        'res://assets/custom/actors/guardians/field_storm.png',
     },
     expected,
   );

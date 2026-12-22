@@ -896,13 +896,7 @@ if module.STORE_CAPTURE_HERO_STATE_SOURCE_KEYS != (
     raise RuntimeError("keeper preview state-key contract is incomplete")
 expected_field_guardian_textures = (
     "res://assets/custom/actors/guardians/field.png",
-    "res://assets/custom/actors/guardians/field_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_recover.png",
     "res://assets/custom/actors/guardians/field_storm.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_storm_recover.png",
 )
 if module.STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS != \
         expected_field_guardian_textures:
@@ -1158,10 +1152,10 @@ title = common("title") | title_safe | {
     "night_forest_effective_alpha": 1.0,
     "night_forest_opaque": True,
     "night_forest_ground_resource_path": (
-        "res://assets/custom/world/terrain/forest_floor.png"
+        "res://assets/custom/world/storybook/title.png"
     ),
     "night_forest_expected_ground_resource_path": (
-        "res://assets/custom/world/terrain/forest_floor.png"
+        "res://assets/custom/world/storybook/title.png"
     ),
     "night_forest_ground_resource_matches": True,
     "night_forest_drawable_visible_in_tree": True,
@@ -1192,10 +1186,10 @@ title = common("title") | title_safe | {
     "beacon_effective_alpha": 1.0,
     "beacon_opaque": True,
     "beacon_clearing_resource_path": (
-        "res://assets/custom/world/beacon/clearing.png"
+        "res://assets/custom/world/storybook/beacon.png"
     ),
     "beacon_expected_clearing_resource_path": (
-        "res://assets/custom/world/beacon/clearing.png"
+        "res://assets/custom/world/storybook/beacon.png"
     ),
     "beacon_clearing_resource_matches": True,
     "beacon_drawable_visible_in_tree": True,
@@ -1614,9 +1608,9 @@ invalid = [
     (title, "title", None, "night_forest_expected_scene_path",
      "res://scenes/gameplay/arena.tscn"),
     (title, "title", None, "night_forest_ground_resource_path",
-     "res://assets/custom/world/beacon/clearing.png"),
+     "res://assets/custom/world/storybook/beacon.png"),
     (title, "title", None, "night_forest_expected_ground_resource_path",
-     "res://assets/custom/world/beacon/clearing.png"),
+     "res://assets/custom/world/storybook/beacon.png"),
     (title, "title", None, "vignette_node_class", "Node2D"),
     (title, "title", None, "vignette_texture_class", "CompressedTexture2D"),
     (title, "title", None, "vignette_expected_texture_class",
@@ -1629,9 +1623,9 @@ invalid = [
     (title, "title", None, "beacon_expected_scene_path",
      "res://scenes/gameplay/night_forest.tscn"),
     (title, "title", None, "beacon_clearing_resource_path",
-     "res://assets/custom/world/terrain/forest_floor.png"),
+     "res://assets/custom/world/storybook/title.png"),
     (title, "title", None, "beacon_expected_clearing_resource_path",
-     "res://assets/custom/world/terrain/forest_floor.png"),
+     "res://assets/custom/world/storybook/title.png"),
     (title, "title", None, "night_forest_effective_alpha", 0.98),
     (title, "title", None, "night_forest_effective_alpha", float("inf")),
     (title, "title", None, "night_forest_drawable_effective_alpha", 0.0),

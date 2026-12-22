@@ -1,0 +1,198 @@
+[gd_resource type="Resource" script_class="RoomKit" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kit.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/ruins.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/ruins_ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/ruins_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/ruins_water.png" id="water"]
+
+[resource]
+script = ExtResource("script")
+atlas = ExtResource("atlas")
+ground = ExtResource("ground")
+road = ExtResource("road")
+water = ExtResource("water")
+pieces = {
+"shrine": {
+"foot": Vector2(66, 121.4),
+"light": Vector3(14, 80, 74),
+"radius": 44.0,
+"region": Rect2(4, 4, 388, 414),
+"role": "landmark"
+},
+"arch": {
+"foot": Vector2(40, 109.1),
+"light": Vector3(0, 0, 0),
+"radius": 36.0,
+"region": Rect2(396, 4, 316, 372),
+"role": "landmark"
+},
+"ring_tree": {
+"foot": Vector2(51, 110.9),
+"light": Vector3(-32, 44, 54),
+"radius": 32.0,
+"region": Rect2(4, 422, 306, 354),
+"role": "tree"
+},
+"rabbit": {
+"foot": Vector2(28.7, 91.5),
+"light": Vector3(0, 0, 0),
+"radius": 28.0,
+"region": Rect2(314, 422, 176, 312),
+"role": "landmark"
+},
+"columns": {
+"foot": Vector2(26.3, 59.3),
+"light": Vector3(0, 0, 0),
+"radius": 25.0,
+"region": Rect2(494, 422, 228, 234),
+"role": "block"
+},
+"drum": {
+"foot": Vector2(23.9, 39.5),
+"light": Vector3(0, 0, 0),
+"radius": 26.0,
+"region": Rect2(4, 780, 213, 156),
+"role": "block"
+},
+"brazier": {
+"foot": Vector2(23, 50.2),
+"light": Vector3(0, 40, 86),
+"radius": 20.0,
+"region": Rect2(726, 422, 133, 198),
+"role": "block"
+},
+"star_table": {
+"foot": Vector2(29.5, 36.5),
+"light": Vector3(0, 0, 0),
+"radius": 26.0,
+"region": Rect2(221, 780, 169, 144),
+"role": "block"
+},
+"bush": {
+"foot": Vector2(15.4, 23.9),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(730, 780, 91, 78),
+"role": "bush"
+},
+"white_bush": {
+"foot": Vector2(15.6, 23.9),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(825, 780, 95, 78),
+"role": "bush"
+},
+"fern": {
+"foot": Vector2(14.2, 21.2),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(255, 940, 86, 69),
+"role": "plant"
+},
+"grass": {
+"foot": Vector2(9.3, 16.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(539, 940, 54, 54),
+"role": "plant"
+},
+"flowers": {
+"foot": Vector2(10.2, 13.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(677, 940, 63, 45),
+"role": "plant"
+},
+"blue_flowers": {
+"foot": Vector2(10.5, 13.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(744, 940, 62, 45),
+"role": "plant"
+},
+"block": {
+"foot": Vector2(9.9, 22.1),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(4, 940, 80, 72),
+"role": "stone"
+},
+"rubble": {
+"foot": Vector2(10.1, 16.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(597, 940, 76, 54),
+"role": "stone"
+},
+"chips": {
+"foot": Vector2(8.8, 5.5),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(810, 940, 53, 33),
+"role": "flat"
+},
+"moon_tile": {
+"foot": Vector2(17, 11),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(345, 940, 102, 66),
+"role": "flat"
+},
+"star_tile": {
+"foot": Vector2(18.2, 12),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(88, 940, 109, 72),
+"role": "flat"
+},
+"urn": {
+"foot": Vector2(11.5, 23.9),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(924, 780, 70, 78),
+"role": "thing"
+},
+"column_stump": {
+"foot": Vector2(12.2, 27.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(650, 780, 76, 90),
+"role": "stone"
+},
+"teal_lantern": {
+"foot": Vector2(10.3, 29.4),
+"light": Vector3(0, 18, 58),
+"radius": 0.0,
+"region": Rect2(583, 780, 63, 96),
+"role": "lamp"
+},
+"tiny_rabbit": {
+"foot": Vector2(8.8, 22.1),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(201, 940, 50, 72),
+"role": "thing"
+},
+"bench": {
+"foot": Vector2(8.6, 20.2),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(451, 940, 84, 66),
+"role": "stone"
+},
+"sign": {
+"foot": Vector2(10.4, 36.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(394, 780, 67, 120),
+"role": "sign"
+},
+"garland": {
+"foot": Vector2(5.3, 33.1),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(465, 780, 114, 108),
+"role": "lamp"
+}
+}

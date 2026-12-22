@@ -33,6 +33,20 @@ const THROW_SPEED: Array[float] = [105.0, 165.0, 255.0]
 static var current: Weight = Weight.SOLID
 
 
+## Where a shot should meet this body, in the world. A spirit knows; a plain body is met at
+## the height an ordinary spirit is.
+static func body_centre(body: Node2D) -> Vector2:
+	return body.to_global(body.call(&"hit_offset") if body.has_method(&"hit_offset")
+		else Vector2(0, -6))
+
+
+## How far that body reaches round the point, in the world.
+static func body_radius(body: Node2D) -> float:
+	if body.has_method(&"hit_radius"):
+		return body.call(&"hit_radius")
+	return 4.0 * maxf(absf(body.global_scale.x), absf(body.global_scale.y))
+
+
 static func strike(
 		target: Node, damage: int, from: Vector2, weight: Weight = Weight.SOLID) -> void:
 	# A blow may set off another before it is done (a chain, a burst): each gets its own weight

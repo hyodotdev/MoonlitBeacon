@@ -4,9 +4,8 @@ extends Node
 ##
 ## Boots the real production entry (original title plus gate) and the
 ## standalone gate across framings, then watches wall time. Over the
-## production forest every actor walks forest-world lanes inside the
-## tree-free clearing through the title's center offset, at world
-## scale and the night tier; modal content conceals the party and the
+## painted title view every actor walks lanes on the hilltop grass and
+## path through the title's frame; modal content conceals the party and the
 ## return never teleports. Over the standalone backdrop the formation
 ## corridors and card/badge/mouth clearance hold. Every actor travels
 ## its route at its own pace, shows the walk sheet while moving and
@@ -19,7 +18,7 @@ extends Node
 ##
 ## Fails under the old fixed-root idle-only behavior (no travel, no
 ## walk sheet, no facing changes) and under viewport-corner routes in
-## production (feet outside the clearing). Run headless through the
+## production (feet off the hilltop). Run headless through the
 ## isolated runner; no window needed.
 
 const ENTRY_SCENE: PackedScene = preload("res://scenes/ui/gate_entry.tscn")
@@ -29,25 +28,12 @@ const FRAMINGS: Array[Vector2i] = [
 	Vector2i(808, 360), Vector2i(840, 360), Vector2i(808, 606)]
 const HERO_IDS: Array[String] = [
 	"warden", "dancer", "keeper", "knight", "eclipse", "sage"]
-## The tree-free clearing from `tools/build_title_forest.py`: center
-## (404, 258), radii (196, 90). World feet must read deep inside it,
-## past the wobbled edge (edge wobble peaks near 0.175 of radius).
-const OPEN_CENTER: Vector2 = Vector2(404.0, 258.0)
-const OPEN_RADII: Vector2 = Vector2(196.0, 90.0)
-const OPEN_LIMIT: float = 0.80
-## The beacon fire column in world pixels: the painted fire opaque
-## bounds (x405..427, y250..270) plus the particle flame and smoke
-## rising above it. Feet and paint stay out of it.
-const FIRE_BOX: Rect2 = Rect2(388, 200, 42, 72)
-## Nearest solid forest props to the lanes, live node paths under the
-## title's NightForest: the foreground tree, the rim stump and rock,
-## and the left-edge tree. Paint never touches them.
-const SOLID_PROPS: Array[String] = [
-	"NightForest/Trees/T925",
-	"NightForest/Details/D025",
-	"NightForest/Details/D018",
-	"NightForest/Trees/T901",
-]
+## Open ground of the painted view, in `Screen.TITLE_VIEW` pixels: the hilltop between the
+## two trees, below the edge of the hill and above the ferns.
+const OPEN_GROUND: Rect2 = Rect2(170, 312, 440, 66)
+## The hearth as it stands on the paved spot. Feet and paint stay off its bowl and steps.
+const HEARTH_BOX: Rect2 = Rect2(280, 296, 106, 82)
+
 ## Minimum honest walking pace, logical pixels per second. The slowest
 ## route runs at 15, so this is a 1.5x margin, never a fit.
 const MIN_PACE: float = 10.0
@@ -286,7 +272,7 @@ func _test_production_walk() -> void:
 	_check_grounding(forecourt, samples, "walk")
 	_check_depth(samples, forecourt, "walk")
 	_check_scale(forecourt, samples, "walk")
-	_check_world_grounding(production, samples, "walk")
+	_check_world_grounding(samples, "walk")
 	_check_title_clear(production, gate, forecourt, samples, "walk")
 	_expect_true(stub.begin_calls.is_empty(),
 		"walk: the stroll starts no login")
@@ -326,7 +312,7 @@ func _check_opening_stand(forecourt: GateHeroForecourt, tag: String) -> void:
 		var route: Array = GateHeroForecourt.WORLD_ROUTES[index] \
 			if world else GateHeroForecourt.ROUTES[index]
 		var head: Vector2 = route[0]
-		var expected: Vector2 = head + Screen.center_offset(view) \
+		var expected: Vector2 = Screen.title_frame(view) * head \
 			if world else head * view
 		var feet: Vector2 = info["feet"]
 		_expect_true(absf(feet.x - expected.x) <= 1.0 \
@@ -626,8 +612,8 @@ func _check_depth(
 				"%s: nearer feet draw over farther" % tag)
 
 
-## Game-coherent scale per staging: 24-34 world pixels over the
-## forest, the formation's own row bands over the standalone art.
+## Game-coherent scale per staging: 37-50 pixels on the
+## title view, the formation's own row bands over the standalone art.
 func _check_scale(
 	forecourt: GateHeroForecourt, samples: Array, tag: String
 ) -> void:
@@ -650,77 +636,27 @@ func _check_scale(
 					tag, index, int(paint.y), int(low), int(high)])
 
 
-## Actual ground placement in world staging: feet map into the
-## tree-free clearing through the title's center offset, clear of the
-## beacon fire column; paint clears the fire and the nearest solid
-## props read back from the live forest; bodies wear their ground
-## row's night tier, never near-white cutouts.
-func _check_world_grounding(
-	production: ProductionEntry, samples: Array, tag: String
-) -> void:
-	var view: Vector2 = Vector2(get_tree().root.size)
-	var offset: Vector2 = Screen.center_offset(view)
-	var title: Variant = production.get_node("Title")
-	var solids: Array[Rect2] = []
-	for path in SOLID_PROPS:
-		var prop: Node2D = title.get_node_or_null(path) as Node2D
-		_expect_true(prop != null,
-			"%s: solid prop %s stands" % [tag, path])
-		if prop == null:
-			continue
-		var sprite: Sprite2D = prop as Sprite2D
-		var region: Rect2 = sprite.region_rect \
-			if sprite.region_enabled else Rect2(
-				Vector2.ZERO, sprite.texture.get_size())
-		var top_left: Vector2 = prop.position
-		if sprite.centered:
-			top_left -= region.size * sprite.scale * 0.5
-		var world_rect := Rect2(
-			top_left, region.size * sprite.scale)
-		solids.append(Rect2(
-			world_rect.position + offset, world_rect.size))
-	var fire := Rect2(
-		FIRE_BOX.position + offset, FIRE_BOX.size)
+## Ground placement on the title view: feet stand on the open hilltop, body and weapon clear
+## the hearth, and everyone wears the same moonlight.
+func _check_world_grounding(samples: Array, tag: String) -> void:
+	var frame: Transform2D = Screen.title_frame(Vector2(get_tree().root.size))
+	var hearth: Rect2 = frame * HEARTH_BOX
 	for sample in samples:
 		var actors: Array = sample["actors"]
 		for index in actors.size():
 			var actor: Dictionary = actors[index]
 			_expect_true(bool(actor["world"]),
 				"%s: hero %d walks the world" % [tag, index])
-			var ground: Vector2 = \
-				(actor["feet"] as Vector2) - offset
-			var r: float = Vector2(
-				(ground.x - OPEN_CENTER.x) / OPEN_RADII.x,
-				(ground.y - OPEN_CENTER.y) / OPEN_RADII.y).length()
-			_expect_true(r <= OPEN_LIMIT,
-				"%s: hero %d feet read ground %.2f" % [tag, index, r])
-			_expect_true(not FIRE_BOX.has_point(ground),
-				"%s: hero %d feet clear the fire" % [tag, index])
+			var ground: Vector2 = frame.affine_inverse() * (actor["feet"] as Vector2)
+			_expect_true(OPEN_GROUND.has_point(ground),
+				"%s: hero %d feet on open ground %s" % [tag, index, ground])
 			var rect: Rect2 = actor["paint_rect"]
 			_expect_true(
-				not rect.grow(-1.0).intersects(fire.grow(-1.0)),
-				"%s: hero %d paint clears the fire" % [tag, index])
-			for zone in solids:
-				_expect_true(
-					not rect.grow(-1.0).intersects(zone.grow(-1.0)),
-					"%s: hero %d paint clears %s" % [tag, index, zone])
+				not rect.grow(-1.0).intersects(hearth.grow(-1.0)),
+				"%s: hero %d paint %s clears the hearth" % [tag, index, rect])
 			_expect_true((actor["body_mod"] as Color).is_equal_approx(
-				_tier_expect(ground.y)),
-				"%s: hero %d wears its night tier" % [tag, index])
-
-
-## The forest's depth tier restated from `build_title_forest.py`:
-## tier_of(world_y), the same curve the trees wear.
-func _tier_expect(world_y: float) -> Color:
-	var t: float = clampf(
-		(world_y + 130.0) / 490.0, 0.0, 1.0)
-	var b: float = 0.42 + 0.58 * pow(t, 0.85)
-	b = round(b * 20.0) / 20.0
-	var f: float = 1.0 - t
-	return Color(
-		minf(b * (1.0 - 0.10 * f), 1.0),
-		minf(b * (1.0 - 0.05 * f), 1.0),
-		minf(b * (1.0 + 0.06 * f), 1.0))
+				GateHeroForecourt.WORLD_TINT),
+				"%s: hero %d wears the moonlight" % [tag, index])
 
 
 ## Title clearance at every sampled pose: inside the viewport, clear
@@ -759,9 +695,9 @@ func _check_title_clear(
 					"%s: hero %d clears %s" % [tag, index, zone])
 
 
-## World staging at the wide and 4:3 framings: the clearing mapping
-## rides the center offset, so feet stay on open ground, clear of the
-## fire, the solid props and the title chrome, at world scale.
+## World staging at the wide and 4:3 framings: the view covers
+## each one, so feet stay on open ground, clear of the hearth and the
+## title chrome.
 func _test_world_framings() -> void:
 	for framing in [Vector2i(840, 360), Vector2i(808, 606)]:
 		var tag: String = "world/%dx%d" % [framing.x, framing.y]
@@ -783,7 +719,7 @@ func _test_world_framings() -> void:
 		var samples: Array = await _observe(
 			forecourt, FRAMING_SECONDS, FRAMING_INTERVAL)
 		_check_scale(forecourt, samples, tag)
-		_check_world_grounding(production, samples, tag)
+		_check_world_grounding(samples, tag)
 		_check_title_clear(production,
 			production.get_node("Gate") as GateEntry,
 			forecourt, samples, tag)
@@ -870,7 +806,7 @@ func _test_hide_restore() -> void:
 ## through the current center offset, within a pixel.
 func _on_world_lane(index: int, screen_feet: Vector2) -> bool:
 	var view: Vector2 = Vector2(get_tree().root.size)
-	var ground: Vector2 = screen_feet - Screen.center_offset(view)
+	var ground: Vector2 = Screen.title_frame(view).affine_inverse() * screen_feet
 	var route: Array = GateHeroForecourt.WORLD_ROUTES[index]
 	for leg in route.size():
 		var a: Vector2 = route[leg]

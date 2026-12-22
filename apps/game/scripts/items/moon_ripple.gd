@@ -102,10 +102,8 @@ func _burst() -> void:
 			continue
 		if not body.is_attackable():
 			continue
-		var center: Vector2 = body.to_global(Vector2(0, -6))
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
-		var reach: float = radius() + 4.0 * body_scale
+		var center: Vector2 = Impact.body_centre(body)
+		var reach: float = radius() + Impact.body_radius(body)
 		if global_position.distance_squared_to(center) > reach * reach:
 			continue
 		Impact.strike(body, damage, global_position, Impact.Weight.SOLID)

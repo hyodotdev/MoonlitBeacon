@@ -3,8 +3,9 @@ extends Node2D
 
 ## One beacon.
 ##
-## Unlit it is a cold pile of stone; lit, flame, sparks, and smoke rise and
-## the area brightens.
+## Unlit it is a cold stone hearth. While someone stands beside it a small flame
+## wakes; lit, the moon flame burns, sparks rise and the area brightens. A beacon
+## won by overcharge burns with golden trim.
 ##
 ## `@tool` so toggling `lit` in the editor is visible immediately.
 ## Through Chapter 3 this was a "run it to know" value; placing three beacons
@@ -24,16 +25,15 @@ signal charge_changed(beacon: Node2D, ratio: float)
 ## (real progress) is split from the choice request.
 signal charge_completed(beacon: Node2D)
 
-## Unlit pit color. Colder than the night-tint multiply.
-const PIT_UNLIT: Color = Color(0.17, 0.19, 0.33, 1)
-## Lit pit color. Same value Chapter 2 multiplied by hand with the night tint.
-const PIT_LIT: Color = Color(0.258, 0.28, 0.45, 1)
+## The four pictures of `storybook/beacon.png`, side by side.
+const FRAME_BURNING: int = 2
+const FRAME_GOLDEN: int = 3
 
 ## Time for the fire to catch. It does not snap on; it overshoots then settles.
 const IGNITE_SECONDS: float = 0.45
 
 ## Midpoint of the flicker brightness. `Flicker` keyframe baseline.
-const LIGHT_ENERGY: float = 4.64
+const LIGHT_ENERGY: float = 0.8
 
 ## How far it overshoots on the catch, then comes down.
 const IGNITE_OVERSHOOT: float = 1.7
@@ -46,7 +46,7 @@ const CHARGE_SECONDS: float = 1.3
 ## Each beacon has a different `scale` (Chapter 3, for depth). Leave that as-is
 ## and **a small-drawn beacon also has a small detect range.** It was shrunk to
 ## look far, not to be hard to approach. Divide by `scale` to get world space.
-const REACH_RADIUS: float = 34.0
+const REACH_RADIUS: float = 44.0
 
 ## Overcharge defense ring radius in world pixels. Must match
 ## `Arena.OVERCHARGE_RADIUS` — the choice copy promises "the ring", and the test
@@ -74,11 +74,12 @@ const OVERCHARGE_GLOW_COLOR: Color = Color(0.72, 0.36, 1.0, 1.0)
 @export_range(0.5, 2.0, 0.01) var flicker_speed: float = 1.0:
 	set = _set_flicker_speed
 
-@onready var _pit: Sprite2D = $Pit
+@onready var _kindle: Sprite2D = $Kindle
+@onready var _burn: Sprite2D = $Burn
 @onready var _light: PointLight2D = $Light
 @onready var _glow: Sprite2D = $Glow
 @onready var _flicker: AnimationPlayer = $Flicker
-@onready var _emitters: Array[GPUParticles2D] = [$Smoke, $Embers, $Flame]
+@onready var _emitters: Array[GPUParticles2D] = [$Embers]
 @onready var _reach: Area2D = $Reach
 @onready var _sfx: AudioStreamPlayer2D = $Sfx
 
@@ -133,9 +134,14 @@ func _apply_lantern_palette() -> void:
 		glow_color = _iap_store.lantern_glow_color()
 	_light.color = light_color
 	_glow.modulate = glow_color
-	# Smoke stays gray on any flame. Only sparks and fire take color.
-	_emitters[1].modulate = glow_color
-	_emitters[2].modulate = light_color
+	_emitters[0].modulate = glow_color
+	_tint_flame(glow_color)
+
+
+## Everything that glows on the hearth takes the colour of the chosen lantern.
+func _tint_flame(color: Color) -> void:
+	for sprite: Sprite2D in [_kindle, _burn]:
+		(sprite.material as ShaderMaterial).set_shader_parameter("lantern", color)
 
 
 ## While defense continues after the choice, force violet regardless of cosmetic
@@ -144,13 +150,12 @@ func _apply_lantern_palette() -> void:
 func _apply_overcharge_palette() -> void:
 	_light.color = OVERCHARGE_LIGHT_COLOR
 	_glow.modulate = OVERCHARGE_GLOW_COLOR
-	_emitters[1].modulate = OVERCHARGE_GLOW_COLOR
-	_emitters[2].modulate = OVERCHARGE_LIGHT_COLOR
+	_emitters[0].modulate = OVERCHARGE_GLOW_COLOR
+	_tint_flame(OVERCHARGE_GLOW_COLOR)
 
 
 ## Not in the progress count yet, but the field must show a defense is on.
-## Light only a temporary violet flame and keep the pit unlit so it is distinct
-## from a real lighting.
+## Only the small flame burns, in violet, so it is distinct from a real lighting.
 func _show_overcharge_visual(value: bool) -> void:
 	if value:
 		_light.visible = true
@@ -158,6 +163,7 @@ func _show_overcharge_visual(value: bool) -> void:
 		for emitter in _emitters:
 			emitter.emitting = true
 		_light.energy = LIGHT_ENERGY * 0.72
+		_kindle.modulate.a = 1.0
 		_flicker.play(&"flicker")
 		return
 	if lit:
@@ -187,6 +193,7 @@ func _process(delta: float) -> void:
 	_charge = clampf(_charge, 0.0, 1.0)
 
 	if not is_equal_approx(before, _charge):
+		_kindle.modulate.a = smoothstep(0.0, 0.5, _charge)
 		charge_changed.emit(self, _charge)
 
 	if _charge >= 1.0:
@@ -265,6 +272,7 @@ func resolve_overcharge() -> bool:
 	_show_overcharge_visual(false)
 	_apply_lantern_palette()
 	ignite()
+	_burn.frame = FRAME_GOLDEN
 	return true
 
 
@@ -397,9 +405,11 @@ func restore_lit() -> void:
 
 func _set_lit(value: bool) -> void:
 	lit = value
-	if _pit == null:
+	if _burn == null:
 		return                                   # not in the tree yet. `_ready()` applies again
-	_pit.modulate = PIT_LIT if lit else PIT_UNLIT
+	_burn.visible = lit
+	_burn.frame = FRAME_BURNING
+	_kindle.modulate.a = 0.0
 	_light.visible = lit
 	_glow.visible = lit
 	for e in _emitters:

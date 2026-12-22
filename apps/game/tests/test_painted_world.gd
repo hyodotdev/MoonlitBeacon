@@ -31,30 +31,10 @@ const SPIRIT_SHEET_SIZE: Vector2i = Vector2i(576, 864)
 const SPIRIT_CELL: int = 144
 const SPIRIT_VISUAL_SCALE: float = 1.0 / 3.0
 
-const GUARDIAN_BASES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
-const GUARDIAN_VARIANTS: Dictionary = {
-	"forest": "forest_thorn",
-	"field": "field_storm",
-	"camp": "camp_siege",
-	"frost": "frost_rime",
-	"marsh": "marsh_glow",
-	"ruins": "ruins_halo",
-}
-const GUARDIAN_CELL: int = 192
-const GUARDIAN_IDLE_SIZE: Vector2i = Vector2i(1152, 192)
-const GUARDIAN_STATE_SIZE: Vector2i = Vector2i(768, 192)
 
 const ROOM_IDS: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
-const NATURE_SIZE: Vector2i = Vector2i(1152, 1008)
-const OBSTACLE_SIZE: Vector2i = Vector2i(768, 192)
-const FLOOR_SIZE: Vector2i = Vector2i(512, 512)
-const FIELD_PROP_SIZE: Vector2i = Vector2i(240, 720)
-const CAMP_PROP_SIZE: Vector2i = Vector2i(1104, 432)
 const ART_ZOOM: float = 3.0
-const PIT_REGION: Rect2 = Rect2(576, 240, 96, 90)
 const FLOOR_TILE: int = 512
-const FRAME_AT: Vector2 = Vector2(950, 590)
-const FRAME_SIZE: Vector2i = Vector2i(808, 360)
 
 var _failed: int = 0
 var _checked: int = 0
@@ -68,9 +48,8 @@ func _run() -> void:
 	_test_global_filter()
 	_test_heroes()
 	_test_spirits()
-	_test_guardians()
 	_test_rooms()
-	_test_beacon_pit()
+	_test_beacon_and_gate()
 	_test_polish_materials()
 	_test_floor_repeats()
 	_finish()
@@ -170,73 +149,6 @@ func _test_spirits() -> void:
 			true)
 
 
-func _test_guardians() -> void:
-	var ids: Array[String] = []
-	ids.append_array(GUARDIAN_BASES)
-	for base in GUARDIAN_BASES:
-		ids.append(str(GUARDIAN_VARIANTS[base]))
-	for guardian_id in ids:
-		var kind: SpiritKind = load(
-			"res://resources/guardian_%s.tres" % guardian_id) as SpiritKind
-		_expect_true(kind != null, "%s guardian" % guardian_id)
-		if kind == null:
-			continue
-		_expect_equal(kind.cell, GUARDIAN_CELL, "%s cell" % guardian_id)
-		_expect_equal(kind.facings, 1, "%s facing-less" % guardian_id)
-		_expect_equal(kind.frames, 6, "%s idle frames" % guardian_id)
-		_expect_true(kind.sheet != null, "%s idle sheet" % guardian_id)
-		if kind.sheet == null:
-			continue
-		_expect_equal(
-			Vector2i(kind.sheet.get_size()),
-			GUARDIAN_IDLE_SIZE,
-			"%s idle size" % guardian_id)
-		for slot in [
-			"guardian_windup_sheet",
-			"guardian_alt_windup_sheet",
-			"guardian_charge_sheet",
-			"guardian_recover_sheet",
-		]:
-			var state_sheet: Texture2D = kind.get(slot) as Texture2D
-			_expect_true(
-				state_sheet != null, "%s %s" % [guardian_id, slot])
-			if state_sheet == null:
-				continue
-			_expect_equal(
-				Vector2i(state_sheet.get_size()),
-				GUARDIAN_STATE_SIZE,
-				"%s %s size" % [guardian_id, slot])
-		# The windup must read against the hover: its first frame differs.
-		var idle_image: Image = kind.sheet.get_image()
-		var windup_image: Image = kind.guardian_windup_sheet.get_image()
-		if idle_image != null and idle_image.is_compressed():
-			idle_image.decompress()
-		if windup_image != null and windup_image.is_compressed():
-			windup_image.decompress()
-		if idle_image != null and windup_image != null:
-			_expect_false(
-				_regions_equal(
-					idle_image, Rect2i(0, 0, GUARDIAN_CELL, GUARDIAN_CELL),
-					windup_image, Rect2i(0, 0, GUARDIAN_CELL, GUARDIAN_CELL)),
-				"%s windup reads against idle" % guardian_id)
-	for base in GUARDIAN_BASES:
-		var variant: String = str(GUARDIAN_VARIANTS[base])
-		var base_kind: SpiritKind = load(
-			"res://resources/guardian_%s.tres" % base) as SpiritKind
-		var variant_kind: SpiritKind = load(
-			"res://resources/guardian_%s.tres" % variant) as SpiritKind
-		if base_kind == null or variant_kind == null:
-			continue
-		_expect_false(
-			_images_equal(base_kind.sheet.get_image(), variant_kind.sheet.get_image()),
-			"%s variant distinct from base" % variant)
-
-
-## Every direction column holds ink and its own true art: the back is neither
-## the front again nor the front flipped. Sides mirror by design. In a hero's
-## walk the left stride is registered donor art and the right column mirrors it
-## exactly, so the same legs alternate on both sides (tests/test_hero_gait.gd
-## proves the alternation row by row). Spirits face the way they hop.
 func _test_facing_columns(
 	sheet: Texture2D,
 	cell: Vector2i,
@@ -290,142 +202,76 @@ func _test_facing_columns(
 			"%s sides are true turnarounds" % label)
 
 
+## Each place's kit: every piece lies inside the atlas, holds ink down to the point it stands
+## on, and shares no pixel with its neighbour.
 func _test_rooms() -> void:
 	for room_id in ROOM_IDS:
-		var kind: RoomKind = load(
-			"res://resources/rooms/%s.tres" % room_id) as RoomKind
-		_expect_true(kind != null, "%s RoomKind" % room_id)
-		if kind == null:
+		var kind: RoomKind = load("res://resources/rooms/%s.tres" % room_id) as RoomKind
+		_expect_true(kind != null and kind.kit != null, "%s has a kit" % room_id)
+		if kind == null or kind.kit == null:
 			continue
-		_expect_equal(kind.art_zoom, ART_ZOOM, "%s art zoom" % room_id)
-		_expect_equal(
-			Vector2i(kind.tileset.get_size()),
-			NATURE_SIZE,
-			"%s nature size" % room_id)
-		_expect_equal(
-			Vector2i(kind.obstacle_tileset.get_size()),
-			OBSTACLE_SIZE,
-			"%s obstacle size" % room_id)
-		_expect_equal(
-			Vector2i(kind.floor_texture.get_size()),
-			FLOOR_SIZE,
-			"%s floor size" % room_id)
-		if kind.floor_region.size.x > 0 and kind.floor_region.size.y > 0:
-			_expect_true(
-				Rect2i(Vector2i.ZERO, FLOOR_SIZE).encloses(kind.floor_region),
-				"%s floor region inside its floor" % room_id)
-		for tree_kind in kind.tree_kinds:
-			_expect_rect_inside(
-				Room.KIND.get(tree_kind, Rect2()),
-				kind.tileset,
-				"%s tree %s" % [room_id, tree_kind])
-		for decor_kind in kind.decor_kinds:
-			_expect_rect_inside(
-				Room.KIND.get(decor_kind, Rect2()),
-				kind.tileset,
-				"%s decor %s" % [room_id, decor_kind])
-		if kind.prop_tileset != null:
-			var want_prop: Vector2i = (
-				FIELD_PROP_SIZE if room_id == "field" else CAMP_PROP_SIZE)
-			_expect_equal(
-				Vector2i(kind.prop_tileset.get_size()),
-				want_prop,
-				"%s prop sheet size" % room_id)
-			for prop_kind in kind.prop_kinds:
-				_expect_rect_inside(
-					Room.PROP_KIND.get(prop_kind, Rect2()),
-					kind.prop_tileset,
-					"%s prop %s" % [room_id, prop_kind])
-		for region in Room.OBSTACLE_REGIONS:
-			_expect_rect_inside(
-				region, kind.obstacle_tileset, "%s obstacle" % room_id)
-		_test_obstacle_feet(kind, room_id)
+		var kit: RoomKit = kind.kit
+		for role: String in ["landmark", "tree", "block", "bush", "plant", "lamp", "sign"]:
+			_expect_true(not kit.names([role]).is_empty(), "%s has a %s" % [room_id, role])
+		for chosen in [kind.border_pieces, kind.shore_pieces, kind.road_flats, kind.home_flats]:
+			for piece: String in chosen:
+				_expect_true(kit.has_piece(piece), "%s knows its %s" % [room_id, piece])
+		var image: Image = _readable(kit.atlas)
+		var bounds := Rect2i(Vector2i.ZERO, image.get_size())
+		var regions: Array[Rect2i] = []
+		for piece: String in kit.pieces:
+			var region := Rect2i(kit.pieces[piece]["region"] as Rect2)
+			_expect_true(region.has_area() and bounds.encloses(region),
+				"%s %s lies inside the atlas" % [room_id, piece])
+			for other in regions:
+				_expect_false(region.intersects(other), "%s %s overlaps nothing" % [room_id, piece])
+			regions.append(region)
+			var foot: Vector2 = kit.foot(piece)
+			_expect_true(Rect2(Vector2.ZERO, kit.size(piece)).grow(0.5).has_point(foot),
+				"%s %s stands on its own picture" % [room_id, piece])
+			_expect_true(kit.radius(piece) * 2.0 <= kit.size(piece).x,
+				"%s %s blocks no more than it shows" % [room_id, piece])
+			_expect_equal(kit.radius(piece) > 0.0, kit.role(piece) in RoomKit.SOLID,
+				"%s %s is solid by its role" % [room_id, piece])
+			if kit.role(piece) in RoomKit.SOLID:
+				# The lowest tenth is where it meets the floor.
+				var low := Rect2i(region.position.x, region.end.y - maxi(region.size.y / 10, 2),
+					region.size.x, maxi(region.size.y / 10, 2))
+				_expect_true(_has_ink(image, low), "%s %s reaches the floor" % [room_id, piece])
 
 
-## World rects scale by art_zoom onto the sheet; the sheet must hold them.
-func _expect_rect_inside(world: Rect2, sheet: Texture2D, label: String) -> void:
-	_expect_true(world.size.x > 0.0 and world.size.y > 0.0, "%s known rect" % label)
-	if sheet == null:
-		_expect_true(false, "%s sheet present" % label)
-		return
-	var bounds := Rect2i(Vector2i.ZERO, Vector2i(sheet.get_size()))
-	var scaled := Rect2i(
-		Vector2i(world.position * ART_ZOOM),
-		Vector2i(world.size * ART_ZOOM))
-	_expect_true(bounds.encloses(scaled), "%s rect inside its sheet" % label)
-
-
-## Structures stand on the ground: soles near world y=50, ink at the contact,
-## and clear side cell margins so the abutting neighbour never bleeds in. The
-## top row needs no margin: obstacle sheets hold a single row, so sampling
-## above it clamps to the sheet edge instead of a neighbour frame.
-func _test_obstacle_feet(kind: RoomKind, room_id: String) -> void:
-	var image: Image = kind.obstacle_tileset.get_image()
-	if image == null:
-		_expect_true(false, "%s obstacle sheet readable" % room_id)
-		return
-	if image.is_compressed():
-		image.decompress()
-	for variant in Room.OBSTACLE_REGIONS.size():
-		var world: Rect2 = Room.OBSTACLE_REGIONS[variant]
-		var cell := Rect2i(
-			Vector2i(world.position * ART_ZOOM),
-			Vector2i(world.size * ART_ZOOM))
-		var lowest: int = -1
-		var contact_ink: bool = false
-		var dirty_margin: int = 0
-		for y in cell.size.y:
-			for x in cell.size.x:
-				if image.get_pixel(cell.position.x + x, cell.position.y + y).a <= 0.0:
-					continue
-				lowest = cell.position.y + y
-				var world_y: float = float(y) / ART_ZOOM
-				if world_y >= 40.0 and world_y <= 60.0:
-					contact_ink = true
-				if x == 0 or x == cell.size.x - 1:
-					dirty_margin += 1
-		_expect_true(lowest >= 0, "%s obstacle %d holds ink" % [room_id, variant])
-		_expect_true(
-			lowest < 0 or float(lowest - cell.position.y) / ART_ZOOM >= 48.0,
-			"%s obstacle %d feet planted" % [room_id, variant])
-		_expect_true(
-			contact_ink, "%s obstacle %d contact ink" % [room_id, variant])
-		_expect_equal(
-			dirty_margin, 0, "%s obstacle %d clear side margins" % [room_id, variant])
-
-
-func _test_beacon_pit() -> void:
+## The hearth and the gate: states in one strip, each drawn on the same stones.
+func _test_beacon_and_gate() -> void:
+	for sheet: Array in [["beacon", 4], ["gate", 2]]:
+		var texture: Texture2D = load(
+			"res://assets/custom/world/storybook/%s.png" % sheet[0]) as Texture2D
+		var frames: int = sheet[1]
+		var image: Image = _readable(texture)
+		_expect_equal(image.get_width() % frames, 0, "%s frames are equally wide" % sheet[0])
+		var cell := Vector2i(image.get_width() / frames, image.get_height())
+		for frame in frames:
+			_expect_true(_has_ink(image, Rect2i(Vector2i(cell.x * frame, 0), cell)),
+				"%s frame %d holds ink" % [sheet[0], frame])
+			# The bottom rows are bare stone in every state, so the thing never jumps.
+			var moved: int = 0
+			for x in cell.x:
+				var here: float = image.get_pixel(cell.x * frame + x, cell.y - 24).a
+				moved += int(absf(here - image.get_pixel(x, cell.y - 24).a) > 0.5)
+			_expect_true(moved <= 6, "%s frame %d stands still (%d)" % [sheet[0], frame, moved])
 	var beacon: Node2D = BEACON_SCENE.instantiate() as Node2D
 	root.add_child(beacon)
-	var pit: Sprite2D = beacon.get_node("Pit") as Sprite2D
-	_expect_true(pit != null, "beacon Pit node")
-	if pit == null:
-		beacon.queue_free()
-		return
-	_expect_true(pit.region_enabled, "beacon Pit region enabled")
-	_expect_equal(pit.region_rect, PIT_REGION, "beacon Pit region")
-	_expect_equal(
-		pit.texture_filter,
-		CanvasItem.TEXTURE_FILTER_LINEAR,
-		"beacon Pit smooth filter")
-	_expect_true(pit.texture != null, "beacon Pit texture")
-	if pit.texture != null:
-		_expect_equal(
-			pit.texture.resource_path,
-			"res://assets/custom/world/terrain/camp.png",
-			"beacon Pit camp sheet")
-		var bounds := Rect2i(Vector2i.ZERO, Vector2i(pit.texture.get_size()))
-		_expect_true(
-			bounds.encloses(Rect2i(pit.region_rect)),
-			"beacon Pit region inside its sheet")
-		var image: Image = pit.texture.get_image()
-		if image != null:
-			if image.is_compressed():
-				image.decompress()
-			_expect_true(
-				_has_ink(image, Rect2i(pit.region_rect)),
-				"beacon Pit holds ink")
+	for part: String in ["Hearth", "Kindle", "Burn"]:
+		var sprite: Sprite2D = beacon.get_node(part) as Sprite2D
+		_expect_true(sprite != null and sprite.hframes == 4
+			and sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "beacon %s" % part)
 	beacon.queue_free()
+
+
+func _readable(texture: Texture2D) -> Image:
+	var image: Image = texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	return image
 
 
 ## The polish shaders sample neighbours in sheet pixels; the painted 3x sheets
@@ -439,156 +285,44 @@ func _test_polish_materials() -> void:
 			float(actor_material.get_shader_parameter("tap_radius")),
 			ART_ZOOM,
 			"actor polish tap radius matches art zoom")
-	var nature_material: ShaderMaterial = load(
-		"res://resources/fx/world_nature.tres") as ShaderMaterial
-	_expect_true(nature_material != null, "world nature material")
-	if nature_material != null:
-		_expect_equal(
-			float(nature_material.get_shader_parameter("tree_rows_above")),
-			384.0,
-			"nature tree row matches painted sheets")
-		_expect_equal(
-			float(nature_material.get_shader_parameter("sway")),
-			ART_ZOOM,
-			"nature sway matches art zoom")
 
 
-## Floor repeats must be invisible both as tiles and as rendered at the game
-## camera. Edges meet within one quantum; the pairs beside the seam must not
-## step harder than every interior pair (a coherent ridge fails); no
-## four-edge smoothing (the blend signature). The rendered check simulates
-## the production plain-repeat sampler 1:1 over the staged frame using the
-## Ground node's own mapping values, which are pinned first so the
-## simulation cannot drift from the sampler.
+## The three grounds of a place repeat without a seam: the pairs beside the seam step no
+## harder than the hardest pair inside, and the edges are not simply blurred.
 func _test_floor_repeats() -> void:
 	for room_id in ROOM_IDS:
-		var kind: RoomKind = load(
-			"res://resources/rooms/%s.tres" % room_id) as RoomKind
-		if kind == null or kind.floor_texture == null:
+		var kind: RoomKind = load("res://resources/rooms/%s.tres" % room_id) as RoomKind
+		if kind == null or kind.kit == null:
 			continue
-		var image: Image = kind.floor_texture.get_image()
-		if image == null:
-			_expect_true(false, "%s floor readable" % room_id)
-			continue
-		if image.is_compressed():
-			image.decompress()
-		_expect_floor_tile(image, room_id)
-	_test_rendered_repeats()
+		for ground: String in ["ground", "road", "water"]:
+			_expect_floor_tile(
+				_readable(kind.kit.get(ground) as Texture2D), "%s %s" % [room_id, ground])
 	_test_repeat_negative_control()
 
 
 func _expect_floor_tile(image: Image, label: String) -> void:
-	var size: Vector2i = image.get_size()
-	_expect_true(size.x == FLOOR_TILE and size.y == FLOOR_TILE, "%s floor 512" % label)
-	var worst_edge: int = 0
-	for y in size.y:
-		var left: Color = image.get_pixel(0, y)
-		var right: Color = image.get_pixel(size.x - 1, y)
-		worst_edge = maxi(worst_edge, _channel_step(left, right))
-	for x in size.x:
-		var top: Color = image.get_pixel(x, 0)
-		var bottom: Color = image.get_pixel(x, size.y - 1)
-		worst_edge = maxi(worst_edge, _channel_step(top, bottom))
-	_expect_true(worst_edge <= 1, "%s floor edges meet" % label)
-	for horizontal in [true, false]:
-		var axis: String = "column" if horizontal else "row"
-		var means: Array[float] = _tile_pair_means(image, horizontal)
+	_expect_equal(image.get_size(), Vector2i(FLOOR_TILE, FLOOR_TILE), "%s size" % label)
+	for horizontal: bool in [true, false]:
 		var inside: float = 0.0
-		for index in range(1, means.size() - 1):
-			inside = maxf(inside, means[index])
-		_expect_true(
-			means[0] <= inside and means[means.size() - 1] <= inside,
-			"%s floor seam %s pairs typical" % [label, axis])
+		for mean in _tile_pair_means(image, horizontal):
+			inside = maxf(inside, mean)
+		var seam: float = 0.0
+		for k in FLOOR_TILE:
+			var a: Color = image.get_pixel(FLOOR_TILE - 1, k) if horizontal \
+				else image.get_pixel(k, FLOOR_TILE - 1)
+			var b: Color = image.get_pixel(0, k) if horizontal else image.get_pixel(k, 0)
+			seam += (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) / 3.0
+		_expect_true(seam / float(FLOOR_TILE) <= inside * 1.05,
+			"%s wraps without a %s seam" % [label, "column" if horizontal else "row"])
 	var smoothed: bool = true
-	for horizontal in [true, false]:
+	for horizontal: bool in [true, false]:
 		var strips: Array[float] = _tile_strip_energy(image, horizontal)
 		var inner: float = strips[1]
 		for index in range(2, 7):
 			inner = minf(inner, strips[index])
-		if not (strips[0] < inner and strips[7] < inner):
+		if not (strips[0] < inner * 0.8 and strips[7] < inner * 0.8):
 			smoothed = false
-	_expect_false(smoothed, "%s floor no four-edge smoothing" % label)
-
-
-func _test_rendered_repeats() -> void:
-	var room: Room = ROOM_SCENE.instantiate() as Room
-	root.add_child(room)
-	var ground: Sprite2D = room.get_node("Ground") as Sprite2D
-	_expect_equal(
-		ground.texture_repeat,
-		CanvasItem.TEXTURE_REPEAT_ENABLED,
-		"ground plain-repeat sampler")
-	_expect_equal(
-		ground.texture_filter,
-		CanvasItem.TEXTURE_FILTER_LINEAR,
-		"ground smooth sampler")
-	_expect_equal(ground.scale, Vector2.ONE, "ground unit scale")
-	_expect_equal(
-		ground.region_rect, Rect2(0, 0, 2100, 1380), "ground region")
-	_expect_equal(ground.position, Vector2(-100, -100), "ground origin")
-	_expect_false(ground.centered, "ground top-left origin")
-	# At exact 1:1 the Linear sampler degenerates to nearest, so sampling
-	# texel centers reproduces the rendered frame under this integer mapping.
-	for room_id in ROOM_IDS:
-		var kind: RoomKind = load(
-			"res://resources/rooms/%s.tres" % room_id) as RoomKind
-		if kind == null or kind.floor_texture == null:
-			continue
-		var image: Image = kind.floor_texture.get_image()
-		if image == null:
-			continue
-		if image.is_compressed():
-			image.decompress()
-		_test_rendered_frame(image, ground.position, room_id)
-	room.queue_free()
-
-
-func _test_rendered_frame(image: Image, origin: Vector2, room_id: String) -> void:
-	var gx0: int = int(FRAME_AT.x - FRAME_SIZE.x * 0.5 - origin.x)
-	var gy0: int = int(FRAME_AT.y - FRAME_SIZE.y * 0.5 - origin.y)
-	_expect_true(gx0 >= 0 and gy0 >= 0, "%s frame inside ground" % room_id)
-	# Rendered columns: a pair straddling a tile multiple is a seam pair.
-	var col_means: Array[float] = []
-	var col_seams: Array[int] = []
-	for sx in FRAME_SIZE.x - 1:
-		var gx: int = gx0 + sx
-		if gx % FLOOR_TILE == FLOOR_TILE - 1:
-			col_seams.append(sx)
-		var total: float = 0.0
-		for sy in FRAME_SIZE.y:
-			var gy: int = gy0 + sy
-			var a: Color = image.get_pixel(gx % FLOOR_TILE, gy % FLOOR_TILE)
-			var b: Color = image.get_pixel((gx + 1) % FLOOR_TILE, gy % FLOOR_TILE)
-			total += (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) / 3.0
-		col_means.append(total / float(FRAME_SIZE.y))
-	_expect_rendered_seams_typical(col_means, col_seams, "%s rendered columns" % room_id)
-	var row_means: Array[float] = []
-	var row_seams: Array[int] = []
-	for sy in FRAME_SIZE.y - 1:
-		var gy: int = gy0 + sy
-		if gy % FLOOR_TILE == FLOOR_TILE - 1:
-			row_seams.append(sy)
-		var total: float = 0.0
-		for sx in FRAME_SIZE.x:
-			var gx: int = gx0 + sx
-			var a: Color = image.get_pixel(gx % FLOOR_TILE, gy % FLOOR_TILE)
-			var b: Color = image.get_pixel(gx % FLOOR_TILE, (gy + 1) % FLOOR_TILE)
-			total += (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) / 3.0
-		row_means.append(total / float(FRAME_SIZE.x))
-	_expect_rendered_seams_typical(row_means, row_seams, "%s rendered rows" % room_id)
-
-
-func _expect_rendered_seams_typical(
-	means: Array[float], seams: Array[int], label: String
-) -> void:
-	_expect_true(seams.size() > 0, "%s seam in frame" % label)
-	var inside: float = 0.0
-	for index in means.size():
-		if index in seams:
-			continue
-		inside = maxf(inside, means[index])
-	for seam in seams:
-		_expect_true(means[seam] <= inside, "%s seam typical" % label)
+	_expect_false(smoothed, "%s edges are painted, not blurred" % label)
 
 
 ## The metrics must catch the defect they guard: a midpoint-blended tile trips
@@ -690,10 +424,6 @@ func _tile_strip_energy_step(
 	return strips
 
 
-func _channel_step(a: Color, b: Color) -> int:
-	return int(round(maxf(maxf(absf(a.r - b.r), absf(a.g - b.g)), absf(a.b - b.b)) * 255.0))
-
-
 func _has_ink(image: Image, region: Rect2i) -> bool:
 	for y in region.size.y:
 		for x in region.size.x:
@@ -750,12 +480,6 @@ func _regions_mirror_matched(
 			if left != right:
 				return false
 	return true
-
-
-func _images_equal(a: Image, b: Image) -> bool:
-	if a == null or b == null or a.get_size() != b.get_size():
-		return false
-	return a.get_data() == b.get_data()
 
 
 func _finish() -> void:

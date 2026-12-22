@@ -37,7 +37,6 @@ const EVOLVED_SPIN: float = 1.22
 ## Manual distance checks must use the same sum or swapping weapons would
 ## quietly widen range.
 const PROBE_PADDING: float = 1.0
-const SPIRIT_BODY_RADIUS: float = 4.0
 
 var damage: int = 10
 ## How many orbit. One more per stack.
@@ -133,12 +132,9 @@ func _probe_hits() -> void:
 	for body in _candidates:
 		if not is_instance_valid(body) or not body.is_attackable():
 			continue
-		# The spirit's old body shape sat 6px above the root.
-		var center: Vector2 = body.to_global(Vector2(0, -6))
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
+		var center: Vector2 = Impact.body_centre(body)
 		var contact: float = orb_size() + PROBE_PADDING \
-			+ SPIRIT_BODY_RADIUS * body_scale
+			+ Impact.body_radius(body)
 		# Orbs live only on radius `radius`. A spirit outside that band cannot
 		# touch any orb, so skip up to six fine comparisons.
 		var center_distance_sq: float = global_position.distance_squared_to(center)

@@ -1,0 +1,198 @@
+[gd_resource type="Resource" script_class="RoomKit" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kit.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/frost.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/frost_ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/frost_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/frost_water.png" id="water"]
+
+[resource]
+script = ExtResource("script")
+atlas = ExtResource("atlas")
+ground = ExtResource("ground")
+road = ExtResource("road")
+water = ExtResource("water")
+pieces = {
+"inn": {
+"foot": Vector2(56.3, 123.2),
+"light": Vector3(6, 40, 96),
+"radius": 46.0,
+"region": Rect2(4, 4, 366, 420),
+"role": "landmark"
+},
+"snow_pine": {
+"foot": Vector2(43.2, 101.5),
+"light": Vector3(0, 0, 0),
+"radius": 16.0,
+"region": Rect2(626, 4, 259, 324),
+"role": "tree"
+},
+"tall_pine": {
+"foot": Vector2(41.3, 107.2),
+"light": Vector3(0, 0, 0),
+"radius": 15.0,
+"region": Rect2(374, 4, 248, 342),
+"role": "tree"
+},
+"crystals": {
+"foot": Vector2(30.4, 56.2),
+"light": Vector3(0, 26, 56),
+"radius": 25.0,
+"region": Rect2(4, 428, 183, 222),
+"role": "block"
+},
+"boulders": {
+"foot": Vector2(32.8, 36.5),
+"light": Vector3(0, 0, 0),
+"radius": 26.0,
+"region": Rect2(623, 428, 202, 144),
+"role": "block"
+},
+"snowman": {
+"foot": Vector2(19.6, 44.1),
+"light": Vector3(0, 0, 0),
+"radius": 20.0,
+"region": Rect2(301, 428, 129, 174),
+"role": "block"
+},
+"sled": {
+"foot": Vector2(25.6, 38),
+"light": Vector3(0, 0, 0),
+"radius": 25.0,
+"region": Rect2(434, 428, 185, 150),
+"role": "block"
+},
+"stone_lantern": {
+"foot": Vector2(17.5, 47.1),
+"light": Vector3(0, 40, 84),
+"radius": 16.0,
+"region": Rect2(191, 428, 106, 186),
+"role": "block"
+},
+"bush": {
+"foot": Vector2(14.6, 23),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(377, 654, 88, 75),
+"role": "bush"
+},
+"holly": {
+"foot": Vector2(14.6, 23.9),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(278, 654, 95, 78),
+"role": "bush"
+},
+"baby_pine": {
+"foot": Vector2(15.7, 35),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(915, 428, 95, 114),
+"role": "bush"
+},
+"snow_heap": {
+"foot": Vector2(16, 16.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(923, 654, 97, 54),
+"role": "stone"
+},
+"rock": {
+"foot": Vector2(14.6, 18.4),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(682, 654, 77, 60),
+"role": "stone"
+},
+"pebbles": {
+"foot": Vector2(10.2, 7),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(182, 772, 61, 42),
+"role": "flat"
+},
+"crystal": {
+"foot": Vector2(9.8, 22.1),
+"light": Vector3(0, 10, 26),
+"radius": 0.0,
+"region": Rect2(529, 654, 59, 72),
+"role": "plant"
+},
+"grass": {
+"foot": Vector2(9.1, 17.5),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(864, 654, 55, 57),
+"role": "plant"
+},
+"snowdrops": {
+"foot": Vector2(9.3, 16.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(4, 772, 56, 54),
+"role": "plant"
+},
+"frost_flowers": {
+"foot": Vector2(8.3, 16.6),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(64, 772, 53, 54),
+"role": "plant"
+},
+"sign": {
+"foot": Vector2(13.6, 36.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(829, 428, 82, 120),
+"role": "sign"
+},
+"fence": {
+"foot": Vector2(5.7, 25.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(183, 654, 91, 84),
+"role": "stone"
+},
+"firewood": {
+"foot": Vector2(15.4, 20.2),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(592, 654, 86, 66),
+"role": "thing"
+},
+"barrel": {
+"foot": Vector2(9.2, 23),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(469, 654, 56, 75),
+"role": "thing"
+},
+"snowballs": {
+"foot": Vector2(13.6, 13.8),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(121, 772, 57, 45),
+"role": "thing"
+},
+"skis": {
+"foot": Vector2(10.8, 29.4),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(112, 654, 67, 96),
+"role": "thing"
+},
+"floe": {
+"foot": Vector2(16.2, 10),
+"light": Vector3(0, 0, 0),
+"radius": 0.0,
+"region": Rect2(763, 654, 97, 60),
+"role": "float"
+},
+"lanterns": {
+"foot": Vector2(5.5, 35),
+"light": Vector3(0, 22, 66),
+"radius": 0.0,
+"region": Rect2(4, 654, 104, 114),
+"role": "lamp"
+}
+}

@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://scripts/gameplay/room_lights.gd" id="lights"]
 [ext_resource type="Script" path="res://scripts/gameplay/room_shadows.gd" id="shadows"]
 [ext_resource type="Script" path="res://scripts/gameplay/room_tone.gd" id="tone"]
-[ext_resource type="Script" path="res://scripts/gameplay/room_flora.gd" id="flora"]
 [ext_resource type="PackedScene" path="res://scenes/gameplay/room_atmosphere.tscn" id="atmosphere"]
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
@@ -33,14 +32,16 @@ z_index = -2
 y_sort_enabled = false
 position = Vector2(-100, -100)
 centered = false
-region_enabled = true
-region_rect = Rect2(0, 0, 2100, 1380)
 texture_repeat = 2
 
 [node name="Tone" type="Node2D" parent="."]
 light_mask = 0
 y_sort_enabled = false
 script = ExtResource("tone")
+
+[node name="Flats" type="Node2D" parent="."]
+z_index = -2
+y_sort_enabled = false
 
 [node name="Shadows" type="Node2D" parent="."]
 light_mask = 0
@@ -51,11 +52,6 @@ script = ExtResource("shadows")
 light_mask = 0
 y_sort_enabled = false
 script = ExtResource("lights")
-
-[node name="Flora" type="Node2D" parent="."]
-light_mask = 0
-y_sort_enabled = false
-script = ExtResource("flora")
 
 [node name="Decor" type="Node2D" parent="."]
 z_index = -1

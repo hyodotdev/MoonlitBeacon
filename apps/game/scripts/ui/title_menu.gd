@@ -28,10 +28,10 @@ const CAPTURE_ART_MIN_VISIBLE_FRACTION: float = 0.35
 const CAPTURE_NIGHT_FOREST_SCENE: String = \
 	"res://scenes/gameplay/night_forest.tscn"
 const CAPTURE_FOREST_GROUND_TEXTURE: String = \
-	"res://assets/custom/world/terrain/forest_floor.png"
+	"res://assets/custom/world/storybook/title.png"
 const CAPTURE_BEACON_SCENE: String = "res://scenes/objectives/beacon.tscn"
 const CAPTURE_BEACON_CLEARING_TEXTURE: String = \
-	"res://assets/custom/world/beacon/clearing.png"
+	"res://assets/custom/world/storybook/beacon.png"
 const CAPTURE_VIGNETTE_TEXTURE_CLASS: String = "GradientTexture2D"
 const CAPTURE_VIGNETTE_TEXTURE_UNIQUE_ID: String = "GradientTexture2D_vignette"
 const CAPTURE_VIGNETTE_TEXTURE_WIDTH: int = 512
@@ -114,7 +114,9 @@ const BGM_FADE_IN_SECONDS: float = 0.9
 
 ## Where the beacon stands. Coords inside the base resolution (`Screen.BASE_SIZE`).
 ## Centering math is the same as the arena, so it lives in `Screen`.
-const BEACON_POSITION: Vector2 = Vector2(404, 250)
+## Where the round paved spot of the painted view is, and how big the hearth stands on it.
+const BEACON_POSITION: Vector2 = Vector2(333, 345)
+const BEACON_ZOOM: float = 1.1
 
 ## Time for music to fade after a tap. Finish shorter than the beacon flare
 ## (0.85s) so the audio thread has a mix. Then swapping scenes does not stall
@@ -675,7 +677,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and vignette_draw_rect_positive and vignette_draw_rect_intersects
 
 		var beacon_clearing: Sprite2D = _beacon.get_node_or_null(
-			"Clearing") as Sprite2D
+			"Hearth") as Sprite2D
 		var beacon_clearing_path: String = ""
 		var beacon_clearing_visible: bool = false
 		var beacon_clearing_alpha: float = 0.0
@@ -1362,10 +1364,12 @@ func _notification(what: int) -> void:
 func _recenter_diorama() -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var viewport_size: Vector2 = viewport_rect.size
-	var offset: Vector2 = Screen.center_offset(viewport_size)
-	_forest.position = offset
-	_beacon.position = BEACON_POSITION + offset
-	_vignette.scale = Screen.vignette_scale(viewport_size)
+	var frame: Transform2D = Screen.title_frame(viewport_size)
+	_forest.transform = frame
+	_beacon.position = frame * BEACON_POSITION
+	_beacon.scale = frame.get_scale() * BEACON_ZOOM
+	_vignette.position = frame.affine_inverse() * (viewport_size * 0.5)
+	_vignette.scale = Screen.vignette_scale(viewport_size) / frame.get_scale()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
 	Screen.apply_safe_area(_screen, safe_rect, viewport_rect)
 	for modal: Control in [

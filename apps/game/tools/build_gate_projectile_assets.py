@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Deterministically build moonlight-gate and ally/enemy projectile pixel assets.
+"""Deterministically build ally and enemy projectile pixel assets.
 
 Output:
 
-    assets/custom/world/gate/moon_gate.png                    34x52
     assets/custom/items/projectiles/moon_arrow.png           128x32
     assets/custom/items/projectiles/hostile_moon_bolt.png     40x40
 
-The three assets keep the source sizes runtime already consumes. No external image or
+The two assets keep the source sizes runtime already consumes. No external image or
 without remixing third-party pixels, drawing only ink-navy, moon-silver, teal, and scarlet/red-violet.
 Draw them. ``--check`` inspects production PNG bytes and each frame's visible-pixel contract together.
 inspect.
@@ -24,7 +23,6 @@ from pathlib import Path
 
 
 GAME_ROOT = Path(__file__).resolve().parents[1]
-GATE_PATH = GAME_ROOT / "assets/custom/world/gate/moon_gate.png"
 ARROW_PATH = GAME_ROOT / "assets/custom/items/projectiles/moon_arrow.png"
 BOLT_PATH = GAME_ROOT / "assets/custom/items/projectiles/hostile_moon_bolt.png"
 
@@ -35,12 +33,9 @@ TRANSPARENT: RGBA = (0, 0, 0, 0)
 # use more ink-dark area than midtones.
 NIGHT: RGBA = (8, 16, 37, 255)
 INK: RGBA = (15, 29, 54, 255)
-SLATE: RGBA = (31, 55, 78, 255)
-BLUE_GREY: RGBA = (62, 91, 112, 255)
 MOON_SHADE: RGBA = (111, 151, 163, 255)
 MOON: RGBA = (176, 213, 218, 255)
 MOON_BRIGHT: RGBA = (231, 246, 240, 255)
-TEAL_DARK: RGBA = (22, 91, 99, 255)
 TEAL: RGBA = (44, 185, 169, 255)
 TEAL_BRIGHT: RGBA = (120, 239, 205, 255)
 EMBER: RGBA = (225, 80, 48, 255)
@@ -48,7 +43,6 @@ EMBER_BRIGHT: RGBA = (255, 156, 82, 255)
 MAGENTA_DARK: RGBA = (72, 24, 65, 255)
 MAGENTA: RGBA = (161, 46, 114, 255)
 MAGENTA_BRIGHT: RGBA = (242, 85, 148, 255)
-TEAL_HALO: RGBA = (44, 185, 169, 70)
 MOON_HALO: RGBA = (176, 213, 218, 58)
 DANGER_HALO: RGBA = (242, 85, 148, 62)
 DANGER_GLOW: RGBA = (225, 80, 48, 110)
@@ -140,82 +134,6 @@ class Canvas:
 def _png_chunk(kind: bytes, data: bytes) -> bytes:
     checksum = binascii.crc32(kind + data) & 0xFFFFFFFF
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", checksum)
-
-
-def _draw_gate() -> Canvas:
-    gate = Canvas(34, 52)
-
-    # A very thin teal threshold left in open space. Sparse visible pixels so, even overlapping the Halo node, it does not look like an opaque plate.
-    # keep visible pixels sparse so it does not look like an opaque plate.
-    gate.line(10, 20, 17, 12, TEAL_HALO)
-    gate.line(17, 12, 24, 20, TEAL_HALO)
-    gate.line(17, 13, 17, 43, TEAL_HALO)
-    for y in (22, 29, 36, 42):
-        gate.pixel(16, y, TEAL_BRIGHT if y % 2 == 0 else TEAL)
-        gate.pixel(18, y + 1, TEAL)
-
-    # Two pillars. Outer ink line, blue ash face, silver inner corners so they read as a structure
-    # so they read as a structure even on a small screen.
-    gate.rect(2, 20, 10, 48, NIGHT)
-    gate.rect(24, 20, 31, 48, NIGHT)
-    gate.rect(4, 21, 9, 47, SLATE)
-    gate.rect(25, 21, 29, 47, SLATE)
-    gate.rect(8, 22, 9, 45, BLUE_GREY)
-    gate.rect(25, 22, 26, 45, BLUE_GREY)
-    gate.line(5, 24, 5, 43, MOON_SHADE)
-    gate.line(28, 24, 28, 43, MOON_SHADE)
-
-    # Moon runes on the pillars. Teal on the left, beacon scarlet on the right, so destination and danger
-    # are shown at once.
-    gate.rect(4, 29, 6, 31, TEAL_DARK)
-    gate.pixel(5, 28, TEAL_BRIGHT)
-    gate.pixel(5, 30, TEAL)
-    gate.rect(27, 35, 29, 37, EMBER)
-    gate.pixel(28, 34, EMBER_BRIGHT)
-    gate.pixel(28, 36, MOON_BRIGHT)
-
-    # Test outer/inner arch ellipses separately and draw the band directly. The middle is truly transparent so
-    # background terrain and the Halo behind it stay visible.
-    center_x, center_y = 17.0, 20.0
-    for y in range(2, 26):
-        for x in range(1, 33):
-            outer = ((x + 0.5 - center_x) / 15.0) ** 2 + (
-                (y + 0.5 - center_y) / 18.0
-            ) ** 2
-            inner = ((x + 0.5 - center_x) / 8.0) ** 2 + (
-                (y + 0.5 - center_y) / 11.0
-            ) ** 2
-            if outer > 1.0 or inner < 1.0:
-                continue
-            color = NIGHT
-            if outer < 0.86:
-                color = SLATE
-            if 0.86 <= inner <= 1.28:
-                color = MOON_SHADE
-            gate.pixel(x, y, color)
-
-    # Asymmetric crescent crown on the arch. A unique silhouette, not a plain doorframe.
-    for y in range(1, 13):
-        for x in range(8, 25):
-            outer = math.hypot(x + 0.5 - 16.0, y + 0.5 - 7.0) <= 6.0
-            cut = math.hypot(x + 0.5 - 18.5, y + 0.5 - 5.5) <= 4.7
-            if outer and not cut:
-                gate.pixel(x, y, NIGHT)
-    for x, y in ((12, 4), (11, 5), (11, 6), (12, 7), (13, 8), (14, 9)):
-        gate.pixel(x, y, MOON_BRIGHT if (x + y) % 2 else MOON)
-    gate.pixel(20, 4, TEAL_BRIGHT)
-    gate.pixel(22, 7, TEAL)
-    gate.pixel(20, 10, EMBER_BRIGHT)
-
-    # The plinth gives the gate the weight of being planted in the floor. Only the bottom uses the edge;
-    # Leave 1px left and right empty to stop atlas bleed.
-    gate.rect(1, 47, 32, 51, NIGHT)
-    gate.rect(4, 47, 29, 48, BLUE_GREY)
-    gate.rect(7, 49, 26, 50, SLATE)
-    gate.rect(12, 49, 21, 49, MOON_SHADE)
-    gate.pixel(16, 48, TEAL_BRIGHT)
-    gate.pixel(17, 48, EMBER_BRIGHT)
-    return gate
 
 
 def _crescent_mask(x: int, y: int, angle: float) -> bool:
@@ -331,21 +249,18 @@ def _visible_pixels(canvas: Canvas, x0: int, y0: int, width: int, height: int) -
     )
 
 
-def _validate(gate: Canvas, arrow: Canvas, bolt: Canvas) -> None:
-    expected = ((gate, 34, 52), (arrow, 128, 32), (bolt, 40, 40))
+def _validate(arrow: Canvas, bolt: Canvas) -> None:
+    expected = ((arrow, 128, 32), (bolt, 40, 40))
     for canvas, width, height in expected:
         if (canvas.width, canvas.height) != (width, height):
             raise RuntimeError(
                 f"wrong production size: {canvas.width}x{canvas.height}, expected {width}x{height}"
             )
 
-    gate_visible = _visible_pixels(gate, 0, 0, 34, 52)
     bolt_visible = _visible_pixels(bolt, 0, 0, 40, 40)
     arrow_frames = [
         _visible_pixels(arrow, frame * 32, 0, 32, 32) for frame in range(4)
     ]
-    if not 350 <= gate_visible <= 1050:
-        raise RuntimeError(f"moonlight-gate visible pixel count is abnormal: {gate_visible}")
     if not 150 <= bolt_visible <= 800:
         raise RuntimeError(f"enemy-projectile visible pixel count is abnormal: {bolt_visible}")
     if any(amount < 110 for amount in arrow_frames):
@@ -361,12 +276,7 @@ def _validate(gate: Canvas, arrow: Canvas, bolt: Canvas) -> None:
     if len(frame_bytes) != 4:
         raise RuntimeError("player projectile four frames are not unique")
 
-    # Leave cell edges empty so bilinear bleed cannot happen. The gate, because of its plinth, only
-    # may use the bottom edge; left/right/top must always stay transparent.
-    if any(gate.get(x, 0)[3] for x in range(34)):
-        raise RuntimeError("moonlight gate has visible pixels on the top edge")
-    if any(gate.get(0, y)[3] or gate.get(33, y)[3] for y in range(52)):
-        raise RuntimeError("moonlight gate has visible pixels on the left/right edges")
+    # Leave cell edges empty so bilinear bleed cannot happen.
     for frame in range(4):
         for x in range(frame * 32, (frame + 1) * 32):
             if arrow.get(x, 0)[3] or arrow.get(x, 31)[3]:
@@ -377,11 +287,10 @@ def _validate(gate: Canvas, arrow: Canvas, bolt: Canvas) -> None:
 
 
 def _outputs() -> dict[Path, Canvas]:
-    gate = _draw_gate()
     arrow = _draw_arrow()
     bolt = _draw_hostile_bolt()
-    _validate(gate, arrow, bolt)
-    return {GATE_PATH: gate, ARROW_PATH: arrow, BOLT_PATH: bolt}
+    _validate(arrow, bolt)
+    return {ARROW_PATH: arrow, BOLT_PATH: bolt}
 
 
 def main() -> int:

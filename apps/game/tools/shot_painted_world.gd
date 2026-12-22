@@ -95,14 +95,6 @@ func _sheet_paths() -> Array[String]:
 		if kind == null or kind.sheet == null:
 			continue
 		paths.append(kind.sheet.resource_path)
-		for slot in [
-			kind.guardian_windup_sheet,
-			kind.guardian_alt_windup_sheet,
-			kind.guardian_charge_sheet,
-			kind.guardian_recover_sheet,
-		]:
-			if slot != null and slot.resource_path not in paths:
-				paths.append(slot.resource_path)
 	for terrain_id in TERRAINS:
 		var kind: RoomKind = load(
 			"res://resources/rooms/%s.tres" % terrain_id) as RoomKind

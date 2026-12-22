@@ -192,13 +192,7 @@ const FIELD_GUARDIAN_CAPTURE_KINDS: Array[String] = [
 ]
 const FIELD_GUARDIAN_CAPTURE_TEXTURES: Array[String] = [
 	"res://assets/custom/actors/guardians/field.png",
-	"res://assets/custom/actors/guardians/field_windup_cross.png",
-	"res://assets/custom/actors/guardians/field_windup_radial.png",
-	"res://assets/custom/actors/guardians/field_recover.png",
 	"res://assets/custom/actors/guardians/field_storm.png",
-	"res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-	"res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-	"res://assets/custom/actors/guardians/field_storm_recover.png",
 ]
 ## `SpiritKind.duplicate()` does not keep the original `resource_path`. Pin the source path used for
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
@@ -216,7 +210,7 @@ const GUARDIAN_CAPTURE_FOCUS_POSITION: Vector2 = Vector2(0.22, 0.24)
 const GUARDIAN_CAPTURE_FOCUS_SIZE: Vector2 = Vector2(0.56, 0.64)
 const GUARDIAN_CAPTURE_TARGET_LEFT_X: float = 0.38
 const GUARDIAN_CAPTURE_TARGET_RIGHT_X: float = 0.62
-const GUARDIAN_CAPTURE_TARGET_Y: float = 0.64
+const GUARDIAN_CAPTURE_TARGET_Y: float = 0.82
 const GUARDIAN_CAPTURE_MIN_PLAYER_SEPARATION: float = 72.0
 ## Normal spirits use a 24px frame. If any axis is under 2px or the intersection area is under
 ## 16px², it is only a 1px rim line or a tiny scale — not an enemy that reads in an ad.
@@ -250,10 +244,10 @@ const MISSILE_CORE_TERRAIN_RADIUS: float = 10.0
 ## and combat readability drops. Tint only the background container so characters and projectiles stay
 ## sharp, and both night and day show inside the first cycle.
 const TIME_STEPS: Array[Dictionary] = [
-	{"name": "TIME_NIGHT", "tone": Color(1.00, 1.00, 1.00, 1)},
-	{"name": "TIME_BLUE_DAWN", "tone": Color(1.12, 1.10, 1.04, 1)},
-	{"name": "TIME_SUNRISE", "tone": Color(1.32, 1.20, 1.00, 1)},
-	{"name": "TIME_DAY", "tone": Color(1.55, 1.38, 1.12, 1)},
+	{"name": "TIME_NIGHT", "tone": Color(0.90, 0.93, 1.04, 1)},
+	{"name": "TIME_BLUE_DAWN", "tone": Color(0.99, 0.98, 1.06, 1)},
+	{"name": "TIME_SUNRISE", "tone": Color(1.14, 1.02, 0.94, 1)},
+	{"name": "TIME_DAY", "tone": Color(1.18, 1.15, 1.08, 1)},
 ]
 
 ## Chance moon dew drops when a spirit scatters.
@@ -4085,6 +4079,7 @@ func _change_world(animated: bool = true, relocate_pickups: bool = true) -> void
 	_room = _make_room()
 	if old != null and is_instance_valid(old):
 		old.queue_free()
+	_room.watched = _player
 	_player.set_terrain_room(_room)
 	if _bullets != null and is_instance_valid(_bullets):
 		_bullets.set_terrain_room(_room)
@@ -4843,8 +4838,18 @@ func _queue_squall(many: int) -> void:
 				continue
 			var lane: float = float(column) - float(columns - 1) * 0.5
 			var offset: Vector2 = axis * (225.0 + float(row) * 26.0) + across * lane * 34.0
-			_queue_raid_spirit(_safe_raid_point(offset.normalized(), offset.length()))
+			_queue_raid_spirit(_lane_point(offset, axis))
 			queued += 1
+
+
+## The nearest open point further out in the same lane. A tree in the way sets one walker
+## back a step; pushed sideways instead, it would stand in the door.
+func _lane_point(offset: Vector2, axis: Vector2) -> Vector2:
+	for step in 8:
+		var at: Vector2 = _player.position + offset + axis * float(step) * 14.0
+		if _room.is_clear(at, 10.0):
+			return at
+	return _safe_raid_point(offset.normalized(), offset.length())
 
 
 ## Marsh — three tight pods rise round you at even spacing, so there are three wide gaps to
@@ -7054,18 +7059,12 @@ func _place_beacons() -> void:
 
 func _place_current_beacon() -> void:
 	var index: int = clampi(_zone_index, 0, _beacons.size() - 1)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash([_run_seed, _cycle, _zone_index, str(_world_step()["room"])])
+	# A beacon stands in a clearing, where there is room to fight for it. Take the one
+	# farthest from the entrance: a beacon underfoot right after a terrain change removes
+	# any reason to run the new place.
 	var best: Vector2 = Room.MAP * 0.5
 	var best_distance: float = -1.0
-	# Pick the candidate farthest from the entrance. A beacon underfoot right after a terrain change
-	# removes any reason to run the new place.
-	for attempt in 24:
-		var at: Vector2 = Vector2(
-			rng.randf_range(Room.PLAY.position.x + 150, Room.PLAY.end.x - 150),
-			rng.randf_range(Room.PLAY.position.y + 150, Room.PLAY.end.y - 150))
-		if not _room.is_clear(at, 42.0, 10.0):
-			continue
+	for at in _room.beacon_sites():
 		var distance: float = at.distance_squared_to(_player.position)
 		if distance > best_distance:
 			best_distance = distance

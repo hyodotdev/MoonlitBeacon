@@ -23,8 +23,6 @@ const MAX_FORMATION_RINGS: int = 4
 const PROFILE_TRAIL_STEPS: int = 10
 const TRAIL_INTERVAL: float = 1.0 / 15.0
 const MISSILE_RADIUS: float = 6.0
-const SPIRIT_BODY_RADIUS: float = 4.0
-const SPIRIT_BODY_OFFSET: Vector2 = Vector2(0, -6)
 const BLAST: float = 26.0
 const FLASH_LIFETIME: float = 0.22
 const FLASH_SEGMENTS: int = 20
@@ -532,10 +530,8 @@ func _cache_body_geometry() -> void:
 				or not body.is_attackable():
 			continue
 		_frame_bodies.append(body)
-		_frame_centers.append(body.to_global(SPIRIT_BODY_OFFSET))
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
-		var body_radius: float = SPIRIT_BODY_RADIUS * body_scale
+		_frame_centers.append(Impact.body_centre(body))
+		var body_radius: float = Impact.body_radius(body)
 		_frame_body_radii.append(body_radius)
 		_frame_max_body_radius = maxf(_frame_max_body_radius, body_radius)
 		var cell := Vector2i(

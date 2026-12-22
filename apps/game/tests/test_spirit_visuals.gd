@@ -5,19 +5,24 @@ extends SceneTree
 const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
 const CUSTOM_PREFIX: String = "res://assets/custom/actors/"
 const ENEMY_CELL: int = 144
-const GUARDIAN_CELL: int = 192
+const GUARDIAN_CELL: int = 384
 ## Legacy cells rendered through the (0.9, 0.85) sprite squash. Painted sheets
 ## are 3x at visual_scale 1/3, so the world body must match these exactly.
 const LEGACY_SQUASH: Vector2 = Vector2(0.9, 0.85)
 const LEGACY_ENEMY_CELL: int = 48
-const LEGACY_GUARDIAN_CELL: int = 64
 const DIRECTIONS: Array[StringName] = [&"down", &"up", &"left", &"right"]
+## Every state a guardian is drawn in.
 const GUARDIAN_ANIMATIONS: Array[StringName] = [
+	&"float_down",
 	&"guardian_windup",
+	&"guardian_volley",
 	&"guardian_alt_windup",
 	&"guardian_charge",
+	&"guardian_pause",
 	&"guardian_recover",
+	&"guardian_defeat",
 ]
+const GUARDIAN_POSES: int = 8
 
 const ENEMY_CASES: Array[Dictionary] = [
 	{"id": "wisp", "resource": "res://resources/wisp.tres"},
@@ -29,121 +34,9 @@ const ENEMY_CASES: Array[Dictionary] = [
 	{"id": "caster", "resource": "res://resources/caster.tres"},
 ]
 
-const GUARDIAN_CASES: Array[Dictionary] = [
-	{
-		"id": "forest",
-		"resource": "res://resources/guardian_forest.tres",
-		"sheet": "res://assets/custom/actors/guardians/forest.png",
-		"windup": "res://assets/custom/actors/guardians/forest_windup.png",
-		"alt": "res://assets/custom/actors/guardians/forest_windup.png",
-		"charge": "res://assets/custom/actors/guardians/forest_charge.png",
-		"recover": "res://assets/custom/actors/guardians/forest_recover.png",
-	},
-	{
-		"id": "field",
-		"resource": "res://resources/guardian_field.tres",
-		"sheet": "res://assets/custom/actors/guardians/field.png",
-		"windup":
-			"res://assets/custom/actors/guardians/field_windup_cross.png",
-		"alt":
-			"res://assets/custom/actors/guardians/field_windup_radial.png",
-		"charge":
-			"res://assets/custom/actors/guardians/field_windup_cross.png",
-		"recover": "res://assets/custom/actors/guardians/field_recover.png",
-	},
-	{
-		"id": "camp",
-		"resource": "res://resources/guardian_camp.tres",
-		"sheet": "res://assets/custom/actors/guardians/camp.png",
-		"windup": "res://assets/custom/actors/guardians/camp_windup.png",
-		"alt": "res://assets/custom/actors/guardians/camp_windup.png",
-		"charge": "res://assets/custom/actors/guardians/camp_windup.png",
-		"recover": "res://assets/custom/actors/guardians/camp_recover.png",
-	},
-	{
-		"id": "forest_thorn",
-		"resource": "res://resources/guardian_forest_thorn.tres",
-		"sheet": "res://assets/custom/actors/guardians/forest_thorn.png",
-		"windup": "res://assets/custom/actors/guardians/forest_thorn_windup.png",
-		"alt": "res://assets/custom/actors/guardians/forest_thorn_windup.png",
-		"charge": "res://assets/custom/actors/guardians/forest_thorn_charge.png",
-		"recover": "res://assets/custom/actors/guardians/forest_thorn_recover.png",
-	},
-	{
-		"id": "field_storm",
-		"resource": "res://resources/guardian_field_storm.tres",
-		"sheet": "res://assets/custom/actors/guardians/field_storm.png",
-		"windup":
-			"res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-		"alt":
-			"res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-		"charge":
-			"res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-		"recover": "res://assets/custom/actors/guardians/field_storm_recover.png",
-	},
-	{
-		"id": "camp_siege",
-		"resource": "res://resources/guardian_camp_siege.tres",
-		"sheet": "res://assets/custom/actors/guardians/camp_siege.png",
-		"windup": "res://assets/custom/actors/guardians/camp_siege_windup.png",
-		"alt": "res://assets/custom/actors/guardians/camp_siege_windup.png",
-		"charge": "res://assets/custom/actors/guardians/camp_siege_windup.png",
-		"recover": "res://assets/custom/actors/guardians/camp_siege_recover.png",
-	},
-	{
-		"id": "frost",
-		"resource": "res://resources/guardian_frost.tres",
-		"sheet": "res://assets/custom/actors/guardians/frost.png",
-		"windup": "res://assets/custom/actors/guardians/frost_windup.png",
-		"alt": "res://assets/custom/actors/guardians/frost_windup.png",
-		"charge": "res://assets/custom/actors/guardians/frost_charge.png",
-		"recover": "res://assets/custom/actors/guardians/frost_recover.png",
-	},
-	{
-		"id": "frost_rime",
-		"resource": "res://resources/guardian_frost_rime.tres",
-		"sheet": "res://assets/custom/actors/guardians/frost_rime.png",
-		"windup": "res://assets/custom/actors/guardians/frost_rime_windup.png",
-		"alt": "res://assets/custom/actors/guardians/frost_rime_windup.png",
-		"charge": "res://assets/custom/actors/guardians/frost_rime_charge.png",
-		"recover": "res://assets/custom/actors/guardians/frost_rime_recover.png",
-	},
-	{
-		"id": "marsh",
-		"resource": "res://resources/guardian_marsh.tres",
-		"sheet": "res://assets/custom/actors/guardians/marsh.png",
-		"windup": "res://assets/custom/actors/guardians/marsh_windup.png",
-		"alt": "res://assets/custom/actors/guardians/marsh_windup.png",
-		"charge": "res://assets/custom/actors/guardians/marsh_charge.png",
-		"recover": "res://assets/custom/actors/guardians/marsh_recover.png",
-	},
-	{
-		"id": "marsh_glow",
-		"resource": "res://resources/guardian_marsh_glow.tres",
-		"sheet": "res://assets/custom/actors/guardians/marsh_glow.png",
-		"windup": "res://assets/custom/actors/guardians/marsh_glow_windup.png",
-		"alt": "res://assets/custom/actors/guardians/marsh_glow_windup.png",
-		"charge": "res://assets/custom/actors/guardians/marsh_glow_charge.png",
-		"recover": "res://assets/custom/actors/guardians/marsh_glow_recover.png",
-	},
-	{
-		"id": "ruins",
-		"resource": "res://resources/guardian_ruins.tres",
-		"sheet": "res://assets/custom/actors/guardians/ruins.png",
-		"windup": "res://assets/custom/actors/guardians/ruins_windup.png",
-		"alt": "res://assets/custom/actors/guardians/ruins_windup.png",
-		"charge": "res://assets/custom/actors/guardians/ruins_windup.png",
-		"recover": "res://assets/custom/actors/guardians/ruins_recover.png",
-	},
-	{
-		"id": "ruins_halo",
-		"resource": "res://resources/guardian_ruins_halo.tres",
-		"sheet": "res://assets/custom/actors/guardians/ruins_halo.png",
-		"windup": "res://assets/custom/actors/guardians/ruins_halo_windup.png",
-		"alt": "res://assets/custom/actors/guardians/ruins_halo_windup.png",
-		"charge": "res://assets/custom/actors/guardians/ruins_halo_windup.png",
-		"recover": "res://assets/custom/actors/guardians/ruins_halo_recover.png",
-	},
+const GUARDIANS: PackedStringArray = [
+	"forest", "forest_thorn", "field", "field_storm", "camp", "camp_siege",
+	"frost", "frost_rime", "marsh", "marsh_glow", "ruins", "ruins_halo",
 ]
 
 var _failed: int = 0
@@ -251,93 +144,86 @@ func _test_enemies() -> void:
 
 
 func _test_guardians() -> void:
-	var base_masks: Dictionary = {}
-	var base_images: Dictionary = {}
-	for guardian_case in GUARDIAN_CASES:
-		var guardian_id: String = str(guardian_case["id"])
-		var kind: SpiritKind = load(str(guardian_case["resource"])) as SpiritKind
-		_expect_true(kind != null, "%s guardian loaded" % guardian_id)
+	var masks: Dictionary = {}
+	var pictures: Dictionary = {}
+	for id in GUARDIANS:
+		var kind: SpiritKind = load("res://resources/guardian_%s.tres" % id) as SpiritKind
+		_expect_true(kind != null, "%s guardian loaded" % id)
 		if kind == null:
 			continue
-
-		_expect_texture_path(
-			kind.sheet, str(guardian_case["sheet"]), "%s idle sheet" % guardian_id)
-		_expect_texture_path(
-			kind.guardian_windup_sheet,
-			str(guardian_case["windup"]),
-			"%s windup sheet" % guardian_id)
-		_expect_texture_path(
-			kind.guardian_alt_windup_sheet,
-			str(guardian_case["alt"]),
-			"%s alt windup sheet" % guardian_id)
-		_expect_texture_path(
-			kind.guardian_charge_sheet,
-			str(guardian_case["charge"]),
-			"%s charge slot" % guardian_id)
-		_expect_texture_path(
-			kind.guardian_recover_sheet,
-			str(guardian_case["recover"]),
-			"%s recover sheet" % guardian_id)
-
-		for texture: Texture2D in [
-			kind.sheet,
-			kind.guardian_windup_sheet,
-			kind.guardian_alt_windup_sheet,
-			kind.guardian_charge_sheet,
-			kind.guardian_recover_sheet,
-		]:
-			_expect_true(texture != null, "%s guardian state slot" % guardian_id)
-			if texture != null:
-				_expect_true(
-					texture.resource_path.begins_with(CUSTOM_PREFIX),
-					"%s state-slot custom path" % guardian_id)
-				_expect_false(
-					texture.resource_path.contains("/third_party/"),
-					"%s does not use free-pack assets" % guardian_id)
-
-		_expect_equal(
-			kind.sheet.get_size(),
-			Vector2(1152, 192),
-			"%s idle 6-frame size" % guardian_id)
-		for state_texture: Texture2D in [
-			kind.guardian_windup_sheet,
-			kind.guardian_alt_windup_sheet,
-			kind.guardian_charge_sheet,
-			kind.guardian_recover_sheet,
-		]:
-			_expect_true(
-				state_texture.get_size().x >= 768
-					and state_texture.get_size().y == 192,
-				"%s state sheet at least 4 frames" % guardian_id)
-		_expect_equal(kind.cell, GUARDIAN_CELL, "%s cell size" % guardian_id)
-		_expect_equal(kind.facings, 1, "%s facing count" % guardian_id)
-		_expect_equal(kind.frames, 6, "%s idle frame count" % guardian_id)
-		_expect_equal(
-			kind.guardian_state_frames,
-			4,
-			"%s state frame count" % guardian_id)
-		_expect_equal(kind.lift, -24.0, "%s shadow foot origin" % guardian_id)
-		_expect_equal(kind.tint, Color.WHITE, "%s original palette preserved" % guardian_id)
-
+		var sheet: String = CUSTOM_PREFIX + "guardians/%s.png" % id
+		_expect_texture_path(kind.sheet, sheet, "%s sheet" % id)
+		_expect_equal(kind.sheet.get_size(), Vector2(4, 2) * GUARDIAN_CELL, "%s sheet size" % id)
+		_expect_equal(kind.cell, GUARDIAN_CELL, "%s cell size" % id)
+		_expect_equal(kind.facings, 1, "%s facing count" % id)
+		_expect_equal(kind.frames, GUARDIAN_POSES, "%s pose count" % id)
+		_expect_equal(kind.tint, Color.WHITE, "%s original palette preserved" % id)
 		var image: Image = kind.sheet.get_image()
-		_expect_true(image != null, "%s runtime image" % guardian_id)
+		_expect_true(image != null, "%s runtime image" % id)
 		if image != null:
-			var alpha_digest: String = _image_digest(image, true)
-			var full_digest: String = _image_digest(image, false)
-			_expect_false(
-				base_masks.has(alpha_digest),
-				"%s boss silhouette distinct" % guardian_id)
-			_expect_false(
-				base_images.has(full_digest),
-				"%s boss palette and motion distinct" % guardian_id)
-			base_masks[alpha_digest] = true
-			base_images[full_digest] = true
+			# Every place's guardian, and its stronger form, is its own drawing.
+			masks[_image_digest(image, true)] = true
+			pictures[_image_digest(image, false)] = true
+			_test_guardian_poses(id, image)
+		_test_guardian_runtime(id, kind, sheet)
+	_expect_equal(masks.size(), GUARDIANS.size(), "a silhouette for every guardian")
+	_expect_equal(pictures.size(), GUARDIANS.size(), "a painting for every guardian")
 
-		_test_runtime_kind(
-			guardian_id, kind, str(guardian_case["sheet"]), 1, 6, GUARDIAN_CELL)
 
-	_expect_equal(base_masks.size(), 12, "12 terrain-specific boss silhouettes")
-	_expect_equal(base_images.size(), 12, "12 terrain-specific boss palettes and motions")
+## Eight different drawings, none cut off by its cell, all standing on or over one floor.
+func _test_guardian_poses(id: String, image: Image) -> void:
+	var seen: Dictionary = {}
+	for pose in GUARDIAN_POSES:
+		var cell: Image = image.get_region(Rect2i(
+			Vector2i(pose % 4, pose / 4) * GUARDIAN_CELL, Vector2i.ONE * GUARDIAN_CELL))
+		seen[_image_digest(cell, true)] = true
+		var used: Rect2i = cell.get_used_rect()
+		_expect_true(used.position.x > 0 and used.position.y > 0
+			and used.end.x < GUARDIAN_CELL and used.end.y < GUARDIAN_CELL,
+			"%s pose %d is whole" % [id, pose])
+		_expect_true(used.end.y > GUARDIAN_CELL * 0.86, "%s pose %d is near the floor" % [id, pose])
+		_expect_true(used.size.x > GUARDIAN_CELL * 0.4, "%s pose %d fills its cell" % [id, pose])
+	_expect_equal(seen.size(), GUARDIAN_POSES, "%s eight different poses" % id)
+
+
+func _test_guardian_runtime(id: String, kind: SpiritKind, sheet: String) -> void:
+	var spirit: Node2D = SPIRIT_SCENE.instantiate() as Node2D
+	spirit.set("kind", kind)
+	spirit.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(spirit)
+	var sprite: AnimatedSprite2D = spirit.get_node("Sprite") as AnimatedSprite2D
+	_expect_equal(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR,
+		"%s painted sheet smooth filter" % id)
+	# Its feet are on its shadow: no hovering offset, and the sole of the cell at the root.
+	_expect_equal(sprite.offset, Vector2.ZERO, "%s stands" % id)
+	var foot: float = sprite.position.y + sprite.scale.y * (GUARDIAN_CELL * 0.5 - 6.0)
+	_expect_approx(foot, 1.0, 1.5, "%s feet on the ground" % id)
+	_expect_approx(sprite.scale.x, sprite.scale.y, 0.001, "%s is not stretched" % id)
+	var frames: SpriteFrames = sprite.sprite_frames
+	for animation in GUARDIAN_ANIMATIONS:
+		_expect_true(frames.has_animation(animation), "%s %s exists" % [id, animation])
+		if not frames.has_animation(animation):
+			continue
+		_expect_true(frames.get_frame_count(animation) > 0, "%s %s has drawings" % [id, animation])
+		for index in frames.get_frame_count(animation):
+			var atlas: AtlasTexture = frames.get_frame_texture(animation, index) as AtlasTexture
+			_expect_true(atlas != null and atlas.atlas.resource_path == sheet
+				and atlas.region.size == Vector2.ONE * GUARDIAN_CELL
+				and Rect2(Vector2.ZERO, kind.sheet.get_size()).encloses(atlas.region),
+				"%s %s[%d] is one of its poses" % [id, animation, index])
+	# It is told apart in the fight: winding up, striking, resting and beaten never look the same.
+	var looks: Dictionary = {}
+	for animation: StringName in [&"float_down", &"guardian_windup", &"guardian_charge",
+			&"guardian_recover", &"guardian_defeat"]:
+		var last: int = frames.get_frame_count(animation) - 1
+		looks[(frames.get_frame_texture(animation, 0 if animation == &"guardian_charge" else last)
+			as AtlasTexture).region] = true
+	_expect_equal(looks.size(), 5, "%s five states look different" % id)
+	# Shots go for its middle and stop at its bulk; an ordinary spirit keeps its small target.
+	_expect_true(Impact.body_centre(spirit).y < spirit.global_position.y - 15.0,
+		"%s is met at its middle" % id)
+	_expect_true(Impact.body_radius(spirit) > 12.0, "%s is as wide as it looks" % id)
+	spirit.free()
 
 
 func _test_runtime_kind(
@@ -370,8 +256,7 @@ func _test_runtime_kind(
 			"%s painted sheet smooth filter" % actor_id)
 		# The world body must render exactly as the legacy sheet did: the
 		# sprite keeps the legacy squash, visual_scale only shrinks the zoom.
-		var legacy_cell: int = (
-			LEGACY_GUARDIAN_CELL if facings == 1 else LEGACY_ENEMY_CELL)
+		var legacy_cell: int = LEGACY_ENEMY_CELL
 		var want: Vector2 = Vector2(
 			float(legacy_cell) * LEGACY_SQUASH.x,
 			float(legacy_cell) * LEGACY_SQUASH.y)
@@ -395,8 +280,8 @@ func _test_runtime_kind(
 					"%s %s frame count" % [actor_id, animation])
 				for frame_index in frame_count:
 					var region := Rect2(
-						frame_index * cell if facings == 1 else facing_index * cell,
-						0 if facings == 1 else frame_index * cell,
+						facing_index * cell,
+						frame_index * cell,
 						cell,
 						cell)
 					_expect_atlas(
@@ -417,38 +302,6 @@ func _test_runtime_kind(
 							frames.get_frame_texture(pose, 0), expected_sheet,
 							Rect2(facing_index * cell, (4 + reaction) * cell, cell, cell),
 							"%s %s" % [actor_id, pose])
-
-			if kind.behavior == SpiritKind.Behavior.GUARDIAN:
-				for animation_index in GUARDIAN_ANIMATIONS.size():
-					var state_animation: StringName = (
-						GUARDIAN_ANIMATIONS[animation_index])
-					_expect_true(
-						frames.has_animation(state_animation),
-						"%s %s state animation" % [actor_id, state_animation])
-					if not frames.has_animation(state_animation):
-						continue
-					_expect_equal(
-						frames.get_frame_count(state_animation),
-						4,
-						"%s %s frame count" % [actor_id, state_animation])
-					var expected_texture: Texture2D = [
-						kind.guardian_windup_sheet,
-						kind.guardian_alt_windup_sheet,
-						kind.guardian_charge_sheet,
-						kind.guardian_recover_sheet,
-					][animation_index]
-					for frame_index in 4:
-						_expect_atlas(
-							frames.get_frame_texture(
-								state_animation, frame_index),
-							expected_texture.resource_path,
-							Rect2(
-							frame_index * GUARDIAN_CELL,
-							0,
-							GUARDIAN_CELL,
-							GUARDIAN_CELL),
-							"%s %s[%d]"
-								% [actor_id, state_animation, frame_index])
 	spirit.free()
 
 
@@ -459,13 +312,7 @@ func _test_legacy_guardian_resource() -> void:
 	_expect_true(kind != null, "compat guardian resource")
 	if kind == null:
 		return
-	for texture: Texture2D in [
-		kind.sheet,
-		kind.guardian_windup_sheet,
-		kind.guardian_alt_windup_sheet,
-		kind.guardian_charge_sheet,
-		kind.guardian_recover_sheet,
-	]:
+	for texture: Texture2D in [kind.sheet]:
 		_expect_true(texture != null, "compat guardian state slot")
 		if texture != null:
 			_expect_true(
@@ -475,8 +322,8 @@ func _test_legacy_guardian_resource() -> void:
 				texture.resource_path.contains("/third_party/"),
 				"compat guardian does not use free-pack assets")
 	_expect_equal(kind.cell, GUARDIAN_CELL, "compat guardian cell size")
-	_expect_equal(kind.frames, 6, "compat guardian frame count")
-	_expect_equal(kind.lift, -24.0, "compat guardian foot origin")
+	_expect_equal(kind.frames, GUARDIAN_POSES, "compat guardian pose count")
+	_expect_equal(kind.lift, -61.0, "compat guardian foot origin")
 
 
 func _image_digest(image: Image, alpha_only: bool) -> String:

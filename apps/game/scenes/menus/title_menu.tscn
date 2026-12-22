@@ -52,7 +52,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.12, 0.85),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [4.64, 9.92, 4.64]
+"values": [0.8, 2.2, 0.8]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -101,7 +101,7 @@ script = ExtResource("script")
 [node name="NightForest" parent="." instance=ExtResource("forest")]
 
 [node name="Beacon" parent="." instance=ExtResource("beacon")]
-position = Vector2(404, 250)
+position = Vector2(333, 297)
 
 [node name="BeaconFx" type="AnimationPlayer" parent="."]
 libraries = {
@@ -169,17 +169,17 @@ vertical_alignment = 1
 
 [node name="TapPrompt" type="Label" parent="Ui/Screen"]
 layout_mode = 1
-anchors_preset = 14
+anchors_preset = 12
 anchor_left = 0.0
-anchor_top = 0.5
+anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.5
+anchor_bottom = 1.0
 offset_left = 0.0
-offset_top = 116.0
+offset_top = -33.0
 offset_right = 0.0
-offset_bottom = 142.0
+offset_bottom = -7.0
 grow_horizontal = 2
-grow_vertical = 2
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.898, 0.918, 0.965, 1)
 theme_override_colors/font_outline_color = Color(0.027, 0.035, 0.071, 0.9)
 theme_override_constants/outline_size = 5

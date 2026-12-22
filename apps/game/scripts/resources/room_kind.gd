@@ -29,22 +29,8 @@ enum Encounter {
 
 @export var encounter: Encounter = Encounter.ENCIRCLE
 
-## Sheet to crop trees and grass from.
-@export var tileset: Texture2D = null
-## Sheet pixels per world pixel. Painted terrain is 3× the legacy pixels, so
-## Room scales KIND/PROP_KIND/OBSTACLE regions by this and draws sprites at
-## 1/art_zoom for the same world footprint. Default 1.0 keeps legacy sheets.
-@export var art_zoom: float = 1.0
-
-## Picture laid on the floor. Repeats like a tile.
-@export var floor_texture: Texture2D = null
-
-## If `floor_texture` is an atlas, crop and repeat only this region.
-##
-## Size 0 uses the whole texture. Repeating the full field/camp sheet would
-## tile tents and border tiles onto the floor, so this value picks a clean
-## interior tile.
-@export var floor_region: Rect2i = Rect2i()
+## The painted pieces and grounds of this place.
+@export var kit: RoomKit = null
 
 ## Tint over the whole room. It must differ per map so "we arrived somewhere else" reads.
 @export var tint: Color = Color(0.315, 0.35, 0.57, 1)
@@ -52,71 +38,43 @@ enum Encounter {
 ## Floor color. Multiplied with the tint.
 @export var floor_tint: Color = Color(1, 1, 1, 1)
 
-## Tree count for the edge. Ring the room so it reads as a wall.
-@export var border_count: int = 90
+## How many solid pieces stand on the map, landmarks included.
+@export_range(0, 40, 1) var obstacle_count: int = 26
+## Landmarks beside the clearings, one per clearing at most.
+@export_range(0, 4, 1) var landmark_count: int = 2
+## How often a solid piece is a tree and not a rock, a crate or a well.
+@export_range(0.0, 1.0, 0.05) var tree_share: float = 0.6
 
-## Small decorations scattered inside.
-@export var decor_count: int = 26
+## Radius of the open ground in the middle that is paved like the road. Clearings get
+## about three quarters of it.
+@export_range(0.0, 120.0, 1.0) var plaza: float = 64.0
+## How fast the water moves. Ice barely does.
+@export_range(0.0, 2.0, 0.05) var water_flow: float = 1.0
+@export var foam_color: Color = Color(0.72, 0.95, 0.96, 1)
 
-## Inner tree-clump count. One clump is 2–5 trees.
-## Arrived as the map grew — an edge ring alone makes the screen look like prairie.
-@export var clump_count: int = 40
+## Trees in the ring round the map. Empty: every tree of the kit.
+@export var border_pieces: PackedStringArray = PackedStringArray()
+@export_range(30.0, 160.0, 1.0) var border_step: float = 66.0
+## What grows along the water. Empty: every plant and stone.
+@export var shore_pieces: PackedStringArray = PackedStringArray()
+## Tries per piece of shore. Zero leaves it bare.
+@export_range(0, 6, 1) var shore_density: int = 2
+## Flat pieces beside the road and beside a landmark. Empty: every flat piece.
+@export var road_flats: PackedStringArray = PackedStringArray()
+@export var home_flats: PackedStringArray = PackedStringArray()
+## World pixels between two lamps along the roads.
+@export_range(120.0, 800.0, 5.0) var lamp_spacing: float = 250.0
+## How often litter (barrels, pots) and not a plant lies at the foot of a solid piece.
+@export_range(0.0, 1.0, 0.05) var litter_share: float = 0.0
+## Drifts of flowers and grass on the open ground.
+@export_range(0, 120, 1) var drift_count: int = 40
 
-## Terrain-only prop sheet and placement count.
-##
-## `prop_count` is taken out of `decor_count`. Adding props must not grow the
-## total node count, or one terrain becomes unusually heavy on mobile.
-@export var prop_tileset: Texture2D = null
-@export var prop_count: int = 0
-@export var prop_kinds: PackedStringArray = PackedStringArray()
-
-## Sheet and count for this project's own structures that actually block the path.
-##
-## Keep them apart from decor so collision is not glued to every visible tree;
-## only large-silhouette structures become clear combat terrain. `Room` picks
-## the four obstacle cells on the first row (64×64 world, times art_zoom).
-@export var obstacle_tileset: Texture2D = null
-@export_range(0, 40, 1) var obstacle_count: int = 0
-
-## Pieces used as large trees. Names come from the KIND table in
-## `tools/build_title_forest.py`, each confirmed as "one intact frame" by
-## alpha bounding box.
-@export var tree_kinds: PackedStringArray = PackedStringArray(
-	["bigA", "bigB", "bigC", "bigD", "sm0", "sm1", "sm2", "sm3"])
-
-## Pieces used as inner decoration.
-@export var decor_kinds: PackedStringArray = PackedStringArray(
-	["bush", "twig", "stump2", "rockS", "rockS2", "branch"])
-
-## Which art on this terrain is actually on fire, and what its light looks like.
-##
-## The camp lantern and the lit barrel were drawn with a flame inside and then
-## lit nothing — the ground under them stayed as dark as the ground ten tiles
-## away. In a game named after a beacon that is the wrong default, so each
-## terrain declares its own light sources here instead of `Room` hardcoding a
-## name.
-##
-## Indexes into the four 64×64 obstacle cells. Empty means this terrain's
-## structures are all unlit.
-@export var light_obstacle_variants: PackedInt32Array = PackedInt32Array()
-
-## Names from `Room.PROP_KIND` that carry a flame.
-@export var light_prop_kinds: PackedStringArray = PackedStringArray()
-
-## Ground pool radius and colour for one of those lights.
+## Light that a lamp throws on the ground.
 ##
 ## Additive, so the colour is light added to the floor and not a tint over it.
 ## Keep it dim: a pool bright enough to wash out a spirit standing in it trades
 ## atmosphere for a dodge the player cannot read.
-@export_range(16.0, 220.0, 1.0) var light_radius: float = 96.0
 @export var light_color: Color = Color(0.5, 0.3, 0.12, 1)
-
-## Life on the floor: colour patches, dappled moonlight and tiny plants.
-##
-## A floor that is only a repeated tile and a few rocks reads as empty however
-## well it is lit. These three break it up. All of it is drawn by code from these
-## numbers (`RoomTone`, `RoomLights`, `RoomFlora`), so a new terrain is described
-## here and needs no new art.
 
 ## Soft colour patches over the floor tile, and the colours they are picked from.
 ## Alpha is the strength: keep it faint, they should tint the ground and not paint it.
@@ -126,14 +84,6 @@ enum Encounter {
 ## Patches of moonlight that filter through the canopy. Additive, and they breathe.
 @export_range(0, 60, 1) var dapple_count: int = 0
 @export var dapple_color: Color = Color(0.16, 0.3, 0.52, 0.22)
-
-## Clusters of tiny plants. `flora_plants` are `RoomFlora.Plant` values and
-## `flora_colors` the colours they are picked from; mushrooms glow with
-## `flora_glow` strength (0 turns every glow off).
-@export_range(0, 240, 1) var flora_count: int = 0
-@export var flora_plants: PackedInt32Array = PackedInt32Array()
-@export var flora_colors: PackedColorArray = PackedColorArray()
-@export_range(0.0, 1.0, 0.01) var flora_glow: float = 0.8
 
 ## The air: mist, shafts of light and floating motes. See `RoomAtmosphere`.
 ##

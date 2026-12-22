@@ -52,6 +52,11 @@ const CONTACT_RADIUS: float = 7.0
 ## Shrink art alone and hits land when they look like misses.
 const PLAYER_BODY_RADIUS: float = 3.06
 const CONTACT_OFFSET: Vector2 = Vector2(0, -6)
+const HIT_RADIUS: float = 4.0
+const GUARDIAN_HIT_OFFSET: Vector2 = Vector2(0, -28)
+const GUARDIAN_HIT_RADIUS: float = 19.0
+## The middle of a guardian's picture, from the root.
+const GUARDIAN_MIDDLE: Vector2 = Vector2(0, -45)
 const PLAYER_BODY_OFFSET: Vector2 = Vector2(0, -4)
 
 ## Time to appear from the dark. Untouchable while materializing.
@@ -67,6 +72,47 @@ const GUARDIAN_WINDUP_ANIM: StringName = &"guardian_windup"
 const GUARDIAN_ALT_WINDUP_ANIM: StringName = &"guardian_alt_windup"
 const GUARDIAN_CHARGE_ANIM: StringName = &"guardian_charge"
 const GUARDIAN_RECOVER_ANIM: StringName = &"guardian_recover"
+const GUARDIAN_VOLLEY_ANIM: StringName = &"guardian_volley"
+## The breath between two charges of one combo.
+const GUARDIAN_PAUSE_ANIM: StringName = &"guardian_pause"
+const GUARDIAN_DEFEAT_ANIM: StringName = &"guardian_defeat"
+
+## A guardian's sheet is eight drawings, four across and two down, always in this order.
+enum Pose { CALM, BREATHE, WIND_UP, READY, STRIKE, FOLLOW, WORN, ASLEEP }
+const GUARDIAN_POSE_COLUMNS: int = 4
+## How far below the middle of its cell a guardian's feet stand, as a share of the cell.
+const GUARDIAN_SOLE: float = 186.0 / 384.0
+## Which drawings a state shows and for how long against each other. A state that lasts longer
+## holds them longer. The style's own list comes first, then the one every guardian has.
+const GUARDIAN_POSES: Dictionary = {
+	&"float_down": [[Pose.CALM, 8.0], [Pose.BREATHE, 3.0]],
+	GUARDIAN_WINDUP_ANIM: [[Pose.WIND_UP, 1.0], [Pose.READY, 1.2]],
+	GUARDIAN_VOLLEY_ANIM: [[Pose.WIND_UP, 1.0], [Pose.READY, 1.2]],
+	GUARDIAN_ALT_WINDUP_ANIM: [[Pose.WIND_UP, 0.7], [Pose.STRIKE, 1.3]],
+	GUARDIAN_CHARGE_ANIM: [[Pose.STRIKE, 1.0], [Pose.FOLLOW, 1.0]],
+	GUARDIAN_PAUSE_ANIM: [[Pose.FOLLOW, 1.0], [Pose.WIND_UP, 1.0]],
+	GUARDIAN_RECOVER_ANIM: [[Pose.FOLLOW, 1.0], [Pose.WORN, 4.0]],
+	GUARDIAN_DEFEAT_ANIM: [[Pose.WORN, 1.0], [Pose.ASLEEP, 3.0]],
+}
+const GUARDIAN_STYLE_POSES: Dictionary = {
+	SpiritKind.GuardianStyle.CAMP: {
+		GUARDIAN_RECOVER_ANIM: [[Pose.STRIKE, 1.0], [Pose.FOLLOW, 1.0], [Pose.WORN, 4.0]],
+	},
+	SpiritKind.GuardianStyle.GALE: {
+		GUARDIAN_CHARGE_ANIM: [[Pose.STRIKE, 3.0], [Pose.FOLLOW, 1.0]],
+	},
+	SpiritKind.GuardianStyle.LEAP: {
+		GUARDIAN_CHARGE_ANIM: [[Pose.STRIKE, 5.0], [Pose.FOLLOW, 1.0]],
+		GUARDIAN_VOLLEY_ANIM: [[Pose.FOLLOW, 1.0], [Pose.READY, 1.0]],
+		GUARDIAN_RECOVER_ANIM: [[Pose.WORN, 1.0]],
+	},
+	SpiritKind.GuardianStyle.GLYPH: {
+		GUARDIAN_VOLLEY_ANIM: [[Pose.READY, 1.0]],
+		GUARDIAN_RECOVER_ANIM: [[Pose.STRIKE, 1.0], [Pose.FOLLOW, 1.0], [Pose.WORN, 4.0]],
+	},
+}
+## One stride of a gallop, in seconds: a forest charge runs instead of holding one leap.
+const GALLOP_SECONDS: float = 0.24
 
 ## Fallback when kind is unset. Missing it in the inspector does not crash.
 const FALLBACK_KIND: String = "res://resources/wisp.tres"
@@ -257,8 +303,12 @@ enum Telegraph {
 const PERISH_SECONDS: float = 0.25
 ## A guardian does not pop. It shudders, light breaking out of it, and then goes.
 const GUARDIAN_PERISH_SECONDS: float = 0.62
+## Then it lies asleep for a moment before it goes home as light.
+const GUARDIAN_SLEEP_SECONDS: float = 0.75
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _shadow: Sprite2D = $Shadow
+@onready var _hover: AnimationPlayer = $Hover
 
 var _target: Node2D = null
 ## Current room so spirits avoid structures the same way the player does.
@@ -544,6 +594,18 @@ func is_attackable() -> bool:
 	return not _perishing and _materialized and _aegis_left <= 0.0
 
 
+## Where a shot meets the body, from the root, and how far that body reaches. A guardian towers
+## over its feet, so shots go for its middle and stop at its bulk.
+func hit_offset() -> Vector2:
+	return GUARDIAN_HIT_OFFSET if kind.behavior == SpiritKind.Behavior.GUARDIAN else CONTACT_OFFSET
+
+
+func hit_radius() -> float:
+	var reach: float = GUARDIAN_HIT_RADIUS \
+		if kind.behavior == SpiritKind.Behavior.GUARDIAN else HIT_RADIUS
+	return reach * maxf(absf(global_scale.x), absf(global_scale.y))
+
+
 ## Hit by the moonlight blade. Arena calls this.
 ##
 ## Normal spirits read hits as white flash · knockback · hitch · perish. Guardians only take
@@ -598,11 +660,19 @@ func _show_blow(amount: int, away: Vector2, weight: Impact.Weight) -> void:
 	if not is_inside_tree():
 		return
 	var tree: SceneTree = get_tree()
-	tree.call_group(KillSparks.GROUP, "contact", global_position, away,
+	tree.call_group(KillSparks.GROUP, "contact", global_position + _mark_offset(), away,
 		kind.boss_accent if kind.behavior == SpiritKind.Behavior.GUARDIAN
 		else kind.spark_color, weight)
 	tree.call_group(DamageNumbers.GROUP, "add_number", get_instance_id(), amount,
-		global_position, away, weight)
+		global_position + _mark_offset(), away, weight)
+
+
+## The marks of a blow are drawn round the root of a small spirit; a guardian wears them where
+## the shot met it.
+func _mark_offset() -> Vector2:
+	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
+		return Vector2.ZERO
+	return (GUARDIAN_HIT_OFFSET - CONTACT_OFFSET) * absf(global_scale.y)
 
 
 ## What the body does with a blow it survives: hold, flash, squash, slide.
@@ -706,28 +776,46 @@ func _throw_body() -> bool:
 	return true
 
 
-## A guardian's end: light breaks out of it a few times, it shudders, and it is gone in one
-## large burst. It is already past hurting anyone (`_perishing`).
+## A guardian's end. It shudders as light breaks out of it, tips over fast asleep and, after a
+## moment, goes home as light. It is already past hurting anyone (`_perishing`).
 func _perish_slowly() -> void:
+	_sprite.rotation = 0.0
+	_sprite.speed_scale = 1.0
+	_sprite.play(GUARDIAN_DEFEAT_ANIM)
+	_sprite.pause()
+	var rest: Vector2 = _art_scale
+	var set_shape := func(shape: Vector2) -> void:
+		_sprite.scale = rest * shape
+		_sprite.position.y = _guardian_foot()
 	var out: Tween = create_tween()
 	for beat in 4:
 		out.tween_callback(func() -> void:
-			var side: Vector2 = Vector2.from_angle(randf() * TAU) * Vector2(20.0, 13.0)
+			var side: Vector2 = Vector2.from_angle(randf() * TAU) * Vector2(24.0, 18.0)
 			get_tree().call_group(KillSparks.GROUP, "burst", global_position
-				+ side + Vector2(0.0, -10.0), kind.boss_accent, beat % 2 == 1)
+				+ side + Vector2(0.0, -24.0), kind.boss_accent, beat % 2 == 1)
 			_sprite.modulate = _white_flash_modulate() if beat % 2 == 0 else _tone
 			_sprite.position.x = 2.5 if beat % 2 == 0 else -2.5
-			_sprite.scale = _art_scale * Vector2(1.0 + 0.05 * float(beat), 1.0 - 0.04 * float(beat)))
+			set_shape.call(Vector2(1.0 + 0.05 * float(beat), 1.0 - 0.04 * float(beat))))
 		out.tween_interval(GUARDIAN_PERISH_SECONDS / 4.0)
 	out.tween_callback(func() -> void:
 		var sparks: SceneTree = get_tree()
 		sparks.call_group(KillSparks.GROUP, "burst", global_position, Color.WHITE, true)
 		sparks.call_group(KillSparks.GROUP, "ring", global_position, 150.0, kind.boss_accent, 0.7, 9.0)
 		sparks.call_group(KillSparks.GROUP, "ring", global_position, 90.0, Color.WHITE, 0.45, 6.0)
+		_sprite.position.x = 0.0
+		_sprite.modulate = _tone
+		_sprite.frame = 1)
+	# It flops down, settles, and sleeps.
+	out.tween_method(set_shape, Vector2(1.22, 0.74), Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	out.tween_interval(GUARDIAN_SLEEP_SECONDS)
+	out.tween_callback(func() -> void:
+		get_tree().call_group(KillSparks.GROUP, "burst", global_position + Vector2(0.0, -16.0),
+			kind.boss_accent, true)
 		_sprite.modulate = _white_flash_modulate())
-	out.tween_property(self, "scale", scale * Vector2(1.5, 0.5), 0.12) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	out.parallel().tween_property(self, "modulate:a", 0.0, 0.14)
+	out.tween_property(self, "scale", scale * Vector2(1.12, 1.25), 0.22) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	out.parallel().tween_property(self, "modulate:a", 0.0, 0.22)
 	out.tween_callback(queue_free)
 
 
@@ -745,8 +833,8 @@ func _burst_sparks() -> void:
 ##
 ## Required if each kind does not get its own `.tscn`.
 ##
-## Two layouts. Directional sheets are **columns = facing, rows = frames**;
-## directionless sheets (guardians) are **frames in one horizontal row.**
+## Two layouts. Directional sheets are **columns = facing, rows = frames**; a guardian's
+## sheet is its eight poses (`Pose`).
 ## The original spirit catalog keeps this spec so one assembly path covers every kind.
 ## Scale applied to every on-screen monster together.
 ##
@@ -768,8 +856,9 @@ const LEGACY_SPRITE_SCALE: Vector2 = Vector2(0.9, 0.85)
 
 
 func _apply_kind() -> void:
+	var guardian: bool = kind.behavior == SpiritKind.Behavior.GUARDIAN
 	var body: float = kind.body_scale * BODY_SCALE_GLOBAL
-	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
+	if guardian:
 		body *= GUARDIAN_BODY_SCALE
 	scale = Vector2.ONE * body
 	modulate = kind.tint
@@ -779,13 +868,18 @@ func _apply_kind() -> void:
 	# the zoom on top of the legacy squash, so the world body renders exactly
 	# as before. Root scale (body_scale) still owns collision, so only the
 	# sprite node shrinks.
-	_art_scale = LEGACY_SPRITE_SCALE * kind.visual_scale
+	_art_scale = (Vector2.ONE if guardian else LEGACY_SPRITE_SCALE) * kind.visual_scale
 	_sprite.scale = _art_scale
 	# `offset` is overwritten every frame by the `Hover` animation. Set it here and it lives
 	# one frame then dies. Size-based lift goes on `position` instead.
 	_sprite.position.y = kind.lift
 	_sprite.play(&"float_down")
-	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
+	if guardian:
+		# It stands on the ground with its whole weight. `_animate_guardian()` moves it.
+		_hover.stop()
+		_sprite.offset = Vector2.ZERO
+		_shadow.scale = GUARDIAN_SHADOW
+	else:
 		# A pack that arrives together must not flap together.
 		_sprite.speed_scale = randf_range(0.9, 1.12)
 		_sprite.set_frame_and_progress(randi() % maxi(kind.frames, 1), randf())
@@ -799,6 +893,11 @@ func _frames_of_kind() -> SpriteFrames:
 		return _shared_frames[key]
 	var sheet: SpriteFrames = SpriteFrames.new()
 	sheet.remove_animation(&"default")
+	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
+		_cut_guardian_poses(sheet)
+		if not key.is_empty():
+			_shared_frames[key] = sheet
+		return sheet
 	for facing in maxi(kind.facings, 1):
 		var anim: StringName = &"float_" + FACING_NAMES[mini(facing, FACING_NAMES.size() - 1)]
 		sheet.add_animation(anim)
@@ -819,53 +918,36 @@ func _frames_of_kind() -> SpriteFrames:
 			picture.atlas = kind.sheet
 			picture.region = _cell_of(facing, maxi(kind.frames, 1) + reaction)
 			sheet.add_frame(pose, picture)
-	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
-		_add_guardian_animation(
-			sheet, GUARDIAN_WINDUP_ANIM, kind.guardian_windup_sheet)
-		_add_guardian_animation(
-			sheet, GUARDIAN_ALT_WINDUP_ANIM, kind.guardian_alt_windup_sheet)
-		_add_guardian_animation(
-			sheet, GUARDIAN_CHARGE_ANIM, kind.guardian_charge_sheet)
-		_add_guardian_animation(
-			sheet, GUARDIAN_RECOVER_ANIM, kind.guardian_recover_sheet)
 	if not key.is_empty():
 		_shared_frames[key] = sheet
 	return sheet
 
 
-## Attach a directionless guardian state sheet as a one-shot animation.
-##
-## Real state length differs by terrain, so FPS is matched with speed_scale in
-## `_play_guardian_visual()`. Empty sheets skip creating the animation.
-func _add_guardian_animation(
-		frames: SpriteFrames,
-		animation: StringName,
-		texture: Texture2D,
-	) -> void:
-	if texture == null:
-		return
-	var required_width: int = kind.cell * kind.guardian_state_frames
-	var texture_size: Vector2 = texture.get_size()
-	if texture_size.x < required_width or texture_size.y < kind.cell:
-		push_warning(
-			"%s guardian sheet is smaller than the required %dx%d"
-			% [animation, required_width, kind.cell])
-		return
-	frames.add_animation(animation)
-	frames.set_animation_loop(animation, false)
-	frames.set_animation_speed(animation, kind.guardian_state_fps)
-	for frame_index in kind.guardian_state_frames:
-		var atlas := AtlasTexture.new()
-		atlas.atlas = texture
-		atlas.region = Rect2(
-			frame_index * kind.cell, 0, kind.cell, kind.cell)
-		frames.add_frame(animation, atlas)
+## A guardian's animations are its eight drawings in different orders. They are timed when they
+## are played: how long a state lasts differs by style and by cycle.
+func _cut_guardian_poses(frames: SpriteFrames) -> void:
+	var own: Dictionary = GUARDIAN_STYLE_POSES.get(kind.guardian_style, {})
+	var size: float = float(kind.cell)
+	var drawings: Array[AtlasTexture] = []
+	for pose in Pose.size():
+		var drawing := AtlasTexture.new()
+		drawing.atlas = kind.sheet
+		drawing.region = Rect2(
+			Vector2(pose % GUARDIAN_POSE_COLUMNS, pose / GUARDIAN_POSE_COLUMNS) * size,
+			Vector2.ONE * size)
+		drawings.append(drawing)
+	for animation: StringName in GUARDIAN_POSES:
+		frames.add_animation(animation)
+		frames.set_animation_loop(animation, animation == &"float_down"
+			or (animation == GUARDIAN_CHARGE_ANIM
+				and kind.guardian_style == SpiritKind.GuardianStyle.FOREST))
+		frames.set_animation_speed(animation, kind.anim_fps)
+		for step: Array in own.get(animation, GUARDIAN_POSES[animation]):
+			frames.add_frame(animation, drawings[int(step[0])], float(step[1]))
 
 
 ## Where facing `facing`, frame `frame` sits on the sheet.
 func _cell_of(facing: int, frame: int) -> Rect2:
-	if kind.facings <= 1:
-		return Rect2(frame * kind.cell, 0, kind.cell, kind.cell)
 	return Rect2(facing * kind.cell, frame * kind.cell, kind.cell, kind.cell)
 
 
@@ -880,8 +962,9 @@ func _cell_of(facing: int, frame: int) -> Rect2:
 ## the screen must say "this one is different" before they can prepare.
 ##
 ## Do not touch the hitbox. Growing the hit raises difficulty twice.
-const GUARDIAN_TIER_STEP: float = 0.06
-const GUARDIAN_TIER_MAX_SCALE: float = 1.42
+const GUARDIAN_TIER_STEP: float = 0.04
+const GUARDIAN_TIER_MAX_SCALE: float = 1.24
+const GUARDIAN_SHADOW: Vector2 = Vector2(3.0, 2.4)
 
 
 func _apply_guardian_tier() -> void:
@@ -893,6 +976,7 @@ func _apply_guardian_tier() -> void:
 	var art: float = kind.visual_scale if kind != null else 1.0
 	_art_scale = Vector2.ONE * grow * art
 	_sprite.scale = _art_scale
+	_shadow.scale = GUARDIAN_SHADOW * grow
 
 	# Swallowed light leaks out of the body. As designed —
 	# what ate a beacon glows, and what glows is large.
@@ -966,7 +1050,7 @@ func visual_radius() -> float:
 			_sprite.animation, 0)
 		if frame != null:
 			var size: Vector2 = frame.get_size()
-			return maxf(size.x, size.y) * 0.5 * spirit_scale
+			return maxf(size.x, size.y) * 0.5 * spirit_scale * absf(_art_scale.x)
 	return CONTACT_RADIUS * spirit_scale
 
 
@@ -984,7 +1068,8 @@ func _animate_body(delta: float) -> void:
 	_life += delta
 	_flash_rest = maxf(_flash_rest - delta, 0.0)
 	_freeze_rest = maxf(_freeze_rest - delta, 0.0)
-	if _body_settled and not elite and _breath <= 0.0:
+	if _body_settled and not elite and _breath <= 0.0 \
+			and kind.behavior != SpiritKind.Behavior.GUARDIAN:
 		return
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_squash_age += delta
@@ -1004,9 +1089,84 @@ func _animate_body(delta: float) -> void:
 		_body_settled = true
 	if _breath > 0.0:
 		shape *= 1.0 + _breath * (0.5 - 0.5 * cos(_life * PI / _breath_pace))
+	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
+		_animate_guardian(shape)
+		return
 	_sprite.scale = _art_scale * shape
 	_sprite.position.y = kind.lift \
 		+ float(kind.cell) * SOLE * (_art_scale.y - _sprite.scale.y)
+
+
+## Eight drawings, and the weight that joins them: it breathes and waddles, sinks and trembles
+## as it winds up, stretches into its attack, and lands heavily. Only the picture moves; what
+## it can touch stays where the rules put it.
+func _animate_guardian(shape: Vector2) -> void:
+	var done: float = clampf(1.0 - _guardian_left / _guardian_move_duration, 0.0, 1.0)
+	var flies: bool = kind.guardian_style == SpiritKind.GuardianStyle.FIELD \
+		or kind.guardian_style == SpiritKind.GuardianStyle.GALE
+	var height: float = 0.0
+	var tilt: float = 0.0
+	var shake: float = 0.0
+	match _guardian_move:
+		GuardianMove.CHARGE_WINDUP, GuardianMove.VOLLEY_WINDUP:
+			shape *= Vector2(1.0 + 0.09 * done, 1.0 - 0.1 * done)
+			shake = sin(_life * 74.0) * 1.7 * maxf(done - 0.45, 0.0)
+		GuardianMove.CHARGE:
+			match kind.guardian_style:
+				SpiritKind.GuardianStyle.LEAP:
+					height = sin(done * PI) * 34.0
+					shape *= Vector2(1.0, 1.0 + 0.1 * sin(done * TAU))
+				SpiritKind.GuardianStyle.FOREST:
+					height = absf(sin(_life * PI / GALLOP_SECONDS)) * 6.0
+					shape *= Vector2(1.06, 0.97)
+				_:
+					height = (1.0 - done) * 12.0
+					shape *= Vector2(1.08, 0.95)
+			tilt = 0.07 if _sprite.flip_h else -0.07
+		GuardianMove.RECOVER:
+			# The blow lands, then slow heavy breaths.
+			var landing: float = maxf(1.0 - done * 6.0, 0.0)
+			var puff: float = 0.5 - 0.5 * cos(_life * 5.2)
+			shape *= Vector2(1.0 + 0.14 * landing + 0.012 * puff, 1.0 - 0.16 * landing + 0.03 * puff)
+		_:
+			var pace: float = clampf(velocity.length() / maxf(kind.speed, 1.0), 0.0, 1.2)
+			if flies:
+				height = 7.0 + 4.0 * sin(_life * 3.4)
+				tilt = clampf(velocity.x / 900.0, -0.12, 0.12)
+			else:
+				height = absf(sin(_life * 7.0)) * 3.4 * pace
+				tilt = sin(_life * 7.0) * 0.045 * pace
+			shape *= Vector2(1.0 - 0.012 * sin(_life * 2.6), 1.0 + 0.018 * sin(_life * 2.6))
+	_sprite.scale = _art_scale * shape
+	_sprite.rotation = tilt
+	_sprite.position = Vector2(shake, _guardian_foot() - height)
+	_shadow.modulate.a = 0.62 * (1.0 - minf(height / 60.0, 0.6))
+	_let_player_show(1.0 / 60.0)
+
+
+## Something this big can stand between the camera and the player. While it does, it lets them
+## show through.
+func _let_player_show(delta: float) -> void:
+	var clear: bool = false
+	if _target != null and is_instance_valid(_target):
+		var behind: Vector2 = (_target.global_position - global_position) / absf(global_scale.y)
+		clear = absf(behind.x) < 44.0 and behind.y < 0.0 and behind.y > -86.0
+	_sprite.self_modulate.a = move_toward(_sprite.self_modulate.a, 0.5 if clear else 1.0, delta * 5.0)
+
+
+## Where the picture's middle goes so that its feet stay on the ground at any size.
+func _guardian_foot() -> float:
+	return kind.lift + float(kind.cell) * GUARDIAN_SOLE * (kind.visual_scale - _sprite.scale.y)
+
+
+## Every guardian is drawn looking left. It turns to face the player until it has committed.
+func _turn_guardian() -> void:
+	if _target == null or _guardian_move == GuardianMove.CHARGE \
+			or _guardian_move == GuardianMove.RECOVER:
+		return
+	var side: float = _target.global_position.x - global_position.x
+	if absf(side) > 8.0:
+		_sprite.flip_h = side > 0.0
 
 
 func _physics_process(real_delta: float) -> void:
@@ -1080,6 +1240,7 @@ func _physics_process(real_delta: float) -> void:
 		SpiritKind.Behavior.SHOOT:
 			wish = _do_shoot(ai_delta, to_player)
 		SpiritKind.Behavior.GUARDIAN:
+			_turn_guardian()
 			wish = _do_guardian(ai_delta, to_player)
 		_:
 			# Turn gradually, not instantly. Glue-on chase leaves no way to dodge.
@@ -1514,23 +1675,23 @@ func _draw_mutation_marks() -> void:
 	if mutations.is_empty():
 		return
 	var accent: Color = _telegraph_accent().lerp(Color.WHITE, 0.3)
-	var centre: Vector2 = Vector2(0, -6)
+	var centre: Vector2 = GUARDIAN_MIDDLE
 	for echo in _echoes:
 		var left: float = float(echo["left"])
 		if left < ECHO_WARN:
 			var lit: float = 1.0 - left / ECHO_WARN
-			TelegraphArt.glow_ring(self, centre, 26.0 + 16.0 * lit, accent, 0.3 + 0.6 * lit, 1.4, 0.85)
+			TelegraphArt.glow_ring(self, centre, 54.0 + 18.0 * lit, accent, 0.3 + 0.6 * lit, 1.4, 0.85)
 			# The repeat is shown where it will go, the way any warning is.
 			_draw_volley(volley_shape_for(int(echo["volley"]), float(echo["angle"]),
 				int(echo["pattern"]), int(echo["fan"])), lit, 0.75)
 	if _aegis_left > 0.0:
 		var fade: float = clampf(_aegis_left / 0.4, 0.0, 1.0)
 		var bubble: Color = Color(0.66, 0.92, 1.0, 1.0)
-		TelegraphArt.soft_disc(self, centre, 34.0, bubble, (0.2 + 0.22 * _aegis_ping) * fade, 0.9)
-		TelegraphArt.glow_ring(self, centre, 34.0, bubble, (0.55 + 0.4 * _aegis_ping) * fade, 1.5, 0.9)
+		TelegraphArt.soft_disc(self, centre, 62.0, bubble, (0.2 + 0.22 * _aegis_ping) * fade, 0.9)
+		TelegraphArt.glow_ring(self, centre, 62.0, bubble, (0.55 + 0.4 * _aegis_ping) * fade, 1.5, 0.9)
 	if has_mutation(Expedition.Mutation.FRENZY):
 		var flicker: float = 0.5 + 0.5 * sin(TelegraphArt.clock() * 14.0)
-		TelegraphArt.glow_ring(self, centre, 30.0 + 2.0 * flicker, TelegraphArt.DANGER,
+		TelegraphArt.glow_ring(self, centre, 58.0 + 2.0 * flicker, TelegraphArt.DANGER,
 			0.25 + 0.3 * flicker, 1.3, 0.85)
 
 
@@ -1548,40 +1709,33 @@ func _start_guardian_move(move: GuardianMove, seconds: float, warning_floor: flo
 	queue_redraw()
 
 
-## Swap boss AI state and the chosen sheet in the same moment.
-##
-## If a custom sheet is still missing, fall back to the idle loop so existing guardian.png and
-## procedural telegraphs do not change by a single pixel.
+## Swap boss AI state and its drawings in the same moment.
 func _play_guardian_visual(move: GuardianMove) -> void:
 	var animation: StringName = &"float_down"
 	match move:
-		GuardianMove.CHARGE_WINDUP, GuardianMove.VOLLEY_WINDUP:
+		GuardianMove.CHARGE_WINDUP:
 			animation = GUARDIAN_WINDUP_ANIM
+		GuardianMove.VOLLEY_WINDUP:
+			animation = GUARDIAN_VOLLEY_ANIM
+			if kind.guardian_style == SpiritKind.GuardianStyle.FIELD and _guardian_pattern == 1:
+				animation = GUARDIAN_ALT_WINDUP_ANIM
 		GuardianMove.CHARGE:
 			animation = GUARDIAN_CHARGE_ANIM
 		GuardianMove.RECOVER:
-			animation = GUARDIAN_RECOVER_ANIM
-	if move == GuardianMove.VOLLEY_WINDUP \
-			and kind.guardian_style == SpiritKind.GuardianStyle.FIELD \
-			and _guardian_pattern == 1:
-		animation = GUARDIAN_ALT_WINDUP_ANIM
-
-	# If only the radial windup sheet is still an unfinished mid-commit, play the cross windup
-	# anyway. Fall back to idle float only when both windup sheets are missing.
-	if animation == GUARDIAN_ALT_WINDUP_ANIM \
-			and not _sprite.sprite_frames.has_animation(animation):
-		animation = GUARDIAN_WINDUP_ANIM
-	if not _sprite.sprite_frames.has_animation(animation):
-		animation = &"float_down"
+			animation = GUARDIAN_PAUSE_ANIM if _guardian_combo_left > 0 else GUARDIAN_RECOVER_ANIM
+	var frames: SpriteFrames = _sprite.sprite_frames
 	_sprite.speed_scale = 1.0
 	if animation != &"float_down":
-		var frame_count: int = _sprite.sprite_frames.get_frame_count(animation)
-		var base_fps: float = _sprite.sprite_frames.get_animation_speed(animation)
-		# Reach the last frame as the state ends. Short charges and long armor opens can share a
-		# sheet without desyncing the pattern clock from the art clock.
-		_sprite.speed_scale = float(frame_count) \
-			* _guardian_move_haste \
-			/ maxf(base_fps * _guardian_move_duration, 0.001)
+		var length: float = 0.0
+		for index in frames.get_frame_count(animation):
+			length += frames.get_frame_duration(animation, index)
+		# Reach the end of the list as the state ends, so a short charge and a long rest keep the
+		# pattern clock and the picture clock together. A gallop keeps its own stride.
+		var seconds: float = _guardian_move_duration
+		if frames.get_animation_loop(animation):
+			seconds = GALLOP_SECONDS
+		_sprite.speed_scale = length * _guardian_move_haste \
+			/ maxf(frames.get_animation_speed(animation) * seconds, 0.001)
 	_sprite.play(animation)
 
 
@@ -2246,7 +2400,7 @@ func _draw_guardian_silhouette() -> void:
 	if kind.guardian_style == SpiritKind.GuardianStyle.CAMP:
 		# A hit on the closed plates: a quick pale ring where the stone took it.
 		if _camp_guard_flash > 0.0:
-			TelegraphArt.glow_ring(self, Vector2(0, -20), 26.0 + 8.0 * (1.0 - _camp_guard_flash),
+			TelegraphArt.glow_ring(self, GUARDIAN_MIDDLE, 54.0 + 12.0 * (1.0 - _camp_guard_flash),
 				Color(1.0, 0.96, 0.85, 1.0), _camp_guard_flash, 1.6, 0.9)
 	# While it rests, a mint glow: this is the window to dive in. The forest and field guardians never
 	# had one, and keep their look; every style that came with a marked rest says it the same way.
@@ -2255,10 +2409,10 @@ func _draw_guardian_silhouette() -> void:
 	elif _guardian_move == GuardianMove.RECOVER and kind.guardian_style != SpiritKind.GuardianStyle.FOREST \
 			and kind.guardian_style != SpiritKind.GuardianStyle.FIELD:
 		var breathe: float = 0.5 + 0.5 * sin(TelegraphArt.clock() * 5.0)
-		TelegraphArt.soft_disc(self, Vector2(0, -18), 24.0, TelegraphArt.SAFE,
-			0.42 + 0.22 * breathe, 0.9)
-		TelegraphArt.glow_ring(self, Vector2(0, -18), 16.0 + 2.0 * breathe,
-			TelegraphArt.SAFE, 0.9, 1.4, 0.9)
+		TelegraphArt.soft_disc(self, Vector2(0, -4), 62.0, TelegraphArt.SAFE,
+			0.42 + 0.22 * breathe, 0.5)
+		TelegraphArt.glow_ring(self, Vector2(0, -4), 54.0 + 3.0 * breathe,
+			TelegraphArt.SAFE, 0.9, 1.8, 0.5)
 	_draw_guardian_damage_pressure(accent)
 
 
@@ -2267,14 +2421,14 @@ func _draw_broken() -> void:
 	var clock: float = TelegraphArt.clock()
 	var left: float = clampf(_broken_left / 0.35, 0.0, 1.0)
 	var breathe: float = 0.5 + 0.5 * sin(clock * 9.0)
-	TelegraphArt.soft_disc(self, Vector2(0, -4), 40.0, TelegraphArt.SAFE,
-		(0.5 + 0.2 * breathe) * left, 0.6)
-	TelegraphArt.glow_ring(self, Vector2(0, -4), 34.0 + 3.0 * breathe,
-		TelegraphArt.SAFE, 0.95 * left, 2.0, 0.6)
+	TelegraphArt.soft_disc(self, Vector2(0, -4), 72.0, TelegraphArt.SAFE,
+		(0.5 + 0.2 * breathe) * left, 0.5)
+	TelegraphArt.glow_ring(self, Vector2(0, -4), 62.0 + 4.0 * breathe,
+		TelegraphArt.SAFE, 0.95 * left, 2.2, 0.5)
 	for index in 4:
 		var angle: float = clock * 4.2 + TAU * float(index) / 4.0
-		var at: Vector2 = Vector2(cos(angle) * 22.0, -52.0 + sin(angle) * 6.0)
-		var size: float = 4.6 + 1.2 * sin(angle)
+		var at: Vector2 = Vector2(cos(angle) * 34.0, -104.0 + sin(angle) * 9.0)
+		var size: float = 6.0 + 1.5 * sin(angle)
 		var star := PackedVector2Array()
 		for point in 10:
 			star.append(at + Vector2.from_angle(-PI * 0.5 + TAU * float(point) / 10.0)
@@ -2294,10 +2448,10 @@ func _draw_guardian_damage_pressure(accent: Color) -> void:
 	var pressure_color := Color(0.62, 0.9, 1.0, 0.28 + ratio * 0.5)
 	var steps: int = maxi(8, ceili(32.0 * arc_ratio))
 	# A soft under-glow, then the bright arc: it reads as light held back, not as a drawn line.
-	draw_arc(Vector2(0, -19), 38.0, -PI * 0.5, -PI * 0.5 + TAU * arc_ratio, steps,
+	draw_arc(GUARDIAN_MIDDLE, 60.0, -PI * 0.5, -PI * 0.5 + TAU * arc_ratio, steps,
 		Color(pressure_color.r, pressure_color.g, pressure_color.b, pressure_color.a * 0.3),
 		5.0 + ratio * 3.0, false)
-	draw_arc(Vector2(0, -19), 38.0, -PI * 0.5, -PI * 0.5 + TAU * arc_ratio, steps,
+	draw_arc(GUARDIAN_MIDDLE, 60.0, -PI * 0.5, -PI * 0.5 + TAU * arc_ratio, steps,
 		pressure_color, 1.6 + ratio * 1.8, false)
 	if ratio > 0.0:
 		_draw_glint(accent)
@@ -2418,12 +2572,7 @@ func _face(direction: Vector2) -> void:
 	# windup, charge, and open animations snap back to frame 0.
 	if kind.behavior == SpiritKind.Behavior.GUARDIAN \
 			and _guardian_move != GuardianMove.CHASE \
-			and _sprite.animation in [
-				GUARDIAN_WINDUP_ANIM,
-				GUARDIAN_ALT_WINDUP_ANIM,
-				GUARDIAN_CHARGE_ANIM,
-				GUARDIAN_RECOVER_ANIM,
-			]:
+			and _sprite.animation != &"float_down":
 		return
 	# Kinds with one facing (guardians) show the same art whichever way they look.
 	#

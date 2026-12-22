@@ -770,7 +770,6 @@ func _test_guardian_capture_visual_guards(
 	spirit.visible = true
 	spirit.modulate.a = 1.0
 	sprite.visible = true
-	sprite.scale = Vector2.ONE
 	arena.set("_guardian", spirit)
 	await get_tree().process_frame
 	await get_tree().process_frame

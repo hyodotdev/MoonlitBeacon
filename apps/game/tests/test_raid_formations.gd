@@ -92,7 +92,8 @@ func _test_every_place_raids(arena: Node2D) -> void:
 
 
 ## A wall: one row (or more) straight across the approach, with a two-lane gap that is not at
-## either end, so there is always a place to slip through.
+## either end, so there is always a place to slip through. A tree in a lane may hold its
+## walker a few steps back, never in another lane.
 func _test_squall(arena: Node2D) -> void:
 	for attempt in 12:
 		_stand(arena, "res://resources/rooms/frost.tres", CENTER)
@@ -101,35 +102,29 @@ func _test_squall(arena: Node2D) -> void:
 		_expect_equal(offsets.size(), 9, "a squall of nine queues nine")
 		if offsets.size() != 9:
 			return
-		# The wall runs across one axis; find which by which coordinate barely varies.
-		var horizontal_spread: float = 0.0
-		var vertical_spread: float = 0.0
+		# The wall runs across one axis: every walker is far out along it.
+		var least := Vector2(INF, INF)
 		for offset in offsets:
-			horizontal_spread = maxf(horizontal_spread, absf(offset.x))
-			vertical_spread = maxf(vertical_spread, absf(offset.y))
-		var wall_is_vertical: bool = horizontal_spread > vertical_spread
-		var front: Array[float] = []
-		var nearest: float = INF
+			least = least.min(offset.abs())
+		var wall_is_vertical: bool = least.x > least.y
+		var lanes: Dictionary = {}
 		for offset in offsets:
-			nearest = minf(nearest, absf(offset.x if wall_is_vertical else offset.y))
-		for offset in offsets:
-			var along: float = absf(offset.x if wall_is_vertical else offset.y)
-			if along < nearest + 8.0:
-				front.append(offset.y if wall_is_vertical else offset.x)
-		front.sort()
-		_expect_equal(front.size(), 7, "the front row is nine lanes with a two-lane door (%d)" % front.size())
-		var wide_gaps: int = 0
-		var narrow_gaps: int = 0
-		for index in range(1, front.size()):
-			var gap: float = front[index] - front[index - 1]
-			if gap > 70.0:
-				wide_gaps += 1
-			elif gap > 20.0:
-				narrow_gaps += 1
-		_expect_equal(wide_gaps, 1, "the wall has exactly one door")
-		_expect_equal(narrow_gaps, front.size() - 2, "everything else is a solid wall")
-		# The door is inside the wall, not at its end.
-		_expect_true(front[0] < front[front.size() - 1], "the wall has two ends")
+			var across: float = offset.y if wall_is_vertical else offset.x
+			var lane: int = roundi(across / 34.0)
+			_expect_true(absf(across - float(lane) * 34.0) < 0.5,
+				"a walker stands in the middle of its lane (%.1f)" % across)
+			_expect_true(absf(offset.x if wall_is_vertical else offset.y) >= 224.0,
+				"nobody stands closer than the wall")
+			lanes[lane] = true
+		_expect_equal(lanes.size(), 7, "nine lanes less a two-lane door hold walkers")
+		var empty: Array[int] = []
+		for lane in range(-4, 5):
+			if not lanes.has(lane):
+				empty.append(lane)
+		_expect_equal(empty.size(), 2, "two lanes are open")
+		if empty.size() == 2:
+			_expect_equal(empty[1] - empty[0], 1, "the open lanes are one door")
+			_expect_true(empty[0] > -4 and empty[1] < 4, "the door is not at an end")
 		(arena.get("_raid_queue") as Array).clear()
 
 

@@ -27,8 +27,6 @@ var awakened: bool = false
 const LIFETIME: float = 2.4
 const PROFILE_TRAIL_MAX: int = 10
 const HIT_RADIUS: float = 7.0
-const SPIRIT_BODY_RADIUS: float = 4.0
-const SPIRIT_BODY_OFFSET: Vector2 = Vector2(0, -6)
 const SPIN_SPEED: float = TAU / 0.5
 ## One tick of a straight moon wheel moves about 3.5px. A 64px cell is small
 ## enough to split 24–40 spirit centers at once while usually reading only one
@@ -385,11 +383,9 @@ func _cache_body_geometry() -> void:
 				or not body.is_attackable():
 			continue
 		_frame_bodies.append(body)
-		var center: Vector2 = body.to_global(SPIRIT_BODY_OFFSET)
+		var center: Vector2 = Impact.body_centre(body)
 		_frame_centers.append(center)
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
-		var body_radius: float = SPIRIT_BODY_RADIUS * body_scale
+		var body_radius: float = Impact.body_radius(body)
 		_frame_body_radii.append(body_radius)
 		_frame_max_body_radius = maxf(_frame_max_body_radius, body_radius)
 		var cell := Vector2i(

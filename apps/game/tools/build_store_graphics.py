@@ -356,13 +356,7 @@ STORE_CAPTURE_FIELD_GUARDIAN_PATHS = (
 )
 STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS = (
     "res://assets/custom/actors/guardians/field.png",
-    "res://assets/custom/actors/guardians/field_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_recover.png",
     "res://assets/custom/actors/guardians/field_storm.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_storm_recover.png",
 )
 STORE_CAPTURE_TITLE_COPY = {
     "ko": {
@@ -395,14 +389,14 @@ STORE_CAPTURE_TITLE_FOREST_SCENE_PATH = (
     "res://scenes/gameplay/night_forest.tscn"
 )
 STORE_CAPTURE_TITLE_FOREST_GROUND_PATH = (
-    "res://assets/custom/world/terrain/forest_floor.png"
+    "res://assets/custom/world/storybook/title.png"
 )
 STORE_CAPTURE_TITLE_VIGNETTE_NODE_CLASS = "Sprite2D"
 STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS = "GradientTexture2D"
 STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID = "GradientTexture2D_vignette"
 STORE_CAPTURE_TITLE_BEACON_SCENE_PATH = "res://scenes/objectives/beacon.tscn"
 STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH = (
-    "res://assets/custom/world/beacon/clearing.png"
+    "res://assets/custom/world/storybook/beacon.png"
 )
 STORE_CAPTURE_IAP_HERO_VISUALS = {
     "com.crossplatformkorea.moonlitbeacon.hero_dancer": (

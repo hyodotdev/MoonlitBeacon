@@ -362,13 +362,13 @@ const TITLE_COPY_BY_GAME_LOCALE = Object.freeze({
 });
 const TITLE_NIGHT_FOREST_SCENE_PATH = 'res://scenes/gameplay/night_forest.tscn';
 const TITLE_NIGHT_FOREST_GROUND_PATH =
-  'res://assets/custom/world/terrain/forest_floor.png';
+  'res://assets/custom/world/storybook/title.png';
 const TITLE_VIGNETTE_NODE_CLASS = 'Sprite2D';
 const TITLE_VIGNETTE_TEXTURE_CLASS = 'GradientTexture2D';
 const TITLE_VIGNETTE_TEXTURE_UNIQUE_ID = 'GradientTexture2D_vignette';
 const TITLE_BEACON_SCENE_PATH = 'res://scenes/objectives/beacon.tscn';
 const TITLE_BEACON_CLEARING_PATH =
-  'res://assets/custom/world/beacon/clearing.png';
+  'res://assets/custom/world/storybook/beacon.png';
 const IAP_HERO_VISUAL_BY_PRODUCT = Object.freeze({
   'com.crossplatformkorea.moonlitbeacon.hero_dancer': Object.freeze({
     hero: 'res://resources/heroes/dancer.tres',
@@ -489,13 +489,7 @@ const HERO_PREVIEW_COPY_BY_GAME_LOCALE = Object.freeze({
 // advertising it is the same subject — the flashier one, even.
 const FIELD_GUARDIAN_CAPTURE_TEXTURES = new Set([
   'res://assets/custom/actors/guardians/field.png',
-  'res://assets/custom/actors/guardians/field_windup_cross.png',
-  'res://assets/custom/actors/guardians/field_windup_radial.png',
-  'res://assets/custom/actors/guardians/field_recover.png',
   'res://assets/custom/actors/guardians/field_storm.png',
-  'res://assets/custom/actors/guardians/field_storm_windup_cross.png',
-  'res://assets/custom/actors/guardians/field_storm_windup_radial.png',
-  'res://assets/custom/actors/guardians/field_storm_recover.png',
 ]);
 const FIELD_GUARDIAN_CAPTURE_KINDS = new Set([
   'res://resources/guardian_field.tres',

@@ -11,10 +11,9 @@ extends Control
 ## heroes appear here as marketing presentation, never as an unlock or
 ## ownership change, so this module never touches the Vault.
 ##
-## Two stagings, one patrol engine. Over the production forest the
-## party walks the real clearing in world coordinates through the same
-## center offset the title places its diorama with: small bodies
-## 24-34 logical pixels tall, tinted by the forest's own depth tier,
+## Two stagings, one patrol engine. Over the painted title view the
+## party walks the hilltop in the view's own coordinates, through the
+## same frame the title hangs the picture with (`Screen.title_frame`):
 ## feet on open ground around the beacon. Over the standalone painted
 ## backdrop it keeps the side-corridor formation instead. Feet plant
 ## on measured opaque bounds rather than the mostly transparent
@@ -60,23 +59,20 @@ const ROUTES: Array = [
 	[Vector2(0.800, 0.865), Vector2(0.850, 0.775),
 		Vector2(0.930, 0.860)],
 ]
-## Feet waypoints in forest-world pixels for the production title,
-## looped in order. Six short lanes inside the tree-free clearing,
-## three a side, flanking the beacon fire: verticals at x312/x338 and
-## x470/x496, horizontals at y284. No lane crosses another, the fire
-## column, the painted campsite solids, or the foreground tree tops;
-## feet stay on open ground and below the tap prompt glyphs.
+## Feet waypoints on the painted title view (`Screen.TITLE_VIEW`), looped in order. Two
+## walk the grass left of the hearth, two pass it on the grass right of it, and two come and
+## go on the paved path. No lane crosses another, the hearth, or the tap prompt.
 const WORLD_ROUTES: Array = [
-	[Vector2(312, 246), Vector2(312, 274)],
-	[Vector2(338, 250), Vector2(338, 278)],
-	[Vector2(496, 246), Vector2(496, 274)],
-	[Vector2(310, 284), Vector2(365, 284)],
-	[Vector2(450, 284), Vector2(528, 284)],
-	[Vector2(470, 250), Vector2(470, 278)],
+	[Vector2(204, 336), Vector2(244, 332)],
+	[Vector2(424, 322), Vector2(452, 340)],
+	[Vector2(500, 330), Vector2(476, 354)],
+	[Vector2(182, 362), Vector2(238, 372)],
+	[Vector2(410, 362), Vector2(444, 366)],
+	[Vector2(536, 362), Vector2(584, 356)],
 ]
 ## Ground speed per actor, logical pixels per second. Calm but
 ## unmistakable: the slowest still covers 30px in two seconds.
-const SPEEDS: Array[float] = [15.0, 16.5, 18.0, 19.5, 21.0, 22.5]
+const SPEEDS: Array[float] = [17.0, 17.5, 18.0, 19.5, 21.0, 22.5]
 ## Walk stride: one full four-frame cycle per half body height of
 ## measured travel, so the cadence follows the feet instead of a clock.
 ## At the patrol speeds above and the 25-48px walk paint below, the
@@ -87,19 +83,12 @@ const WALK_CYCLE_HEIGHTS: float = 0.5
 ## Paint-height target per actor, in logical pixels at the base 360p
 ## framing: back row small, front row near, all near the in-game body.
 const TARGETS: Array[float] = [34.0, 33.0, 35.0, 47.0, 48.0, 46.0]
-## Paint-height target per actor over the real forest, in world
-## pixels: near the in-game body against trees and beacon.
-const WORLD_TARGETS: Array[float] = [26.0, 25.0, 27.0, 31.0, 32.0, 30.0]
-## Visible-paint height band over the real forest, in world pixels.
-const WORLD_PAINT_MIN: float = 24.0
-const WORLD_PAINT_MAX: float = 34.0
-## The forest's aerial-perspective tier, restated from
-## `tools/build_title_forest.py`: far ground is darker and bluer.
-## World-staged actors wear their feet row's tier like every tree.
-const TIER_FAR: float = -130.0
-const TIER_NEAR: float = 360.0
-const TIER_MIN: float = 0.42
-const TIER_STEPS: float = 20.0
+## Paint-height target per actor on the title view, in its pixels: nearer is taller.
+const WORLD_TARGETS: Array[float] = [40.0, 39.0, 42.0, 48.0, 47.0, 47.0]
+const WORLD_PAINT_MIN: float = 37.0
+const WORLD_PAINT_MAX: float = 50.0
+## Moonlight on the walkers, so they sit in the picture instead of on it.
+const WORLD_TINT: Color = Color(0.86, 0.9, 1.0)
 ## Facing held through the opening stop, viewer or gate side only.
 const SPAWN_FACING: Array[int] = [
 	FACING_LEFT, FACING_DOWN, FACING_LEFT,
@@ -231,7 +220,7 @@ func set_reduced_motion(enabled: bool) -> void:
 
 
 ## Narrow presentation context from the host: world staging walks the
-## forest clearing through the title's center offset, formation
+## painted hilltop through the title's frame, formation
 ## staging walks the standalone corridors. A staging switch restarts
 ## every actor at its new route head; concealment only hides the
 ## layer while the patrol keeps simulating, so the return never
@@ -243,7 +232,7 @@ func set_presentation(world_mode: bool, concealed: bool) -> void:
 	visible = not concealed
 
 
-## True while the party walks forest-world coordinates. Tests read this.
+## True while the party walks the title view. Tests read this.
 func is_world_mode() -> bool:
 	return _world_mode
 
@@ -289,7 +278,8 @@ func paint_global_rect(index: int) -> Rect2:
 		return Rect2()
 	var data: Dictionary = _actors[index]
 	var body: Sprite2D = data["body"]
-	var unit: float = body.scale.x
+	var zoom: float = (data["root"] as Node2D).scale.x
+	var unit: float = body.scale.x * zoom
 	var bounds: Rect2i = data["paint"]
 	var paint_size := Vector2(bounds.size) * unit
 	var cell_center := Vector2(
@@ -302,7 +292,7 @@ func paint_global_rect(index: int) -> Rect2:
 	var weapon: Sprite2D = data["weapon"]
 	var sheet: Texture2D = weapon.texture
 	if sheet != null:
-		var half: Vector2 = sheet.get_size() * absf(weapon.scale.x) * 0.5
+		var half: Vector2 = sheet.get_size() * absf(weapon.scale.x) * zoom * 0.5
 		var angle: float = weapon.rotation
 		var extent := Vector2(
 			half.x * absf(cos(angle)) + half.y * absf(sin(angle)),
@@ -458,7 +448,7 @@ func _dwell_for(slot: int, visits: int) -> float:
 
 
 ## Route table and paint-height target for one actor under the current
-## staging: forest-world lanes and world scale, or normalized
+## staging: title-view lanes and scale, or normalized
 ## standalone corridors and formation scale.
 func _routes_for(slot: int) -> Array:
 	return (WORLD_ROUTES[slot] if _world_mode else ROUTES[slot]) as Array
@@ -493,20 +483,6 @@ func _reset_to_route_heads() -> void:
 		_fit_actor(data)
 		_show_frame(data, 0)
 	_relayout()
-
-
-## The forest's depth tier at one world row, the same curve the trees
-## wear: darker and bluer with distance, quantised to shared steps.
-func _night_tint(world_y: float) -> Color:
-	var span: float = TIER_NEAR - TIER_FAR
-	var t: float = clampf((world_y - TIER_FAR) / span, 0.0, 1.0)
-	var b: float = TIER_MIN + (1.0 - TIER_MIN) * pow(t, 0.85)
-	b = round(b * TIER_STEPS) / TIER_STEPS
-	var f: float = 1.0 - t
-	return Color(
-		minf(b * (1.0 - 0.10 * f), 1.0),
-		minf(b * (1.0 - 0.05 * f), 1.0),
-		minf(b * (1.0 + 0.06 * f), 1.0))
 
 
 ## Body scale from the paint-height target, weapon at the same unit so
@@ -560,19 +536,20 @@ func _relayout() -> void:
 
 
 ## Feet stay where the patrol left them: normalized standalone feet
-## reframe with the viewport, world feet ride the title's center
-## offset, so a resize never teleports the actor. Nearer feet draw
-## over farther ones; world feet wear their ground row's night tier.
+## reframe with the viewport, world feet ride the title's frame, so a
+## resize never teleports the actor. Nearer feet draw over farther ones.
 func _place_root(data: Dictionary, view: Vector2) -> void:
 	var root: Node2D = data["root"]
 	var feet: Vector2 = data["feet"]
 	if _world_mode:
-		root.position = feet + Screen.center_offset(view)
-		var tint: Color = _night_tint(feet.y)
-		(data["body"] as Sprite2D).modulate = tint
-		(data["weapon"] as Sprite2D).modulate = tint
+		var frame: Transform2D = Screen.title_frame(view)
+		root.position = frame * feet
+		root.scale = frame.get_scale()
+		(data["body"] as Sprite2D).modulate = WORLD_TINT
+		(data["weapon"] as Sprite2D).modulate = WORLD_TINT
 	else:
 		root.position = feet * view
+		root.scale = Vector2.ONE
 		(data["body"] as Sprite2D).modulate = Color.WHITE
 		(data["weapon"] as Sprite2D).modulate = Color.WHITE
 	root.z_index = int(root.position.y)
