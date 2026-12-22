@@ -61,6 +61,8 @@ var pierce: int = 1
 var upgrade_rank: int = 0
 ## Gold volley look during moon-ember awakening. Does not touch damage or blast radius.
 var awakened: bool = false
+## How heavy a direct hit lands. Feel only; heavy for the answer to a moonstep.
+var weight: Impact.Weight = Impact.Weight.LIGHT
 var attack_profile: Hero.AttackProfile = Hero.AttackProfile.WARDEN
 var profile_primary: Color = Color(0.3, 0.68, 1.0, 1.0)
 var profile_secondary: Color = Color(0.82, 0.95, 1.0, 1.0)
@@ -758,7 +760,7 @@ func _strike(index: int, spirit: Node2D) -> void:
 		return
 
 	hit_list.append(spirit)
-	Impact.strike(spirit, _damages[index], _positions[index], Impact.Weight.LIGHT)
+	Impact.strike(spirit, _damages[index], _positions[index], weight)
 	_splash(index, spirit)
 	if get_tree() != null:
 		get_tree().call_group(

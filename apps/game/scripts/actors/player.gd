@@ -1352,9 +1352,12 @@ func dash_age() -> float:
 	return DASH_SECONDS - _dash_left if _dash_left > 0.0 else INF
 
 
-## Give back this share of the dash's wait.
-func refund_dash(share: float) -> void:
-	_dash_cooldown = maxf(_dash_cooldown - dash_cooldown_time * share, 0.0)
+## Give back this share of the dash's wait, but leave at least `least` of it if that much is
+## still to go. Returns what is left.
+func refund_dash(share: float, least: float = 0.0) -> float:
+	_dash_cooldown = maxf(_dash_cooldown - dash_cooldown_time * share,
+		minf(_dash_cooldown, least))
+	return _dash_cooldown
 
 
 ## Arena calls this on the dash button. During cooldown it does nothing.

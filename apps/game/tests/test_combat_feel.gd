@@ -47,10 +47,15 @@ func _run() -> void:
 	await _test_blow_weights()
 	await _test_defeat_is_one_node()
 	await _test_moonstep()
+	await _test_moonstep_answers()
 	_test_blade_wave()
 	await _test_nova()
+	await _test_nova_waits_for_the_card()
 	await _test_guardian_break()
 	await _test_switches()
+	_test_streak_gauge_makes_way()
+	_test_tips_on_a_continued_journey()
+	await _test_beacons_outlast_the_fall()
 	await _test_clocks_come_back()
 	await _test_settings()
 	_finish()
@@ -97,6 +102,31 @@ func _test_blow_weights() -> void:
 	_true(went[0] < went[1] and went[1] < went[2],
 		"a heavier blow throws further: %s" % str(went))
 	_equal(Impact.current, Impact.Weight.SOLID, "a strike leaves no weight behind")
+	# A light blow on top of a heavy one, at once or a moment later, does not stop the slide.
+	for wait in [0, 2, 4]:
+		var struck: Node2D = _put(Vector2(60, 0), "drifter", 9999)
+		var began: float = struck.global_position.x
+		Impact.strike(struck, 3, _player.global_position, Impact.Weight.HEAVY)
+		for tick in 40:
+			if tick == wait:
+				Impact.strike(struck, 1, _player.global_position, Impact.Weight.LIGHT)
+			struck.call("_physics_process", 1.0 / 60.0)
+			if float(struck.get("_stagger_left")) <= 0.0:
+				break
+		_true(struck.global_position.x - began > went[1],
+			"a light blow %d ticks later leaves the heavy throw: %.1f" % [
+				wait, struck.global_position.x - began])
+		struck.free()
+	# Every skill burst lands heavy, Comet Trail's marks too.
+	var trodden: Node2D = _put(Vector2(60, 0), "drifter", 9999)
+	var skills := PlayerSkills.new()
+	skills.host = _arena
+	_arena.add_child(skills)
+	skills.call("_trail_lands", trodden.global_position + Vector2(4, 0), 3)
+	skills.free()
+	_near(float((trodden.get("_push") as Vector2).length()),
+		Impact.PUSH_SPEED[Impact.Weight.HEAVY], 0.5, "a comet's mark is a heavy blow")
+	trodden.free()
 	await _frames(1)
 
 
@@ -153,6 +183,106 @@ func _test_moonstep() -> void:
 	await _frames(1)
 
 
+## A moonstep keeps its promises whatever else the run has: at the shortest cooldown, with
+## Moon Dance evolved, and with a gun that fires homing shots.
+func _test_moonstep_answers() -> void:
+	_clear_field()
+	var from: Vector2 = _player.global_position + Vector2(12, 0)
+	var usual: float = float(_player.get("dash_cooldown_time"))
+	for cooldown: float in [0.45, 0.49, 0.57, usual]:
+		for age: float in [0.0, 0.15]:
+			_ready_to_be_hit()
+			_player.set("dash_cooldown_time", cooldown)
+			_player.call("dash", Vector2.RIGHT)
+			_player.set("_dash_left", float(_player.get("_dash_left")) - age)
+			_player.set("_dash_cooldown", float(_player.get("_dash_cooldown")) - age)
+			_arena.set("_moonstep_spent", false)
+			_arena.call("_on_player_hit", from)
+			var grace: float = float(_arena.get("_invulnerable"))
+			var at: String = "%.2f at %.2f: " % [cooldown, age]
+			_true(grace >= 0.19, at + "there is time to come out the far side")
+			_true(float(_player.get("_dash_cooldown")) >= grace + 0.09,
+				at + "the grace ends before the next dash is ready")
+	_player.set("dash_cooldown_time", usual)
+
+	var taken: Array = _arena.get("_taken")
+	var had: Array = taken.duplicate()
+	for effect: Relic.Effect in [Relic.Effect.MOON_RING, Relic.Effect.MOON_RIPPLE,
+			Relic.Effect.MOON_RING, Relic.Effect.MOON_RIPPLE, Relic.Effect.MOON_RING]:
+		var card := Relic.new()
+		card.effect = effect
+		taken.append(card)
+	_true(Relic.family_evolved(taken, Relic.Family.MOON_DANCE), "Moon Dance is evolved")
+	_ready_to_be_hit()
+	_player.call("dash", Vector2.RIGHT)
+	_arena.set("_moonstep_spent", false)
+	var steps: int = int(_arena.get("_moonsteps"))
+	_arena.call("_on_player_hit", from)
+	_equal(int(_arena.get("_moonsteps")), steps + 1, "Moon Dance does not take the moonstep away")
+	taken.clear()
+	taken.append_array(had)
+
+	# Homing shots carry the answer too, once, and only from a hero whose own weapon they are.
+	var hero: Hero = _arena.get("_run_hero") as Hero
+	var target: Node2D = _put(Vector2(60, 0), "drifter", 9999)
+	_arena.set("_run_hero", load("res://resources/heroes/sage.tres"))
+	var damages: Array[int] = []
+	for primed: bool in [false, true, false]:
+		_arena.set("_moonstep_primed", primed)
+		_arena.call("_fire_missiles", target)
+		var shot: Node = _arena.get_child(_arena.get_child_count() - 1)
+		damages.append(int((shot.get("_damages") as Array)[0]))
+		_equal(int(shot.get("weight")),
+			int(Impact.Weight.HEAVY if primed else Impact.Weight.LIGHT), "how heavy the volley is")
+		shot.free()
+	_true(damages[1] > damages[0], "homing shots answer a moonstep harder")
+	_equal(damages[2], damages[0], "and only once")
+	_true(not bool(_arena.get("_moonstep_primed")), "the answer is spent")
+	# A blade hero's sidearm leaves the answer to the blade, and the blade saves it until the
+	# cut reaches: a swing for the crescent alone does not spend it.
+	_arena.set("_run_hero", load("res://resources/heroes/warden.tres"))
+	_arena.set("_moonstep_primed", true)
+	_arena.call("_fire_missiles", target)
+	_arena.get_child(_arena.get_child_count() - 1).free()
+	_true(bool(_arena.get("_moonstep_primed")), "a sidearm does not spend a moonstep")
+	var blade: float = _player.attack_range
+	target.global_position = _player.global_position + Vector2(blade * 1.8, 0.0)
+	_arena.call("_swing_at", target)
+	_true(bool(_arena.get("_moonstep_primed")), "nor does a swing out of the blade's reach")
+	target.global_position = _player.global_position + Vector2(blade * 0.6, 0.0)
+	_arena.call("_swing_at", target)
+	_true(not bool(_arena.get("_moonstep_primed")), "a cut that lands does")
+	(_arena.get("_waves") as Array).clear()
+	_arena.set("_run_hero", hero)
+	_arena.set("_health", int(_arena.get("_max_health")))
+	_arena.set("_slow_left", 0.0)
+	HostilePace.value = 1.0
+	target.free()
+	await _frames(1)
+
+
+## The kill that opens a card may be the one that fills the streak. The burst waits for the
+## fight, and nothing holds the clock while a card is up: `_process()` could not give it back.
+func _test_nova_waits_for_the_card() -> void:
+	_clear_field()
+	_arena.set("_novas_in_streak", 0)
+	_arena.set("_combo", 14)
+	var novas: int = int(_arena.get("_novas"))
+	get_tree().paused = true
+	_arena.call("_heat_up")
+	_arena.call("_burst_nova")
+	_arena.call("_hold", 0.07)
+	_equal(int(_arena.get("_novas")), novas, "no burst behind a card")
+	_near(Engine.time_scale, 1.0, 0.001, "and no stop behind it either")
+	get_tree().paused = false
+	await _frames(2)
+	_equal(int(_arena.get("_novas")), novas + 1, "it goes off when the fight goes on")
+	(_arena.get("_hit_stop") as HitStop).release()
+	_arena.set("_combo", 0)
+	_arena.set("_novas_in_streak", 0)
+	await _frames(1)
+
+
 ## The crescent a primary blade throws: it reaches past the tip for part of the damage, cuts
 ## each spirit once, and never cuts again what the blade itself has cut.
 func _test_blade_wave() -> void:
@@ -200,11 +330,23 @@ func _test_nova() -> void:
 	far.set("_health", 9999)
 	near.global_position = _player.global_position + Vector2(70, 0)
 	far.global_position = _player.global_position + Vector2(190, 0)
+	var bolts: Array[Node2D] = []
+	for away: float in [60.0, 170.0]:
+		var bolt: Node2D = (load("res://scenes/actors/moon_bolt.tscn") as PackedScene).instantiate()
+		_arena.add_child(bolt)
+		bolt.global_position = _player.global_position + Vector2(0.0, away)
+		bolt.set_physics_process(false)
+		bolts.append(bolt)
+	var caught: Node2D = bolts[0]
+	var flying: Node2D = bolts[1]
 	_arena.call("_heat_up")
 	_arena.call("_burst_nova")
 	_equal(int(_arena.get("_novas")), 1, "the fifteenth sets off a nova")
 	_true(int(near.get("_health")) < 9999, "it hurts what is near")
 	_equal(int(far.get("_health")), 9999, "and not what is far")
+	_true(caught.is_queued_for_deletion(), "a guardian's bolt inside it goes out")
+	_true(not flying.is_queued_for_deletion(), "one outside flies on")
+	flying.free()
 	await _frames(2)
 	_equal(int(_arena.get("_novas")), 1, "one crossing, one nova")
 	# What the nova itself fells may not feed the next one.
@@ -233,6 +375,18 @@ func _test_guardian_break() -> void:
 	guardian.set("_materialized", true)
 	guardian.set_physics_process(false)
 	var full: int = int(guardian.get("_health"))
+	# The breath between two charges is not a rest: it fills the gauge no faster than a charge does.
+	guardian.set("_break_filled", 0.0)
+	guardian.set("_guardian_move", _recover_move(guardian))
+	guardian.set("_guardian_combo_left", 1)
+	guardian.call("_feed_break", 100)
+	var breath: float = float(guardian.get("_break_filled"))
+	guardian.set("_guardian_combo_left", 0)
+	guardian.set("_break_filled", 0.0)
+	guardian.call("_feed_break", 100)
+	_true(breath > 0.0 and breath < float(guardian.get("_break_filled")) * 0.5,
+		"only a real rest fills it at the full rate")
+	guardian.set("_guardian_move", 0)
 	guardian.set("_break_filled", 0.0)
 	guardian.call("_feed_break", 1)
 	_true(float(guardian.call("get_break_ratio")) > 0.0, "blows fill the gauge")
@@ -242,7 +396,10 @@ func _test_guardian_break() -> void:
 	guardian.call("_try_break")
 	_true(not bool(guardian.call("is_broken")), "a guardian in the middle of a move does not break")
 	guardian.call("_start_guardian_move", _recover_move(guardian), 1.6)
+	(guardian.get("_echoes") as Array).append({
+		"left": 0.3, "volley": 0, "pattern": 0, "fan": 0, "angle": 0.0})
 	guardian.call("_try_break")
+	_equal((guardian.get("_echoes") as Array).size(), 0, "and the repeat of its volley is off")
 	_true(bool(guardian.call("is_broken")), "one at rest does")
 	_equal(int(_arena.get("_guardian_breaks")), 1, "and the arena marks it")
 	_equal(int(guardian.get("_health")), full, "breaking takes no health by itself")
@@ -268,9 +425,15 @@ func _test_switches() -> void:
 	_arena.call("_stop_shake")
 	_arena.call("_shake", 4.0)
 	_near(float(_arena.get("_shake_left")), 0.0, 0.0001, "effects off: no shake")
+	# A full budget, or the stop would be refused for want of it and prove nothing.
+	var stop: HitStop = _arena.get("_hit_stop") as HitStop
+	stop.set("_budget", HitStop.BUDGET_MAX)
 	_arena.call("_hold", 0.05)
 	_near(Engine.time_scale, 1.0, 0.0001, "effects off: no stop")
 	CombatFeel.effects = true
+	_arena.call("_hold", 0.05)
+	_true(Engine.time_scale < 0.5, "effects on: the same blow stops the clock")
+	stop.release()
 	var numbers: DamageNumbers = _arena.get_node("Numbers") as DamageNumbers
 	numbers.clear()
 	CombatFeel.numbers = false
@@ -308,6 +471,58 @@ func _test_switches() -> void:
 	_true(widest > 0.5 and widest <= 4.01, "a shake is felt and is small: %.2f" % widest)
 	_near(camera.offset.length(), 0.0, 0.0001, "and ends where it began")
 	await _frames(1)
+
+
+## A streak carried up to a guardian: its gauge makes way for the name the moment that shows.
+func _test_streak_gauge_makes_way() -> void:
+	var hud: Node = _arena.get("_hud") as Node
+	hud.call("set_boss", false)
+	hud.call("set_combo", 22, 4)
+	hud.call("set_nova_ratio", 0.5)
+	var gauge: Control = hud.get("_nova_bar") as Control
+	var plain: float = gauge.position.y
+	hud.call("set_boss", true, 1.0, "Guardian")
+	var name_top: float = (hud.get("_boss") as Control).offset_top \
+		+ (hud.get("_boss_name") as Control).offset_top
+	_true(gauge.position.y + gauge.size.y <= name_top, "the gauge is clear of the name")
+	hud.call("set_boss", false)
+	_near(gauge.position.y, plain, 0.01, "and back under the count afterwards")
+	hud.call("set_combo", 0, 0)
+	hud.call("set_nova_ratio", 0.0)
+
+
+## A continued journey skips the walking lessons, not what is met for the first time in a fight.
+func _test_tips_on_a_continued_journey() -> void:
+	Onboarding.path = "user://test_combat_feel_onboarding.json"
+	Onboarding.forget_cache()
+	var armed: bool = Journey.armed
+	Journey.armed = true
+	_arena.set("_onboarding", false)
+	(_arena.get("_onboarded") as Dictionary).clear()
+	_arena.call("_onboard", "TUTORIAL_HEART")
+	_true(not Onboarding.is_done("heart"), "a continued journey teaches no basics")
+	_arena.call("_onboard", "TUTORIAL_NOVA")
+	_true(Onboarding.is_done("nova"), "but it does explain a first nova")
+	Journey.armed = armed
+	DirAccess.remove_absolute(Onboarding.path)
+	Onboarding.path = Onboarding.DEFAULT_PATH
+	Onboarding.forget_cache()
+
+
+## The guardian falls over nearly a second. The beacons it was fought for stay lit until the
+## loot opens, or the last of them would go dark and call for you again.
+func _test_beacons_outlast_the_fall() -> void:
+	var beacons: Array = _arena.get("_beacons")
+	for beacon: Node2D in beacons:
+		beacon.call("ignite")
+	_arena.call("_finish_cycle")
+	_true(float(_arena.get("_fall_left")) > 0.0, "the fall takes its time")
+	_true(beacons.all(func(one: Node2D) -> bool: return bool(one.get("lit"))),
+		"the beacons are lit while it falls")
+	_arena.call("_tick_moment", 2.0)
+	_true(beacons.all(func(one: Node2D) -> bool: return not bool(one.get("lit"))),
+		"and dark for the next cycle")
+	await _frames(4)
 
 
 ## Pause, result and leaving the arena must never strand a slowed clock.

@@ -51,6 +51,10 @@ var _rings: Array[Dictionary] = []
 ## `{owner, angle, half, reach, color, age, life, side, heavy}` per cut.
 var _cuts: Array[Dictionary] = []
 var _waves: Array[BladeWave] = []
+## Every shaded triangle of one frame, handed over in a single call. The light is additive, so
+## what is drawn first makes no difference.
+var _corners: PackedVector2Array = PackedVector2Array()
+var _tones: PackedColorArray = PackedColorArray()
 
 
 func _ready() -> void:
@@ -182,6 +186,15 @@ func _draw() -> void:
 		_draw_burst(entry)
 	for entry: Dictionary in _contacts:
 		_draw_contact(entry)
+	if _corners.is_empty():
+		return
+	var order := PackedInt32Array()
+	order.resize(_corners.size())
+	for index in order.size():
+		order[index] = index
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), order, _corners, _tones)
+	_corners.clear()
+	_tones.clear()
 
 
 func _draw_contact(entry: Dictionary) -> void:
@@ -327,8 +340,12 @@ func _draw_wave(entry: BladeWave) -> void:
 
 
 func _triangle(a: Vector2, b: Vector2, c: Vector2, ta: Color, tb: Color, tc: Color) -> void:
-	draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([ta, tb, tc]),
-		PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]))
+	_corners.append(a)
+	_corners.append(b)
+	_corners.append(c)
+	_tones.append(ta)
+	_tones.append(tb)
+	_tones.append(tc)
 
 
 func _draw_burst(entry: Dictionary) -> void:

@@ -831,6 +831,7 @@ func set_boss(
 		detail: String = "") -> void:
 	if _boss.visible != alive:
 		_boss.visible = alive
+		_place_nova_bar()
 		if alive:
 			_boss.modulate.a = 0.0
 			create_tween().tween_property(_boss, "modulate:a", 1.0, 0.3)
@@ -890,11 +891,19 @@ func set_nova_ratio(ratio: float) -> void:
 		_nova_bar.size = Vector2(64.0, 5.0)
 		add_child(_nova_bar)
 		_nova_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	var bottom: float = _combo.offset_top + 9.0 + float(
-		_combo.get_theme_font_size("font_size"))
-	_nova_bar.position = Vector2(size.x * 0.5 - 32.0, bottom)
+	_place_nova_bar()
 	_nova_bar.visible = true
 	_nova_bar.show_ratio(ratio, Color(1.0, 0.82, 0.42))
+
+
+## Under the count, or over it while a guardian's name stands there.
+func _place_nova_bar() -> void:
+	if _nova_bar == null:
+		return
+	var bottom: float = _combo.offset_top + 9.0 + float(
+		_combo.get_theme_font_size("font_size"))
+	_nova_bar.position = Vector2(size.x * 0.5 - 32.0,
+		_combo.offset_top - 1.0 if _boss.visible else bottom)
 
 
 ## `left` is how much of the streak's window remains, 0 to 1. Its last second blinks.

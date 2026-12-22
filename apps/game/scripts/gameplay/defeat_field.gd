@@ -22,7 +22,7 @@ var _bodies: Array[Dictionary] = []
 func _ready() -> void:
 	add_to_group(GROUP)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	set_physics_process(false)
+	set_process(false)
 
 
 static func of(node: Node) -> DefeatField:
@@ -64,11 +64,13 @@ func throw_body(
 		"tone": tone,
 		"puffed": false,
 	})
-	set_physics_process(true)
+	set_process(true)
 	queue_redraw()
 
 
-func _physics_process(delta: float) -> void:
+## Per frame, not per physics tick: interpolation smooths nodes, not what one node draws, and at
+## thirty steps a second the bodies would jump.
+func _process(delta: float) -> void:
 	for index in range(_bodies.size() - 1, -1, -1):
 		var body: Dictionary = _bodies[index]
 		if float(body["hold"]) > 0.0:
@@ -96,7 +98,7 @@ func _physics_process(delta: float) -> void:
 		if age >= LIFE:
 			_bodies.remove_at(index)
 	if _bodies.is_empty():
-		set_physics_process(false)
+		set_process(false)
 	queue_redraw()
 
 

@@ -122,6 +122,10 @@ func _guardian() -> void:
 		return
 	guardian.call("_start_guardian_move", 3, 1.6)
 	guardian.set("_break_filled", 1e9)
+	# A streak carried into the fight, so the picture shows both gauges at once.
+	_arena.set("_combo", 21)
+	_arena.set("_novas_in_streak", 1)
+	_arena.call("_heat_up")
 
 
 func _ring(many: int, reach: float, tough: float = 1.0) -> void:

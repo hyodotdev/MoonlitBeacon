@@ -375,6 +375,9 @@ const MOONSTEP_REFUND: float = 0.4
 const MOONSTEP_BOOST: float = 1.5
 ## Long enough to come out on the far side of what was dodged.
 const MOONSTEP_GRACE: float = 0.3
+## The next dash never comes back before the grace has run out and this much more: at the
+## shortest cooldown, one moonstep could otherwise be danced into the next with no gap at all.
+const MOONSTEP_REST: float = 0.1
 
 ## A new journey opens with the night close by: until this time in the first cycle, spirits
 ## step out of the dark a short walk away instead of at the far edge of the map.
@@ -4619,7 +4622,11 @@ func _swing_at(target: Node2D) -> void:
 		_taken, Relic.Family.FULL_MOON)
 	var full_moon_resonant: bool = Relic.family_resonant(
 		_taken, Relic.Family.FULL_MOON)
-	if full_moon_evolved or full_moon_resonant:
+	# A swing may start for the crescent alone. What was saved up for one great blow waits
+	# until the blade itself reaches.
+	var in_reach: bool = target.global_position.distance_to(
+		_player.global_position) <= _player.attack_range
+	if in_reach and (full_moon_evolved or full_moon_resonant):
 		if full_moon_evolved:
 			_full_moon_swings += 1
 		full_moon = _full_moon_primed \
@@ -4644,7 +4651,7 @@ func _swing_at(target: Node2D) -> void:
 	# A moonstep's answer rides on the hero's own weapon, whichever hand holds it.
 	var primary: bool = HeroWeapons.primary_side(profile) == HeroWeapons.Side.MELEE
 	var heavy: bool = full_moon
-	if primary and _moonstep_primed:
+	if primary and in_reach and _moonstep_primed:
 		_moonstep_primed = false
 		heavy = true
 		damage = _scaled(damage, MOONSTEP_BOOST)
@@ -5874,6 +5881,13 @@ func _fire_missiles(first: Node2D) -> void:
 	# Sized by the same volley that fires below, so no lane falls back to cloning.
 	var lane_damages: PackedInt32Array = MissileProgression.guided_lane_damages(
 		_arrow_damage, _missile_power, maxi(_arrow_count - 1, 0), _ranged_lanes)
+	# A moonstep's answer rides on homing shots as on straight ones.
+	var stepped: bool = _moonstep_primed and HeroWeapons.primary_side(
+		_hero_for_run().attack_profile) == HeroWeapons.Side.RANGED
+	if stepped:
+		_moonstep_primed = false
+		for lane in lane_damages.size():
+			lane_damages[lane] = _scaled(lane_damages[lane], MOONSTEP_BOOST)
 	var marks: Array[Node2D] = _nearest_many(_ranged_range * 1.3, volley)
 	if marks.is_empty():
 		marks.append(first)
@@ -5890,6 +5904,7 @@ func _fire_missiles(first: Node2D) -> void:
 	missile.pierce = _arrow_pierce
 	missile.upgrade_rank = _missile_power + invest
 	missile.awakened = _moonfire_on
+	missile.weight = Impact.Weight.HEAVY if stepped else Impact.Weight.LIGHT
 	_configure_hero_projectile(missile)
 	# Every live volley shares one computation of spirit positions for this physics tick.
 	missile.set_candidates(_spirits, get_instance_id())
@@ -6030,7 +6045,9 @@ func _effects_full() -> bool:
 
 
 func _hold(seconds: float) -> void:
-	if _effects_full() and not _over and not _transitioning:
+	# Never while a card or the pause panel is up: the clock is given back by `_process()`,
+	# which does not run then, and the panel would open in slow motion.
+	if _effects_full() and not _over and not _transitioning and not get_tree().paused:
 		_hit_stop.hold(seconds)
 
 
@@ -6047,6 +6064,10 @@ func _end_moment() -> void:
 
 
 func _tick_moment(delta: float) -> void:
+	# Here and not from the kill itself: the same kill may open a card, and the burst waits
+	# until the fight goes on.
+	if _combo >= _next_nova():
+		_burst_nova()
 	if _slow_left > 0.0:
 		_slow_left = maxf(_slow_left - delta, 0.0)
 		# Speed comes back over the last fifth of a second.
@@ -6054,6 +6075,7 @@ func _tick_moment(delta: float) -> void:
 	if _fall_left > 0.0:
 		_fall_left -= delta
 		if _fall_left <= 0.0:
+			_darken_beacons()
 			_try_open_cycle_reward()
 			_change_cycle_world.call_deferred()
 
@@ -6080,8 +6102,8 @@ func _moonstep(from: Vector2) -> void:
 	_moonstep_spent = true
 	_moonstep_primed = true
 	_moonsteps += 1
-	_invulnerable = maxf(_invulnerable, MOONSTEP_GRACE)
-	_player.refund_dash(MOONSTEP_REFUND)
+	var wait: float = _player.refund_dash(MOONSTEP_REFUND, MOONSTEP_GRACE + MOONSTEP_REST)
+	_invulnerable = maxf(_invulnerable, minf(MOONSTEP_GRACE, wait - MOONSTEP_REST))
 	_slow_left = MOONSTEP_SLOW_SECONDS
 	HostilePace.value = MOONSTEP_PACE
 	var at: Vector2 = _player.global_position
@@ -6114,7 +6136,8 @@ func _nova_ratio() -> float:
 ## The streak pays out: moonlight bursts round the player, throws back what is near and turns
 ## the bullets in it to sparks. It leaves guardians alone.
 func _burst_nova() -> void:
-	if _over or _transitioning or _nova_bursting or _combo < _next_nova():
+	if _over or _transitioning or _nova_bursting or _combo < _next_nova() \
+			or get_tree().paused:
 		return
 	_novas_in_streak += 1
 	_novas += 1
@@ -6129,6 +6152,13 @@ func _burst_nova() -> void:
 	_nova_bursting = false
 	if _bullets != null and is_instance_valid(_bullets):
 		_bullets.dissolve_near(at, NOVA_RADIUS)
+	# A guardian's volley flies as nodes of its own.
+	for bolt in get_tree().get_nodes_in_group("hostile_projectiles"):
+		if bolt is Node2D and bolt.global_position.distance_to(at) <= NOVA_RADIUS:
+			_sparks.contact(bolt.global_position, bolt.global_position - at,
+				Color(1.0, 0.86, 0.5), Impact.Weight.LIGHT)
+			bolt.set_physics_process(false)
+			bolt.queue_free()
 	_sparks.ring(at, NOVA_RADIUS, Color(1.0, 0.86, 0.5), 0.5, 9.0)
 	_sparks.ring(at, NOVA_RADIUS * 0.7, Color.WHITE, 0.36, 5.0)
 	_sparks.burst(at, Color(1.0, 0.86, 0.5), true)
@@ -6136,7 +6166,9 @@ func _burst_nova() -> void:
 	_shake(3.6)
 	_play_reward_sfx(SFX_LEVEL, 1.2)
 	Haptics.play(Haptics.THUMP, 1.0)
-	_onboard("TUTORIAL_NOVA")
+	# A card that is due would wipe the words off at once. Then the next burst explains itself.
+	if _owed <= 0:
+		_onboard("TUTORIAL_NOVA")
 	_queue_combat_hud()
 
 
@@ -6430,8 +6462,6 @@ func _heat_up() -> void:
 	if _nova_bursting:
 		return
 	_combo += 1
-	if _combo >= _next_nova():
-		_burst_nova.call_deferred()
 	var tier: int = mini(_combo / COMBO_STEP, COMBO_MAX_TIER)
 	if tier != _combo_tier:
 		_combo_tier = tier
@@ -6720,12 +6750,7 @@ func _finish_cycle() -> void:
 	# Trash returns.
 	_spawn_timer = 2.0
 
-	# Beacons go dark again. Spots also move — looping the same places gets dull.
-	for beacon in _beacons:
-		beacon.reset()
 	_lit_count = 0
-	_hud.set_beacons(0, _beacons.size())
-	_hud.set_cycle(_cycle)
 
 	# Skip the normal level-up's 5.5s queue. Boss loot must show immediately with a dedicated title
 	# and a locked three-path attack pick to read as a cycle reward.
@@ -6738,13 +6763,23 @@ func _finish_cycle() -> void:
 	_fall_left = 0.0 if _capture_progress_frozen or not _effects_full() \
 		else GUARDIAN_FALL_SECONDS
 	if _fall_left > 0.0:
-		# `_tick_moment()` opens the loot and builds the next place once it has fallen.
+		# `_tick_moment()` opens the loot and builds the next place once it has fallen. Until
+		# then the beacons it was fought for stay lit.
 		return
+	_darken_beacons()
 	_try_open_cycle_reward.call_deferred()
 
 	# Build the new terrain outside a physics collision callback, then place beacons from that
 	# structure list. Reverse the order and an empty coord in the old room can be mid-menhir in the new.
 	_change_cycle_world.call_deferred()
+
+
+## Beacons go dark again. Spots also move — looping the same places gets dull.
+func _darken_beacons() -> void:
+	for beacon in _beacons:
+		beacon.reset()
+	_hud.set_beacons(0, _beacons.size())
+	_hud.set_cycle(_cycle)
 
 
 func _change_cycle_world() -> void:
@@ -7544,11 +7579,13 @@ func _open_run_story() -> void:
 ##
 ## Do not show during capture — the banner would land in the store shot.
 func _onboard(key: String) -> void:
-	if not _onboarding or _over or _capture_progress_frozen:
+	var learned_key: String = str(ONBOARD_JOURNEY_KEYS.get(key, ""))
+	# What is met in the middle of a fight is explained in a continued journey too.
+	var moment: bool = Journey.armed and learned_key in Onboarding.MOMENT_KEYS
+	if (not _onboarding and not moment) or _over or _capture_progress_frozen:
 		return
 	if _onboarded.get(key, false):
 		return
-	var learned_key: String = str(ONBOARD_JOURNEY_KEYS.get(key, ""))
 	if not learned_key.is_empty() and not _journey_should_teach(learned_key):
 		_onboarded[key] = true
 		return
@@ -7603,11 +7640,11 @@ func _tick_tutorial() -> void:
 func _on_player_hit(from_position: Vector2) -> void:
 	if _over or _invulnerable > 0.0:
 		return
-	# Moon Dance only slips contact for the short dash window. It does not clear shots or grant long i-frames.
-	if Relic.family_evolved(_taken, Relic.Family.MOON_DANCE) and _player.is_dashing():
-		return
 	if not _moonstep_spent and _player.dash_age() <= MOONSTEP_WINDOW:
 		_moonstep(from_position)
+		return
+	# Moon Dance only slips contact for the short dash window. It does not clear shots or grant long i-frames.
+	if Relic.family_evolved(_taken, Relic.Family.MOON_DANCE) and _player.is_dashing():
 		return
 	_invulnerable = _invulnerable_time
 	_player.knock_back(from_position)

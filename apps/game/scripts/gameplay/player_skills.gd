@@ -273,7 +273,7 @@ func _trail_lands(at: Vector2, damage: int) -> void:
 		var offset: Vector2 = spirit.global_position - at
 		offset.y /= GroundBurst.SQUASH
 		if offset.length() <= TRAIL_RADIUS + 4.0:
-			spirit.take_damage(damage, at)
+			Impact.strike(spirit, damage, at, Impact.Weight.HEAVY)
 
 
 ## Winter Bell: a ring of frost slows every spirit it reaches. It waits for company: a bell that tolls

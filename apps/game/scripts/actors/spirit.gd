@@ -304,6 +304,10 @@ var _flash_rest: float = 0.0
 var _freeze_left: float = 0.0
 var _freeze_rest: float = 0.0
 var _push: Vector2 = Vector2.ZERO
+## Which way the last blow drove it: where a beaten body flies. Kept apart from the slide, or a
+## light blow on top of a heavy one would stop the body dead.
+var _driven: Vector2 = Vector2.DOWN
+static var _shared_frames: Dictionary[String, SpriteFrames] = {}
 var _push_span: float = 0.1
 var _squash: float = 0.0
 var _squash_age: float = SQUASH_SECONDS
@@ -487,7 +491,8 @@ func _break_need() -> float:
 func _feed_break(lost: int) -> void:
 	if kind.behavior != SpiritKind.Behavior.GUARDIAN or _broken_left > 0.0:
 		return
-	var resting: bool = _guardian_move == GuardianMove.RECOVER
+	# The breath between two charges of one combo is not a rest.
+	var resting: bool = _guardian_move == GuardianMove.RECOVER and _guardian_combo_left <= 0
 	_break_filled += float(lost) * (1.0 if resting else BREAK_IDLE_SHARE)
 	_try_break()
 
@@ -501,6 +506,8 @@ func _try_break() -> void:
 	_break_filled = 0.0
 	_break_count += 1
 	_broken_left = BREAK_SECONDS
+	# Broken, it fires nothing: not the repeat of its last volley either.
+	_echoes.clear()
 	_guardian_left = maxf(_guardian_left, BREAK_SECONDS * _guardian_move_haste)
 	_squash = 0.34
 	_squash_age = 0.0
@@ -567,7 +574,7 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 		received = maxi(roundi(float(amount) * _camp_guard_multiplier()), 1)
 		_camp_guard_flash = 1.0
 		queue_redraw()
-	_push = away
+	_driven = away
 	_show_blow(received, away, weight)
 	if is_guardian:
 		_queue_guardian_damage(received)
@@ -666,6 +673,7 @@ func _perish() -> void:
 	_target = null
 	_clear_telegraph()
 	_materialized = false
+	queue_redraw()                       # What the fight had painted round it goes out now
 	perished.emit(kind, global_position, elite)
 	_burst_sparks()
 
@@ -693,8 +701,7 @@ func _throw_body() -> bool:
 	var field: DefeatField = DefeatField.of(self)
 	if field == null:
 		return false
-	var away: Vector2 = _push.normalized() if _push.length_squared() > 0.0001 else Vector2.DOWN
-	field.throw_body(kind.sheet, _cell_of(_facing, kind.frames + 1), global_position, away,
+	field.throw_body(kind.sheet, _cell_of(_facing, kind.frames + 1), global_position, _driven,
 		Impact.current, _art_scale * global_scale, _tone, elite)
 	return true
 
@@ -767,6 +774,29 @@ func _apply_kind() -> void:
 	scale = Vector2.ONE * body
 	modulate = kind.tint
 
+	_sprite.sprite_frames = _frames_of_kind()
+	# Painted sheets are 3× the legacy pixels; visual_scale only compensates
+	# the zoom on top of the legacy squash, so the world body renders exactly
+	# as before. Root scale (body_scale) still owns collision, so only the
+	# sprite node shrinks.
+	_art_scale = LEGACY_SPRITE_SCALE * kind.visual_scale
+	_sprite.scale = _art_scale
+	# `offset` is overwritten every frame by the `Hover` animation. Set it here and it lives
+	# one frame then dies. Size-based lift goes on `position` instead.
+	_sprite.position.y = kind.lift
+	_sprite.play(&"float_down")
+	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
+		# A pack that arrives together must not flap together.
+		_sprite.speed_scale = randf_range(0.9, 1.12)
+		_sprite.set_frame_and_progress(randi() % maxi(kind.frames, 1), randf())
+
+
+## The animations of this kind, cut once and shared by every spirit of it: nothing changes
+## them afterwards, and a late night brings several spirits a second.
+func _frames_of_kind() -> SpriteFrames:
+	var key: String = kind.resource_path
+	if not key.is_empty() and _shared_frames.has(key):
+		return _shared_frames[key]
 	var sheet: SpriteFrames = SpriteFrames.new()
 	sheet.remove_animation(&"default")
 	for facing in maxi(kind.facings, 1):
@@ -798,21 +828,9 @@ func _apply_kind() -> void:
 			sheet, GUARDIAN_CHARGE_ANIM, kind.guardian_charge_sheet)
 		_add_guardian_animation(
 			sheet, GUARDIAN_RECOVER_ANIM, kind.guardian_recover_sheet)
-	_sprite.sprite_frames = sheet
-	# Painted sheets are 3× the legacy pixels; visual_scale only compensates
-	# the zoom on top of the legacy squash, so the world body renders exactly
-	# as before. Root scale (body_scale) still owns collision, so only the
-	# sprite node shrinks.
-	_art_scale = LEGACY_SPRITE_SCALE * kind.visual_scale
-	_sprite.scale = _art_scale
-	# `offset` is overwritten every frame by the `Hover` animation. Set it here and it lives
-	# one frame then dies. Size-based lift goes on `position` instead.
-	_sprite.position.y = kind.lift
-	_sprite.play(&"float_down")
-	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
-		# A pack that arrives together must not flap together.
-		_sprite.speed_scale = randf_range(0.9, 1.12)
-		_sprite.set_frame_and_progress(randi() % maxi(kind.frames, 1), randf())
+	if not key.is_empty():
+		_shared_frames[key] = sheet
+	return sheet
 
 
 ## Attach a directionless guardian state sheet as a one-shot animation.
@@ -2192,7 +2210,7 @@ func _clear_telegraph() -> void:
 ## Action telegraphs do not use Sprite.modulate. Hit white and elite gold already share that
 ## property, so draw separate lines so the three signals do not erase each other.
 func _draw() -> void:
-	if kind != null and kind.behavior == SpiritKind.Behavior.GUARDIAN:
+	if kind != null and kind.behavior == SpiritKind.Behavior.GUARDIAN and not _perishing:
 		_draw_guardian_silhouette()
 		_draw_mutation_marks()
 
