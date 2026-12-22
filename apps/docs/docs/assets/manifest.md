@@ -967,14 +967,16 @@ No pack-tool input changed.
 ## Enemies · bosses (Moonlit spirit bestiary)
 
 ```text
-Source:         original painted masters (built-in image generation, 4.0.0),
-                packed deterministically
+Source:         normal enemies: original masters made with Google Gemini image
+                generation (Nano Banana), 4.1.0; guardians: original painted
+                masters (built-in image generation), 4.0.0. Packed
+                deterministically
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/4-0-0/spirit-turnarounds.png,
+Original path:  notes/workflow/muse/art/4-1-0/spirits/,
                 notes/workflow/muse/art/4-0-0/guardian-states.png
 Project path:   res://assets/custom/actors/spirits/, res://assets/custom/actors/guardians/
-Used:           4-facing float motion for 7 normal enemies
+Used:           4-facing movement, hurt and defeat for 7 normal enemies
                 idle, wind-up, charge, recover motion for all 12 guardians
 Modification:   tools/pack_painted_world.py packs the turnaround atlases into
                 3x runtime sheets as graded-alpha RGBA (--check keeps them
@@ -985,19 +987,21 @@ Modification:   tools/pack_painted_world.py packs the turnaround atlases into
 
 | Normal enemy | Design | Behavior cue |
 | --- | --- | --- |
-| Wisp | cloud puff with a curl on top | default chase |
-| Drifter | sleepy leaf moth with folded wings | high-inertia float |
-| Ember | round flame spirit | fast chase |
-| Caster | mushroom-cap mage with a lantern staff | keep-distance fire |
-| Weaver | jellyfish trailing glowing threads | orbit around the player |
-| Stalker | shy cat-bat with big ears | straight charge |
-| Swarm | fluffy dandelion-puff pup | weak and fast cluster |
+| Wisp | pale lantern sprite, a small flame above and below | default chase |
+| Drifter | little ghost in a tattered frost hood | high-inertia float |
+| Ember | round coal with a flame for hair | fast chase |
+| Caster | violet hood and a white crescent mask | keep-distance fire |
+| Weaver | teal moth with ringed wings | orbit around the player |
+| Stalker | grey wolf pup with red eyes | straight charge |
+| Swarm | small blue bat | weak and fast cluster |
 
-Normal-enemy sheets are all `576×576` with `144×144` cells in four columns
-down·up·left·right and four frame rows. They are not recolors: each creature has its
+Normal-enemy sheets are all `576×864` with `144×144` cells in four columns
+down·up·left·right. Four rows are movement, the fifth is the pose of taking a blow and
+the sixth the pose of being thrown. They are not recolors: each creature has its
 own silhouette, and asset regression checks that all 7 alpha silhouettes and all 7
-full-image hashes differ. Every column is a true turnaround view; the four frames
-breathe feet-planted with a small bob.
+full-image hashes differ. Down and up are views of their own; left and right mirror
+each other. The four movement frames belong to the creature: the moth and the bat
+flap, the puppy runs, the ember hops, the ghosts drift.
 
 | Guardian | Idle | State sheets | Design |
 | --- | --- | --- | --- |

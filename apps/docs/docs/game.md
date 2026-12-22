@@ -19,7 +19,7 @@ title: The game we are making
 | Controls | full-screen floating move stick / bottom-right dash button / auto-attack |
 | Engine | Godot 4.7.1 Standard, GDScript |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 4.0.1 (iOS build 15 / Android versionCode 20) |
+| Project version | 4.1.0 (iOS build 16 / Android versionCode 21) |
 
 ### One-line pitch
 
@@ -121,6 +121,11 @@ fires automatically at the nearest spirit.
 - The dash button takes the touch first, so trying to dash does not spawn
   a move stick.
 - The dash button's filling graphic and ready-pop show cooldown.
+- **Moonstep.** Dash in the last instant before an attack lands (it would
+  have hit within 0.16 seconds of the dash starting) and it costs no heart.
+  The night runs at under half speed for 0.6 seconds, 40% of the dash
+  cooldown comes back, and your hero's next main attack is a heavy one for
+  1.5x damage. One moonstep to a dash.
 
 During desktop development, mouse drag is emulated as touch.
 `pointing/emulate_touch_from_mouse=true` in `project.godot` makes the
@@ -144,6 +149,14 @@ virtual stick work from mouse drag alone.
 | Silver Moon Knight | heavy cannon shell | slow straight shell, then a delayed blast where it lands |
 | Eclipse Mage | orbiting scythe ring | timed full-circle sweeps with a safe hole at the feet |
 | Constellation Sage | piercing rifle line | one long bolt through the whole line |
+
+- **The blade throws a crescent.** A swing by the Warden, the Dancer or the
+  Eclipse Mage sends a crescent of moonlight on past the tip of the blade,
+  to a bit over twice the blade's reach (one and a half times for the
+  scythe's ring). It carries half the swing's damage
+  (70% for the Dancer, whose blades are the lightest) and cuts each spirit
+  once, and never one the blade itself has just cut, so standing close
+  still pays best. Sidearms throw none.
 
 - Every attack is a visible body action, not just a flash: swords sweep
   through their cut with a carried grip and follow-through, twin blades
@@ -406,6 +419,37 @@ that rest is marked with a mint glow: the window to dive in.
 | Hoarfrost Owl, then Rimecrown Owl (Frost Pass) | glides in wide circles, blows a fan of feathers twice (the second aimed where you fled; the grown-up Rimecrown Owl blows a third, with fewer feathers in each), then dives through where you were standing and perches |
 | Mirewood Toad, then Glowcap Toad (Mirewood Marsh) | waddles, then hops onto a circle marked on the floor, twice; the third leap is a flop with a wider circle and a ring of bolts after it, then a long rest. The circle bursts as the toad lands |
 | Moonstone Sentinel, then Halo Sentinel (Moonlit Ruins) | keeps a little way off, writes glowing circles round you (one where you stand), then a ring of bolts with a gap facing you, then rests; more circles and a shorter rest as the cycles go on |
+
+### How a blow lands
+
+Every hit has a weight, and the weight decides how it feels, never how much it
+hurts. A spray pellet, a familiar or a homing missile is **light**; a hero's main
+weapon is **solid**; a Full Moon sweep, a shell, a skill burst or a moonstep's
+answer is **heavy**. The heavier the blow, the further the spirit is pushed, the
+longer it holds its hurt pose and the bigger the number that hops off it. A felled
+spirit is thrown the way it was struck, bounces and goes out in a puff.
+
+| Moment | What happens |
+| --- | --- |
+| Heavy blow, elite defeated | the picture stops for a few hundredths of a second and jumps the way the blow went |
+| Guardian defeated | it shudders, bursts and falls before the loot opens |
+| Streak | each defeat within 3.2 seconds of the last climbs one note of a five-note scale |
+
+Stops share a budget of 8% of play time, so a build that lands heavy blows without
+pause does not play slower. **Settings** has a switch each for screen effects,
+damage numbers and vibration.
+
+**Streak nova.** A streak pays out at 15, 35 and 60 defeats and then every 40.
+Moonlight bursts round you, throws back every spirit within 118 and turns the
+bullets inside it to sparks. What the burst itself fells keeps the streak alive but
+does not count toward the next one. The bar under the streak shows how near the
+next nova is, and the streak blinks in its last second.
+
+**Breaking a guardian.** Blows fill a gauge under the guardian's health bar, fully
+while it rests after an attack and at a quarter of that otherwise. When it is full
+the guardian breaks at its next rest: it stands still for 2.5 seconds with a mint
+pool at its feet and fires nothing. Each break needs a fuller gauge than the last,
+so a long fight is not one long opening.
 
 ### Reading a guardian's attack
 
