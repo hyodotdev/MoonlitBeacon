@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 4.0.1 |
+| Version | 4.1.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-4.0.1.apk` |
+| File | `MoonlitBeacon-4.1.0.apk` |
 | Category | Action · Arcade |
 | Tags | `painted-art`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -582,111 +582,121 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.0.1
+Moonlit Beacon 4.1.0
 
-- First entry opens the gate lodge: meet Lumi, claim a unique adventurer name, practice movement and dash, then depart.
-- A completed guide lesson skips the lodge and resumes the living gate; interrupted practice returns there, and defeated runs stay sealed.
-- Attendance grants two continue coins per rolling twelve hours, at most once per twelve hours.
-- One coin revives where you fell; optional Settings reminders never grant coins by themselves.
+- Every hit lands: spirits flinch, fly back and tumble, and heavy blows stop the night for a beat.
+- The Warden, the Dancer and the Eclipse Mage send a crescent of moonlight past their blades.
+- Dash just before a hit for a Moonstep: the night slows and your next blow is a heavy one.
+- Chain defeats to set off a moonlight burst, and strike a resting guardian to break it.
+- Seven spirits redrawn, a livelier first minute, and switches for effects, numbers and vibration.
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 4.0.1
+달빛 봉화 4.1.0
 
-- 첫 입장은 관문 등불 방부터: 루미를 만나 고유한 모험가 이름을 정하고 이동과 대시를 연습한 뒤 출발하세요.
-- 첫 안내를 마친 계정은 등불 방을 건너뛰고 살아 있는 관문을 이어가고, 중단된 연습은 등불 방으로 돌아가며, 패배한 여정은 봉인된 채 남습니다.
-- 출석은 12시간마다 이어하기 코인 2개씩, 최대 12시간에 한 번 받을 수 있습니다.
-- 코인 1개로 쓰러진 자리에서 부활합니다. 설정의 출석 알림은 코인을 주지 않습니다.
+- 때리는 맛이 살아났습니다. 정령이 움찔하고 밀려나 구르며, 묵직한 일격에는 밤이 잠깐 멈춥니다.
+- 달빛 파수꾼, 그림자 무희, 월식 마도사의 칼끝에서 초승달이 날아갑니다.
+- 맞기 직전에 대시하면 달걸음! 밤이 느려지고 다음 공격이 강해집니다.
+- 연속으로 처치하면 달빛이 터지고, 쉬는 수호령을 몰아치면 무너집니다.
+- 정령 일곱 종을 새로 그렸고 첫 1분이 더 활기찹니다. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 4.0.1
+月明かりの烽火 4.1.0
 
-- 初回は門の灯の部屋から:ルミに会い、唯一の冒険者の名を登録し、移動とダッシュを練習して出発。
-- 案内を終えたアカウントは部屋を飛ばして進行中の関門を再開し、中断した練習は部屋に戻り、敗北した旅は封印のままです。
-- 出席は12時間ごとにコンティニューコイン2枚、最大12時間に一度受け取れます。
-- コイン1枚で倒れた場所から復活。設定の出席リマインダーはコインを配りません。
+- 手応えが変わりました。精霊はひるみ、吹き飛び、転がり、重い一撃では夜が一瞬止まります。
+- 月光の番人、影の舞姫、月蝕の魔導士の刃先から三日月が飛びます。
+- 当たる直前のダッシュで月渡り!夜が遅くなり、次の一撃が重くなります。
+- 連続で倒すと月光がはじけ、休む守護霊を攻めると崩れます。
+- 七体の精霊を描き直し、最初の一分もにぎやかに。画面効果、ダメージ数字、振動は設定で切れます。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 4.1.0
 
-- 首次进入先到关口灯室:见露米，登记唯一的冒险者名字，练习移动与冲刺后再出发。
-- 完成引导的账号跳过灯室，继续进行中的月之门；中断的练习会回到灯室，战败的旅程保持封印。
-- 签到每十二小时可领2枚继续游戏金币，十二小时内最多领取一次。
-- 1枚金币可在倒下处复活。设置中的签到提醒不会发放金币。
+- 打击感全面提升:精灵会退缩、击飞、翻滚，重击时夜色会停顿一瞬。
+- 月光守望者、暗影舞者、月蚀法师的刀刃会甩出一道月牙。
+- 受击前一刻冲刺即可踏月！夜色变慢，下一击更重。
+- 连续击败敌人会引爆月光，趁守护灵休息时猛攻可将其击破。
+- 七种精灵全新绘制，开局一分钟更热闹。屏幕效果、伤害数字和振动可在设置中关闭。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 4.1.0
 
-- 首次進入先到關口燈室:見露米，登記唯一的冒險者名字，練習移動與衝刺後再出發。
-- 完成引導的帳號跳過燈室，繼續進行中的月之門；中斷的練習會回到燈室，戰敗的旅程保持封印。
-- 簽到每十二小時可領2枚繼續遊戲金幣，十二小時內最多領取一次。
-- 1枚金幣可在倒下處復活。設定中的簽到提醒不會發放金幣。
+- 打擊感全面提升:精靈會退縮、擊飛、翻滾，重擊時夜色會停頓一瞬。
+- 月光守望者、暗影舞者、月蝕法師的刀刃會甩出一道月牙。
+- 受擊前一刻衝刺即可踏月！夜色變慢，下一擊更重。
+- 連續擊敗敵人會引爆月光，趁守護靈休息時猛攻可將其擊破。
+- 七種精靈全新繪製，開局一分鐘更熱鬧。畫面效果、傷害數字和震動可在設定中關閉。
 ```
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.0.1
+Moonlit Beacon 4.1.0
 
-- First entry opens the gate lodge: meet Lumi, claim a unique adventurer name, practice movement and dash, then depart.
-- A completed guide lesson skips the lodge and resumes the living gate; interrupted practice returns there, and defeated runs stay sealed.
-- Attendance grants two continue coins per rolling twelve hours, at most once per twelve hours.
-- One coin revives where you fell; optional Settings reminders never grant coins by themselves.
+- Every hit lands: spirits flinch, fly back and tumble, and heavy blows stop the night for a beat.
+- The Warden, the Dancer and the Eclipse Mage send a crescent of moonlight past their blades.
+- Dash just before a hit for a Moonstep: the night slows and your next blow is a heavy one.
+- Chain defeats to set off a moonlight burst, and strike a resting guardian to break it.
+- Seven spirits redrawn, a livelier first minute, and switches for effects, numbers and vibration.
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 4.0.1
+달빛 봉화 4.1.0
 
-- 첫 입장은 관문 등불 방부터: 루미를 만나 고유한 모험가 이름을 정하고 이동과 대시를 연습한 뒤 출발하세요.
-- 첫 안내를 마친 계정은 등불 방을 건너뛰고 살아 있는 관문을 이어가고, 중단된 연습은 등불 방으로 돌아가며, 패배한 여정은 봉인된 채 남습니다.
-- 출석은 12시간마다 이어하기 코인 2개씩, 최대 12시간에 한 번 받을 수 있습니다.
-- 코인 1개로 쓰러진 자리에서 부활합니다. 설정의 출석 알림은 코인을 주지 않습니다.
+- 때리는 맛이 살아났습니다. 정령이 움찔하고 밀려나 구르며, 묵직한 일격에는 밤이 잠깐 멈춥니다.
+- 달빛 파수꾼, 그림자 무희, 월식 마도사의 칼끝에서 초승달이 날아갑니다.
+- 맞기 직전에 대시하면 달걸음! 밤이 느려지고 다음 공격이 강해집니다.
+- 연속으로 처치하면 달빛이 터지고, 쉬는 수호령을 몰아치면 무너집니다.
+- 정령 일곱 종을 새로 그렸고 첫 1분이 더 활기찹니다. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 4.0.1
+月明かりの烽火 4.1.0
 
-- 初回は門の灯の部屋から:ルミに会い、唯一の冒険者の名を登録し、移動とダッシュを練習して出発。
-- 案内を終えたアカウントは部屋を飛ばして進行中の関門を再開し、中断した練習は部屋に戻り、敗北した旅は封印のままです。
-- 出席は12時間ごとにコンティニューコイン2枚、最大12時間に一度受け取れます。
-- コイン1枚で倒れた場所から復活。設定の出席リマインダーはコインを配りません。
+- 手応えが変わりました。精霊はひるみ、吹き飛び、転がり、重い一撃では夜が一瞬止まります。
+- 月光の番人、影の舞姫、月蝕の魔導士の刃先から三日月が飛びます。
+- 当たる直前のダッシュで月渡り!夜が遅くなり、次の一撃が重くなります。
+- 連続で倒すと月光がはじけ、休む守護霊を攻めると崩れます。
+- 七体の精霊を描き直し、最初の一分もにぎやかに。画面効果、ダメージ数字、振動は設定で切れます。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 4.1.0
 
-- 首次进入先到关口灯室:见露米，登记唯一的冒险者名字，练习移动与冲刺后再出发。
-- 完成引导的账号跳过灯室，继续进行中的月之门；中断的练习会回到灯室，战败的旅程保持封印。
-- 签到每十二小时可领2枚继续游戏金币，十二小时内最多领取一次。
-- 1枚金币可在倒下处复活。设置中的签到提醒不会发放金币。
+- 打击感全面提升:精灵会退缩、击飞、翻滚，重击时夜色会停顿一瞬。
+- 月光守望者、暗影舞者、月蚀法师的刀刃会甩出一道月牙。
+- 受击前一刻冲刺即可踏月！夜色变慢，下一击更重。
+- 连续击败敌人会引爆月光，趁守护灵休息时猛攻可将其击破。
+- 七种精灵全新绘制，开局一分钟更热闹。屏幕效果、伤害数字和振动可在设置中关闭。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 4.1.0
 
-- 首次進入先到關口燈室:見露米，登記唯一的冒險者名字，練習移動與衝刺後再出發。
-- 完成引導的帳號跳過燈室，繼續進行中的月之門；中斷的練習會回到燈室，戰敗的旅程保持封印。
-- 簽到每十二小時可領2枚繼續遊戲金幣，十二小時內最多領取一次。
-- 1枚金幣可在倒下處復活。設定中的簽到提醒不會發放金幣。
+- 打擊感全面提升:精靈會退縮、擊飛、翻滾，重擊時夜色會停頓一瞬。
+- 月光守望者、暗影舞者、月蝕法師的刀刃會甩出一道月牙。
+- 受擊前一刻衝刺即可踏月！夜色變慢，下一擊更重。
+- 連續擊敗敵人會引爆月光，趁守護靈休息時猛攻可將其擊破。
+- 七種精靈全新繪製，開局一分鐘更熱鬧。畫面效果、傷害數字和震動可在設定中關閉。
 ```
 
 ## Bug reports
