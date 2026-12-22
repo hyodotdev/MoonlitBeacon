@@ -599,11 +599,14 @@ License:        follows the project license
 Project path:   res://assets/custom/ui/icons/
 Project path:   res://assets/custom/ui/menu/
 Project path:   res://assets/custom/ui/heart.png
+Project path:   res://assets/custom/ui/compass.png
 Used:           one icon per relic, the icons of the menus and the heads-up
                 display, and the hearts
 Modification:   tools/pack_storybook_items.py cuts the pictures out of flat
                 magenta sheets, takes the spill away and fits each into its
-                cell (--check compares the committed files with a fresh bake)
+                cell (--check compares the committed files with a fresh bake);
+                compass.png (480×96, the pointer at the screen's edge and its
+                four signs) is drawn by tools/build_world_assets.py
 ```
 
 The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/items/*.webp`.
@@ -685,6 +688,8 @@ Modification:   tools/pack_storybook_items.py, as above. moon_slash.png and
 | `pickups/moon_embers.png` | 96×80 | a blue flame and a golden one |
 | `fx/moon_slash.png` | 384×96 | a white lens of light, four steps |
 | `fx/shot_burst.png` | 96×96 | a soft white star; the game gives it the hero's colour |
+| `fx/moon_light.png` | 1536×256 | an orb, a ring, a curl, a burst, a streak and a glow, baked by `build_world_assets.py` |
+| `projectiles/moon_seeds.png` | 384×64 | the head of each hero's seeking moonlight, same script |
 
 ```text
 Source:         past original derivative
