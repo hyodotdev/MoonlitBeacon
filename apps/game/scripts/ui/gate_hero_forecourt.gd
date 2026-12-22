@@ -16,8 +16,8 @@ extends Control
 ## same frame the title hangs the picture with (`Screen.title_frame`):
 ## feet on open ground around the beacon. Over the standalone painted
 ## backdrop it keeps the side-corridor formation instead. Feet plant
-## on measured opaque bounds rather than the mostly transparent
-## 144x192 atlas cells. Each actor patrols its own route at its own
+## on the hero's `body_rect` rather than the mostly transparent
+## atlas cells. Each actor patrols its own route at its own
 ## pace with its own stops, faces the direction it really moves (the
 ## Player dominant-axis rule), and sorts by ground position so nearer
 ## feet draw over farther ones. The layer sits behind the interaction
@@ -67,7 +67,7 @@ const WORLD_ROUTES: Array = [
 	[Vector2(424, 322), Vector2(452, 340)],
 	[Vector2(500, 330), Vector2(476, 354)],
 	[Vector2(182, 362), Vector2(238, 372)],
-	[Vector2(410, 362), Vector2(444, 366)],
+	[Vector2(418, 362), Vector2(450, 366)],
 	[Vector2(536, 362), Vector2(584, 356)],
 ]
 ## Ground speed per actor, logical pixels per second. Calm but
@@ -106,77 +106,6 @@ const TABLET_BOOST_MAX: float = 1.10
 ## promptly while the departures stay staggered.
 const FIRST_DWELL_BASE: float = 0.8
 const FIRST_DWELL_STEP: float = 0.3
-## Union opaque bounds (alpha >= 32) across the four frames of one
-## facing column, in cell-local sheet pixels. Measured from the
-## committed sheets; the state suite re-measures the idle down/left
-## tables and the party suite re-measures the rest. Grounding and scale
-## use the idle|walk union per facing, so a stop or a same-facing
-## departure never rescales or lifts the actor: only the texture column
-## and the frame change, on identical bounds.
-const PAINT_DOWN: Dictionary = {
-	"warden": Rect2i(32, 83, 79, 109),
-	"dancer": Rect2i(35, 84, 73, 108),
-	"keeper": Rect2i(34, 84, 76, 108),
-	"knight": Rect2i(44, 84, 56, 108),
-	"eclipse": Rect2i(32, 84, 80, 108),
-	"sage": Rect2i(40, 84, 63, 108),
-}
-const PAINT_LEFT: Dictionary = {
-	"warden": Rect2i(46, 83, 75, 109),
-	"dancer": Rect2i(41, 84, 72, 108),
-	"keeper": Rect2i(33, 84, 75, 108),
-	"knight": Rect2i(48, 81, 76, 111),
-	"eclipse": Rect2i(43, 83, 83, 109),
-	"sage": Rect2i(45, 85, 58, 107),
-}
-const PAINT_IDLE_UP: Dictionary = {
-	"warden": Rect2i(31, 84, 82, 108),
-	"dancer": Rect2i(30, 83, 83, 109),
-	"keeper": Rect2i(35, 84, 74, 108),
-	"knight": Rect2i(39, 84, 65, 108),
-	"eclipse": Rect2i(30, 84, 84, 108),
-	"sage": Rect2i(38, 84, 67, 108),
-}
-const PAINT_IDLE_RIGHT: Dictionary = {
-	"warden": Rect2i(23, 83, 75, 109),
-	"dancer": Rect2i(31, 84, 72, 108),
-	"keeper": Rect2i(36, 84, 75, 108),
-	"knight": Rect2i(20, 81, 76, 111),
-	"eclipse": Rect2i(18, 83, 83, 109),
-	"sage": Rect2i(41, 85, 58, 107),
-}
-const PAINT_WALK_DOWN: Dictionary = {
-	"warden": Rect2i(32, 83, 80, 109),
-	"dancer": Rect2i(35, 84, 73, 108),
-	"keeper": Rect2i(33, 84, 78, 108),
-	"knight": Rect2i(44, 84, 56, 108),
-	"eclipse": Rect2i(30, 84, 83, 108),
-	"sage": Rect2i(40, 84, 63, 108),
-}
-const PAINT_WALK_UP: Dictionary = {
-	"warden": Rect2i(30, 84, 84, 108),
-	"dancer": Rect2i(30, 83, 83, 109),
-	"keeper": Rect2i(34, 84, 75, 108),
-	"knight": Rect2i(39, 84, 66, 108),
-	"eclipse": Rect2i(30, 84, 84, 108),
-	"sage": Rect2i(38, 84, 67, 108),
-}
-const PAINT_WALK_LEFT: Dictionary = {
-	"warden": Rect2i(41, 83, 81, 109),
-	"dancer": Rect2i(34, 84, 79, 108),
-	"keeper": Rect2i(29, 84, 81, 108),
-	"knight": Rect2i(38, 81, 86, 111),
-	"eclipse": Rect2i(38, 83, 90, 109),
-	"sage": Rect2i(36, 85, 73, 107),
-}
-const PAINT_WALK_RIGHT: Dictionary = {
-	"warden": Rect2i(22, 83, 81, 109),
-	"dancer": Rect2i(31, 84, 79, 108),
-	"keeper": Rect2i(34, 84, 81, 108),
-	"knight": Rect2i(20, 81, 86, 111),
-	"eclipse": Rect2i(16, 83, 90, 109),
-	"sage": Rect2i(35, 85, 73, 107),
-}
 ## The gate mouth in painting pixels, read off the committed master: the
 ## portal glow the party must never cover. Mapped through the same
 ## aspect-cover framing the art rect uses, so every viewport agrees.
@@ -185,11 +114,6 @@ const PORTAL_PAINT: Rect2 = Rect2(1140.0, 220.0, 310.0, 280.0)
 ## Melee blades rest tipped up, guns rest near level.
 const BLADE_REST_ANGLE: float = -0.6
 const GUN_REST_ANGLE: float = -0.12
-## Held-weapon seat as fractions of the paint size, so the hold stays
-## correct at any scale: a fifth of the width out, just under half
-## the height up from the feet.
-const WEAPON_SIDE_FRACTION: float = 0.20
-const WEAPON_LIFT_FRACTION: float = 0.45
 
 var _reduced_motion: bool = false
 var _world_mode: bool = false
@@ -349,7 +273,7 @@ func _build_actors() -> void:
 			"slot": index,
 			"facing": facing,
 			"sheet": SHEET_IDLE,
-			"paint": _paint_bounds(hero, SHEET_IDLE, facing),
+			"paint": _paint_bounds(hero),
 			"target": _target_for(index),
 			"root": root,
 			"shadow": shadow,
@@ -374,40 +298,16 @@ func _build_actors() -> void:
 		_show_frame(actor as Dictionary, 0)
 
 
-func _paint_bounds(hero: Hero, sheet: int, facing: int) -> Rect2i:
-	var hero_id: String = WeaponRig.painted_name(hero.attack_profile)
-	var idle_table: Dictionary
-	var walk_table: Dictionary
-	match facing:
-		FACING_UP:
-			idle_table = PAINT_IDLE_UP
-			walk_table = PAINT_WALK_UP
-		FACING_LEFT:
-			idle_table = PAINT_LEFT
-			walk_table = PAINT_WALK_LEFT
-		FACING_RIGHT:
-			idle_table = PAINT_IDLE_RIGHT
-			walk_table = PAINT_WALK_RIGHT
-		_:
-			idle_table = PAINT_DOWN
-			walk_table = PAINT_WALK_DOWN
-	if idle_table.has(hero_id) and walk_table.has(hero_id):
-		# One bounds per facing for both sheets: arrivals and departures
-		# keep their scale, feet and hold. The sheet argument only selects
-		# the texture column and frame row elsewhere.
-		var merged := Rect2(idle_table[hero_id] as Rect2i).merge(
-			Rect2(walk_table[hero_id] as Rect2i))
-		return Rect2i(Vector2i(merged.position), Vector2i(merged.size))
-	if sheet == SHEET_WALK and walk_table.has(hero_id):
-		return walk_table[hero_id] as Rect2i
-	if sheet != SHEET_WALK and idle_table.has(hero_id):
-		return idle_table[hero_id] as Rect2i
-	return Rect2i(Vector2i.ZERO, hero.sprite_cell)
+## Every hero stands the same way in the same place of a cell, whatever the facing or the step,
+## so a stop or a turn never rescales or lifts the actor.
+func _paint_bounds(hero: Hero) -> Rect2i:
+	return hero.body_rect if hero.body_rect.has_area() \
+		else Rect2i(Vector2i.ZERO, hero.sprite_cell)
 
 
 ## One atlas region per animation frame from the hero's own sheet:
 ## column is the facing, rows are the animation frames, cells are
-## 144x192 paint. Cached per actor, so a patrol loop builds each
+## `sprite_cell` paint. Cached per actor, so a patrol loop builds each
 ## column once.
 func _frames_for(data: Dictionary, sheet: int, facing: int) -> Array:
 	var cache: Dictionary = data["frame_cache"]
@@ -475,8 +375,7 @@ func _reset_to_route_heads() -> void:
 		data["walk_cycle"] = 0.0
 		data["facing"] = int(SPAWN_FACING[int(data["slot"])])
 		data["sheet"] = SHEET_IDLE
-		data["paint"] = _paint_bounds(
-			data["hero"] as Hero, SHEET_IDLE, int(data["facing"]))
+		data["paint"] = _paint_bounds(data["hero"] as Hero)
 		data["frames"] = _frames_for(
 			data, SHEET_IDLE, int(data["facing"]))
 		data["target"] = _target_for(int(data["slot"]))
@@ -505,13 +404,13 @@ func _fit_actor(data: Dictionary) -> void:
 	var weapon: Sprite2D = data["weapon"]
 	var sheet: Texture2D = weapon.texture
 	var mirror: float = -1.0 if int(data["facing"]) == FACING_LEFT else 1.0
-	weapon.scale = Vector2(unit * mirror, unit)
+	# Drawn pixels per world pixel: the fist hangs where the Player holds it.
+	var world: float = unit / hero.visual_scale
+	weapon.scale = Vector2(mirror, 1.0) * WeaponRig.DRAW_SCALE * world
 	if sheet != null:
-		var pivot: Vector2 = WeaponRig.texture_pivot(hero.attack_profile)
-		weapon.offset = (sheet.get_size() * 0.5 - pivot) * unit
-	weapon.position = Vector2(
-		mirror * paint_size.x * WEAPON_SIDE_FRACTION,
-		-paint_size.y * WEAPON_LIFT_FRACTION)
+		weapon.offset = sheet.get_size() * 0.5 - WeaponRig.texture_pivot(hero.attack_profile)
+	weapon.position = Vector2(mirror * Player.HAND_SIDE, Player.FEET_Y - Player.HAND_UP + 4.0) \
+		* world
 	if HeroWeapons.primary_side(hero.attack_profile) == HeroWeapons.Side.MELEE:
 		weapon.rotation = BLADE_REST_ANGLE * mirror
 	else:
@@ -680,8 +579,7 @@ func _set_pose(data: Dictionary, sheet: int, facing: int) -> void:
 		return
 	data["sheet"] = sheet
 	data["facing"] = facing
-	data["paint"] = _paint_bounds(
-		data["hero"] as Hero, sheet, facing)
+	data["paint"] = _paint_bounds(data["hero"] as Hero)
 	data["frames"] = _frames_for(data, sheet, facing)
 	_fit_actor(data)
 

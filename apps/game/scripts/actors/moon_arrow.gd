@@ -28,6 +28,11 @@ const LIFETIME: float = 2.4
 const PROFILE_TRAIL_MAX: int = 10
 const HIT_RADIUS: float = 7.0
 const SPIN_SPEED: float = TAU / 0.5
+## These shots have no front: they whirl. The rest fly point first with their painted tail.
+const SPINNING: Array[int] = [Hero.AttackProfile.WARDEN, Hero.AttackProfile.ECLIPSE]
+## World pixels per texel of an unimproved shot. The sheet has one cell for each hero.
+const SHOT_SCALE: float = 0.2
+const BURST: Texture2D = preload("res://assets/custom/items/fx/shot_burst.png")
 ## One tick of a straight moon wheel moves about 3.5px. A 64px cell is small
 ## enough to split 24–40 spirit centers at once while usually reading only one
 ## or two cells.
@@ -84,6 +89,11 @@ var _spark_frame: int = -1
 
 func _ready() -> void:
 	add_to_group("friendly_projectiles")
+
+
+## The first tick also looks this far behind the muzzle, so a spirit pressed against the
+## barrel is shot and not skipped.
+var reach_back: float = 0.0
 
 
 func set_candidates(candidates: Array[Node2D], shared_cache_key: int = 0) -> void:
@@ -183,27 +193,18 @@ func launch(direction: Vector2) -> void:
 	rotation = _direction.angle()
 	_sprite.position = Vector2.ZERO
 
-	# **Stronger looks thicker.** Numbers up and art the same is boring.
-	# Damage is size and brightness; pierce is blue light.
-	# Log scale so it does not saturate. Why: `_show_slash` in `player.gd`.
+	# **Stronger looks bigger and brighter.** Damage, pierce and rank all show; a log scale
+	# keeps a late build from filling the screen with one shot.
 	var heat: float = clampf(log(maxf(float(damage) / float(10), 1.0)) / log(64.0), 0.0, 1.0)
 	var bore: float = clampf(float(pierce - 1) / 4.0, 0.0, 1.0)
 	var growth: float = float(clampi(upgrade_rank, 0, 8))
-	var awakened_growth: float = 0.12 if awakened else 0.0
-	_sprite.scale = Vector2.ONE * (
-		0.52 + 0.075 * growth + 0.18 * heat + 0.07 * bore + awakened_growth)
-	var profile_tint: Color = profile_primary.lerp(profile_secondary, 0.26)
-	if awakened:
-		# Gold rim and pale-cyan core tell moon-ember awakening even from far away.
-		_sprite.modulate = Color(
-			3.9 + 0.16 * growth + 0.8 * heat,
-			3.2 + 0.12 * growth + 0.5 * heat,
-			2.0 + 0.10 * growth + 0.5 * bore, 1.0)
-	else:
-		_sprite.modulate = Color(
-			profile_tint.r * (3.1 + 0.20 * growth + 0.9 * heat),
-			profile_tint.g * (3.1 + 0.15 * growth + 0.5 * heat),
-			profile_tint.b * (3.1 + 0.18 * growth + 0.7 * bore), 1.0)
+	_sprite.frame = clampi(int(attack_profile), 0, _sprite.hframes - 1)
+	_sprite.rotation = 0.0
+	_sprite.scale = Vector2.ONE * SHOT_SCALE * (1.0 + 0.09 * growth + 0.3 * heat
+		+ 0.12 * bore + (0.2 if awakened else 0.0))
+	var light: float = 1.0 + 0.03 * growth + 0.12 * heat
+	# A gold wash tells the moon-ember awakening even from far away.
+	_sprite.modulate = Color(1.5, 1.25, 0.8) if awakened else Color(light, light, light)
 
 
 func _physics_process(delta: float) -> void:
@@ -218,10 +219,12 @@ func _physics_process(delta: float) -> void:
 	rotation = _direction.angle()
 	var visual_lateral: float = _visual_lateral_offset(_age)
 	_sprite.position = Vector2(0.0, visual_lateral)
-	_sweep(from, destination)
+	_sweep(from - _direction * reach_back, destination)
+	reach_back = 0.0
 	if _dead:
 		return
-	_sprite.rotation += SPIN_SPEED * delta
+	if SPINNING.has(attack_profile):
+		_sprite.rotation += SPIN_SPEED * delta
 	if upgrade_rank > 0 or awakened or vfx_tier > 0:
 		# Only the visual trail wobbles in the character's grammar. Hit center
 		# always stays on the aimed segment, so a costly character cannot
@@ -293,9 +296,6 @@ func _profile_angle(age: float) -> float:
 ## twice as a thick outline and a thin core. Thickness does not change
 ## `HIT_RADIUS`, so VFX cannot quietly widen the hit.
 func _draw() -> void:
-	draw_set_transform(Vector2(0.0, _visual_lateral_offset(_age)), 0.0, Vector2.ONE)
-	_draw_profile_head()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if (upgrade_rank <= 0 and not awakened and vfx_tier <= 0) or _trail.size() < 2:
 		return
 	var rank: float = float(clampi(upgrade_rank, 0, 8))
@@ -312,48 +312,6 @@ func _draw() -> void:
 		+ (1.2 if awakened else 0.0)
 	draw_polyline(points, outer_color, outer_width, false)
 	draw_polyline(points, core_color, maxf(1.0, outer_width * 0.36), false)
-
-
-func _draw_profile_head() -> void:
-	var primary: Color = _glow(profile_primary, 2.25, 0.72)
-	var secondary: Color = _glow(profile_secondary, 2.0, 0.62)
-	match attack_profile:
-		Hero.AttackProfile.DANCER:
-			draw_arc(Vector2(1.0, -1.8), 4.4, -1.2, 1.2, 9,
-				primary, 1.3, false)
-			draw_arc(Vector2(1.0, 1.8), 4.4, PI - 1.2, PI + 1.2, 9,
-				secondary, 1.3, false)
-		Hero.AttackProfile.KEEPER:
-			draw_polyline(PackedVector2Array([
-				Vector2(4.0, 0.0), Vector2(0.0, -3.8), Vector2(-3.2, 0.0),
-				Vector2(0.0, 3.8), Vector2(4.0, 0.0),
-			]), primary, 1.5, false)
-			draw_arc(Vector2.ZERO, 5.5, 0.0, TAU, 14, secondary, 0.9, false)
-		Hero.AttackProfile.KNIGHT:
-			for lane in [-1.0, 0.0, 1.0]:
-				draw_arc(Vector2.ZERO, 5.0 + absf(lane), lane * 0.34 - 0.38,
-					lane * 0.34 + 0.38, 6, primary, 1.25, false)
-			draw_circle(Vector2(-3.0, -2.5), 0.8, secondary)
-		Hero.AttackProfile.ECLIPSE:
-			draw_circle(Vector2.ZERO, 3.1,
-				Color(profile_secondary.r, profile_secondary.g,
-					profile_secondary.b, 0.84))
-			draw_arc(Vector2.ZERO, 5.2, -0.35, TAU - 0.55, 16,
-				primary, 1.8, false)
-			for i in 2 + vfx_tier / 2:
-				draw_circle(Vector2.from_angle(_age * 5.0 + float(i) * PI) * 7.0,
-					0.6, primary)
-		Hero.AttackProfile.SAGE:
-			var chain := PackedVector2Array([
-				Vector2(-5.0, 2.5), Vector2(-1.5, -2.8),
-				Vector2(2.0, 1.6), Vector2(5.0, -2.2),
-			])
-			draw_polyline(chain, primary, 1.0, false)
-			for at in chain:
-				draw_circle(at, 0.8, secondary)
-		_:
-			draw_arc(Vector2.ZERO, 5.0, -0.8, PI + 0.7, 14,
-				primary, 1.15, false)
 
 
 func _cache_body_geometry() -> void:
@@ -526,9 +484,8 @@ func _spark(at: Vector2, size_mult: float = 1.0, force: bool = false) -> void:
 			return
 		_spark_frame = frame
 	var flash: Sprite2D = Sprite2D.new()
-	flash.texture = _sprite.texture
-	flash.hframes = 4
-	flash.frame = 0
+	flash.texture = BURST
+	flash.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	flash.light_mask = 0
 	var flash_color: Color = profile_secondary if attack_profile \
 		== Hero.AttackProfile.ECLIPSE else profile_primary.lerp(profile_secondary, 0.35)
@@ -536,7 +493,7 @@ func _spark(at: Vector2, size_mult: float = 1.0, force: bool = false) -> void:
 	# At a 0.025 tier factor even the top-price hero's flash was 12% larger
 	# than default, visible only side by side. "Costly characters should
 	# feel chewy" means that gap must be seen at once, so spread it to 2×.
-	flash.scale = Vector2.ONE * (0.42 + 0.085 * float(vfx_tier)) * size_mult
+	flash.scale = Vector2.ONE * (0.2 + 0.04 * float(vfx_tier)) * size_mult
 	flash.rotation = randf() * TAU
 	flash.global_position = at
 	flash.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -548,12 +505,12 @@ func _spark(at: Vector2, size_mult: float = 1.0, force: bool = false) -> void:
 	glyph.closed = true
 	glyph.width = 1.4 + 0.34 * float(vfx_tier)
 	glyph.default_color = _glow(profile_primary, 2.4, 0.9)
-	glyph.antialiased = false
+	glyph.antialiased = true
 	flash.add_child(glyph)
 
 	var pop: Tween = flash.create_tween()
 	pop.set_parallel(true)
-	pop.tween_property(flash, "scale", Vector2(1.1, 1.1), 0.16)
+	pop.tween_property(flash, "scale", flash.scale * 1.9, 0.16)
 	pop.tween_property(flash, "modulate:a", 0.0, 0.16)
 	pop.chain().tween_callback(flash.queue_free)
 

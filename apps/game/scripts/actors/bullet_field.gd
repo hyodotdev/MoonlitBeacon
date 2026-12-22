@@ -36,12 +36,14 @@ enum Source { NONE, CASTER, WEAVER, WISP, AURA, STREAM, MOB }
 ## The colours of the night's bullets. A guardian's stream is in its own colour, so whose it is reads at a glance.
 enum Tint { PINK, MINT, GOLD, LILAC, SKY }
 const TINTS: Array[Color] = [
-	Color(1.0, 0.62, 0.78, 1.0),
-	Color(0.62, 1.0, 0.82, 1.0),
-	Color(1.0, 0.86, 0.5, 1.0),
-	Color(0.8, 0.68, 1.0, 1.0),
-	Color(0.6, 0.86, 1.0, 1.0),
+	Color(1.0, 0.45, 0.4, 1.0),
+	Color(0.45, 1.0, 0.7, 1.0),
+	Color(1.0, 0.82, 0.4, 1.0),
+	Color(0.76, 0.55, 1.0, 1.0),
+	Color(0.5, 0.8, 1.0, 1.0),
 ]
+## The sheet has one orb for each tint, side by side.
+const ORB_TEXELS: float = 64.0
 
 ## Sent with where the bullet was when it hit. The arena answers it as it answers a touch.
 signal struck(at: Vector2)
@@ -329,10 +331,10 @@ func _draw() -> void:
 	var size: Vector2 = Vector2.ONE * DRAW_SIZE
 	for index in _pos.size():
 		var fade: float = clampf(_range_left[index] / FADE_DISTANCE, 0.0, 1.0)
-		var color: Color = TINTS[_tint[index]]
-		color.a = fade
 		var at: Vector2 = _pos[index] + _vel[index] * lead
-		draw_texture_rect(TEXTURE, Rect2(at - _texture_half, size), false, color)
+		draw_texture_rect_region(TEXTURE, Rect2(at - _texture_half, size),
+			Rect2(_tint[index] * ORB_TEXELS, 0.0, ORB_TEXELS, ORB_TEXELS),
+			Color(1.0, 1.0, 1.0, fade))
 	for index in _spark_pos.size():
 		var t: float = _spark_age[index] / SPARK_SECONDS
 		var color: Color = TINTS[_spark_tint[index]]

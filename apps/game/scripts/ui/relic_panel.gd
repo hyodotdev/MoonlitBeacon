@@ -118,11 +118,11 @@ const DISC_ROUTE: Array[String] = STARFALL_ROUTE
 const DISC_EVOLVE_AT: int = 3
 
 const CARD_COUNT: int = 3
-const NAME_FONT_MAX: int = 14
+const NAME_FONT_MAX: int = 15
 const NAME_FONT_MIN: int = 9
 const NAME_AVAILABLE_WIDTH: float = 148.0
-const ROUTE_FONT_MAX: int = 9
-const ROUTE_FONT_MIN: int = 7
+const ROUTE_FONT_MAX: int = 11
+const ROUTE_FONT_MIN: int = 8
 const ROUTE_AVAILABLE_WIDTH: float = 156.0
 
 @onready var _cards: Array[Button] = [$Center/Rows/Cards/C0, $Center/Rows/Cards/C1, $Center/Rows/Cards/C2]
@@ -244,7 +244,7 @@ func _open_offer(offer: Array[Relic], title: String) -> void:
 			else "%s  Lv %d" % [display_name, stack]
 		_fit_name(_names[i])
 		_names[i].add_theme_color_override("font_color", _offer[i].accent)
-		_descs[i].text = tr(_offer[i].description)
+		_descs[i].text = Words.kept(tr(_offer[i].description))
 		# The card draws its own emblem: `Button.icon` needs no node, and the
 		# arena keeps every standing node under the late-game budget.
 		_cards[i].icon = _offer[i].icon

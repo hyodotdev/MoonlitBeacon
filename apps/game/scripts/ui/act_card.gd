@@ -53,7 +53,7 @@ func play(act: Dictionary) -> void:
 		_column.move_child(rule, 3)
 	_label.text = tr(str(act["label"]))
 	_title.text = tr(str(act["title"]))
-	_epigraph.text = tr(str(act["epigraph"]))
+	_epigraph.text = Words.kept(tr(str(act["epigraph"])))
 	_open = true
 	_armed = false
 	_age = 0.0

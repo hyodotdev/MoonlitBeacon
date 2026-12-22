@@ -6,10 +6,8 @@ const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
 const CUSTOM_PREFIX: String = "res://assets/custom/actors/"
 const ENEMY_CELL: int = 144
 const GUARDIAN_CELL: int = 384
-## Legacy cells rendered through the (0.9, 0.85) sprite squash. Painted sheets
-## are 3x at visual_scale 1/3, so the world body must match these exactly.
-const LEGACY_SQUASH: Vector2 = Vector2(0.9, 0.85)
-const LEGACY_ENEMY_CELL: int = 48
+## One spirit cell on the ground, world pixels: 48 px drawn 1.22 times as large.
+const CELL_WORLD: float = 48.0 * 1.22
 const DIRECTIONS: Array[StringName] = [&"down", &"up", &"left", &"right"]
 ## Every state a guardian is drawn in.
 const GUARDIAN_ANIMATIONS: Array[StringName] = [
@@ -254,12 +252,8 @@ func _test_runtime_kind(
 			sprite.texture_filter,
 			CanvasItem.TEXTURE_FILTER_LINEAR,
 			"%s painted sheet smooth filter" % actor_id)
-		# The world body must render exactly as the legacy sheet did: the
-		# sprite keeps the legacy squash, visual_scale only shrinks the zoom.
-		var legacy_cell: int = LEGACY_ENEMY_CELL
-		var want: Vector2 = Vector2(
-			float(legacy_cell) * LEGACY_SQUASH.x,
-			float(legacy_cell) * LEGACY_SQUASH.y)
+		# A cell covers the same ground whatever its resolution.
+		var want: Vector2 = Vector2.ONE * CELL_WORLD
 		var got: Vector2 = sprite.scale * float(cell)
 		_expect_approx(got.x, want.x, 0.01, "%s world body width" % actor_id)
 		_expect_approx(got.y, want.y, 0.01, "%s world body height" % actor_id)

@@ -8,7 +8,7 @@ const SUPPORTER_ICON: Texture2D = preload(
 	"res://assets/custom/ui/app_icon_main.png")
 const BEACON_FLAME: Texture2D = preload(
 	"res://assets/custom/world/beacon/flame.png")
-const FLAME_FIRST_FRAME: Rect2 = Rect2(0, 0, 12, 12)
+const FLAME_FIRST_FRAME: Rect2 = Rect2(0, 0, 48, 80)
 const LANTERN_PALETTES: Array[String] = ["ember", "moon", "violet", "jade"]
 const BUTTON_FONT_COLOR_NAMES: Array[StringName] = [
 	&"font_color",
@@ -280,17 +280,17 @@ func _test_preview_button(button: TextureButton, path: String) -> void:
 		body.custom_minimum_size,
 		Vector2(96, 96),
 		"%s IAP full-body cell 96x96" % path.get_file())
-	# Hang a 96×96 portrait 1:1 in a 96×96 cell. No scale, so it stays sharp.
+	# A 288×288 figure in a 96×96 cell: a phone shows about three pixels per unit.
 	_expect_true(body.texture != null, "%s IAP full-body texture" % path.get_file())
 	if body.texture != null:
 		_expect_equal(
 			body.texture.resource_path,
-			hero.portrait.resource_path,
+			hero.figure.resource_path,
 			"%s IAP full-body portrait path" % path.get_file())
 		_expect_equal(
 			Vector2i(body.texture.get_size()),
-			Vector2i(96, 96),
-			"%s IAP full-body portrait 1:1" % path.get_file())
+			Vector2i(288, 288),
+			"%s IAP full-body portrait is large enough" % path.get_file())
 	var icon: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
 	var atlas: AtlasTexture = icon.texture as AtlasTexture
@@ -298,13 +298,13 @@ func _test_preview_button(button: TextureButton, path: String) -> void:
 	if atlas != null:
 		_expect_equal(
 			atlas.region,
-			Rect2(36, 96, 72, 72),
+			Rect2(36, 18, 120, 120),
 			"%s IAP first frame excluding transparent padding" % path.get_file())
 	var state: Label = preview.get_node("Frame/Margin/Rows/Header/Copy/State") as Label
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label
 	_expect_true(not state.text.is_empty(), "%s IAP lock/owned state" % path.get_file())
-	_expect_equal(description.text, tr(hero.description), "%s IAP full description" % path.get_file())
+	_expect_equal(Words.plain(description.text), tr(hero.description), "%s IAP full description" % path.get_file())
 	_expect_equal(
 		Shop.current_product_id,
 		before_product,

@@ -24,13 +24,13 @@ const BEACON_FLAME: Texture2D = preload(
 	"res://assets/custom/world/beacon/flame.png")
 
 const TEXT: Color = Color(0.90, 0.93, 1.0, 1.0)
-const MUTED: Color = Color(0.58, 0.64, 0.76, 1.0)
+const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
 const SUCCESS: Color = Color(0.55, 1.0, 0.70, 1.0)
 const ERROR: Color = Color(1.0, 0.55, 0.52, 1.0)
 const SUPPORTER_ARTWORK_KIND: String = "supporter_app_icon"
 const LANTERN_ARTWORK_KIND: String = "lantern_palette_flames"
 const COIN_ARTWORK_KIND: String = "coin_mint"
-const FLAME_FIRST_FRAME: Rect2 = Rect2(0, 0, 12, 12)
+const FLAME_FIRST_FRAME: Rect2 = Rect2(0, 0, 48, 80)
 const LANTERN_ARTWORK_PALETTES: Array[String] = [
 	"ember",
 	"moon",
@@ -130,7 +130,6 @@ func open() -> void:
 	# Coin tab and rail crest, hung on first open, never in `_ready`:
 	# the arena holds this panel closed and hidden decor would spend the
 	# node budget for nothing.
-	WorldChrome.ensure_tab(_frame, "coin")
 	if _header.get_node_or_null("WorldCrest") == null:
 		_header.add_child(WorldChrome.crest("coin"))
 		_header.move_child(_header.get_child(-1), 0)
@@ -278,7 +277,7 @@ func _make_product_card(product_id: String) -> PanelContainer:
 			content.add_child(artwork)
 
 	var description: Label = _label(
-		tr(str(catalog.get("description", ""))), 10 if coin else 11, TEXT)
+		Words.kept(tr(str(catalog.get("description", "")))), 10 if coin else 11, TEXT)
 	description.name = &"Description"
 	# The blurb shows whole in three lines: the longest hero stat line wraps
 	# to three in English, and so do the supporter and lantern blurbs. Nothing

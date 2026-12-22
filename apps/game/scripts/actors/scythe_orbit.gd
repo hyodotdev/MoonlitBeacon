@@ -3,9 +3,9 @@ extends Node2D
 
 ## Eclipse's orbiting scythe blades plus the ring pulse of each sweep tick.
 ##
-## Two crescent blades circle the body continuously so the weapon reads even between
-## ticks; `pulse()` fires the expanding ring the arena's timed sweep lands with. One
-## node, a few arcs — the same bounded-draw idea as `WeaponRig`.
+## Two crescent blades, each with light behind it, circle the body continuously so the
+## weapon reads even between ticks; `pulse()` fires the expanding ring the arena's timed
+## sweep lands with. One node and a dozen polygons.
 ##
 ## The pulse fades itself in 0.3s, freezes with the tree under pause/result, and leaves
 ## with the player on scene change. Inactive (any other hero) it hides and sleeps.
@@ -19,7 +19,15 @@ const PULSE_SECONDS: float = 0.30
 const BLADES: int = 2
 ## Sweep travel, degrees. Matches `WeaponRig.SWING_TRAVEL_ECLIPSE`: the crescent
 ## head crosses the contact aim at t=0 and follows through this far.
-const SWEEP_TRAVEL_DEGREES: float = 135.0
+const SWEEP_TRAVEL_DEGREES: float = WeaponRig.SWING_TRAVEL_ECLIPSE
+
+## The flying blade: a fat crescent, its width and how much of a circle it fills.
+const BLADE_RADIUS: float = 10.0
+const BLADE_FAT: float = 6.5
+const BLADE_SPAN: float = 2.3
+## Light each blade drags behind it, radians of the ring.
+const WAKE: float = 1.25
+const INK: Color = Color(0.227, 0.137, 0.125)
 
 var orbit_fraction: float = 0.78
 var max_radius: float = 60.0
@@ -41,7 +49,7 @@ var _vfx_suppressed: bool = false
 
 func _ready() -> void:
 	z_index = 2
-	self_modulate = Color(2.4, 2.2, 2.3, 1.0)
+	self_modulate = WeaponRig.PAINT_TINT
 	visible = false
 	set_process(false)
 
@@ -128,37 +136,68 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if not _active:
-		return
-	if _vfx_suppressed:
+	if not _active or _vfx_suppressed:
 		return
 	var radius: float = orbit_radius()
-	var trail := Color(_primary.r, _primary.g, _primary.b, 0.20)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 30, trail, 2.4, false)
-	var steel := Color(0.88, 0.90, 1.0, 0.95)
-	var edge := Color(_secondary.r, _secondary.g, _secondary.b, 0.9)
-	for blade in BLADES:
-		var at: Vector2 = Vector2.RIGHT.rotated(
-			_spin + TAU * float(blade) / float(BLADES)) * radius
-		var tangent: float = at.angle() + PI * 0.5
-		draw_line(at - Vector2.RIGHT.rotated(tangent) * 5.0,
-			at + Vector2.RIGHT.rotated(tangent) * 5.0, steel, 2.0, false)
-		draw_arc(at, 4.6, tangent - 1.2, tangent + 1.2, 8, edge, 1.4, false)
 	if _pulse_age < PULSE_SECONDS:
 		var progress: float = _pulse_age / PULSE_SECONDS
-		draw_arc(Vector2.ZERO, radius * (0.6 + 0.55 * progress), 0.0, TAU, 30,
-			Color(_primary.r, _primary.g, _primary.b, 0.55 * (1.0 - progress)),
-			2.6, false)
+		var ring: float = radius * (0.6 + 0.55 * progress)
+		draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40,
+			Color(_primary, 0.32 * (1.0 - progress)), 9.0 * (1.0 - progress) + 1.0, true)
 	if sweep_live():
 		var head: float = sweep_head_now()
-		var sweep_fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)
-		var head_light := Color(1.0, 0.98, 1.0, 0.95 * sweep_fade)
-		var sweep_trail := Color(
-			_primary.r, _primary.g, _primary.b, 0.65 * sweep_fade)
-		var tail: float = head - _sweep_sign * 0.7
-		draw_arc(Vector2.ZERO, radius, minf(head, tail), maxf(head, tail), 14,
-			sweep_trail, 3.0, false)
-		var at: Vector2 = Vector2.RIGHT.rotated(head) * radius
-		draw_circle(at, 3.0, head_light)
-		draw_circle(at, 1.5,
-			Color(_secondary.r, _secondary.g, _secondary.b, 0.9 * sweep_fade))
+		var fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)
+		_draw_wake(radius, head, _sweep_sign, 1.9, 15.0, 0.75 * fade)
+		_draw_wake(radius, head, _sweep_sign, 1.3, 6.0, 0.9 * fade, _secondary)
+	for blade in BLADES:
+		var angle: float = _spin + TAU * float(blade) / float(BLADES)
+		_draw_wake(radius, angle, 1.0, WAKE, 8.0, 0.42)
+		_draw_blade(
+			Vector2.from_angle(angle) * (radius - BLADE_RADIUS + BLADE_FAT * 0.5), angle)
+
+
+## A band of light that is widest at the head and runs out to nothing behind it.
+func _draw_wake(radius: float, head: float, turn: float, length: float, width: float,
+		alpha: float, tint: Color = _primary) -> void:
+	if alpha <= 0.01:
+		return
+	const STEPS: int = 9
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var colors := PackedColorArray()
+	var back := PackedColorArray()
+	for step in STEPS + 1:
+		var along: float = float(step) / float(STEPS)
+		var ray: Vector2 = Vector2.from_angle(head - turn * length * along)
+		var half: float = width * 0.5 * (1.0 - along) + 0.2
+		outer.append(ray * (radius + half))
+		inner.append(ray * (radius - half))
+		colors.append(Color(tint, alpha * (1.0 - along)))
+		back.append(Color(tint, alpha * (1.0 - along)))
+	inner.reverse()
+	back.reverse()
+	outer.append_array(inner)
+	colors.append_array(back)
+	draw_polygon(outer, colors)
+
+
+func _draw_blade(at: Vector2, angle: float) -> void:
+	draw_colored_polygon(_crescent(at, angle, 1.6), INK)
+	draw_colored_polygon(_crescent(at, angle, 0.0), Color(0.93, 0.92, 1.0))
+	draw_arc(at, BLADE_RADIUS - 1.6, angle - BLADE_SPAN * 0.34, angle + BLADE_SPAN * 0.34, 8,
+		_primary, 2.0, true)
+
+
+func _crescent(at: Vector2, angle: float, grow: float) -> PackedVector2Array:
+	const STEPS: int = 8
+	var points := PackedVector2Array()
+	var half: float = BLADE_SPAN * 0.5 + grow * 0.12
+	for step in STEPS + 1:
+		var along: float = lerpf(-half, half, float(step) / float(STEPS))
+		points.append(at + Vector2.from_angle(angle + along) * (BLADE_RADIUS + grow))
+	for step in range(STEPS - 1, 0, -1):
+		var share: float = float(step) / float(STEPS)
+		var along: float = lerpf(-half, half, share)
+		var fat: float = BLADE_FAT * sin(share * PI) + grow
+		points.append(at + Vector2.from_angle(angle + along) * (BLADE_RADIUS - fat))
+	return points

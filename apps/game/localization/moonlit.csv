@@ -588,3 +588,18 @@ SETTINGS_NUMBERS,피해 숫자,Damage numbers,ダメージ数字,伤害数字,�
 SETTINGS_VIBRATION,진동,Vibration,振動,振动,震動
 SETTINGS_ON,켜짐,On,オン,开,開
 SETTINGS_OFF,꺼짐,Off,オフ,关,關
+DETOUR_CHEST,달 상자,Moon chest,月の箱,月亮宝箱,月亮寶箱
+DETOUR_CHEST_HINT,달 상자다 · 곁에 서면 열린다,A moon chest · stand by it to open,月の箱だ · そばに立つと開く,月亮宝箱 · 站在旁边就会打开,月亮寶箱 · 站在旁邊就會打開
+DETOUR_CHEST_OPEN,열렸다! 잠든 정령도 깨어난다,Open! The sleepers wake too,開いた！眠っていた精霊も起きる,打开了！沉睡的精灵也醒了,打開了！沉睡的精靈也醒了
+DETOUR_TABLE,달의 제단,Moon altar,月の祭壇,月之祭坛,月之祭壇
+DETOUR_TABLE_HINT,달의 제단 · 하트 하나를 바치면 유물 하나,Moon altar · one heart for one relic,月の祭壇 · ハート1つで遺物1つ,月之祭坛 · 一颗心换一件遗物,月之祭壇 · 一顆心換一件遺物
+DETOUR_TABLE_WEAK,지금은 바칠 하트가 모자라다,You have no heart to spare,今は捧げるハートが足りない,现在没有多余的心可以献上,現在沒有多餘的心可以獻上
+DETOUR_CART,물약 수레,Potion cart,薬の荷車,药水推车,藥水推車
+DETOUR_CART_HINT,물약 수레다 · 한 병은 그냥 준다,A potion cart · the first one is free,薬の荷車だ · 一本は無料,药水推车 · 送你一瓶,藥水推車 · 送你一瓶
+DETOUR_RABBIT,달토끼,Moon rabbit,月うさぎ,月兔,月兔
+DETOUR_RABBIT_HINT,달토끼다! 달아나기 전에 잡아라,A moon rabbit! Catch it,月うさぎだ！逃げる前に捕まえろ,是月兔！快抓住它,是月兔！快抓住牠
+DETOUR_CAUGHT,잡았다!,Caught it!,捕まえた！,抓住了！,抓住了！
+DETOUR_GONE,놓쳤다 · 다음에 또 보자,It got away · until next time,逃げられた · また今度,让它跑了 · 下次再见,讓牠跑了 · 下次再見
+DETOUR_POTION_HEART,빨간 물약 · 하트를 되찾았다,Red potion · a heart returns,赤い薬 · ハートが戻った,红色药水 · 恢复一颗心,紅色藥水 · 恢復一顆心
+DETOUR_POTION_MOON,파란 물약 · 월광 각성!,Blue potion · Moonfire!,青い薬 · 月光覚醒！,蓝色药水 · 月光觉醒！,藍色藥水 · 月光覺醒！
+DETOUR_POTION_GROWTH,초록 물약 · 단숨에 자란다,Green potion · you grow at once,緑の薬 · 一気に成長,绿色药水 · 瞬间成长,綠色藥水 · 瞬間成長

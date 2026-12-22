@@ -27,7 +27,7 @@ const FONT_BOLD: Font = preload(
 ## in the world art, never in these factories.
 
 const TEXT: Color = Color(0.86, 0.9, 0.98, 1)
-const MUTED: Color = Color(0.55, 0.6, 0.7, 1)
+const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
 const SUCCESS: Color = Color(0.72, 1, 0.78, 1)
 const ERROR: Color = Color(1, 0.58, 0.55, 1)
 
@@ -71,7 +71,6 @@ func open() -> void:
 	# Beacon tab and rail crest, hung on first open, never in `_ready`:
 	# the arena holds this panel closed and hidden decor would spend the
 	# node budget for nothing.
-	WorldChrome.ensure_tab(_frame, "beacon")
 	if _header.get_node_or_null("WorldCrest") == null:
 		_header.add_child(WorldChrome.crest("beacon"))
 		_header.move_child(_header.get_child(-1), 0)
@@ -220,7 +219,7 @@ func _make_hero_card(hero: Hero, path: String) -> PanelContainer:
 	# Pre-buy stats and opening relics are written with nothing hidden, so
 	# two lines would hide a paid hero's core downside behind an ellipsis.
 	# Keep three lines and shrink only the body one step.
-	var description: Label = _label(tr(hero.description), 8, TEXT)
+	var description: Label = _label(Words.kept(tr(hero.description)), 8, TEXT)
 	description.name = &"Description"
 	description.custom_minimum_size.y = 27
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

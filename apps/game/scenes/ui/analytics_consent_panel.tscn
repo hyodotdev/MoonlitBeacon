@@ -78,7 +78,7 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.97, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 auto_translate_mode = 2
 text = "ANALYTICS_CONSENT_BODY"
 horizontal_alignment = 1
@@ -93,7 +93,7 @@ layout_mode = 2
 disabled = true
 theme_override_colors/font_color = Color(0.78, 0.84, 1, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 auto_translate_mode = 2
 text = "ANALYTICS_CONSENT_PRIVACY"
 
@@ -104,7 +104,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.68, 0.62, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 12
 text = "SETTINGS_LINK_FAILED"
 horizontal_alignment = 1
 

@@ -300,6 +300,16 @@ const SFX_KILL: AudioStream = preload("res://assets/custom/audio/sfx/kill_pop.wa
 const SFX_LEVEL: AudioStream = preload("res://assets/custom/audio/sfx/level_up.wav")
 const SFX_CORE: AudioStream = preload("res://assets/custom/audio/sfx/core_pickup.wav")
 const SFX_OVERCHARGE: AudioStream = preload("res://assets/custom/audio/sfx/overcharge_win.wav")
+const SFX_HURT: AudioStream = preload("res://assets/custom/audio/sfx/hero_hurt.wav")
+const SFX_DASH: AudioStream = preload("res://assets/custom/audio/sfx/hero_dash.wav")
+const SFX_MOONSTEP: AudioStream = preload("res://assets/custom/audio/sfx/moonstep.wav")
+const SFX_HEAL: AudioStream = preload("res://assets/custom/audio/sfx/hero_heal.wav")
+const SFX_BREATH: AudioStream = preload("res://assets/custom/audio/sfx/guardian_breath.wav")
+const SFX_SLAM: AudioStream = preload("res://assets/custom/audio/sfx/guardian_slam.wav")
+const SFX_DOWN: AudioStream = preload("res://assets/custom/audio/sfx/guardian_down.wav")
+const SFX_CHEST: AudioStream = preload("res://assets/custom/audio/sfx/chest_open.wav")
+const SFX_SQUEAK: AudioStream = preload("res://assets/custom/audio/sfx/rabbit_squeak.wav")
+const SFX_GATE: AudioStream = preload("res://assets/custom/audio/sfx/gate_open.wav")
 
 ## Projectiles call `combat_impact` on this group. No audio nodes on shots.
 const COMBAT_SFX_GROUP: StringName = &"moonlit_combat_sfx"
@@ -329,6 +339,8 @@ const EMBER_CHARGE: float = 1.0
 const ELITE_EMBER_CHARGE: float = 4.0
 ## Cap on live ember nodes. Overflow goes straight into the gauge to save frames.
 const EMBER_LIMIT: int = 36
+## How near a detour has to be before an arrow gives it away.
+const DETOUR_ARROW_RANGE: float = 760.0
 ## Fill from one beacon. Three fill an empty gauge.
 const BEACON_CHARGE: float = MOONFIRE_MAX / 3.0
 ## Lighting a beacon during awakening extends by this much instead of filling the gauge.
@@ -455,6 +467,8 @@ enum ResultAction {
 @onready var _impact_sfx: AudioStreamPlayer = $ImpactSfx
 @onready var _reward_sfx: AudioStreamPlayer = $RewardSfx
 @onready var _growth_sfx: AudioStreamPlayer = $GrowthSfx
+@onready var _hero_sfx: AudioStreamPlayer = $HeroSfx
+@onready var _world_sfx: AudioStreamPlayer = $WorldSfx
 @onready var _zone_wipe: ColorRect = $Ui/ZoneWipe
 @onready var _zone_wipe_label: Label = $Ui/ZoneWipe/Label
 
@@ -532,6 +546,10 @@ var _compass_b: BeaconCompass = null
 ## discovery line already played this run. The motif is one reused node; the
 ## set keeps a repeated terrain from spamming its line twice in one run.
 var _motif: PlaceMotif = null
+var _detour: Detour = null
+var _compass_detour: BeaconCompass = null
+## Kinds of detour this run has already been told about.
+var _detours_met: Dictionary = {}
 var _places_seen_run: Dictionary = {}
 ## Seconds a fresh place discovery owns the voice strip. The fork and guardian
 ## lines that fire on the same beacon are spoken after this, not instead.
@@ -944,6 +962,13 @@ func _ready() -> void:
 	_motif.name = &"PlaceMotif"
 	add_child(_motif)
 	move_child(_motif, _player.get_index())
+	_detour = Detour.new()
+	_detour.noticed.connect(_on_detour_noticed)
+	_detour.resolved.connect(_on_detour_resolved)
+	_detour.spilled.connect(_drop_moon_ember.bind(false))
+	_detour.escaped.connect(_on_detour_escaped)
+	add_child(_detour)
+	move_child(_detour, _player.get_index())
 	_place_beacons()
 	_gate.entered.connect(_on_gate_entered)
 
@@ -3328,7 +3353,7 @@ func _finish(won: bool) -> void:
 		# If the boss dies behind the result screen, the signal that would close the cycle after continue
 		# is gone — stop spirit physics itself and restore it exactly on continue.
 		s.set_physics_process(false)
-	_player.stop_for_result()
+	_player.stop_for_result(won)
 	_end_moment()
 	if _voice_panel != null and is_instance_valid(_voice_panel):
 		_voice_panel.clear()
@@ -3609,7 +3634,7 @@ func _restart() -> void:
 func _release_audio() -> void:
 	for voice in [
 		_bgm, _event_sfx, _pickup_sfx, _weapon_sfx, _sidearm_sfx,
-		_impact_sfx, _reward_sfx, _growth_sfx,
+		_impact_sfx, _reward_sfx, _growth_sfx, _hero_sfx, _world_sfx,
 	]:
 		if voice == null or not is_instance_valid(voice):
 			continue
@@ -4154,6 +4179,7 @@ func _open_escape(extended_moonfire: bool = false) -> void:
 	_gate.open()
 	if _gate_b != null and is_instance_valid(_gate_b):
 		_gate_b.open()
+	_play_world_sfx(SFX_GATE, 2.0)
 	_escape_active = true
 	_escape_wave_left = 0.8
 	_escape_waves_spawned = 0
@@ -5646,6 +5672,7 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 		if _effects_full():
 			_hit_stop.fall(0.14, 0.6, 0.35)
 		_shake(6.0)
+		_play_world_sfx(SFX_DOWN)
 		Haptics.play(Haptics.FALL, 1.0)
 		return
 	if was_elite:
@@ -5809,6 +5836,7 @@ func _fire_arrows(delta: float) -> void:
 		var lane_dir: Vector2 = base.rotated(angle)
 		arrow.global_position = _player.muzzle_origin(lane_dir)
 		arrow.launch(lane_dir)
+		arrow.reach_back = _player.global_position.distance_to(arrow.global_position) * 0.7
 		arrow.reset_physics_interpolation()
 
 
@@ -6115,7 +6143,7 @@ func _moonstep(from: Vector2) -> void:
 	_sparks.ring(at, 74.0, TelegraphArt.SAFE, 0.5, 5.0)
 	_sparks.contact(from, at - from, TelegraphArt.SAFE, Impact.Weight.HEAVY)
 	_numbers.shout(tr("MOONSTEP"), at, TelegraphArt.SAFE, _player)
-	_play_reward_sfx(SFX_CORE, 1.35)
+	_play_hero_sfx(SFX_MOONSTEP)
 	Haptics.play(Haptics.THUMP, 0.7)
 	_onboard("TUTORIAL_MOONSTEP")
 
@@ -6373,6 +6401,37 @@ func _play_reward_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
 	_growth_sfx.play()
 
 
+## What happens to the hero: a heart lost or returned, a dash, a moonstep.
+func _play_hero_sfx(stream: AudioStream, quieter: float = 0.0, pitch: float = 1.0) -> void:
+	_play_moment(_hero_sfx, stream, REWARD_DB - quieter, pitch)
+
+
+## What the world does: a guardian, a gate, something beside the road.
+func _play_world_sfx(stream: AudioStream, quieter: float = 0.0, pitch: float = 1.0) -> void:
+	_play_moment(_world_sfx, stream, REWARD_DB - quieter, pitch)
+
+
+func _play_moment(
+		voice: AudioStreamPlayer, stream: AudioStream, volume: float, pitch: float) -> void:
+	if voice == null or not voice.is_inside_tree():
+		return
+	voice.stream = stream
+	voice.pitch_scale = pitch
+	voice.volume_db = DUCK_DB if _ducked else volume
+	voice.play()
+
+
+## A guardian draws breath, or lands. Called through `COMBAT_SFX_GROUP`.
+func guardian_cue(lands: bool) -> void:
+	if _over:
+		return
+	var pitch: float = randf_range(0.92, 1.04)
+	if lands:
+		_play_world_sfx(SFX_SLAM, 1.0, pitch)
+	else:
+		_play_world_sfx(SFX_BREATH, 5.0, pitch)
+
+
 func _tick_combat_sfx(delta: float) -> void:
 	_weapon_sfx_left = maxf(_weapon_sfx_left - delta, 0.0)
 	_sidearm_sfx_left = maxf(_sidearm_sfx_left - delta, 0.0)
@@ -6405,6 +6464,9 @@ func _update_duck() -> void:
 		_reward_sfx.volume_db = DUCK_DB if wants_duck else REWARD_DB
 	if _growth_sfx != null:
 		_growth_sfx.volume_db = DUCK_DB if wants_duck else REWARD_DB
+	for voice in [_hero_sfx, _world_sfx]:
+		if voice != null and wants_duck:
+			(voice as AudioStreamPlayer).volume_db = DUCK_DB
 
 
 ## Floor the fire interval and turn overflow into damage.
@@ -6853,6 +6915,8 @@ func _attach_dew(dew: Area2D) -> void:
 func _on_dew_collected(amount: int, _at: Vector2) -> void:
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
+	if _health < _max_health:
+		_play_hero_sfx(SFX_HEAL)
 	_set_health(_health + amount)
 
 
@@ -7072,6 +7136,7 @@ func _place_current_beacon() -> void:
 	_beacons[index].position = _room.nearest_clear(best, 42.0, 10.0)
 	_beacons[index].reset_physics_interpolation()
 	_place_motif(_beacons[index].position)
+	_place_detour(_beacons[index].position)
 
 
 ## Stand this zone's memory motif beside its beacon clearing, dim.
@@ -7091,6 +7156,111 @@ func _place_motif(beacon_at: Vector2) -> void:
 	_motif.reset_physics_interpolation()
 
 
+## Stand this zone's detour in the clearing that is out of the way of both the entrance and
+## the beacon, so going there is always a choice.
+func _place_detour(beacon_at: Vector2) -> void:
+	if _detour == null or not is_instance_valid(_detour):
+		return
+	var best: Vector2 = Room.MAP * 0.5
+	var best_distance: float = -1.0
+	for at in _room.beacon_sites():
+		var distance: float = minf(at.distance_to(beacon_at), at.distance_to(_player.position))
+		if distance > best_distance:
+			best_distance = distance
+			best = at
+	_detour.stand(
+		Detour.roll(_run_seed, (_cycle - 1) * WORLD_STEPS.size() + _zone_index),
+		_room.nearest_clear(best, 26.0), _player)
+
+
+func _on_detour_noticed(kind: Detour.Kind) -> void:
+	if kind == Detour.Kind.RABBIT and not _over:
+		_play_world_sfx(SFX_SQUEAK, 2.0)
+	if _over or _detours_met.has(kind) or kind == Detour.Kind.MIMIC:
+		return
+	_detours_met[kind] = true
+	_hud.announce(tr(_detour.label_key() + "_HINT"), _detour.tint(), 2.6)
+
+
+## What leaving the road was worth.
+func _on_detour_resolved(kind: Detour.Kind, at: Vector2) -> void:
+	if _over:
+		return
+	match kind:
+		Detour.Kind.CHEST:
+			_scatter_embers(at, 7)
+			_gain_growth(maxi(_to_next / 2, 3))
+			_wake_guards(mini(2 + _cycle, 8))
+			_hud.announce(tr("DETOUR_CHEST_OPEN"), _detour.tint(), 2.0)
+		Detour.Kind.MIMIC:
+			_scatter_embers(at, 12)
+			_gain_growth(_to_next)
+			_hud.announce(tr("DETOUR_CAUGHT"), _detour.tint(), 2.0)
+		Detour.Kind.TABLE:
+			if _health <= 1:
+				_detour.refuse()
+				_hud.announce(tr("DETOUR_TABLE_WEAK"), _detour.tint(), 2.0)
+				return
+			_set_health(_health - 1)
+			_owed += 1
+			_last_offer = -OFFER_GAP
+			_queue_relic_offer()
+		Detour.Kind.CART:
+			_drink_potion()
+		Detour.Kind.RABBIT:
+			_scatter_embers(at, 8)
+			if not _grant_overcharge_core(at):
+				_gain_growth(_to_next)
+			_hud.announce(tr("DETOUR_CAUGHT"), _detour.tint(), 2.0)
+	_play_world_sfx(SFX_SQUEAK if kind == Detour.Kind.RABBIT else SFX_CHEST)
+	_shake(2.6)
+	Haptics.play(Haptics.THUMP, 0.7)
+
+
+func _on_detour_escaped(_kind: Detour.Kind) -> void:
+	if not _over:
+		_hud.announce(tr("DETOUR_GONE"), _detour.tint(), 1.6)
+
+
+## One potion of the cart: a heart for the hurt, otherwise moonfire or growth.
+func _drink_potion() -> void:
+	if _health < _max_health:
+		_set_health(_health + 1)
+		_play_hero_sfx(SFX_HEAL)
+		_hud.announce(tr("DETOUR_POTION_HEART"), Color(1.0, 0.6, 0.68), 2.0)
+	elif not _moonfire_on:
+		_activate_moonfire(false, false)
+		_hud.announce(tr("DETOUR_POTION_MOON"), Color(0.55, 0.86, 1.0), 2.0)
+	else:
+		_gain_growth(_to_next)
+		_hud.announce(tr("DETOUR_POTION_GROWTH"), Color(0.62, 0.95, 0.66), 2.0)
+
+
+func _scatter_embers(at: Vector2, many: int) -> void:
+	for index in many:
+		_drop_moon_ember(
+			at + Vector2.from_angle(TAU * float(index) / float(many)) \
+				* randf_range(16.0, 46.0), false)
+
+
+## Growth without a kill. The cards wait for the end of it, however many levels it was.
+func _gain_growth(steps: int) -> void:
+	for step in steps:
+		_gain_progress(false)
+	if _owed > 0:
+		_queue_relic_offer()
+
+
+## Opening a chest wakes what slept round it.
+func _wake_guards(many: int) -> void:
+	_prune_spirits()
+	var guards: int = mini(many, spirit_cap() - _spirits.size() - _raid_queue.size())
+	if guards <= 0 or (_guardian != null and is_instance_valid(_guardian)):
+		return
+	_queue_ambush(guards)
+	_raid_spawn_left = 0.0
+
+
 func _refresh_beacon_visibility() -> void:
 	var active: int = clampi(_zone_index, 0, _beacons.size() - 1)
 	for i in _beacons.size():
@@ -7106,6 +7276,7 @@ func _refresh_beacon_visibility() -> void:
 ## Order is the goal. Guardian if one exists; otherwise the nearest unlit beacon.
 func _point_compass(delta: float) -> void:
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
+	_point_detour(safe_rect, delta)
 
 	if _overcharge_beacon != null and is_instance_valid(_overcharge_beacon):
 		_compass.point_to(
@@ -7148,6 +7319,26 @@ func _point_compass(delta: float) -> void:
 	_compass.point_to(
 		BeaconCompass.Mark.BEACON, best.position, _player.position,
 		safe_rect, 0.0, delta)
+
+
+## A second, quieter arrow to the detour: only from nearby, and never while something else
+## has to be done first.
+func _point_detour(safe_rect: Rect2, delta: float) -> void:
+	if _compass_detour == null or not is_instance_valid(_compass_detour):
+		_compass_detour = BeaconCompass.new()
+		_compass_detour.scale = Vector2.ONE
+		_compass.get_parent().add_child(_compass_detour)
+	var busy: bool = _detour == null or not _detour.beckons() or _overcharge_beacon != null \
+		or (_guardian != null and is_instance_valid(_guardian)) \
+		or (_escape_active and _fork_options.size() == 2) \
+		or _detour.position.distance_to(_player.position) > DETOUR_ARROW_RANGE
+	if busy:
+		_compass_detour.point_to(
+			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
+		return
+	_compass_detour.point_to(
+		BeaconCompass.Mark.EXIT, _detour.position, _player.position, safe_rect, 0.0, delta,
+		_detour.tint(), tr(_detour.label_key()))
 
 
 ## One arrow per gate of a fork, tinted and named for the place it leads to.
@@ -7464,6 +7655,7 @@ func _on_dash_pressed() -> void:
 		return
 	# A new dash, a new chance: one moonstep each.
 	_moonstep_spent = false
+	_play_hero_sfx(SFX_DASH, 7.0, randf_range(0.95, 1.06))
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
 	_analytics_tutorial_step("dash")
@@ -7656,6 +7848,7 @@ func _on_player_hit(from_position: Vector2) -> void:
 		_hud.announce(tr("SKILL_WARD_HOLDS"), Color(0.72, 0.92, 1.0, 1.0))
 		_shake(2.0)
 		return
+	_play_hero_sfx(SFX_HURT)
 	_set_health(_health - 1)
 	_onboard("TUTORIAL_HEART")
 	_eject_missile_power()
@@ -7989,6 +8182,7 @@ func _on_beacon_lit_changed(beacon: Node2D, is_lit: bool) -> void:
 		if _tutorial_step < 4:
 			_tutorial_step = 4
 		_try_apply_beacon_heal()
+		_player.cheer()
 		# The moment a zone paints one step. The first restoration of a place
 		# in this run speaks its memory instead of the routine beacon line —
 		# the strip holds one line, so the discovery wins and the beacon

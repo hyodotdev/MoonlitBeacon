@@ -569,10 +569,10 @@ func _test_endings() -> void:
 	_expect_true((win.get_node("Road") as Label).visible, "the win shows the road")
 	_expect_true((win.get_node("Road") as Label).text.contains("3"),
 		"the road counts restored places")
-	var lit: AtlasTexture = (win.get_node("Window") as TextureRect).texture as AtlasTexture
 	_expect_true((win.get_node("Window") as TextureRect).visible,
 		"the win lights the window")
-	_expect_equal(lit.region.position.x, 32.0, "the lit cell answers the kettle")
+	_expect_equal((win.get_node("Window") as TextureRect).modulate, Color.WHITE,
+		"the lit cottage answers the kettle")
 	win.queue_free()
 	await get_tree().process_frame
 
@@ -583,10 +583,10 @@ func _test_endings() -> void:
 	await get_tree().process_frame
 	_expect_equal((early.get_node("Title") as Label).text, tr("RESULT_ESCAPE"),
 		"an early return keeps its title")
-	var dim: AtlasTexture = (early.get_node("Window") as TextureRect).texture as AtlasTexture
 	_expect_true((early.get_node("Window") as TextureRect).visible,
 		"the early return shows the waiting window")
-	_expect_equal(dim.region.position.x, 0.0, "dim, not lit: Nari is not home yet")
+	_expect_true((early.get_node("Window") as TextureRect).modulate.v < 0.9,
+		"dim, not lit: Nari is not home yet")
 	early.queue_free()
 	await get_tree().process_frame
 
@@ -682,7 +682,7 @@ func _test_nari_resolution() -> void:
 			"%s choice carries the resolution title" % locale)
 		_expect_true(title.text.to_upper().contains(name.to_upper()),
 			"%s choice names Nari coming home" % locale)
-		_expect_true(subtitle.text.contains(str(kettles[locale])),
+		_expect_true(Words.plain(subtitle.text).contains(str(kettles[locale])),
 			"%s choice pays off the kettle" % locale)
 		_expect_true(tr("CHRONICLE_ENDING_WIN").contains(name),
 			"%s chronicle ending agrees" % locale)
@@ -866,7 +866,7 @@ func _test_five_languages_fit() -> void:
 
 
 # --- voice strip portrait bounds (brief 094) ------------------------------------
-## The 72x72 painted head crop must land in the 24px portrait cell without
+## The 120x120 painted head crop must land in the 24px portrait cell without
 ## pushing the strip out of the viewport. Real `VoicePanel.say` with all six
 ## actual Hero resources, at base/wide/tablet framings, plus long ko/ja
 ## lines and one real-arena spot check with the Warden.
@@ -925,8 +925,8 @@ func _check_voice_strip_case(
 	var atlas: AtlasTexture = portrait.texture as AtlasTexture
 	_expect_true(atlas != null, tag + " portrait AtlasTexture")
 	if atlas != null:
-		_expect_equal(atlas.region, Rect2(36, 96, 72, 72),
-			tag + " 72x72 painted head crop")
+		_expect_equal(atlas.region, Rect2(36, 18, 120, 120),
+			tag + " 120x120 painted head crop")
 	_expect_equal(portrait.custom_minimum_size, Vector2(24, 24),
 		tag + " 24px portrait cell")
 	_expect_equal(portrait.expand_mode, TextureRect.EXPAND_IGNORE_SIZE,

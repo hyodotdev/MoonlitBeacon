@@ -746,29 +746,6 @@ ICON = _load_icon_builder()
 Canvas = ICON.Canvas
 
 
-FONT: dict[str, tuple[str, ...]] = {
-    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
-    "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
-    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
-    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
-    "G": ("01111", "10000", "10000", "10111", "10001", "10001", "01111"),
-    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
-    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
-    "M": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
-    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
-    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
-    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
-    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
-    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
-    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
-    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
-    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
-    ".": ("00000", "00000", "00000", "00000", "00000", "00110", "00110"),
-}
-
-
 def _rect(canvas: Canvas, x: int, y: int, width: int, height: int, color: RGBA) -> None:
     if width > 0 and height > 0:
         canvas.rect(x, y, x + width - 1, y + height - 1, color)
@@ -806,42 +783,6 @@ def _border(canvas: Canvas, x: int, y: int, width: int, height: int, color: RGBA
     _rect(canvas, x, y + height - size, width, size, color)
     _rect(canvas, x, y, size, height, color)
     _rect(canvas, x + width - size, y, size, height, color)
-
-
-def _draw_text(
-    canvas: Canvas,
-    text: str,
-    x: int,
-    y: int,
-    scale: int,
-    color: RGBA,
-    shadow: RGBA | None = None,
-) -> None:
-    def draw_at(origin_x: int, origin_y: int, ink: RGBA) -> None:
-        cursor = origin_x
-        for character in text:
-            if character == " ":
-                cursor += 4 * scale
-                continue
-            glyph = FONT.get(character)
-            if glyph is None:
-                raise RuntimeError(f"character missing from store-graphics bitmap font: {character!r}")
-            for row, bits in enumerate(glyph):
-                for column, bit in enumerate(bits):
-                    if bit == "1":
-                        _rect(
-                            canvas,
-                            cursor + column * scale,
-                            origin_y + row * scale,
-                            scale,
-                            scale,
-                            ink,
-                        )
-            cursor += 6 * scale
-
-    if shadow is not None:
-        draw_at(x + max(scale // 2, 2), y + max(scale // 2, 2), shadow)
-    draw_at(x, y, color)
 
 
 def _read_png_rgba(path: Path) -> Canvas:
@@ -944,23 +885,9 @@ def _build_play_icon(main_icon: Canvas) -> Canvas:
     return main_icon.resized_bilinear(512, 512)
 
 
-def _build_feature_graphic(foreground: Canvas) -> Canvas:
-    canvas = _branded_background(1024, 500, GOLD)
-    _circle(canvas, 824, 244, 202, OUTLINE)
-    _circle(canvas, 824, 244, 184, NIGHT_LIGHT)
-    _circle(canvas, 824, 244, 166, (47, 68, 112, 255))
-    _circle(canvas, 824, 244, 140, (79, 105, 154, 255))
-    for x, y in ((702, 72), (934, 102), (965, 332), (678, 382), (902, 432)):
-        _diamond(canvas, x, y, 5, 7, MOON)
-
-    hero = foreground.resized_nearest(430, 430)
-    canvas.composite(hero, 609, 32)
-
-    _draw_text(canvas, "MOONLIT", 62, 118, 10, MOON_CORE, OUTLINE)
-    _draw_text(canvas, "BEACON", 62, 226, 10, GOLD, OUTLINE)
-    _rect(canvas, 64, 324, 432, 5, MOON_MID)
-    _draw_text(canvas, "LIGHT. GROW. SURVIVE.", 64, 354, 4, MOON, OUTLINE)
-    return canvas
+def _build_feature_graphic() -> Canvas:
+    """The painted shop window that `pack_storybook_pictures.py` composes."""
+    return _read_png_rgba(STORE_ROOT / "source/feature-painted.png")
 
 
 def _build_supporter_icon(foreground: Canvas) -> Canvas:
@@ -1257,12 +1184,11 @@ def _production_outputs(*, play_only: bool = False) -> dict[Path, bytes]:
     main_icon = _read_png_rgba(
         GAME_ROOT / "assets/custom/ui/app_icon_master.png"
     )
-    # Keep feature graphic and supporter product images as the prior submission. The new master
-    # is used only for the app icon; the old vector foreground stays in those two assets' determinism.
+    # The supporter product image stays as it was approved: the old vector foreground is only for it.
     _, foreground, _ = ICON.build_outputs()
     outputs = {
         STORE_ROOT / "play/icon-512.png": _build_play_icon(main_icon),
-        STORE_ROOT / "play/feature-graphic-1024x500.png": _build_feature_graphic(foreground),
+        STORE_ROOT / "play/feature-graphic-1024x500.png": _build_feature_graphic(),
     }
     if not play_only:
         outputs.update({

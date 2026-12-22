@@ -99,7 +99,6 @@ func _ready() -> void:
 	await _test_music()
 	await _test_button_faces()
 	await _test_forecourt_identity()
-	await _test_paint_bounds()
 	await _test_forecourt_transparency()
 	await _test_forecourt_motion()
 	await _test_production_launcher()
@@ -1050,41 +1049,6 @@ func _test_forecourt_identity() -> void:
 	await _frames(2)
 
 
-## The hardcoded paint bounds match the committed sheets, re-measured
-## here from the source files: union opaque bounds (alpha >= 32) across
-## the four idle frames of the down and left columns.
-func _test_paint_bounds() -> void:
-	for hero_id in ["warden", "dancer", "keeper", "knight", "eclipse", "sage"]:
-		var image: Image = Image.load_from_file(
-			"res://assets/custom/actors/heroes/%s/idle.png" % hero_id)
-		_expect_true(image != null and image.get_size() == Vector2i(576, 768),
-			"paint: %s sheet loads at 576x768" % hero_id)
-		if image == null:
-			continue
-		for facing in [0, 2]:
-			var measured: Rect2i = _measure_column(image, facing)
-			var table: Dictionary = GateHeroForecourt.PAINT_LEFT \
-				if facing == 2 else GateHeroForecourt.PAINT_DOWN
-			_expect_true(table[hero_id] == measured,
-				"paint: %s column %d is %s" % [hero_id, facing, measured])
-
-
-func _measure_column(image: Image, column: int) -> Rect2i:
-	var lo := Vector2i(144, 192)
-	var hi := Vector2i(-1, -1)
-	for frame in 4:
-		var origin := Vector2i(column * 144, frame * 192)
-		for y in 192:
-			for x in 144:
-				if image.get_pixel(origin.x + x, origin.y + y).a \
-						>= 32.0 / 255.0:
-					lo.x = mini(lo.x, x)
-					lo.y = mini(lo.y, y)
-					hi.x = maxi(hi.x, x)
-					hi.y = maxi(hi.y, y)
-	return Rect2i(lo, hi - lo + Vector2i(1, 1))
-
-
 func _test_forecourt_transparency() -> void:
 	var entry: GateEntry = _make_entry()
 	await _frames(3)
@@ -1120,7 +1084,7 @@ func _test_forecourt_motion() -> void:
 	var first: int = int(forecourt.actor_info(5)["frame"])
 	# Wall time, not frames: headless frames run faster than real time and
 	# the idle clocks integrate delta, so only elapsed seconds move them.
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.5).timeout
 	var later: int = int(forecourt.actor_info(5)["frame"])
 	_expect_true(first != later, "forecourt: idle frames advance")
 	entry.set_reduced_motion(true)

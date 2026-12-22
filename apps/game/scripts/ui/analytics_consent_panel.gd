@@ -178,8 +178,8 @@ func _set_actions_enabled(enabled: bool) -> void:
 
 func _refresh_copy() -> void:
 	_title.text = tr("ANALYTICS_CONSENT_TITLE")
-	_body.text = tr("ANALYTICS_CONSENT_BODY")
-	_privacy.text = tr("ANALYTICS_CONSENT_PRIVACY")
+	_body.text = Words.kept(tr("ANALYTICS_CONSENT_BODY"))
+	_privacy.text = Words.kept(tr("ANALYTICS_CONSENT_PRIVACY"))
 	_share.text = tr("ANALYTICS_CONSENT_SHARE")
 	_not_now.text = tr("ANALYTICS_CONSENT_NOT_NOW")
 	_fit_single_line(_title, TITLE_FONT_MAX, TITLE_FONT_MIN, TITLE_AVAILABLE_WIDTH)

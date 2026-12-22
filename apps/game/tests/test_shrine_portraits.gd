@@ -201,12 +201,12 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		"%s shrine portrait button 48x48" % hero_id)
 	_expect_true(not portrait.disabled, "%s preview button independent of lock" % hero_id)
 	_expect_true(portrait.texture_normal != null, "%s shrine portrait texture" % hero_id)
-	# Hang the 72×72 painted head crop scaled into the 48 cell with a smooth
+	# Hang the 120×120 painted head crop scaled into the 48 cell with a smooth
 	# filter. The crop is hero.preview_crop on the idle sheet.
 	var card_icon: AtlasTexture = portrait.texture_normal as AtlasTexture
 	_expect_true(card_icon != null, "%s shrine portrait AtlasTexture" % hero_id)
 	if card_icon != null:
-		_expect_equal(card_icon.region, Rect2(36, 96, 72, 72), "%s shrine portrait crop" % hero_id)
+		_expect_equal(card_icon.region, Rect2(36, 18, 120, 120), "%s shrine portrait crop" % hero_id)
 		if card_icon.atlas != null:
 			_expect_equal(
 				card_icon.atlas.resource_path,
@@ -226,8 +226,8 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		Control.MOUSE_FILTER_STOP,
 		"%s detail blocks lower input" % hero_id)
 
-	# The painted pictures render smooth: the 96×96 portrait hangs 1:1 and the
-	# 72×72 head crop scales into the 48 cell, both with a Linear filter.
+	# The painted pictures render smooth: the 288×288 figure and the
+	# 120×120 head crop scales into the 48 cell, both with a Linear filter.
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	_expect_equal(body.custom_minimum_size, Vector2(96, 96), "%s full-body cell 96x96" % hero_id)
@@ -239,12 +239,12 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	if body.texture != null:
 		_expect_equal(
 			body.texture.resource_path,
-			"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
+			"res://assets/custom/actors/heroes/%s/figure.png" % hero_id,
 			"%s full-body portrait path" % hero_id)
 		_expect_equal(
 			Vector2i(body.texture.get_size()),
-			Vector2i(96, 96),
-			"%s full-body portrait 1:1" % hero_id)
+			Vector2i(288, 288),
+			"%s full-body portrait is large enough" % hero_id)
 	# The exhibition: a dais under the body and the hero's real painted
 	# signature weapon as a corner medallion.
 	var dais: TextureRect = body.get_node_or_null("Dais") as TextureRect
@@ -275,18 +275,18 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 				atlas.atlas.resource_path,
 				"res://assets/custom/actors/heroes/%s/idle.png" % hero_id,
 				"%s icon idle path" % hero_id)
-		_expect_equal(atlas.region, Rect2(36, 96, 72, 72), "%s down first-frame 2-head crop" % hero_id)
+		_expect_equal(atlas.region, Rect2(36, 18, 120, 120), "%s down first-frame 2-head crop" % hero_id)
 	var timer: Timer = preview.get_node("AnimationTimer") as Timer
 	_expect_true(not timer.is_stopped(), "%s icon idle animation playing" % hero_id)
 	preview.call("_advance_icon_frame")
 	atlas = icon.texture as AtlasTexture
 	if atlas != null:
-		_expect_equal(atlas.region, Rect2(36, 288, 72, 72), "%s down second-frame 2-head crop" % hero_id)
+		_expect_equal(atlas.region, Rect2(36, 210, 120, 120), "%s down second-frame 2-head crop" % hero_id)
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label
 	var state: Label = preview.get_node(
 		"Frame/Margin/Rows/Header/Copy/State") as Label
-	_expect_equal(description.text, tr(hero.description), "%s full description" % hero_id)
+	_expect_equal(Words.plain(description.text), tr(hero.description), "%s full description" % hero_id)
 	_expect_equal(description.max_lines_visible, -1, "%s description has no line-count cap" % hero_id)
 	if path in Vault.PAID_HEROES and not Vault.hero_open(path):
 		_expect_equal(
@@ -488,11 +488,11 @@ func _test_capture_visual_guards() -> void:
 		"06 Keeper independent expected portrait resource")
 	_expect_equal(
 		state.get("body_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/actors/heroes/keeper/figure.png",
 		"06 Keeper actual full-body resource")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/actors/heroes/keeper/figure.png",
 		"06 Keeper independent expected full-body resource")
 	for field in [
 		"name_source_matches", "name_copy_valid", "name_text_nonempty",
@@ -661,7 +661,7 @@ func _test_capture_visual_guards() -> void:
 	var swapped_body: AtlasTexture = AtlasTexture.new()
 	swapped_body.atlas = load(
 		"res://assets/custom/actors/heroes/dancer/idle.png") as Texture2D
-	swapped_body.region = Rect2(36, 96, 72, 72)
+	swapped_body.region = Rect2(36, 18, 120, 120)
 	body.texture = swapped_body
 	state = _shrine.call("debug_store_capture_state", preview_request)
 	_expect_equal(
@@ -670,7 +670,7 @@ func _test_capture_visual_guards() -> void:
 		"reproduces the counterexample of swapping another hero's live full-body")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/actors/heroes/keeper/figure.png",
 		"Keeper expected values stay unchanged after a full-body swap")
 	_expect_true(
 		not bool(state.get("body_resource_matches", true)),

@@ -21,7 +21,7 @@ const FONT_BOLD: Font = preload("res://assets/third_party/fonts/Galmuri11-Bold-M
 const HEADLINE: Color = Color(1, 0.87, 0.6, 1)
 const TEXT: Color = Color(0.92, 0.94, 1, 1)
 const TEXT_SECOND: Color = Color(0.72, 0.78, 0.96, 1)
-const LOCKED: Color = Color(0.5, 0.54, 0.7, 1)
+const LOCKED: Color = Color(0.72, 0.77, 0.92, 1)
 
 @onready var _frame: PanelContainer = $Frame
 @onready var _header: HBoxContainer = $Frame/Margin/Rows/Header
@@ -50,7 +50,6 @@ func open() -> void:
 	# Book tab and rail crest, hung on first open, never in `_ready`:
 	# the arena holds this panel closed and hidden decor would spend the
 	# node budget for nothing.
-	WorldChrome.ensure_tab(_frame, "book")
 	if _header.get_node_or_null("WorldCrest") == null:
 		_header.add_child(WorldChrome.crest("book"))
 		_header.move_child(_header.get_child(-1), 0)
@@ -232,7 +231,7 @@ func _flat_index(entry_id: String) -> int:
 
 func _label(text: String, size: int, color: Color, bold: bool, expand: bool = true) -> Label:
 	var label: Label = Label.new()
-	label.text = text
+	label.text = Words.kept(text)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Only a label that fills its row may wrap. An autowrapping label that does not
 	# expand has no width to wrap against and collapses to one character a line.

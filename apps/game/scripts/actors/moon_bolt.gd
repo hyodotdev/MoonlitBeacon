@@ -16,7 +16,7 @@ const FADE_DISTANCE: float = 40.0
 const PENDING_META: StringName = &"moonlit_pending_hostile_bolts"
 ## Orb 6 + player body 4. Compare the travel segment to this circle so low-FPS tunneling is blocked too.
 const HIT_RADIUS: float = 10.0
-## Structure hit radius fitted to the 40px source drawn at 0.42 scale.
+## Structure hit radius fitted to the orb as it is drawn.
 const TERRAIN_RADIUS: float = 8.0
 const PLAYER_BODY_OFFSET: Vector2 = Vector2(0, -4)
 const SPIN_SPEED: float = TAU / 1.2
@@ -138,6 +138,6 @@ func _burst() -> void:
 	set_physics_interpolation_mode(Node.PHYSICS_INTERPOLATION_MODE_OFF)
 	var out: Tween = create_tween()
 	out.set_parallel(true)
-	out.tween_property(_sprite, "scale", Vector2(2.2, 2.2), 0.14)
+	out.tween_property(_sprite, "scale", Vector2(0.75, 0.75), 0.14)
 	out.tween_property(self, "modulate:a", 0.0, 0.14)
 	out.chain().tween_callback(queue_free)

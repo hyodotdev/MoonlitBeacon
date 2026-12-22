@@ -169,7 +169,7 @@ func _check_hero_plate() -> void:
 	if body != null and body.texture != null:
 		_expect_true(
 			body.texture.resource_path
-				== "res://assets/custom/actors/heroes/keeper/portrait.png",
+				== "res://assets/custom/actors/heroes/keeper/figure.png",
 			"hero plate is the run hero's own body")
 	_expect_true(hero_name != null and hero_name.visible
 		and hero_name.text == tr("HERO_KEEPER_NAME"),

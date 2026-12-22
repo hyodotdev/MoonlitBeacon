@@ -50,14 +50,14 @@ func play(hero: Hero, lines: Array[String]) -> void:
 	if lines.is_empty():
 		finished.emit()
 		return
-	WorldChrome.ensure_tab(_box, "moon")
 	_lines = lines
 	_index = 0
 	_open = true
 
 	if hero != null:
 		_name_label.text = tr(hero.display_name)
-		_name_plate.modulate = hero.accent
+		_name_label.add_theme_color_override(
+			"font_color", hero.accent.lerp(Color.WHITE, 0.35))
 		var bust_path: String = "res://assets/custom/ui/busts/%s.png" % \
 			hero.resource_path.get_file().get_basename()
 		if ResourceLoader.exists(bust_path):
@@ -79,7 +79,7 @@ func is_open() -> bool:
 
 
 func _start_line() -> void:
-	_text.text = _lines[_index]
+	_text.text = Words.kept(_lines[_index])
 	_text.visible_ratio = 0.0
 	_typed = 0.0
 	_typing = true

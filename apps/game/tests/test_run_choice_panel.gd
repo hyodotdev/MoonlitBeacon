@@ -61,7 +61,7 @@ func _test_layout_all_locales() -> void:
 			tr("BEACON_CHOICE_TITLE"),
 			"%s beacon title translation" % locale)
 		_expect_equal(
-			_label("Subtitle").text,
+			Words.plain(_label("Subtitle").text),
 			_translated_int("BEACON_CHOICE_SUBTITLE", 2),
 			"%s beacon overcharge numbers" % locale)
 		_check_layout("%s beacon" % locale)
@@ -70,7 +70,7 @@ func _test_layout_all_locales() -> void:
 		_panel.call("open_beacon", beacon, 2, false)
 		await _settle_layout()
 		_expect_equal(
-			_choice_label("Right", "Description").text,
+			Words.plain(_choice_label("Right", "Description").text),
 			tr("BEACON_CHOICE_RIGHT_DESC_MAX"),
 			"%s max-power overcharge description" % locale)
 		_check_layout("%s max-power beacon" % locale)
@@ -92,7 +92,7 @@ func _test_layout_all_locales() -> void:
 			tr("CYCLE_CHOICE_MAP_BEYOND_TITLE"),
 			"%s beyond-the-map title" % locale)
 		_expect_equal(
-			_label("Subtitle").text,
+			Words.plain(_label("Subtitle").text),
 			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE"),
 			"%s beyond-the-map subtitle" % locale)
 		_expect_equal(
@@ -100,7 +100,7 @@ func _test_layout_all_locales() -> void:
 			tr("CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE"),
 			"%s beyond-the-map left" % locale)
 		_expect_equal(
-			_choice_label("Right", "Description").text,
+			Words.plain(_choice_label("Right", "Description").text),
 			tr("CYCLE_CHOICE_MAP_BEYOND_RIGHT_DESC"),
 			"%s beyond-the-map right description" % locale)
 		_check_layout("%s beyond the map" % locale)

@@ -1,40 +1,37 @@
 extends Node2D
 
-## Light ring that fills at the player's feet.
+## Light ring that fills round the player's feet.
 ##
 ## It fills while standing by a beacon, and the beacon lights when it is full.
 ## Leave and it drains back — not a punishment, a signal to stay here.
 ##
-## A circular gauge without a shader. Two copies of the same ring overlap, and
-## **only the top copy's `region` grows from the bottom up.** It looks like a fill.
+## Drawn, not a picture: an ellipse lying on the ground, closing from the front to both sides
+## so the last gap shuts behind the hero.
 
-@onready var _track: Sprite2D = $Track
-@onready var _fill: Sprite2D = $Fill
+const RADIUS: Vector2 = Vector2(25.0, 13.0)
+const POINTS: int = 40
+const OUTLINE: Color = Color(0.05, 0.04, 0.1, 0.55)
+const NORMAL_FILL: Color = Color(1.0, 0.78, 0.36)
+const OVERCHARGE_FILL: Color = Color(0.86, 0.66, 1.0)
 
-var _size: Vector2 = Vector2.ZERO
 var _overcharge: bool = false
-
-const NORMAL_TRACK: Color = Color(1.0, 0.86, 0.55, 0.18)
-const NORMAL_FILL: Color = Color(1.0, 0.78, 0.36, 0.95)
-const OVERCHARGE_TRACK: Color = Color(0.72, 0.48, 1.0, 0.24)
-const OVERCHARGE_FILL: Color = Color(0.9, 0.7, 1.0, 1.0)
+var _progress: float = 0.0
 
 
 func _ready() -> void:
-	_size = _fill.texture.get_size()
-	_fill.region_enabled = true
+	# The hero carries the tint of the night; fire does not.
+	self_modulate = WeaponRig.PAINT_TINT
 	set_progress(0.0)
 
 
 ## 0 ~ 1.
 func set_progress(value: float) -> void:
-	var p: float = clampf(value, 0.0, 1.0)
-	visible = p > 0.001
-
-	var h: float = _size.y * p
-	# Fills from the bottom up. Crop the region and shift it down by the crop.
-	_fill.region_rect = Rect2(0.0, _size.y - h, _size.x, h)
-	_fill.offset = Vector2(0.0, (_size.y - h) * 0.5)
+	var share: float = clampf(value, 0.0, 1.0)
+	visible = share > 0.001
+	if is_equal_approx(share, _progress):
+		return
+	_progress = share
+	queue_redraw()
 
 
 ## Same ring for normal beacon charge and overcharge defense; color tells them apart.
@@ -42,5 +39,26 @@ func set_overcharge(value: bool) -> void:
 	if _overcharge == value:
 		return
 	_overcharge = value
-	_track.modulate = OVERCHARGE_TRACK if value else NORMAL_TRACK
-	_fill.modulate = OVERCHARGE_FILL if value else NORMAL_FILL
+	queue_redraw()
+
+
+func _draw() -> void:
+	var tone: Color = OVERCHARGE_FILL if _overcharge else NORMAL_FILL
+	var whole: PackedVector2Array = _arc(1.0)
+	draw_polyline(whole, OUTLINE, 5.4, true)
+	draw_polyline(whole, Color(tone, 0.28), 3.0, true)
+	if _progress <= 0.001:
+		return
+	var lit: PackedVector2Array = _arc(_progress)
+	draw_polyline(lit, tone, 3.2, true)
+	draw_polyline(lit, Color(1.0, 0.98, 0.88, 0.85), 1.2, true)
+	for tip in [lit[0], lit[lit.size() - 1]]:
+		draw_circle(tip, 2.6, Color(1.0, 0.98, 0.88), true, -1.0, true)
+
+
+func _arc(share: float) -> PackedVector2Array:
+	var line: PackedVector2Array = PackedVector2Array()
+	for index in POINTS + 1:
+		var angle: float = PI * 0.5 + PI * share * (2.0 * float(index) / float(POINTS) - 1.0)
+		line.append(Vector2(cos(angle), sin(angle)) * RADIUS)
+	return line

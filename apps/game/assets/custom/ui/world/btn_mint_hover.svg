@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <!-- mint, under a pointer. -->
+  <defs><linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#b7f2d0"/><stop offset="0.5" stop-color="#7fd9b2"/><stop offset="1.0" stop-color="#62c09e"/></linearGradient></defs>
+  <rect x="1" y="1" width="78" height="78" rx="25" fill="#3a2320"/>
+  <rect x="5" y="5" width="70" height="70" rx="21" fill="#1f7860"/>
+  <rect x="5" y="5" width="70" height="63" rx="21" fill="url(#face)"/>
+  <rect x="9" y="9" width="62" height="12" rx="9" fill="#ffffff" opacity="0.5"/>
+</svg>

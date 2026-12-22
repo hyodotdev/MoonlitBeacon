@@ -17,7 +17,7 @@ const MAP_BEYOND_CYCLE: int = 8
 const TITLE_FONT_MAX: int = 22
 const TITLE_FONT_MIN: int = 15
 const TITLE_AVAILABLE_WIDTH: float = 596.0
-const CHOICE_TITLE_FONT_MAX: int = 15
+const CHOICE_TITLE_FONT_MAX: int = 18
 const CHOICE_TITLE_FONT_MIN: int = 10
 const CHOICE_TITLE_AVAILABLE_WIDTH: float = 252.0
 
@@ -227,11 +227,11 @@ func _set_copy(
 		right_title_key: String,
 		right_desc_key: String) -> void:
 	_title.text = title_text
-	_subtitle.text = subtitle_text
+	_subtitle.text = Words.kept(subtitle_text)
 	_left_title.text = tr(left_title_key)
-	_left_desc.text = tr(left_desc_key)
+	_left_desc.text = Words.kept(tr(left_desc_key))
 	_right_title.text = tr(right_title_key)
-	_right_desc.text = tr(right_desc_key)
+	_right_desc.text = Words.kept(tr(right_desc_key))
 	_left_button.tooltip_text = "%s\n%s" % [_left_title.text, _left_desc.text]
 	_right_button.tooltip_text = "%s\n%s" % [_right_title.text, _right_desc.text]
 	_fit_single_line(_title, TITLE_FONT_MAX, TITLE_FONT_MIN, TITLE_AVAILABLE_WIDTH)

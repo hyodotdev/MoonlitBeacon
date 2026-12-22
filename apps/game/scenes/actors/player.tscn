@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/actors/moonlight_cast.gd" id="cast"]
@@ -11,83 +11,83 @@
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_down"]
 atlas = ExtResource("idle")
-region = Rect2(0, 0, 144, 192)
+region = Rect2(0, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_down_0"]
 atlas = ExtResource("walk")
-region = Rect2(0, 0, 144, 192)
+region = Rect2(0, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_down_1"]
 atlas = ExtResource("walk")
-region = Rect2(0, 192, 144, 192)
+region = Rect2(0, 192, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_down_2"]
 atlas = ExtResource("walk")
-region = Rect2(0, 384, 144, 192)
+region = Rect2(0, 384, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_down_3"]
 atlas = ExtResource("walk")
-region = Rect2(0, 576, 144, 192)
+region = Rect2(0, 576, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_up"]
 atlas = ExtResource("idle")
-region = Rect2(144, 0, 144, 192)
+region = Rect2(192, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_up_0"]
 atlas = ExtResource("walk")
-region = Rect2(144, 0, 144, 192)
+region = Rect2(192, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_up_1"]
 atlas = ExtResource("walk")
-region = Rect2(144, 192, 144, 192)
+region = Rect2(192, 192, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_up_2"]
 atlas = ExtResource("walk")
-region = Rect2(144, 384, 144, 192)
+region = Rect2(192, 384, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_up_3"]
 atlas = ExtResource("walk")
-region = Rect2(144, 576, 144, 192)
+region = Rect2(192, 576, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_left"]
 atlas = ExtResource("idle")
-region = Rect2(288, 0, 144, 192)
+region = Rect2(384, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_left_0"]
 atlas = ExtResource("walk")
-region = Rect2(288, 0, 144, 192)
+region = Rect2(384, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_left_1"]
 atlas = ExtResource("walk")
-region = Rect2(288, 192, 144, 192)
+region = Rect2(384, 192, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_left_2"]
 atlas = ExtResource("walk")
-region = Rect2(288, 384, 144, 192)
+region = Rect2(384, 384, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_left_3"]
 atlas = ExtResource("walk")
-region = Rect2(288, 576, 144, 192)
+region = Rect2(384, 576, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_idle_right"]
 atlas = ExtResource("idle")
-region = Rect2(432, 0, 144, 192)
+region = Rect2(576, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_right_0"]
 atlas = ExtResource("walk")
-region = Rect2(432, 0, 144, 192)
+region = Rect2(576, 0, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_right_1"]
 atlas = ExtResource("walk")
-region = Rect2(432, 192, 144, 192)
+region = Rect2(576, 192, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_right_2"]
 atlas = ExtResource("walk")
-region = Rect2(432, 384, 144, 192)
+region = Rect2(576, 384, 192, 192)
 
 [sub_resource type="AtlasTexture" id="Atlas_walk_right_3"]
 atlas = ExtResource("walk")
-region = Rect2(432, 576, 144, 192)
+region = Rect2(576, 576, 192, 192)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_warden"]
 animations = [{
@@ -192,28 +192,6 @@ animations = [{
 "speed": 9.0
 }]
 
-[sub_resource type="Animation" id="Animation_breathe"]
-resource_name = "breathe"
-length = 1.8
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite:offset")
-tracks/0/interp = 2
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.9, 1.8),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(0, -8), Vector2(0, -11), Vector2(0, -8)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_player"]
-_data = {
-&"breathe": SubResource("Animation_breathe")
-}
-
 [sub_resource type="Gradient" id="Gradient_pool"]
 offsets = PackedFloat32Array(0, 0.42, 1)
 colors = PackedColorArray(1, 1, 1, 0.6, 1, 1, 1, 0.2, 1, 1, 1, 0)
@@ -257,9 +235,9 @@ texture = ExtResource("shadow")
 texture_filter = 2
 material = ExtResource("polish")
 self_modulate = Color(3.175, 2.857, 1.754, 1)
-position = Vector2(0, -8)
-scale = Vector2(0.255, 0.255)
-offset = Vector2(0, -8)
+position = Vector2(0, -2)
+scale = Vector2(0.225, 0.225)
+offset = Vector2(0, -88)
 sprite_frames = SubResource("SpriteFrames_warden")
 animation = &"idle_down"
 autoplay = "idle_down"
@@ -283,12 +261,6 @@ light_mask = 0
 modulate = Color(3.1, 2.8, 1.9, 1)
 texture = ExtResource("slash")
 hframes = 4
-
-[node name="Breathe" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_player")
-}
-autoplay = "breathe"
 
 [node name="Cam" type="Camera2D" parent="."]
 position = Vector2(0, -8)

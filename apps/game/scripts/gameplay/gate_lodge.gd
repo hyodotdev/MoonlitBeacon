@@ -52,7 +52,7 @@ const WIDE_LUMI: Vector2 = Vector2(0.35, 0.46)
 ## top sits at y231 while the spawn's plate fraction stretches with
 ## the wider room). Still deep inside the walk band, clear of the
 ## desk, Lumi's personal space, and the gate trigger.
-const WIDE_HERO: Vector2 = Vector2(0.52, 0.634)
+const WIDE_HERO: Vector2 = Vector2(0.52, 0.615)
 const TABLET_WALK: Rect2 = Rect2(0.03, 0.28, 0.94, 0.68)
 const TABLET_DESK: Rect2 = Rect2(0.05, 0.06, 0.25, 0.26)
 const TABLET_GATE: Rect2 = Rect2(0.802, 0.30, 0.11, 0.09)
@@ -805,6 +805,23 @@ func _recover_name() -> void:
 
 # --- speech ---------------------------------------------------------------
 
+## She looks at the guest while they practise, faces the player while she talks, points at the
+## form while it waits for a name, and worries when the line is lost.
+func _pose_lumi() -> void:
+	if _name_panel.visible:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("point")
+	elif _state == State.LOST:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("worried")
+	elif _speech_panel.visible and not _speech_locked:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("talk")
+	else:
+		_lumi.face_toward(_player.position.x)
+		_lumi.set_mood("happy" if _state in [State.SEALING, State.DEPART] else "")
+
+
 ## Show tap-through lines, then run `done`. Skip jumps straight to
 ## `done`: it skips words, never the practiced gates behind them.
 func _say(lines: Array, done: Callable) -> void:
@@ -815,7 +832,7 @@ func _say(lines: Array, done: Callable) -> void:
 	_speech_hint.visible = true
 	_speech_skip.visible = true
 	_speech_panel.visible = true
-	_speech_body.text = str(_speech_lines[0])
+	_speech_body.text = Words.kept(str(_speech_lines[0]))
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -828,7 +845,7 @@ func _show_busy(line: String) -> void:
 	_speech_hint.visible = false
 	_speech_skip.visible = false
 	_speech_panel.visible = true
-	_speech_body.text = line
+	_speech_body.text = Words.kept(line)
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -868,7 +885,7 @@ func _advance_speech() -> void:
 		if done.is_valid():
 			done.call()
 		return
-	_speech_body.text = str(_speech_lines[_speech_index])
+	_speech_body.text = Words.kept(str(_speech_lines[_speech_index]))
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -1245,7 +1262,7 @@ func _process(_delta: float) -> void:
 	_push_out_of_desk()
 	_push_out_of_lumi()
 	_apply_keyboard_shift()
-	_lumi.face_toward(_player.position.x)
+	_pose_lumi()
 	if _state == State.MOVE:
 		_move_accum += _player.position.distance_to(_last_pos)
 		_last_pos = _player.position

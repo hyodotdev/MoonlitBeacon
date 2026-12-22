@@ -32,10 +32,11 @@ static var _fog: ImageTexture = null
 const SHAFT_SIZE: Vector2i = Vector2i(32, 64)
 static var _shaft: ImageTexture = null
 
-## The twinkling sparks the beacon's embers and the title's motes use: seven frames,
-## ten pixels wide, on one strip.
+## The twinkling sparks the beacon's embers and the title's motes use: a star that opens
+## and closes in seven frames, painted at four times the size it is seen at.
 const SPARK: Texture2D = preload("res://assets/custom/world/beacon/spark.png")
-const SPARK_FRAME: Vector2 = Vector2(10.0, 8.0)
+const SPARK_FRAME: Vector2 = Vector2(40.0, 32.0)
+const SPARK_SCALE: float = 0.3
 const SPARK_FRAMES: int = 7
 
 @onready var _mist_far: Parallax2D = $MistFar
@@ -66,6 +67,7 @@ func _ready() -> void:
 	_beams.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_beams.draw.connect(_draw_shafts)
 	_motes.material = additive
+	_motes.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_motes.draw.connect(_draw_motes)
 	for layer: Parallax2D in [_mist_far, _mist_near]:
 		var sprite: Sprite2D = layer.get_node("Sprite") as Sprite2D
@@ -178,8 +180,8 @@ func _draw_motes() -> void:
 		# Fade in, hold, fade out; the sheet's frames run small, big, small.
 		var glow: float = sin(progress * PI)
 		var frame: int = clampi(int(sin(progress * PI) * float(SPARK_FRAMES)), 0, SPARK_FRAMES - 1)
-		var size: Vector2 = SPARK_FRAME * _mote_size[index]
-		var at: Vector2 = (_mote_at[index] - size * 0.5).round()
+		var size: Vector2 = SPARK_FRAME * SPARK_SCALE * _mote_size[index]
+		var at: Vector2 = _mote_at[index] - size * 0.5
 		_motes.draw_texture_rect_region(SPARK, Rect2(at, size),
 			Rect2(SPARK_FRAME.x * float(frame), 0.0, SPARK_FRAME.x, SPARK_FRAME.y),
 			Color(1.0, 1.0, 1.0, minf(glow * 1.6, 1.0)))

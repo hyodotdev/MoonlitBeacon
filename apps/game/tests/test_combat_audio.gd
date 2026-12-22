@@ -39,6 +39,16 @@ const CUES: Array[String] = [
 	"res://assets/custom/audio/sfx/level_up.wav",
 	"res://assets/custom/audio/sfx/core_pickup.wav",
 	"res://assets/custom/audio/sfx/overcharge_win.wav",
+	"res://assets/custom/audio/sfx/hero_hurt.wav",
+	"res://assets/custom/audio/sfx/hero_dash.wav",
+	"res://assets/custom/audio/sfx/moonstep.wav",
+	"res://assets/custom/audio/sfx/hero_heal.wav",
+	"res://assets/custom/audio/sfx/guardian_breath.wav",
+	"res://assets/custom/audio/sfx/guardian_slam.wav",
+	"res://assets/custom/audio/sfx/guardian_down.wav",
+	"res://assets/custom/audio/sfx/chest_open.wav",
+	"res://assets/custom/audio/sfx/rabbit_squeak.wav",
+	"res://assets/custom/audio/sfx/gate_open.wav",
 ]
 const WEAPON_CUE: Dictionary = {
 	"warden": "weapon_sword.wav",

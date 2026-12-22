@@ -199,20 +199,20 @@ func _stream(
 		rng: RandomNumberGenerator, from: Vector2, to: Vector2, width: float, sway: float) -> void:
 	var start: Vector2 = area.position + from * area.size
 	var finish: Vector2 = area.position + to * area.size
-	var phase: float = rng.randf_range(0.0, TAU)
+	var bend: float = rng.randf_range(0.0, TAU)
 	var side: Vector2 = (finish - start).orthogonal().normalized()
 	var count: int = ceili(start.distance_to(finish) / 14.0)
 	var line: PackedVector2Array = PackedVector2Array()
 	for index in count + 1:
 		var t: float = float(index) / float(count)
 		line.append(start.lerp(finish, t)
-			+ side * (sin(t * 9.0 + phase) * sway + sin(t * 21.0 + phase * 1.7) * sway * 0.22))
+			+ side * (sin(t * 9.0 + bend) * sway + sin(t * 21.0 + bend * 1.7) * sway * 0.22))
 	for clearing in clearings:
 		_bend_round(line, clearing, WATER_FROM_CLEARING + width)
 	_bend_round(line, center(), WATER_FROM_CENTER + width)
 	for index in line.size():
 		var broad: float = width * (0.88 + 0.18 * sin(
-			float(index) / float(count) * 31.0 + phase))
+			float(index) / float(count) * 31.0 + bend))
 		water.append(Vector3(line[index].x, line[index].y, broad))
 		if index + 1 == line.size():
 			break

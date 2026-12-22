@@ -37,6 +37,7 @@ static func speed_scale(cycle: int) -> float:
 	return 1.0 + 0.03 * float(mini(maxi(cycle, 1) - 1, 11))
 
 
+## The colour that stands out on the floor of its place: no gold on sand, no blue on snow.
 static func tint_for(style: int) -> int:
 	match style:
 		SpiritKind.GuardianStyle.FOREST:
@@ -44,9 +45,9 @@ static func tint_for(style: int) -> int:
 		SpiritKind.GuardianStyle.FIELD:
 			return BulletField.Tint.SKY
 		SpiritKind.GuardianStyle.CAMP:
-			return BulletField.Tint.GOLD
+			return BulletField.Tint.LILAC
 		SpiritKind.GuardianStyle.GALE:
-			return BulletField.Tint.SKY
+			return BulletField.Tint.PINK
 		SpiritKind.GuardianStyle.LEAP:
 			return BulletField.Tint.MINT
 		_:

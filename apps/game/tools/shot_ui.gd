@@ -85,8 +85,10 @@ func _ready() -> void:
 	if args.size() >= 3 and not args[2].is_empty() and args[2] != "validate":
 		var bits: PackedStringArray = args[2].split("x")
 		win_size = Vector2i(int(bits[0]), int(bits[1]))
-	get_window().size = win_size
+	# Two pixels a unit, so small letters can be judged; the layout is the logical size.
+	get_window().size = win_size * 2
 	get_window().content_scale_size = win_size
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	var validate: bool = "validate" in args
 
 	var locales: Array[String] = DEFAULT_LOCALES.duplicate()

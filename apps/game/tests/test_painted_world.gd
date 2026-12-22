@@ -18,10 +18,10 @@ const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const BEACON_SCENE: PackedScene = preload("res://scenes/objectives/beacon.tscn")
 
 const HERO_IDS: Array[String] = ["warden", "dancer", "keeper", "knight", "eclipse", "sage"]
-const HERO_CELL: Vector2i = Vector2i(144, 192)
-const HERO_SHEET_SIZE: Vector2i = Vector2i(576, 768)
-const HERO_VISUAL_SCALE: float = 0.255
-const PREVIEW_CROP: Rect2i = Rect2i(36, 96, 72, 72)
+const HERO_CELL: Vector2i = Vector2i(192, 192)
+const HERO_SHEET_SIZE: Vector2i = Vector2i(768, 768)
+const HERO_VISUAL_SCALE: float = 0.225
+const PREVIEW_CROP: Rect2i = Rect2i(36, 18, 120, 120)
 
 const SPIRIT_IDS: Array[String] = [
 	"drifter", "ember", "caster", "weaver", "stalker", "swarm", "wisp",
@@ -116,8 +116,7 @@ func _test_heroes() -> void:
 				HERO_SHEET_SIZE,
 				"%s %s sheet size" % [hero_id, state])
 			_test_facing_columns(
-				sheet, HERO_CELL, 4, 4, "%s %s" % [hero_id, state],
-				true)
+				sheet, HERO_CELL, 4, 4, "%s %s" % [hero_id, state])
 
 
 func _test_spirits() -> void:
@@ -182,10 +181,8 @@ func _test_facing_columns(
 					image, first_frames[first], image, first_frames[second]),
 				"%s directions %d and %d distinct" % [label, first, second])
 	# Columns are down, up, left, right. A mirrored front is not a back
-	# view. Hero sides mirror by design in both states: the walk stride
-	# and the standing idle share one painted side donor per hero, and
-	# the right column is its exact mirror, so the character reads the
-	# same facing left or right. Down/up stay true turnarounds.
+	# view. A spirit's sides are one painting and its exact mirror. A hero's two sides
+	# differ: hair, belts and lamps stay on their own side.
 	_expect_false(
 		_regions_equal_flipped(
 			image, first_frames[0], image, first_frames[1]),

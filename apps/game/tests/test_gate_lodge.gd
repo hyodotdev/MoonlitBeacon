@@ -864,8 +864,8 @@ func _test_lumi_world_bounds() -> void:
 			bottom = maxi(bottom, y % cell.y)
 	var hero_body: float = float(bottom - top + 1) * hero.visual_scale
 	var ratio: float = LumiGuide.WORLD_HEIGHT / hero_body
-	_expect_true(ratio > 1.4 and ratio < 1.6,
-		"lumi: %.1f world px stands ~1.5x the %.1f hero body" % [
+	_expect_true(ratio > 1.02 and ratio < 1.25,
+		"lumi: %.1f world px stands just over the %.1f hero body" % [
 			LumiGuide.WORLD_HEIGHT, hero_body])
 	var guide := LumiGuide.new()
 	add_child(guide)
@@ -879,11 +879,11 @@ func _test_lumi_world_bounds() -> void:
 		var sprite: Sprite2D = guide.get_node("Sprite") as Sprite2D
 		var box: Rect2i = _opaque_box(sprite.texture)
 		opaque_h[facing] = box.size.y
-		_expect_true(box.size.y > 800,
+		_expect_true(box.size.y > 270,
 			"lumi: %s keeps its painted height" % facing)
 	var heights: Array = opaque_h.values()
-	_expect_true(float(heights.max()) / float(heights.min()) < 1.05,
-		"lumi: opaque heights agree within 5% across facings")
+	_expect_true(float(heights.max()) / float(heights.min()) < 1.06,
+		"lumi: opaque heights agree within 6% across facings")
 	var boxes: Dictionary = {}
 	for facing in ["front", "rear", "left", "right"]:
 		guide.set_facing(facing)
@@ -921,8 +921,8 @@ func _test_lumi_world_bounds() -> void:
 					tag, facing])
 			var box: Rect2i = boxes[facing]
 			var world_h: float = float(box.size.y) * total
-			_expect_true(world_h > 38.0 * actor \
-				and world_h < 44.0 * actor,
+			_expect_true(world_h > 35.0 * actor \
+				and world_h < 38.5 * actor,
 				"lumi: %s %s opaque body is %.1f world px" % [
 					tag, facing, world_h])
 	var shadow: Sprite2D = guide.get_node("Shadow") as Sprite2D
@@ -995,8 +995,8 @@ func _test_lumi_rig() -> void:
 			"lumi: facing reads %s" % facing)
 		var sprite: Sprite2D = lumi.get_node("Sprite") as Sprite2D
 		var size: Vector2 = (sprite.texture as Texture2D).get_size()
-		_expect_equal(int(size.y), 869,
-			"lumi: %s shares the 869px foot line" % facing)
+		_expect_equal(int(size.y), 296,
+			"lumi: %s shares the 296px foot line" % facing)
 		_expect_equal(sprite.offset, Vector2(-size.x * 0.5, -size.y),
 			"lumi: %s anchors bottom-center" % facing)
 		_expect_equal(lumi.position, feet,

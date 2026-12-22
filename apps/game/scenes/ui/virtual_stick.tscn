@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/virtual_stick.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/derived/ui/stick_base.png" id="base"]
-[ext_resource type="Texture2D" path="res://assets/derived/ui/stick_knob.png" id="knob"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/world/stick_base.svg" id="base"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/world/stick_knob.svg" id="knob"]
 
 [node name="VirtualStick" type="Control"]
 layout_mode = 3
@@ -13,9 +13,13 @@ grow_vertical = 2
 script = ExtResource("script")
 
 [node name="Base" type="Sprite2D" parent="."]
-modulate = Color(1, 1, 1, 0.55)
+modulate = Color(1, 1, 1, 0.62)
+texture_filter = 2
+scale = Vector2(0.333333, 0.333333)
 texture = ExtResource("base")
 
 [node name="Knob" type="Sprite2D" parent="."]
-modulate = Color(1, 1, 1, 0.75)
+modulate = Color(1, 1, 1, 0.92)
+texture_filter = 2
+scale = Vector2(0.333333, 0.333333)
 texture = ExtResource("knob")

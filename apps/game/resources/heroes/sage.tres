@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="Hero" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Hero" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/sage/walk.png" id="2_walk"]
 [ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/sage/idle.png" id="3_idle"]
 [ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/sage/portrait.png" id="4_portrait"]
+[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/sage/figure.png" id="4_figure"]
+[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/sage/poses.png" id="5_poses"]
 
 [resource]
 script = ExtResource("1")
@@ -23,11 +25,14 @@ projectile_primary = Color(0.12, 0.9, 0.82, 1)
 projectile_secondary = Color(1, 0.78, 0.28, 1)
 walk_sheet = ExtResource("2_walk")
 idle_sheet = ExtResource("3_idle")
+poses_sheet = ExtResource("5_poses")
 portrait = ExtResource("4_portrait")
-sprite_cell = Vector2i(144, 192)
-preview_crop = Rect2i(36, 96, 72, 72)
+figure = ExtResource("4_figure")
+sprite_cell = Vector2i(192, 192)
+body_rect = Rect2i(36, 28, 120, 156)
+preview_crop = Rect2i(36, 18, 120, 120)
 walk_frames = 4
 idle_frames = 4
-visual_scale = 0.255
-walk_fps = 12.0
+visual_scale = 0.225
+walk_fps = 9.0
 idle_fps = 3.0

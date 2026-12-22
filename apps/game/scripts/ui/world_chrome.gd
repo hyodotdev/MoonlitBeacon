@@ -1,13 +1,13 @@
 class_name WorldChrome
 extends RefCounted
 
-## One crafted moon-gate look for the production screens, drawn at true scale.
+## One storybook look for every screen, drawn at true scale.
 ##
-## Deep-ink grounds, aged-metal rims, a dim moon-blue keyline and ember-gold
-## reserved for what matters. Art is hand-authored SVG in
-## `assets/custom/ui/world/`, rasterized at 4 source texels per logical unit
-## (a 36-unit frame is 144px of vector art), sampled with an explicit Linear
-## filter. The locked global Nearest never touches this kit.
+## Carved wooden frames round night-blue cloth, plump buttons on a darker lip, and painted
+## icons, all with the warm dark outline of the characters. The frames are SVG drawn by
+## `tools/build_storybook_ui.py` at 4 source texels per logical unit (a 36-unit frame is 144px
+## of vector art) and sampled with an explicit Linear filter. The locked global Nearest never
+## touches this kit.
 ##
 ## Why custom drawing: Godot 4.7 `StyleBoxTexture` passes its margins through
 ## as destination fixed edges with no source-to-destination scale, so a 48px
@@ -59,6 +59,8 @@ const ART: Dictionary = {
 		"tex": preload("res://assets/custom/ui/world/bar_fill.svg"),
 		"src": 16.0, "dst": 4.0, "margins": [4.0, 3.0, 4.0, 3.0],
 	},
+	# Nothing behind it: letters and icons that stand on the world by their own outline.
+	"bare": {"tex": null, "src": 0.0, "dst": 0.0, "margins": [0.0, 0.0, 0.0, 0.0]},
 }
 
 const BUTTONS: Dictionary = {
@@ -97,19 +99,35 @@ const BUTTONS: Dictionary = {
 }
 
 const CRESTS: Dictionary = {
-	"moon": preload("res://assets/custom/ui/world/crest_moon.svg"),
-	"beacon": preload("res://assets/custom/ui/world/crest_beacon.svg"),
-	"relic": preload("res://assets/custom/ui/world/crest_relic.svg"),
-	"book": preload("res://assets/custom/ui/world/crest_book.svg"),
-	"coin": preload("res://assets/custom/ui/world/crest_coin.svg"),
-	"gate": preload("res://assets/custom/ui/world/crest_gate.svg"),
+	"moon": preload("res://assets/custom/ui/icons/sharp_moon.png"),
+	"beacon": preload("res://assets/custom/ui/menu/beacon_on.png"),
+	"relic": preload("res://assets/custom/ui/menu/chest.png"),
+	"book": preload("res://assets/custom/ui/menu/book.png"),
+	"coin": preload("res://assets/custom/ui/menu/pouch.png"),
+	"gate": preload("res://assets/custom/ui/menu/shrine.png"),
+	"trophy": preload("res://assets/custom/ui/menu/trophy.png"),
+	"cog": preload("res://assets/custom/ui/menu/cog.png"),
+	"crown": preload("res://assets/custom/ui/menu/crown.png"),
+	"ghost": preload("res://assets/custom/ui/menu/ghost.png"),
+	"signpost": preload("res://assets/custom/ui/menu/signpost.png"),
+	"cottage": preload("res://assets/custom/ui/menu/cottage.png"),
+	"map": preload("res://assets/custom/ui/menu/map.png"),
+	"swords": preload("res://assets/custom/ui/menu/swords.png"),
 }
 const BEAD: Texture2D = preload("res://assets/custom/ui/world/bead_moon.svg")
 const SEAL_WIN: Texture2D = preload("res://assets/custom/ui/world/seal_win.svg")
 const SEAL_LOSE: Texture2D = preload("res://assets/custom/ui/world/seal_lose.svg")
 const DAIS: Texture2D = preload("res://assets/custom/ui/world/dais.svg")
 
-const LINE_METAL: Color = Color(0.79, 0.63, 0.37, 0.85)
+const LINE_METAL: Color = Color(0.94, 0.74, 0.46, 0.8)
+## Letters on a plump button: cream with the outline of the painting.
+const LETTER: Color = Color(1.0, 0.98, 0.92)
+const LETTER_ASLEEP: Color = Color(0.88, 0.9, 0.98, 0.92)
+const LETTER_EDGE: Color = Color(0.227, 0.137, 0.125)
+const LETTER_EDGE_SIZE: int = 4
+## Icon in a header row, and the one that sits on a frame's top edge.
+const CREST_SIZE: float = 24.0
+const TAB_SIZE: float = 34.0
 const DECOR_NAME: String = "WorldDecor"
 const TAB_NAME: String = "WorldTab"
 
@@ -161,6 +179,8 @@ static func draw_kind(
 		item: CanvasItem, kind: String, tint: Color = Color.WHITE) -> void:
 	var spec: Dictionary = ART.get(kind, ART["chip"])
 	var tex: Texture2D = spec["tex"]
+	if tex == null:
+		return
 	draw_nine(item, tex, item.get("size"), float(spec["src"]),
 		float(spec["dst"]), tint)
 
@@ -221,16 +241,23 @@ static func neutralize(button: Control, kind: String) -> void:
 		button.add_theme_stylebox_override("pressed", box)
 		button.add_theme_stylebox_override("disabled", box)
 		button.add_theme_stylebox_override("focus", box)
+		if kind != "card":
+			for state in ["font_color", "font_hover_color", "font_pressed_color",
+					"font_focus_color", "font_hover_pressed_color"]:
+				button.add_theme_color_override(state, LETTER)
+			button.add_theme_color_override("font_disabled_color", LETTER_ASLEEP)
+			button.add_theme_color_override("font_outline_color", LETTER_EDGE)
+			button.add_theme_constant_override("outline_size", LETTER_EDGE_SIZE)
 	elif button is Label:
 		button.add_theme_stylebox_override("normal", box)
 
 
-## A 20px header glyph. `motif` is one of moon, beacon, relic, book, coin, gate.
+## A painted header icon. `motif` is a key of `CRESTS`.
 static func crest(motif: String) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.name = &"WorldCrest"
 	rect.texture = CRESTS.get(motif, CRESTS["moon"])
-	rect.custom_minimum_size = Vector2(20, 20)
+	rect.custom_minimum_size = Vector2.ONE * CREST_SIZE
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -324,10 +351,10 @@ static func tab(frame: Control, motif: String) -> void:
 	mark.anchor_top = 0.0
 	mark.anchor_right = 0.5
 	mark.anchor_bottom = 0.0
-	mark.offset_left = -10.0
-	mark.offset_top = -10.0
-	mark.offset_right = 10.0
-	mark.offset_bottom = 10.0
+	mark.offset_left = -TAB_SIZE * 0.5
+	mark.offset_top = -TAB_SIZE * 0.62
+	mark.offset_right = TAB_SIZE * 0.5
+	mark.offset_bottom = TAB_SIZE * 0.38
 	host.add_child(mark)
 
 

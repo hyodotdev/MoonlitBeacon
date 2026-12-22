@@ -132,7 +132,7 @@ func view() -> void:
 
 
 func _show() -> void:
-	WorldChrome.ensure_tab(_card, "gate")
+	WorldChrome.ensure_tab(_card, "trophy")
 	visible = true
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)

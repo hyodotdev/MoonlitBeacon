@@ -125,6 +125,18 @@ volume_db = -8.0
 max_polyphony = 2
 bus = &"Sfx"
 
+[node name="HeroSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="WorldSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 3
+bus = &"Sfx"
+
 [node name="Ui" type="CanvasLayer" parent="."]
 
 [node name="Grade" parent="Ui" instance=ExtResource("grade")]

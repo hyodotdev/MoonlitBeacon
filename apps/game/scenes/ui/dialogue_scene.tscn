@@ -32,13 +32,13 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -268.0
-offset_right = 180.0
-offset_bottom = -12.0
+offset_left = 8.0
+offset_top = -164.0
+offset_right = 172.0
+offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
-texture_filter = 1
+texture_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -84,7 +84,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.960784, 0.882353, 1)
 theme_override_fonts/font = ExtResource("font_bold")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -102,7 +102,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.941176, 0.960784, 1, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -122,7 +122,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.694118, 0.741176, 0.898039, 0.784314)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 11
 text = "▼"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -142,7 +142,7 @@ grow_horizontal = 0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.882353, 0.913725, 1, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 12
 text = "SKIP"
 
 [node name="Blip" type="AudioStreamPlayer" parent="."]

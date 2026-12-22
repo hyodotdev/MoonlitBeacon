@@ -74,12 +74,10 @@ enum AttackProfile {
 @export var projectile_primary: Color = Color(0.42, 0.72, 1.0, 1.0)
 @export var projectile_secondary: Color = Color(0.88, 0.96, 1.0, 1.0)
 
-## Character art. Facing is four columns `down · up · left · right`, and
-## animation frames run top to bottom. The six custom heroes are 144×192
-## painted cells at visual_scale 0.255, four rows each for walk and idle: 3×
-## the legacy 48×64 pixels at 1/3 the legacy 0.765 body factor, so the world
-## footprint matches. Default 16×16 at 0.765 is a compatibility value so older
-## course resources still load and render at the tuned size.
+## Character art. Facing is four columns `down · up · left · right`, and animation frames run
+## top to bottom. `tools/pack_storybook_heroes.py` bakes the six heroes at one scale: 192x192
+## cells, the soles on one line, the head over the middle. The defaults still load the small
+## sheets of the early lessons.
 ##
 ## Keep the sheet and layout on the character resource so adding custom art
 ## does not require cloning the Player scene per character. Portrait is one
@@ -87,10 +85,15 @@ enum AttackProfile {
 @export_group("Visuals")
 @export var walk_sheet: Texture2D = null
 @export var idle_sheet: Texture2D = null
+## One row: dashing left, dashing right, cheering, hurt, worn out. Optional.
+@export var poses_sheet: Texture2D = null
 @export var portrait: Texture2D = null
+## The whole hero standing, for a stage: the preview and the journey record.
+@export var figure: Texture2D = null
 @export var sprite_cell: Vector2i = Vector2i(16, 16)
-## Sprite-node scale for the sheets. Painted cells are 3× the legacy pixels,
-## so 0.255 keeps the body, muzzle seats, and collision shapes where they were.
+## The standing figure inside its cell. Screens that place a hero by its feet or height use it.
+@export var body_rect: Rect2i = Rect2i()
+## World pixels per sheet pixel.
 @export var visual_scale: float = 0.765
 ## Region that drops transparent padding in the detail view. Size 0 uses the
 ## whole cell. Combat keeps the original cell; only the detail view rescales,
@@ -102,13 +105,10 @@ enum AttackProfile {
 @export_range(1.0, 24.0, 0.5) var idle_fps: float = 1.0
 
 
-## First idle frame for a 48×48 icon cell. A 72×72 head crop of the painted
-## idle sheet, downscaled smooth.
+## The head from the first idle frame, for a small icon cell.
 ##
 ## The shrine card and the detail header must share the same picture or "tap
-## the small one to see the large one" fails. Drop a 96×96 portrait in that
-## cell and it shrinks to 0.5×, throwing away three of every four pixels —
-## so portraits hang only in the 96×96 cell.
+## the small one to see the large one" fails.
 func idle_icon_texture() -> Texture2D:
 	if idle_sheet == null or sprite_cell.x <= 0 or sprite_cell.y <= 0:
 		return portrait

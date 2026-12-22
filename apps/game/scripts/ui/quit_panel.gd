@@ -21,7 +21,7 @@ func open() -> void:
 	# The gate sigil over the gate-return question; the title starts well
 	# below the card's top edge, so the tab never touches it. Hung on first
 	# open, never in `_ready` (arena node budget).
-	WorldChrome.ensure_tab(_card, "gate")
+	WorldChrome.ensure_tab(_card, "cottage")
 	visible = true
 	_no.grab_focus()
 

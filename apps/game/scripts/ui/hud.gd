@@ -9,8 +9,8 @@ extends Control
 const URGENT_SECONDS: float = 15.0
 ## The objective, drawn: a cold brazier per beacon, a lit one once it burns.
 ## Three glyphs read at a glance in a fight where "Beacons 2/3" needs a read.
-const BEACON_ON: Texture2D = preload("res://assets/custom/ui/kit/icon_beacon_on.png")
-const BEACON_OFF: Texture2D = preload("res://assets/custom/ui/kit/icon_beacon_off.png")
+const BEACON_ON: Texture2D = preload("res://assets/custom/ui/menu/beacon_on.png")
+const BEACON_OFF: Texture2D = preload("res://assets/custom/ui/menu/beacon_off.png")
 ## Pop played on a brazier the moment it lights.
 const BEACON_POP_SECONDS: float = 0.32
 
@@ -497,7 +497,10 @@ func _draw() -> void:
 ## Unfold at most three so long English names do not invade locale/time.
 const CHIP_LIMIT: int = 3
 ## Relic emblem size in the strip.
-const RELIC_ICON_SIZE: int = 22
+const RELIC_ICON_SIZE: int = 26
+
+## A sentence in the banner takes at most this much of the width.
+const BANNER_SHARE: float = 0.4
 
 
 func set_relics(taken: Array) -> void:
@@ -530,7 +533,7 @@ func set_relics(taken: Array) -> void:
 		more.text = "+%d" % (names.size() - CHIP_LIMIT)
 		more.add_theme_color_override("font_color", Color(0.78, 0.8, 0.86, 1))
 		more.add_theme_font_override("font", _evolution.get_theme_font("font"))
-		more.add_theme_font_size_override("font_size", 9)
+		more.add_theme_font_size_override("font_size", 11)
 		more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_relics.add_child(more)
 
@@ -548,7 +551,7 @@ func _make_chip(relic: Relic, stack: int) -> Control:
 			else "%s ×%d" % [tr(relic.display_name), stack]
 		text_chip.add_theme_color_override("font_color", relic.accent)
 		text_chip.add_theme_font_override("font", _evolution.get_theme_font("font"))
-		text_chip.add_theme_font_size_override("font_size", 9)
+		text_chip.add_theme_font_size_override("font_size", 11)
 		text_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return text_chip
 
@@ -577,7 +580,7 @@ func _make_chip(relic: Relic, stack: int) -> Control:
 	badge.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.14, 1))
 	badge.add_theme_constant_override("outline_size", 4)
 	badge.add_theme_font_override("font", _evolution.get_theme_font("font"))
-	badge.add_theme_font_size_override("font_size", 9)
+	badge.add_theme_font_size_override("font_size", 11)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_child(badge)
 	_set_chip_count(chip, relic, stack)
@@ -679,13 +682,13 @@ func announce(text: String, tone: Color, hold: float = 1.5) -> void:
 	_banner.text = text
 	_banner.add_theme_color_override("font_color", tone)
 	# Even a long English weaken line's intro pop must not clip off-screen.
-	# Short copy keeps the existing 1.3× pop; only long copy shrinks type
-	# and start scale as needed.
+	# Short copy is a shout and keeps its size and pop. A sentence is read, not
+	# shouted: it shrinks until it leaves the sides of the field in view.
 	var font: Font = _banner.get_theme_font("font")
 	var font_size: int = 20
 	var safe_width: float = get_viewport_rect().size.x - 48.0
 	while font_size > 14 and font.get_string_size(text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > safe_width:
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > safe_width * BANNER_SHARE:
 		font_size -= 1
 	_banner.add_theme_font_size_override("font_size", font_size)
 	var text_width: float = font.get_string_size(text,
@@ -866,7 +869,7 @@ func _set_boss_detail(detail: String, accent: Color) -> void:
 		_boss_detail.offset_top = 2.0
 		_boss_detail.offset_bottom = 14.0
 		_boss_detail.add_theme_font_override("font", _boss_name.get_theme_font("font"))
-		_boss_detail.add_theme_font_size_override("font_size", 9)
+		_boss_detail.add_theme_font_size_override("font_size", 11)
 		_boss_detail.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.08, 0.9))
 		_boss_detail.add_theme_constant_override("outline_size", 3)
 		_boss.add_child(_boss_detail)

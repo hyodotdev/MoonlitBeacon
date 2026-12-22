@@ -13,7 +13,7 @@ const LIMIT: int = 22
 const MERGE_SECONDS: float = 0.11
 const FONT: Font = preload(
 	"res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres")
-const SIZES: Array[int] = [8, 10, 13]
+const SIZES: Array[int] = [8, 9, 11]
 const TONES: Array[Color] = [
 	Color(0.84, 0.93, 1.0), Color(1.0, 0.98, 0.9), Color(1.0, 0.84, 0.4)]
 const INK: Color = Color(0.09, 0.07, 0.2)

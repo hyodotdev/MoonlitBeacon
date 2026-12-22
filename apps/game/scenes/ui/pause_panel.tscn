@@ -180,6 +180,6 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.74, 0.82, 0.96, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 vertical_alignment = 1

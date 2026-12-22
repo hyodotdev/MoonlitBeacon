@@ -20,9 +20,8 @@ const WIN_COLOR: Color = Color(1, 0.95, 0.82, 1)
 const LOSE_COLOR: Color = Color(1, 0.78, 0.74, 1)
 ## Return before cycle eight is a safe settlement; from cycle eight it is a kept-promise win.
 const LEGEND_CYCLE: int = 8
-## The settlement window: two 32px cells, dim then lit.
-const WINDOW_SHEET: Texture2D = preload(
-	"res://assets/custom/world/places/window.png")
+## Her cottage with nobody home yet: the same picture, gone to sleep.
+const HOME_ASLEEP: Color = Color(0.42, 0.48, 0.72)
 
 ## Color differs per rank. S is gold, D is ash.
 const RANK_COLORS: Dictionary = {
@@ -45,6 +44,9 @@ const SUM_SECONDS: float = 0.42
 @onready var _title: Label = $Title
 @onready var _epitaph: Label = $Epitaph
 @onready var _detail: Label = $Detail
+@onready var _values: Label = $Values
+@onready var _sum: Label = $Sum
+@onready var _sum_value: Label = $SumValue
 @onready var _stamp: Label = $Stamp
 @onready var _hero_body: TextureRect = $HeroBody
 @onready var _hero_name: Label = $HeroName
@@ -95,7 +97,6 @@ func show_result(
 	_overlay_blocked = false
 	# Decor hangs on first result, never in `_ready`: the arena holds this
 	# panel closed and hidden decor would spend the node budget for nothing.
-	WorldChrome.ensure_tab(_card, "gate")
 	if _seal == null:
 		_seal = WorldChrome.seal(true)
 	if _seal.get_parent() == null:
@@ -103,10 +104,10 @@ func show_result(
 		_seal.anchor_top = 0.5
 		_seal.anchor_right = 0.5
 		_seal.anchor_bottom = 0.5
-		_seal.offset_left = 88.0
-		_seal.offset_top = -66.0
-		_seal.offset_right = 152.0
-		_seal.offset_bottom = -2.0
+		_seal.offset_left = 120.0
+		_seal.offset_top = -96.0
+		_seal.offset_right = 240.0
+		_seal.offset_bottom = 24.0
 		add_child(_seal)
 		move_child(_seal, _stamp.get_index())
 	_set_actions_enabled(false)
@@ -210,10 +211,10 @@ func _refresh_persistence_summary() -> void:
 	_hint.text = "%s   %s" % [best, balance]
 
 
-## The road-home caption and the settlement window.
+## The road-home caption and Nari's cottage.
 ##
 ## The caption states the real state: how far the run reached and how many
-## places it restored. The window answers Nari's opening message — lit only on
+## places it restored. The cottage answers Nari's opening message — lit only on
 ## an official win, dim on an early return, hidden on defeat — so the screen
 ## never claims she is home before the road is complete. A negative count
 ## (callers that predate the road) hides both. The reach always reads as a
@@ -230,10 +231,7 @@ func _refresh_road(ending: String, score: Score, places: int) -> void:
 	if ending == "lose":
 		_window.visible = false
 		return
-	var cell: AtlasTexture = AtlasTexture.new()
-	cell.atlas = WINDOW_SHEET
-	cell.region = Rect2(32 if ending == "win" else 0, 0, 32, 32)
-	_window.texture = cell
+	_window.modulate = Color.WHITE if ending == "win" else HOME_ASLEEP
 	_window.visible = true
 
 
@@ -244,11 +242,11 @@ func _refresh_road(ending: String, score: Score, places: int) -> void:
 func _refresh_hero(hero_path: String) -> void:
 	var hero: Hero = load(hero_path) as Hero \
 		if not hero_path.is_empty() else null
-	if hero == null or hero.portrait == null:
+	if hero == null or hero.figure == null:
 		_hero_body.visible = false
 		_hero_name.visible = false
 		return
-	_hero_body.texture = hero.portrait
+	_hero_body.texture = hero.figure
 	_hero_body.visible = true
 	_hero_name.text = tr(hero.display_name)
 	_hero_name.add_theme_color_override("font_color", hero.accent)
@@ -262,9 +260,9 @@ func _refresh_hero(hero_path: String) -> void:
 		dais.anchor_right = 1.0
 		dais.anchor_bottom = 1.0
 		dais.offset_left = 0.0
-		dais.offset_top = -12.0
+		dais.offset_top = -18.0
 		dais.offset_right = 0.0
-		dais.offset_bottom = 12.0
+		dais.offset_bottom = 14.0
 		_hero_body.add_child(dais)
 
 
@@ -296,11 +294,25 @@ func _set_sum(value: int) -> void:
 
 
 func _redraw() -> void:
-	var out: PackedStringArray = []
+	var names: PackedStringArray = []
+	var values: PackedStringArray = []
 	for i in _rows.size():
-		out.append("%s   %d" % [_rows[i][0], _shown[i]])
-	out.append("%s   %d" % [tr("SCORE_TOTAL"), _sum_shown])
-	_detail.text = "\n".join(out)
+		names.append(str(_rows[i][0]))
+		values.append(_grouped(_shown[i]))
+	_detail.text = "\n".join(names)
+	_values.text = "\n".join(values)
+	_sum.text = tr("SCORE_TOTAL")
+	_sum_value.text = _grouped(_sum_shown)
+
+
+## 22220 reads as 22,220.
+static func _grouped(value: int) -> String:
+	var digits: String = str(value)
+	var at: int = digits.length() - 3
+	while at > 0:
+		digits = digits.insert(at, ",")
+		at -= 3
+	return digits
 
 
 ## Appear large like a stamp, then shrink into place.

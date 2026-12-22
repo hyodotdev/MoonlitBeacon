@@ -948,6 +948,9 @@ func _goal() -> Dictionary:
 	var pickup: Dictionary = _pickup_goal()
 	if not pickup.is_empty():
 		return pickup
+	var detour: Dictionary = _detour_goal()
+	if not detour.is_empty():
+		return detour
 	# Then the beacon, once the bot has fought long enough.
 	var beacons: Array = _arena.get("_beacons")
 	var zone: int = int(_arena.get("_zone_index"))
@@ -1035,6 +1038,22 @@ func _guardian_goal(guardian: Node2D) -> Dictionary:
 		return {"pos": _me, "has": true, "hold": true, "name": "guardian"}
 	return {"pos": guardian.global_position + away / distance * 155.0, "has": true, "hold": false,
 		"name": "guardian"}
+
+
+## Half way through a place's fighting the bot leaves the road for what stands there, as a curious
+## player does. An altar only with hearts to spare.
+func _detour_goal() -> Dictionary:
+	var detour: Detour = _arena.get("_detour") as Detour
+	if detour == null or not detour.beckons() or _arena.get("_overcharge_beacon") != null \
+			or _t - _zone_started < FARM_SECONDS * _farm_scale * 0.4:
+		return {}
+	if detour.kind == Detour.Kind.TABLE and int(_arena.get("_health")) <= 3:
+		return {}
+	if detour.stage == Detour.Stage.RUNNING and _me.distance_to(detour.position) > 320.0:
+		return {}
+	return {"pos": detour.position, "has": true,
+		"hold": detour.stage == Detour.Stage.WAITING and _me.distance_to(detour.position) < 26.0,
+		"name": "detour"}
 
 
 func _pickup_goal() -> Dictionary:

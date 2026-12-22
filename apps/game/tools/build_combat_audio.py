@@ -458,6 +458,109 @@ def _render_sfx() -> dict[str, list[float]]:
     return sfx
 
 
+def _glide(low: float, high: float, seconds: float, curve: float = 1.0,
+           overtone: float = 0.2) -> list[float]:
+    """One voice that slides from one pitch to another and fades out."""
+    total = int(SAMPLE_RATE * seconds)
+    out: list[float] = []
+    turn = 0.0
+    for i in range(total):
+        pos = i / total
+        turn += 2.0 * math.pi * (low + (high - low) * pos ** curve) / SAMPLE_RATE
+        body = math.sin(turn) + overtone * math.sin(2.0 * turn)
+        out.append(body * min(1.0, i / 60.0) * (1.0 - pos) ** 1.4)
+    return out
+
+
+def _bell(semitones: float, seconds: float) -> list[float]:
+    """A small glass bell: overtones that are not whole multiples, gone at different speeds."""
+    total = int(SAMPLE_RATE * seconds)
+    freq = _note_freq(semitones)
+    out: list[float] = []
+    for i in range(total):
+        t = i / SAMPLE_RATE
+        value = math.sin(2.0 * math.pi * freq * t) * math.exp(-5.0 * t / seconds)
+        value += 0.42 * math.sin(2.0 * math.pi * freq * 2.76 * t) * math.exp(-9.0 * t / seconds)
+        value += 0.16 * math.sin(2.0 * math.pi * freq * 5.4 * t) * math.exp(-15.0 * t / seconds)
+        out.append(value * min(1.0, i / 40.0))
+    return out
+
+
+def _render_moments() -> dict[str, list[float]]:
+    """What happens to the hero, to a guardian and beside the road."""
+    _reset_noise()
+    at = lambda seconds: int(seconds * SAMPLE_RATE)  # noqa: E731
+    cues: dict[str, list[float]] = {}
+    # A heart lost: a round bonk and two notes that sink. Clear, never harsh.
+    hurt = [0.0] * at(0.42)
+    _mix_into(hurt, _glide(250.0, 82.0, 0.26, 0.5), 0, 1.1)
+    _mix_into(hurt, _sweep_noise(0.09, up=False, brightness=0.5), 0, 0.7)
+    _mix_into(hurt, _tone(_note_freq(1.0), 0.16, 0.2), at(0.05), 0.3)
+    _mix_into(hurt, _tone(_note_freq(-3.0), 0.26, 0.2), at(0.14), 0.36)
+    cues["hero_hurt"] = hurt
+    # A dash: cloth and air.
+    dash = _sweep_noise(0.2, up=True, brightness=0.8)
+    _mix_into(dash, _glide(320.0, 760.0, 0.16, 1.0, 0.1), 0, 0.22)
+    cues["hero_dash"] = dash
+    # A moonstep: the breath before a hit, held in glass.
+    step = [0.0] * at(0.75)
+    for slot, note in enumerate((12.0, 19.0, 24.0, 28.0)):
+        _mix_into(step, _bell(note, 0.6), at(0.035 * slot), 0.5)
+    _mix_into(step, _sweep_noise(0.22, up=True, brightness=0.6), 0, 0.3)
+    cues["moonstep"] = step
+    # A heart returned: two soft notes up.
+    heal = [0.0] * at(0.42)
+    _mix_into(heal, _tone(_note_freq(3.0), 0.24, 0.15, 0.03, 0.2, 0.5, 0.5), 0, 0.6)
+    _mix_into(heal, _tone(_note_freq(10.0), 0.3, 0.15, 0.03, 0.2, 0.5, 0.5), at(0.1), 0.7)
+    cues["hero_heal"] = heal
+    # A guardian draws breath: low, rising, long enough to act on.
+    breath = [0.0] * at(0.46)
+    total = len(breath)
+    turn = 0.0
+    for i in range(total):
+        pos = i / total
+        turn += 2.0 * math.pi * (92.0 + 118.0 * pos * pos) / SAMPLE_RATE
+        wobble = 0.72 + 0.28 * math.sin(2.0 * math.pi * 17.0 * i / SAMPLE_RATE)
+        breath[i] = (math.sin(turn) + 0.34 * math.sin(2.0 * turn)) * wobble * math.sin(math.pi * pos)
+    cues["guardian_breath"] = breath
+    # It lands: weight, dirt and a tail.
+    slam = [0.0] * at(0.6)
+    _mix_into(slam, _glide(150.0, 38.0, 0.5, 0.45, 0.12), 0, 1.3)
+    _mix_into(slam, _kick(), 0, 0.9)
+    _mix_into(slam, _sweep_noise(0.34, up=False, brightness=0.35), 0, 0.8)
+    cues["guardian_slam"] = slam
+    # It falls asleep: a yawn downward, a soft bump, and the bells of the place.
+    down = [0.0] * at(1.3)
+    _mix_into(down, _glide(420.0, 96.0, 0.6, 0.8, 0.3), 0, 0.7)
+    _mix_into(down, _glide(120.0, 44.0, 0.4, 0.5), at(0.5), 1.0)
+    for slot, note in enumerate((0.0, 7.0, 12.0, 16.0)):
+        _mix_into(down, _bell(note, 0.6), at(0.62 + 0.07 * slot), 0.42)
+    cues["guardian_down"] = down
+    # A lid: wood knocks, then glitter runs up out of it.
+    chest = [0.0] * at(0.8)
+    _mix_into(chest, _glide(210.0, 120.0, 0.08, 0.6, 0.5), 0, 0.9)
+    _mix_into(chest, _glide(260.0, 170.0, 0.09, 0.6, 0.5), at(0.09), 0.7)
+    for slot, note in enumerate((7.0, 11.0, 14.0, 19.0, 23.0, 26.0)):
+        _mix_into(chest, _bell(note, 0.38), at(0.16 + 0.05 * slot), 0.42)
+    cues["chest_open"] = chest
+    # A rabbit that has been seen.
+    squeak = [0.0] * at(0.3)
+    _mix_into(squeak, _glide(820.0, 1500.0, 0.09, 1.0, 0.1), 0, 0.8)
+    _mix_into(squeak, _glide(980.0, 1760.0, 0.12, 1.0, 0.1), at(0.12), 0.9)
+    cues["rabbit_squeak"] = squeak
+    # The moon gate: an open fifth that swells.
+    gate = [0.0] * at(1.1)
+    for note, gain in ((-12.0, 0.5), (-5.0, 0.45), (0.0, 0.4), (7.0, 0.3)):
+        _mix_into(gate, _tone(_note_freq(note), 1.1, 0.25, 0.35, 0.1, 0.8, 0.45), 0, gain)
+    _mix_into(gate, _bell(19.0, 0.7), at(0.36), 0.35)
+    cues["gate_open"] = gate
+    return cues
+
+
+def _all_cues() -> dict[str, list[float]]:
+    return {**_render_sfx(), **_render_moments()}
+
+
 def _normalize(track: list[float], peak: float) -> list[float]:
     loudest = max(max(track), -min(track), 1e-6)
     gain = peak / loudest
@@ -495,7 +598,7 @@ def build_all() -> dict[Path, bytes]:
     outputs: dict[Path, bytes] = {}
     for name, render, peak in MUSIC_TRACKS:
         outputs[MUSIC_DIR / (name + ".wav")] = wav_bytes(_to_frames(_normalize(render(), peak)))
-    for name, track in _render_sfx().items():
+    for name, track in _all_cues().items():
         peak_target = 0.80 if name.startswith("weapon_") or name in ("impact_hit", "kill_pop") else 0.72
         outputs[SFX_DIR / (name + ".wav")] = wav_bytes(_to_frames(_normalize(track, peak_target)))
     return outputs
@@ -516,7 +619,7 @@ def main() -> int:
         for name, track in [
             (name, _normalize(render(), peak)) for name, render, peak in MUSIC_TRACKS
         ] + [(k, _normalize(v, 0.80 if k.startswith("weapon_") or k in ("impact_hit", "kill_pop") else 0.72))
-             for k, v in _render_sfx().items()]:
+             for k, v in _all_cues().items()]:
             peak, rms, headroom = _stats(track)
             seconds = len(track) / SAMPLE_RATE
             print(f"{name:>16} {seconds:8.2f} {peak:6.3f} {rms:6.3f} {headroom:8.2f}dB")

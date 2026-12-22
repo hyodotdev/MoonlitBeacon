@@ -39,7 +39,6 @@ func _run() -> void:
 	var player: Player = arena.get_node("Player") as Player
 	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
 	var camera: Camera2D = player.get_node("Cam") as Camera2D
-	var breathe: AnimationPlayer = player.get_node("Breathe") as AnimationPlayer
 	var request: Dictionary = {
 		"kind": "hero_direction",
 		"nonce": "a".repeat(64),
@@ -159,8 +158,7 @@ func _run() -> void:
 	_expect_true(player.position.x > before_walk.x, "actual Player walk during capture")
 	_expect_equal(str(sprite.animation), "walk_right", "actual walk_right animation during capture")
 	_expect_true(sprite.is_playing(), "AnimatedSprite2D plays during capture")
-	_expect_true(not breathe.is_playing(), "stops duplicate full-body Breathe on 4-frame heroes")
-	_expect_equal(sprite.offset, Vector2(0.0, -8.0),
+	_expect_equal(sprite.offset, Vector2(0.0, -88.0),
 		"Sprite baseline stays fixed while walking")
 	var static_walk: Dictionary = arena.call(
 		"debug_store_capture_state", right_request) as Dictionary
@@ -214,8 +212,7 @@ func _run() -> void:
 	_expect_true(bool(video_walk.get("ready", false)), "footage any walk ready kept")
 
 	_settle_player_idle(player)
-	_expect_true(not breathe.is_playing(), "only the idle sheet plays while still")
-	_expect_equal(sprite.offset, Vector2(0.0, -8.0),
+	_expect_equal(sprite.offset, Vector2(0.0, -88.0),
 		"Sprite baseline holds across idle/walk switches")
 	# Also let the previous dash's live cooldown finish before starting the next dash.
 	player.call("_physics_process", player.dash_cooldown_time + 0.01)

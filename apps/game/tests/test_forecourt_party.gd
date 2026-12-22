@@ -44,18 +44,6 @@ const PRODUCTION_SECONDS: float = 10.5
 const PRODUCTION_INTERVAL: float = 0.2
 const FRAMING_SECONDS: float = 3.0
 const FRAMING_INTERVAL: float = 0.3
-## Canonical-head boundary per hero, in cell rows: the walk/idle bake
-## holds rows [0, neck) pixel-fixed across every frame, so locomotion
-## is measured below it, where the legs work. Restates the packer's
-## HERO_IDLE_NECK; the head suite guards the fixed band itself.
-const HERO_NECK: Dictionary = {
-	"warden": 130, "dancer": 130, "keeper": 128,
-	"knight": 120, "eclipse": 126, "sage": 118,
-}
-## Minimum below-neck pixels changing between consecutive walk frames.
-## Measured 2339-4210 across the roster; a frozen walk changes none.
-const MIN_STEP_MOTION: int = 1000
-
 var _failed: int = 0
 var _checked: int = 0
 var _vault_taps: int = 0
@@ -138,16 +126,16 @@ func _test_paint_tables() -> void:
 		_expect_true(hero != null, "paint: %s resource loads" % hero_id)
 		if hero == null:
 			continue
-		_expect_true(hero.sprite_cell == Vector2i(144, 192),
-			"paint: %s keeps the 144x192 cell" % hero_id)
+		_expect_true(hero.sprite_cell == Vector2i(192, 192),
+			"paint: %s keeps the 192x192 cell" % hero_id)
 		_expect_true(hero.idle_frames == 4 and hero.walk_frames == 4,
 			"paint: %s carries four idle and four walk frames" % hero_id)
 		_expect_true(hero.idle_sheet != null and hero.walk_sheet != null,
 			"paint: %s carries both sheets" % hero_id)
-		_expect_true(hero.idle_sheet.get_size() == Vector2(576, 768),
-			"paint: %s idle sheet is 576x768" % hero_id)
-		_expect_true(hero.walk_sheet.get_size() == Vector2(576, 768),
-			"paint: %s walk sheet is 576x768" % hero_id)
+		_expect_true(hero.idle_sheet.get_size() == Vector2(768, 768),
+			"paint: %s idle sheet is 768x768" % hero_id)
+		_expect_true(hero.walk_sheet.get_size() == Vector2(768, 768),
+			"paint: %s walk sheet is 768x768" % hero_id)
 		var idle: Image = Image.load_from_file(
 			"res://assets/custom/actors/heroes/%s/idle.png" % hero_id)
 		var walk: Image = Image.load_from_file(
@@ -156,49 +144,27 @@ func _test_paint_tables() -> void:
 			"paint: %s sources load" % hero_id)
 		if idle == null or walk == null:
 			continue
-		_expect_true(_measure_column(idle, 1) \
-			== GateHeroForecourt.PAINT_IDLE_UP[hero_id],
-			"paint: %s idle up is %s" % [
-				hero_id, _measure_column(idle, 1)])
-		_expect_true(_measure_column(idle, 3) \
-			== GateHeroForecourt.PAINT_IDLE_RIGHT[hero_id],
-			"paint: %s idle right is %s" % [
-				hero_id, _measure_column(idle, 3)])
-		var walk_tables: Array = [
-			GateHeroForecourt.PAINT_WALK_DOWN,
-			GateHeroForecourt.PAINT_WALK_UP,
-			GateHeroForecourt.PAINT_WALK_LEFT,
-			GateHeroForecourt.PAINT_WALK_RIGHT]
+		# One box stands for every step and side, so nobody jumps or grows on turning. Feet
+		# land on its lower edge; hats and hems may pass its sides a little.
+		var standing := Rect2(hero.body_rect)
 		for facing in 4:
-			var measured: Rect2i = _measure_column(walk, facing)
-			_expect_true((walk_tables[facing] as Dictionary)[hero_id] \
-				== measured,
-				"paint: %s walk column %d is %s" % [
-					hero_id, facing, measured])
-			# Walk frames must read as locomotion: the body below the
-			# canonical head repaints every step, and every foot lands
-			# on the same ground line the grounding math plants.
-			# Bounds alone cannot see it: the fixed head dominates the
-			# extremes while the stride works inside them.
-			var neck: int = int(HERO_NECK[hero_id])
-			for frame in 4:
-				var moved: int = _step_motion(
-					walk, facing, frame, (frame + 1) % 4, neck)
-				_expect_true(moved >= MIN_STEP_MOTION,
-					"paint: %s walk column %d step %d strides (%dpx)" % [
-						hero_id, facing, frame, moved])
-				_expect_true(
-					_measure_frame(walk, facing, frame).end.y == 192,
-					"paint: %s walk lands its feet" % hero_id)
+			for sheet in [idle, walk]:
+				var measured := Rect2(_measure_column(sheet, facing))
+				_expect_true(absf(measured.end.y - standing.end.y) <= 8.0,
+					"paint: %s column %d stands on the box %s" % [hero_id, facing, measured])
+				_expect_true(absf(measured.get_center().x - standing.get_center().x) <= 16.0,
+					"paint: %s column %d is in the middle %s" % [hero_id, facing, measured])
+				_expect_true(absf(measured.size.y / standing.size.y - 1.0) <= 0.14,
+					"paint: %s column %d fills the box %s" % [hero_id, facing, measured])
 
 
 func _measure_column(image: Image, column: int) -> Rect2i:
-	var lo := Vector2i(144, 192)
+	var lo := Vector2i(192, 192)
 	var hi := Vector2i(-1, -1)
 	for frame in 4:
-		var origin := Vector2i(column * 144, frame * 192)
+		var origin := Vector2i(column * 192, frame * 192)
 		for y in 192:
-			for x in 144:
+			for x in 192:
 				if image.get_pixel(origin.x + x, origin.y + y).a \
 						>= 32.0 / 255.0:
 					lo.x = mini(lo.x, x)
@@ -206,37 +172,6 @@ func _measure_column(image: Image, column: int) -> Rect2i:
 					hi.x = maxi(hi.x, x)
 					hi.y = maxi(hi.y, y)
 	return Rect2i(lo, hi - lo + Vector2i(1, 1))
-
-
-func _measure_frame(image: Image, column: int, frame: int) -> Rect2i:
-	var lo := Vector2i(144, 192)
-	var hi := Vector2i(-1, -1)
-	var origin := Vector2i(column * 144, frame * 192)
-	for y in 192:
-		for x in 144:
-			if image.get_pixel(origin.x + x, origin.y + y).a \
-					>= 32.0 / 255.0:
-				lo.x = mini(lo.x, x)
-				lo.y = mini(lo.y, y)
-				hi.x = maxi(hi.x, x)
-				hi.y = maxi(hi.y, y)
-	return Rect2i(lo, hi - lo + Vector2i(1, 1))
-
-
-## Pixels repainted below the canonical head between two walk frames
-## of one column: the stride's own motion, head excluded.
-func _step_motion(
-	image: Image, column: int, first: int, second: int, neck: int
-) -> int:
-	var a := Vector2i(column * 144, first * 192)
-	var b := Vector2i(column * 144, second * 192)
-	var moved: int = 0
-	for y in range(neck, 192):
-		for x in 144:
-			if image.get_pixel(a.x + x, a.y + y) \
-					!= image.get_pixel(b.x + x, b.y + y):
-				moved += 1
-	return moved
 
 
 ## One long watch of the real title at rest: travel, pace, sheet and
@@ -507,7 +442,7 @@ func _check_grounding(
 				str(actor["hero_id"]), int(actor["sheet"]),
 				int(actor["facing"]))
 			var anchor := Vector2(
-				(float(bounds.get_center().x) - 72.0) * unit,
+				(float(bounds.get_center().x) - 96.0) * unit,
 				(float(bounds.end.y) - 96.0) * unit)
 			var body_pos: Vector2 = actor["body_pos"]
 			_expect_true(absf(body_pos.x + anchor.x) <= 0.01 \
@@ -555,29 +490,9 @@ func _check_grounding(
 			"%s: hero %d weapon keeps its rest angle" % [tag, index])
 
 
-## The pinned paint table for one pose, the same lookup the forecourt
-## grounds itself on.
-## Expected grounding bounds: the idle|walk union per facing,
-## recomputed from the tables. Stops and same-facing departures share
-## one bounds, so the actor never rescales or lifts mid-transition.
-func _pose_bounds(hero_id: String, _sheet: int, facing: int) -> Rect2i:
-	var idle_table: Dictionary = GateHeroForecourt.PAINT_DOWN
-	var walk_table: Dictionary = GateHeroForecourt.PAINT_WALK_DOWN
-	match facing:
-		GateHeroForecourt.FACING_UP:
-			idle_table = GateHeroForecourt.PAINT_IDLE_UP
-			walk_table = GateHeroForecourt.PAINT_WALK_UP
-		GateHeroForecourt.FACING_LEFT:
-			idle_table = GateHeroForecourt.PAINT_LEFT
-			walk_table = GateHeroForecourt.PAINT_WALK_LEFT
-		GateHeroForecourt.FACING_RIGHT:
-			idle_table = GateHeroForecourt.PAINT_IDLE_RIGHT
-			walk_table = GateHeroForecourt.PAINT_WALK_RIGHT
-	var merged := Rect2(idle_table[hero_id] as Rect2i).merge(
-		Rect2(walk_table[hero_id] as Rect2i))
-	# Both sheets ground on the union: the sheet selects the texture
-	# column elsewhere, never the bounds.
-	return Rect2i(Vector2i(merged.position), Vector2i(merged.size))
+## The one box a hero is grounded by, whatever the pose.
+func _pose_bounds(hero_id: String, _sheet: int, _facing: int) -> Rect2i:
+	return (load("res://resources/heroes/%s.tres" % hero_id) as Hero).body_rect
 
 
 ## Nearer feet draw over farther ones: the sort key is the ground

@@ -10,18 +10,18 @@ extends Control
 signal closed
 
 ## The frame paints from the shared WorldFrame class in the scene.
-const MUTED: Color = Color(0.62, 0.69, 0.82, 1.0)
+const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
 const SUCCESS: Color = Color(0.64, 1.0, 0.75, 1.0)
 const LOCKED: Color = Color(1.0, 0.72, 0.5, 1.0)
 const CAPTURE_TEXT_READABLE_ALPHA: float = 0.35
 const CAPTURE_DRAW_FRAME_UNSET: int = -2
 ## Pin the 06 store shot's advertised subject and real assets independently of
-## the Hero resource. Re-read `_hero.portrait` as expected and a resource swap
+## the Hero resource. Re-read `_hero.figure` as expected and a resource swap
 ## moves actual and expected together, so the capture gate false-passes.
 const CAPTURE_HERO_VISUAL_BY_PATH: Dictionary = {
 	"res://resources/heroes/keeper.tres": {
 		"portrait": "res://assets/custom/actors/heroes/keeper/idle.png",
-		"body": "res://assets/custom/actors/heroes/keeper/portrait.png",
+		"body": "res://assets/custom/actors/heroes/keeper/figure.png",
 	},
 }
 ## Do not re-read the translation CSV or current Label.text as expected. Pin
@@ -181,10 +181,10 @@ func _ensure_exhibit() -> void:
 		weapon.anchor_top = 1.0
 		weapon.anchor_right = 1.0
 		weapon.anchor_bottom = 1.0
-		weapon.offset_left = -44.0
-		weapon.offset_top = -48.0
-		weapon.offset_right = -4.0
-		weapon.offset_bottom = -8.0
+		weapon.offset_left = -30.0
+		weapon.offset_top = -42.0
+		weapon.offset_right = 14.0
+		weapon.offset_bottom = 2.0
 		weapon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		weapon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		weapon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -265,7 +265,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 	var description_copy_valid: bool = description_source_key \
 		== CAPTURE_KEEPER_DESCRIPTION_KEY \
 		and not expected_description_text.is_empty() \
-		and _description.text == expected_description_text
+		and Words.plain(_description.text) == expected_description_text
 	var name_text_nonempty: bool = not _name.text.strip_edges().is_empty()
 	var state_text_nonempty: bool = not _state.text.strip_edges().is_empty()
 	var description_text_nonempty: bool = not _description.text.strip_edges().is_empty()
@@ -349,7 +349,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 		"description_expected_source_key": CAPTURE_KEEPER_DESCRIPTION_KEY,
 		"description_source_matches": description_source_key \
 			== CAPTURE_KEEPER_DESCRIPTION_KEY,
-		"description_text": _description.text,
+		"description_text": Words.plain(_description.text),
 		"description_expected_text": expected_description_text,
 		"description_copy_valid": description_copy_valid,
 		"description_text_nonempty": description_text_nonempty,
@@ -534,11 +534,10 @@ func _advance_icon_frame() -> void:
 func _refresh_copy() -> void:
 	if _hero == null:
 		return
-	# Hang a 96×96 portrait in a 96×96 cell 1:1. No scale, so every source pixel shows.
-	_body.texture = _hero.portrait
+	_body.texture = _hero.figure
 	_refresh_weapon()
 	_name.text = tr(_hero.display_name)
-	_description.text = tr(_hero.description)
+	_description.text = Words.kept(tr(_hero.description))
 	# This is the ownership question — `hero_open()` is all-true on debug, so
 	# an unbought hero would photograph as "Unlocked" in a store cut. See
 	# `Vault.hero_earned()`.

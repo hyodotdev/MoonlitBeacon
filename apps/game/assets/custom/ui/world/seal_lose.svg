@@ -1,38 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!-- Journey stamp, defeat: the ring breaks north-east and one ember falls through. -->
-  <defs>
-    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0.55" stop-color="#070a1e" stop-opacity="0"/>
-      <stop offset="0.8" stop-color="#070a1e" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#070a1e" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="ash" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8a93ad"/>
-      <stop offset="0.5" stop-color="#5a6f8e"/>
-      <stop offset="1" stop-color="#2b3348"/>
-    </linearGradient>
-    <radialGradient id="ember" cx="0.4" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="#ffe9b8"/>
-      <stop offset="0.45" stop-color="#ff7a70"/>
-      <stop offset="1" stop-color="#7e2f2b"/>
-    </radialGradient>
-    <radialGradient id="coldMoon" cx="0.4" cy="0.35" r="0.75">
-      <stop offset="0" stop-color="#4b7f88"/>
-      <stop offset="0.7" stop-color="#2b4a52"/>
-      <stop offset="1" stop-color="#141c26"/>
-    </radialGradient>
-  </defs>
-  <circle cx="128" cy="128" r="126" fill="url(#halo)"/>
-  <!-- Outer ring, broken north-east: a 40-unit gap centred at 7/8 round. -->
-  <circle cx="128" cy="128" r="112" fill="none" stroke="#141821" stroke-width="15" opacity="0.3" stroke-dasharray="663.7 40" stroke-dashoffset="68"/>
-  <circle cx="128" cy="128" r="112" fill="none" stroke="url(#ash)" stroke-width="11" stroke-linecap="round" stroke-dasharray="663.7 40" stroke-dashoffset="68"/>
-  <circle cx="128" cy="128" r="95" fill="none" stroke="#5a6f8e" stroke-width="4" opacity="0.8"/>
-  <circle cx="128" cy="128" r="88" fill="none" stroke="#2b3348" stroke-width="1.6" opacity="0.9"/>
-  <circle cx="118" cy="132" r="34" fill="url(#coldMoon)"/>
-  <circle cx="118" cy="132" r="34" fill="none" stroke="#0c0f18" stroke-width="3" opacity="0.7"/>
-  <!-- The fallen ember and its cooling trail. -->
-  <circle cx="196" cy="52" r="13" fill="url(#ember)"/>
-  <circle cx="186" cy="70" r="5" fill="#ff7a70" opacity="0.75"/>
-  <circle cx="179" cy="84" r="3.2" fill="#c96a5e" opacity="0.6"/>
-  <circle cx="174" cy="95" r="2" fill="#8a4a44" opacity="0.5"/>
+  <!-- Journey stamp. -->
+  <defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#c9d0e6"/><stop offset="0.5" stop-color="#8f9abf"/><stop offset="1.0" stop-color="#5c6590"/></linearGradient><linearGradient id="disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#5d6488"/><stop offset="1.0" stop-color="#3a4063"/></linearGradient></defs>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(0 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(15 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(30 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(45 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(60 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(75 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(90 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(105 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(120 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(135 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(150 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(165 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(180 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(195 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(210 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(225 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(240 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(255 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(270 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(285 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(300 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(315 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(330 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="13" fill="url(#rim)" stroke="#3a2320" stroke-width="6" transform="rotate(345 128 128) translate(0 -104)"/>
+  <circle cx="128" cy="128" r="106" fill="#3a2320"/>
+  <circle cx="128" cy="128" r="99" fill="url(#rim)"/>
+  <circle cx="128" cy="128" r="80" fill="#3a2320"/>
+  <circle cx="128" cy="128" r="74" fill="url(#disc)"/>
+  <path transform="translate(124 130) scale(2.1) translate(-40 -40)" d="M 40 17 A 23 23 0 1 0 40 63 A 23 23 0 0 0 61 49 A 19 19 0 0 1 40 17 Z" fill="#b9c2de" stroke="#3a2320" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M 150 58 L 136 96 L 156 116 L 138 150 L 152 198" fill="none" stroke="#3a2320" stroke-width="9" stroke-linejoin="round"/>
 </svg>

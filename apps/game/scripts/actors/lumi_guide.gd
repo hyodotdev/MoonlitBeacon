@@ -26,19 +26,28 @@ const TEX_LEFT: Texture2D = preload(
 	"res://assets/custom/actors/lumi/left.png")
 const TEX_RIGHT: Texture2D = preload(
 	"res://assets/custom/actors/lumi/right.png")
+const TEX_HAPPY: Texture2D = preload(
+	"res://assets/custom/actors/lumi/happy.png")
+const TEX_TALK: Texture2D = preload(
+	"res://assets/custom/actors/lumi/talk.png")
+const TEX_POINT: Texture2D = preload(
+	"res://assets/custom/actors/lumi/point.png")
+const TEX_WORRIED: Texture2D = preload(
+	"res://assets/custom/actors/lumi/worried.png")
 const TEX_SHADOW: Texture2D = preload("res://assets/derived/player/shadow.png")
 
 ## Packed frame height every facing shares.
-const FRAME_HEIGHT: float = 869.0
-## World height at layout zoom 1.0: 1.5x the tallest playable hero
-## opaque body (28.05 world px, measured across all five heroes), so
-## the adult keeper reads beside the chibi arrival without towering.
-const WORLD_HEIGHT: float = 42.0
+const FRAME_HEIGHT: float = 296.0
+## World height at layout zoom 1.0: a touch taller than the 35 px heroes she greets.
+const WORLD_HEIGHT: float = 38.0
 ## Packed-source-to-world conversion every facing shares.
 const BASE_SCALE: float = WORLD_HEIGHT / FRAME_HEIGHT
 ## Floor shadow in world units: a touch wider than her ~16px body, the
 ## same soft ellipse language as the hero's own shadow.
 const SHADOW_WORLD: Vector2 = Vector2(19.0, 8.0)
+const TALK_PERIOD: float = 0.42
+const BLINK_PERIOD: float = 3.4
+const BLINK_SECONDS: float = 0.14
 ## Idle breath period. Only the floor shadow pulses; the body never
 ## translates, so the painted foot line stays fixed at every point of the breath.
 const IDLE_PERIOD: float = 2.6
@@ -52,6 +61,8 @@ var _shadow: Sprite2D = null
 var _facing: String = FACING_FRONT
 var _actor_scale: float = 1.0
 var _idle_time: float = 0.0
+## What her face shows while she looks to the front: "", talk, point, happy or worried.
+var _mood: String = ""
 
 
 func _ready() -> void:
@@ -101,13 +112,46 @@ func set_facing(facing: String) -> void:
 	_facing = facing
 	if _sprite == null:
 		return
-	var texture: Texture2D = TEX_FRONT
+	_show_picture()
+
+
+## Talking, pointing, glad or worried. It shows only while she faces the front.
+func set_mood(mood: String) -> void:
+	_mood = mood
+	if _sprite != null:
+		_show_picture()
+
+
+func mood() -> String:
+	return _mood
+
+
+func _front_picture() -> Texture2D:
+	match _mood:
+		"talk":
+			# The mouth opens and rests with the words.
+			return TEX_TALK if fmod(_idle_time, TALK_PERIOD) < TALK_PERIOD * 0.6 else TEX_FRONT
+		"point":
+			return TEX_POINT
+		"happy":
+			return TEX_HAPPY
+		"worried":
+			return TEX_WORRIED
+	# A slow blink.
+	return TEX_HAPPY if fmod(_idle_time, BLINK_PERIOD) > BLINK_PERIOD - BLINK_SECONDS else TEX_FRONT
+
+
+func _show_picture() -> void:
+	var facing: String = _facing
+	var texture: Texture2D = _front_picture()
 	if facing == FACING_REAR:
 		texture = TEX_REAR
 	elif facing == FACING_LEFT:
 		texture = TEX_LEFT
 	elif facing == FACING_RIGHT:
 		texture = TEX_RIGHT
+	if _sprite.texture == texture:
+		return
 	_sprite.texture = texture
 	var size: Vector2 = texture.get_size()
 	_sprite.offset = Vector2(-size.x * 0.5, -size.y)
@@ -141,5 +185,7 @@ func _process(delta: float) -> void:
 	if _sprite == null:
 		return
 	_idle_time += delta
+	if _facing == FACING_FRONT:
+		_show_picture()
 	var pulse_angle: float = _idle_time * TAU / IDLE_PERIOD
 	_shadow.modulate.a = 0.85 + sin(pulse_angle) * IDLE_SHADOW_PULSE

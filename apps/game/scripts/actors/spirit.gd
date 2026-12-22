@@ -362,7 +362,7 @@ var _push_span: float = 0.1
 var _squash: float = 0.0
 var _squash_age: float = SQUASH_SECONDS
 ## What the sprite's scale and colour are when nothing is happening to it.
-var _art_scale: Vector2 = LEGACY_SPRITE_SCALE
+var _art_scale: Vector2 = SPIRIT_ART_SCALE
 var _tone: Color = Color.WHITE
 var _breath: float = 0.0
 var _breath_pace: float = 0.62
@@ -849,10 +849,11 @@ const BODY_SCALE_GLOBAL: float = 0.612
 ## that exactly restores the pre-shrink ratio. Normal spirits are fine at current size,
 ## so only guardians get this.
 const GUARDIAN_BODY_SCALE: float = 1.25
-## Sprite squash the legacy 48px sheets shipped with. The painted sheets keep
-## it: `visual_scale` only compensates the 3× zoom, so the world body renders
-## exactly as before.
-const LEGACY_SPRITE_SCALE: Vector2 = Vector2(0.9, 0.85)
+## How large an ordinary spirit's picture is on its body. The body circle, the reach and the
+## speed belong to the root; this only makes the little ones easy to see beside the hero.
+const SPIRIT_ART_SCALE: Vector2 = Vector2(1.22, 1.22)
+## The picture grows from the ground up: this much of it is what the body circle was fitted to.
+const SPIRIT_ART_BASE: float = 0.85
 
 
 func _apply_kind() -> void:
@@ -864,15 +865,12 @@ func _apply_kind() -> void:
 	modulate = kind.tint
 
 	_sprite.sprite_frames = _frames_of_kind()
-	# Painted sheets are 3× the legacy pixels; visual_scale only compensates
-	# the zoom on top of the legacy squash, so the world body renders exactly
-	# as before. Root scale (body_scale) still owns collision, so only the
-	# sprite node shrinks.
-	_art_scale = (Vector2.ONE if guardian else LEGACY_SPRITE_SCALE) * kind.visual_scale
+	# Root scale (body_scale) owns collision; only the sprite node changes here.
+	_art_scale = (Vector2.ONE if guardian else SPIRIT_ART_SCALE) * kind.visual_scale
 	_sprite.scale = _art_scale
 	# `offset` is overwritten every frame by the `Hover` animation. Set it here and it lives
 	# one frame then dies. Size-based lift goes on `position` instead.
-	_sprite.position.y = kind.lift
+	_sprite.position.y = kind.lift if guardian else _spirit_seat()
 	_sprite.play(&"float_down")
 	if guardian:
 		# It stands on the ground with its whole weight. `_animate_guardian()` moves it.
@@ -880,6 +878,7 @@ func _apply_kind() -> void:
 		_sprite.offset = Vector2.ZERO
 		_shadow.scale = GUARDIAN_SHADOW
 	else:
+		_shadow.scale *= SPIRIT_ART_SCALE.x / SPIRIT_ART_BASE
 		# A pack that arrives together must not flap together.
 		_sprite.speed_scale = randf_range(0.9, 1.12)
 		_sprite.set_frame_and_progress(randi() % maxi(kind.frames, 1), randf())
@@ -1093,8 +1092,13 @@ func _animate_body(delta: float) -> void:
 		_animate_guardian(shape)
 		return
 	_sprite.scale = _art_scale * shape
-	_sprite.position.y = kind.lift \
-		+ float(kind.cell) * SOLE * (_art_scale.y - _sprite.scale.y)
+	_sprite.position.y = _spirit_seat()
+
+
+## Where the picture's middle goes so that its lower edge stays on the ground at any size.
+func _spirit_seat() -> float:
+	return kind.lift + float(kind.cell) * SOLE \
+		* (SPIRIT_ART_BASE * kind.visual_scale - _sprite.scale.y)
 
 
 ## Eight drawings, and the weight that joins them: it breathes and waddles, sinks and trembles
@@ -1696,6 +1700,7 @@ func _draw_mutation_marks() -> void:
 
 
 func _start_guardian_move(move: GuardianMove, seconds: float, warning_floor: float = MIN_WINDUP) -> void:
+	var before: GuardianMove = _guardian_move
 	_guardian_move = move
 	_guardian_left = seconds
 	_guardian_move_duration = maxf(seconds, 0.001)
@@ -1705,6 +1710,11 @@ func _start_guardian_move(move: GuardianMove, seconds: float, warning_floor: flo
 	if move == GuardianMove.CHARGE_WINDUP or move == GuardianMove.VOLLEY_WINDUP:
 		# The tempo may quicken everything else about a guardian; the warning keeps its floor.
 		_guardian_move_haste = minf(_guardian_move_haste, maxf(seconds / warning_floor, 1.0))
+	# It lands after a charge or a leap, and what it threw lands on the ear the same way.
+	var lands: bool = before == GuardianMove.CHARGE \
+		or (before == GuardianMove.VOLLEY_WINDUP and move == GuardianMove.RECOVER)
+	if lands or move == GuardianMove.CHARGE_WINDUP or move == GuardianMove.VOLLEY_WINDUP:
+		get_tree().call_group(&"moonlit_combat_sfx", "guardian_cue", lands)
 	_play_guardian_visual(move)
 	queue_redraw()
 

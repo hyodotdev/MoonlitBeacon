@@ -12,7 +12,7 @@ extends Node2D
 ## node budget and a chain kill can end a dozen spirits in a frame, so a particle
 ## node per kill would spend exactly what the budget lacks. Here a burst is a row
 ## in a list and the whole pool is one `_draw()`, which costs a few dozen small
-## rectangles for as long as anything is sparkling and nothing otherwise.
+## stars for as long as anything is sparkling and nothing otherwise.
 ##
 ## The spirit does not know about this node. It calls the group, so a spirit in a
 ## test with no arena still dies quietly.
@@ -24,6 +24,9 @@ const LIFE: float = 0.5
 const MAX_BURSTS: int = 28
 ## Where a spirit's body is, above the point it stands on.
 const BODY_LIFT: Vector2 = Vector2(0.0, -8.0)
+## The widest of the seven steps of the twinkling star.
+const STAR: Texture2D = preload("res://assets/custom/world/beacon/spark.png")
+const STAR_CELL: Rect2 = Rect2(120.0, 0.0, 40.0, 32.0)
 ## Ground-plane shapes are squashed by this much, the same squash the lantern pools
 ## and cast shadows use, so a burst agrees with the camera angle.
 const SQUASH: float = 0.62
@@ -366,16 +369,10 @@ func _draw_burst(entry: Dictionary) -> void:
 		var travel: float = reach * eased * (0.62 + 0.38 * float((k * 7) % 5) / 4.0)
 		var at: Vector2 = origin + Vector2(
 			cos(angle) * travel, sin(angle) * travel * SQUASH - eased * 5.0)
-		# Snap to the pixel grid so the dust matches the pixel art around it.
-		var pixel: Vector2 = at.round()
-		var size: float = roundf((3.0 if k % 2 == 0 else 2.0) * (1.0 - progress * 0.45))
-		var spark := Color(color.r, color.g, color.b, fade)
-		if size >= 3.0:
-			# The big sparks are four-point stars.
-			draw_rect(Rect2(pixel + Vector2(-1.0, -0.5), Vector2(3.0, 1.0)), spark)
-			draw_rect(Rect2(pixel + Vector2(-0.5, -1.0), Vector2(1.0, 3.0)), spark)
-		else:
-			draw_rect(Rect2(pixel, Vector2(maxf(size, 1.0), maxf(size, 1.0))), spark)
+		var size: float = (15.0 if k % 2 == 0 else 9.0) * (1.0 - progress * 0.5) \
+			* (1.3 if big else 1.0)
+		draw_texture_rect_region(STAR, Rect2(at - Vector2(size, size * 0.8) * 0.5,
+			Vector2(size, size * 0.8)), STAR_CELL, Color(color.r, color.g, color.b, minf(fade * 1.4, 1.0)))
 
 	# A flash where it died, brightest at the start.
 	var flash: float = (22.0 if big else 13.0) * (0.55 + 0.45 * eased)
