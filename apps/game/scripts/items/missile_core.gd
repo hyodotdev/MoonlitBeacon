@@ -20,7 +20,6 @@ const MAGNET_RANGE: float = 22.0
 const MAGNET_SPEED: float = 118.0
 const RECOVERY_TINT: Color = Color(1.35, 0.54, 0.22, 1.0)
 const RECOVERY_RING: Color = Color(1.0, 0.24, 0.08, 0.92)
-const RECOVERY_GLOW: Color = Color(1.0, 0.57, 0.16, 0.28)
 
 var ejected: bool = false
 var target: Node2D = null
@@ -38,6 +37,7 @@ var _toss: Tween = null
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	z_index = 4
 	add_to_group("missile_cores")
 	collision_layer = 0
@@ -104,8 +104,7 @@ func _draw() -> void:
 	var center: Vector2 = Vector2(0.0, -2.0)
 	var pulse: float = 0.5 + 0.5 * sin(_beat * 8.0)
 	var ring_radius: float = 13.0 + 2.5 * pulse
-	draw_circle(center, 10.0 + 3.0 * pulse, RECOVERY_GLOW)
-	draw_arc(center, ring_radius, 0.0, TAU, 32, RECOVERY_RING, 2.0, true)
+	MoonLight.ring(self, center, ring_radius, RECOVERY_RING)
 	var life_ratio: float = clampf(_left / EJECTED_LIFETIME, 0.0, 1.0)
 	draw_arc(
 		center,

@@ -103,7 +103,7 @@ var _offer_callback: Callable = Callable()
 ## announces itself. Hearts, beacons and the timer never dim — those are the
 ## three things a dodge game must always show.
 const QUIET_HOLD_SECONDS: float = 2.4
-const QUIET_REST_ALPHA: float = 0.4
+const QUIET_REST_ALPHA: float = 0.7
 const QUIET_FADE_SPEED: float = 2.6
 
 ## `Label -> seconds of full brightness left`.
@@ -115,6 +115,7 @@ var _quiet_text: Dictionary = {}
 
 ## Start the secondary lines at rest so the first frame is already calm.
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	add_to_group("moonlit_hud")
 	for label in _quiet_labels():
 		_quiet_text[label] = label.text
@@ -308,7 +309,7 @@ func set_level(value: int) -> void:
 ## No numbers. Making people read "7/13" is noisy, and all they need is
 ## "is it about to rise." Show it as the type getting brighter.
 func set_level_progress(ratio: float) -> void:
-	_level.modulate.a = 0.45 + 0.55 * clampf(ratio, 0.0, 1.0)
+	_level.modulate.a = 0.7 + 0.3 * clampf(ratio, 0.0, 1.0)
 
 
 ## Draw moon-ember charge and awakening duration on the same gauge.
@@ -469,20 +470,10 @@ func _draw() -> void:
 		half.x / maxf(absf(direction.x), 0.001),
 		half.y / maxf(absf(direction.y), 0.001))
 	var at: Vector2 = center + direction * edge_scale
-	var side: Vector2 = direction.orthogonal()
 	var pulse: float = 0.5 + 0.5 * sin(
 		float(Time.get_ticks_msec()) * 0.012)
-	draw_circle(at, 11.0 + 2.0 * pulse, Color(1.0, 0.22, 0.06, 0.2))
-	draw_arc(
-		at, 10.0 + 2.0 * pulse, 0.0, TAU, 24,
-		Color(1.0, 0.42, 0.12, 0.9), 2.0, true)
-	draw_colored_polygon(
-		PackedVector2Array([
-			at + direction * 11.0,
-			at - direction * 5.0 + side * 6.0,
-			at - direction * 5.0 - side * 6.0,
-		]),
-		Color(1.0, 0.74, 0.24, 0.98))
+	BeaconCompass.draw_pointer(self, at, direction.angle(), BeaconCompass.Mark.FIND,
+		Color(1.0, 0.62, 0.24), pulse)
 
 
 ## Stack picked relics on the left.

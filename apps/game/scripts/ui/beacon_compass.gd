@@ -17,7 +17,7 @@ extends Control
 ## are all you need.
 
 ## What it points at. Color and grain change.
-enum Mark { NONE, BEACON, EXIT, GUARDIAN }
+enum Mark { NONE, BEACON, EXIT, GUARDIAN, FIND }
 
 ## Radius the arrow occupies, and inset from the edge.
 ##
@@ -56,6 +56,11 @@ const LABEL_FONT: Font = preload(
 	"res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres"
 )
 
+## A drop that points, then the signs it carries: a flame, a gate, a crown, a star.
+const SHEET: Texture2D = preload("res://assets/custom/ui/compass.png")
+const CELL: float = 96.0
+const SIGNS: Dictionary = {Mark.BEACON: 1, Mark.EXIT: 2, Mark.GUARDIAN: 3, Mark.FIND: 4}
+
 var _mark: Mark = Mark.NONE
 var _tint: Color = BEACON_COLOR
 ## 0–1. Farther is closer to 1. The arrow grows and pulses faster.
@@ -72,6 +77,7 @@ var _fade_generation: int = 0
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	visible = false
 	modulate.a = 0.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,7 +87,9 @@ func _ready() -> void:
 	_label.size = Vector2(84, 16)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_font_override("font", LABEL_FONT)
-	_label.add_theme_font_size_override("font_size", 10)
+	_label.add_theme_font_size_override("font_size", 11)
+	_label.add_theme_color_override("font_outline_color", Color(0.09, 0.07, 0.16, 1))
+	_label.add_theme_constant_override("outline_size", 4)
 	add_child(_label)
 
 
@@ -146,7 +154,7 @@ func point_to(
 		Mark.GUARDIAN:
 			_tint = GUARDIAN_COLOR
 			_label.text = tr("COMPASS_GUARDIAN")
-		Mark.EXIT:
+		Mark.EXIT, Mark.FIND:
 			_tint = exit_tint if exit_tint.a > 0.0 else EXIT_COLOR
 			_label.text = exit_label if not exit_label.is_empty() else tr("COMPASS_EXIT")
 		_:
@@ -162,7 +170,7 @@ func point_to(
 	rotation = direction.angle()
 	# The parent arrow rotates toward the target; the text always stands upright on screen.
 	_label.rotation = -rotation
-	_label.position = Vector2(-42, 15).rotated(-rotation)
+	_label.position = Vector2(-42, 17).rotated(-rotation)
 
 
 ## Where a ray from screen center along `direction` meets the screen edge.
@@ -211,61 +219,34 @@ func _finish_fade(on: bool, generation: int) -> void:
 		visible = false
 
 
-## Draw it like a comet.
-##
-## One solid triangle **sank into a dark forest and felt stiff.**
-## Tail → glow → point → spark, four layers, make a flow. Back-to-front
-## motion so "that way" reads as **movement**, not arrow **shape**.
+## The control itself is turned to the target, so the pointer lies along it.
 func _draw() -> void:
 	var beat: float = 0.5 + 0.5 * sin(_pulse)
-	var drift: float = 3.0 * beat * (0.5 + 0.5 * _urgency)
-
-	# 1. Tail. Three dots, smaller and fainter toward the back.
-	for i in 3:
-		var back: float = -9.0 - 7.0 * float(i)
-		var t: float = 1.0 - float(i) / 3.0
-		draw_circle(Vector2(back + drift, 0.0), 1.5 + 1.5 * t,
-			Color(_tint.r, _tint.g, _tint.b, 0.10 + 0.24 * t * beat))
-
-	# 2. Glow. The guardian's red glow alone was read as a gem circle, so shrink it.
-	var halo: float = 8.0 if _mark == Mark.GUARDIAN else 12.0
-	draw_circle(Vector2(drift, 0.0), halo + 1.5 * beat,
-		Color(_tint.r, _tint.g, _tint.b, 0.10 + 0.07 * beat))
-
-	# 3. Point. A chevron with a hollow back so direction is obvious.
-	draw_colored_polygon(_chevron(drift), Color(_tint.r, _tint.g, _tint.b, 0.96))
-	if _mark == Mark.GUARDIAN:
-		# Three-horn crown. Read "boss" from silhouette, not a red circle.
-		var crown: PackedVector2Array = PackedVector2Array([
-			Vector2(-6, -6), Vector2(-3, -13), Vector2(1, -7),
-			Vector2(5, -13), Vector2(8, -5),
-		])
-		for i in crown.size():
-			crown[i] += Vector2(drift, 0)
-		draw_polyline(crown, Color(_tint.r, _tint.g, _tint.b, 0.96), 2.2)
-	elif _mark == Mark.EXIT:
-		# Two doorposts behind the point so it reads as a travel exit.
-		draw_line(Vector2(-6 + drift, -9), Vector2(-6 + drift, 9),
-			Color(_tint.r, _tint.g, _tint.b, 0.88), 2.0)
-		draw_line(Vector2(1 + drift, -9), Vector2(1 + drift, 9),
-			Color(_tint.r, _tint.g, _tint.b, 0.88), 2.0)
-
-	# 4. Tip spark. Lift it toward white so the eye pins there.
-	var spark: Color = Color(
-		minf(_tint.r * 1.6, 1.0), minf(_tint.g * 1.6, 1.0), minf(_tint.b * 1.6, 1.0),
-		0.75 + 0.25 * beat)
-	draw_circle(Vector2(13.0 + drift, 0.0), 2.4 + 0.7 * beat, spark)
+	draw_pointer(self, Vector2.ZERO, 0.0, _mark, _tint, beat * (0.5 + 0.5 * _urgency), -rotation)
 
 
-## Chevron with a hollow back. The tip faces +x.
-func _chevron(drift: float) -> PackedVector2Array:
-	var pts: Array[Vector2] = [
-		Vector2(14.0, 0.0),
-		Vector2(-3.0, -7.0),
-		Vector2(1.0, 0.0),
-		Vector2(-3.0, 7.0),
-	]
-	var out: PackedVector2Array = PackedVector2Array()
-	for p in pts:
-		out.append(p + Vector2(drift, 0.0))
-	return out
+## A bright drop whose tip leads the way at `angle`, and on it a sign of what waits there.
+##
+## The drop turns; the sign does not, so a crown is always a crown. `upright` is the angle that
+## stands straight on the screen for whoever draws. `beat` 0..1 pushes it towards the target.
+static func draw_pointer(
+	canvas: CanvasItem, at: Vector2, angle: float, mark: Mark, tint: Color, beat: float,
+	upright: float = 0.0
+) -> void:
+	var way: Vector2 = Vector2.from_angle(angle)
+	var middle: Vector2 = at + way * 3.0 * beat
+	MoonLight.glow(canvas, middle, 25.0 + 2.0 * beat, Color(tint, 0.5))
+	for step in 3:
+		MoonLight.glow(canvas, at + way * (1.5 * beat - 17.0 - 6.0 * float(step)),
+			4.6 - 1.1 * float(step), Color(tint.lightened(0.3), 0.8 - 0.22 * float(step)))
+	_stamp(canvas, 0, middle, 32.0, angle, tint.lightened(0.12))
+	_stamp(canvas, int(SIGNS.get(mark, 1)), middle - way * 1.9, 13.0, upright, Color.WHITE)
+
+
+static func _stamp(
+	canvas: CanvasItem, cell: int, at: Vector2, width: float, angle: float, tint: Color
+) -> void:
+	canvas.draw_set_transform(at, angle)
+	canvas.draw_texture_rect_region(SHEET, Rect2(-width * 0.5, -width * 0.5, width, width),
+		Rect2(float(cell) * CELL, 0.0, CELL, CELL), tint)
+	canvas.draw_set_transform(Vector2.ZERO)

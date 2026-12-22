@@ -339,4 +339,4 @@ func _draw() -> void:
 		var t: float = _spark_age[index] / SPARK_SECONDS
 		var color: Color = TINTS[_spark_tint[index]]
 		color.a = (1.0 - t) * 0.8
-		draw_arc(_spark_pos[index], 3.0 + 9.0 * t, 0.0, TAU, 12, color, 1.6)
+		MoonLight.ring(self, _spark_pos[index], 3.0 + 10.0 * t, color)

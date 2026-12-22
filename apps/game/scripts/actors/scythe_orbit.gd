@@ -21,13 +21,10 @@ const BLADES: int = 2
 ## head crosses the contact aim at t=0 and follows through this far.
 const SWEEP_TRAVEL_DEGREES: float = WeaponRig.SWING_TRAVEL_ECLIPSE
 
-## The flying blade: a fat crescent, its width and how much of a circle it fills.
-const BLADE_RADIUS: float = 10.0
-const BLADE_FAT: float = 6.5
-const BLADE_SPAN: float = 2.3
+## The flying blade: half the width its crescent is drawn at.
+const BLADE_RADIUS: float = 12.0
 ## Light each blade drags behind it, radians of the ring.
 const WAKE: float = 1.25
-const INK: Color = Color(0.227, 0.137, 0.125)
 
 var orbit_fraction: float = 0.78
 var max_radius: float = 60.0
@@ -50,6 +47,7 @@ var _vfx_suppressed: bool = false
 func _ready() -> void:
 	z_index = 2
 	self_modulate = WeaponRig.PAINT_TINT
+	texture_filter = TEXTURE_FILTER_LINEAR
 	visible = false
 	set_process(false)
 
@@ -142,8 +140,7 @@ func _draw() -> void:
 	if _pulse_age < PULSE_SECONDS:
 		var progress: float = _pulse_age / PULSE_SECONDS
 		var ring: float = radius * (0.6 + 0.55 * progress)
-		draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40,
-			Color(_primary, 0.32 * (1.0 - progress)), 9.0 * (1.0 - progress) + 1.0, true)
+		MoonLight.ring(self, Vector2.ZERO, ring, Color(_primary.lightened(0.3), 0.8 * (1.0 - progress)))
 	if sweep_live():
 		var head: float = sweep_head_now()
 		var fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)
@@ -152,8 +149,7 @@ func _draw() -> void:
 	for blade in BLADES:
 		var angle: float = _spin + TAU * float(blade) / float(BLADES)
 		_draw_wake(radius, angle, 1.0, WAKE, 8.0, 0.42)
-		_draw_blade(
-			Vector2.from_angle(angle) * (radius - BLADE_RADIUS + BLADE_FAT * 0.5), angle)
+		_draw_blade(Vector2.from_angle(angle) * (radius - BLADE_RADIUS * 0.5), angle)
 
 
 ## A band of light that is widest at the head and runs out to nothing behind it.
@@ -181,23 +177,7 @@ func _draw_wake(radius: float, head: float, turn: float, length: float, width: f
 	draw_polygon(outer, colors)
 
 
+## The same crescent a seeker of the dancer's flies as, its back to the outside.
 func _draw_blade(at: Vector2, angle: float) -> void:
-	draw_colored_polygon(_crescent(at, angle, 1.6), INK)
-	draw_colored_polygon(_crescent(at, angle, 0.0), Color(0.93, 0.92, 1.0))
-	draw_arc(at, BLADE_RADIUS - 1.6, angle - BLADE_SPAN * 0.34, angle + BLADE_SPAN * 0.34, 8,
-		_primary, 2.0, true)
-
-
-func _crescent(at: Vector2, angle: float, grow: float) -> PackedVector2Array:
-	const STEPS: int = 8
-	var points := PackedVector2Array()
-	var half: float = BLADE_SPAN * 0.5 + grow * 0.12
-	for step in STEPS + 1:
-		var along: float = lerpf(-half, half, float(step) / float(STEPS))
-		points.append(at + Vector2.from_angle(angle + along) * (BLADE_RADIUS + grow))
-	for step in range(STEPS - 1, 0, -1):
-		var share: float = float(step) / float(STEPS)
-		var along: float = lerpf(-half, half, share)
-		var fat: float = BLADE_FAT * sin(share * PI) + grow
-		points.append(at + Vector2.from_angle(angle + along) * (BLADE_RADIUS - fat))
-	return points
+	MoonLight.seed_of(self, Hero.AttackProfile.DANCER, at, BLADE_RADIUS, angle,
+		_secondary.lerp(Color.WHITE, 0.6))

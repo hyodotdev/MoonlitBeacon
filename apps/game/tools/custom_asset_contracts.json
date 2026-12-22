@@ -2112,6 +2112,39 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 75725,
       "max_alpha_levels": 256
+    },
+    {
+      "id": "items.fx.moon_light",
+      "category": "items",
+      "status": "final",
+      "path": "assets/custom/items/fx/moon_light.png",
+      "width": 1536,
+      "height": 256,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 849,
+      "max_alpha_levels": 256
+    },
+    {
+      "id": "items.projectiles.moon_seeds",
+      "category": "items",
+      "status": "final",
+      "path": "assets/custom/items/projectiles/moon_seeds.png",
+      "width": 384,
+      "height": 64,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 639,
+      "max_alpha_levels": 239
+    },
+    {
+      "id": "ui.compass",
+      "category": "ui",
+      "status": "final",
+      "path": "assets/custom/ui/compass.png",
+      "width": 480,
+      "height": 96,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 346,
+      "max_alpha_levels": 242
     }
   ]
 }

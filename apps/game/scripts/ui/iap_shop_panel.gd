@@ -345,7 +345,7 @@ func _make_hero_preview_button(hero: Hero, path: String) -> TextureButton:
 	button.focus_mode = Control.FOCUS_NONE
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	button.texture_normal = hero.portrait
 	button.set_meta(&"hero_resource_path", path)
 	button.tooltip_text = tr("HERO_PREVIEW_VIEW") % tr(hero.display_name)
@@ -442,7 +442,7 @@ func _artwork_texture_rect(
 	item.name = item_name
 	item.custom_minimum_size = minimum_size
 	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	item.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	item.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	item.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	item.texture = texture

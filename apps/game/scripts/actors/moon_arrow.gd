@@ -299,19 +299,14 @@ func _draw() -> void:
 	if (upgrade_rank <= 0 and not awakened and vfx_tier <= 0) or _trail.size() < 2:
 		return
 	var rank: float = float(clampi(upgrade_rank, 0, 8))
-	var outer_color := Color(1.0, 0.7, 0.28, 0.24) if awakened \
-		else Color(profile_primary.r, profile_primary.g, profile_primary.b,
-			0.18 + 0.018 * float(vfx_tier))
-	var core_color := Color(0.76, 0.94, 1.0, 0.42) if awakened \
-		else Color(profile_secondary.r, profile_secondary.g, profile_secondary.b,
-			0.34 + 0.025 * float(vfx_tier))
-	var points: PackedVector2Array = PackedVector2Array()
-	for at in _trail:
-		points.append(to_local(at))
-	var outer_width: float = 3.8 + 0.42 * rank + 0.18 * float(vfx_tier) \
-		+ (1.2 if awakened else 0.0)
-	draw_polyline(points, outer_color, outer_width, false)
-	draw_polyline(points, core_color, maxf(1.0, outer_width * 0.36), false)
+	var outer: Color = Color(1.0, 0.72, 0.3) if awakened else profile_primary
+	var core: Color = Color(1.0, 0.95, 0.78) if awakened else profile_secondary
+	var width: float = 5.0 + 0.5 * rank + 0.2 * float(vfx_tier) + (1.2 if awakened else 0.0)
+	for step in _trail.size():
+		var left: float = 1.0 - float(step) / float(_trail.size())
+		var at: Vector2 = to_local(_trail[step])
+		MoonLight.glow(self, at, width * (0.45 + 0.55 * left), Color(outer, 0.42 * left))
+		MoonLight.glow(self, at, width * 0.5 * left, Color(core, 0.5 * left))
 
 
 func _cache_body_geometry() -> void:

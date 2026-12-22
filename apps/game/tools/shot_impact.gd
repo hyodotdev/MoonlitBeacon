@@ -6,7 +6,8 @@ extends Node
 ##         hero=warden scene=crowd out=/path/to/folder
 ##
 ## Scenes: crowd (a ring of ordinary spirits walks in), elite, heavy (one full moon / shell),
-## guardian (its rest, its break and its fall), nova, moonstep. `every` is how many frames
+## guardian (its rest, its break and its fall), nova, moonstep, volley, late, awake (the awakening's
+## circles), or relic:<name>x<how many> for one relic at work. `every` is how many frames
 ## apart the pictures are, `count` how many. Lives in `tools/`, which `_runtime_fingerprint()`
 ## excludes.
 
@@ -44,7 +45,7 @@ func _ready() -> void:
 	get_window().size = Vector2i(1616, 720)
 	get_window().content_scale_size = Vector2i(808, 360)
 	if _tag.is_empty():
-		_tag = "%s_%s" % [_scene, _hero]
+		_tag = "%s_%s" % [_scene.replace(":", "-"), _hero]
 	_out = ProjectSettings.globalize_path(_out)
 	DirAccess.make_dir_recursive_absolute(_out)
 	var request: FileAccess = FileAccess.open("user://test_hero.request", FileAccess.WRITE)
@@ -104,11 +105,53 @@ func _run() -> void:
 			for band in 3:
 				_ring(11, 66.0 + 44.0 * float(band), 30.0)
 			await _frames(80)
+		"volley":
+			# Eight seekers let go at spirits too far for the hand weapon.
+			_ring(8, 150.0, 30.0)
+			await _frames(6)
+			var seekers: Node2D = (load("res://scenes/actors/moon_missile.tscn")
+				as PackedScene).instantiate() as Node2D
+			seekers.set("upgrade_rank", 4)
+			_arena.call("_configure_hero_projectile", seekers)
+			seekers.call("set_candidates", _arena.get("_spirits"), 0)
+			_arena.add_child(seekers)
+			seekers.global_position = _player.global_position + Vector2(0, -8)
+			var marks: Array[Node2D] = []
+			marks.assign(_arena.get("_spirits"))
+			var shares: Array[int] = [4, 4, 4, 4, 4, 4, 4, 4]
+			seekers.call("launch_volley", marks, 8, shares)
+		"awake":
+			_arena.call("debug_awaken")
+			_ring(6, 90.0, 20.0)
+			await _frames(40)
 		_:
-			_ring(10, 72.0)
+			if _scene.begins_with("relic:"):
+				_hold(_scene.trim_prefix("relic:"))
+			_ring(10, 72.0, 20.0 if _scene.begins_with("relic:") else 1.0)
 			await _frames(57)
+			# Whatever waits for its moment goes off as the filming starts.
+			var skills: Node2D = _arena.get("_skills") as Node2D
+			if skills != null:
+				skills.set("_bell_wait", 0.02)
+				skills.set("_comet_wait", 0.02)
+				for pop: String in ["thorn", "burst"]:
+					if _scene.contains(pop):
+						skills.set("_%s_at" % pop, _player.global_position)
+						skills.set("_%s_pop" % pop, 1.0)
+				skills.queue_redraw()
 	await _film()
 	get_tree().quit(0)
+
+
+## Hold one relic as if it had been picked: `moon_ringx3` is three of the ring.
+func _hold(text: String) -> void:
+	var parts: PackedStringArray = text.rsplit("x", true, 1)
+	var many: int = int(parts[1]) if parts.size() > 1 and parts[1].is_valid_int() else 1
+	var path: String = "res://resources/relics/%s.tres" % (parts[0] if many > 0 else text)
+	var relic: Relic = (load(path) as Relic).duplicate()
+	relic.set_meta("path", path)
+	for _i in many:
+		_arena.call("_on_relic_picked", relic)
 
 
 func _guardian() -> void:

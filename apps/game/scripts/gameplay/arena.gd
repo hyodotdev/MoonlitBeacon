@@ -7337,7 +7337,7 @@ func _point_detour(safe_rect: Rect2, delta: float) -> void:
 			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
 		return
 	_compass_detour.point_to(
-		BeaconCompass.Mark.EXIT, _detour.position, _player.position, safe_rect, 0.0, delta,
+		BeaconCompass.Mark.FIND, _detour.position, _player.position, safe_rect, 0.0, delta,
 		_detour.tint(), tr(_detour.label_key()))
 
 

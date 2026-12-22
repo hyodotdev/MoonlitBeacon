@@ -465,40 +465,39 @@ func _lit(color: Color) -> Color:
 
 func _draw_cut_flash(fade: float) -> void:
 	var angle: float = _flash_aim.angle()
-	var light: Color = _lit(Color(_secondary.r, _secondary.g, _secondary.b, 0.75 * fade))
+	var light: Color = _lit(Color(_secondary.r, _secondary.g, _secondary.b, 0.9 * fade))
+	# A curl's head is its brightest point, so it is turned to end past the aim.
 	if _kind == TWIN_CUT:
-		for offset in [-0.42, 0.42]:
-			draw_arc(Vector2.ZERO, 16.0, angle - 0.5 + offset,
-				angle + 0.5 + offset, 8, light, 2.0, true)
+		MoonLight.curl(self, Vector2.ZERO, 17.0, angle + 0.6, light)
+		MoonLight.curl(self, Vector2.ZERO, 17.0, angle - 0.6, light, -1.0)
 	else:
-		draw_arc(Vector2.ZERO, 21.0, angle - 0.7, angle + 0.7, 12, light, 2.4, true)
+		MoonLight.curl(self, Vector2.ZERO, 22.0, angle + 0.8, light)
 
 
 func _draw_ring_flash(fade: float) -> void:
-	var radius: float = 20.0 + (1.0 - fade) * 26.0
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 26,
-		_lit(Color(_primary.r, _primary.g, _primary.b, 0.5 * fade)), 2.2, true)
+	MoonLight.ring(self, Vector2.ZERO, 20.0 + (1.0 - fade) * 26.0,
+		_lit(Color(_primary.r, _primary.g, _primary.b, 0.7 * fade)))
 
 
 func _draw_muzzle_flash(fade: float) -> void:
 	var angle: float = _flash_aim.angle()
 	var along: Vector2 = Vector2.from_angle(angle)
-	var side: Vector2 = along.orthogonal()
 	var mouth: Vector2 = along * muzzle_length(_kind)
 	var hot: Color = _lit(Color(1.0, 0.95, 0.82, 0.9 * fade))
 	var warm: Color = _lit(Color(_primary.r, _primary.g, _primary.b, 0.55 * fade))
 	match _kind:
 		MUZZLE_RIFLE:
-			draw_line(mouth, mouth + along * 8.0, hot, 2.2, true)
-			draw_line(mouth + side * 4.0, mouth - side * 4.0, warm, 1.6, true)
+			MoonLight.glow(self, mouth + along * 2.0, 10.0, warm)
+			MoonLight.streak(self, mouth + along * 20.0, mouth - along * 1.0, 11.0, hot)
 		MUZZLE_SCATTER:
-			for spread in [-0.5, -0.25, 0.0, 0.25, 0.5]:
-				draw_line(mouth, mouth + Vector2.from_angle(angle + spread) * 11.0,
-					hot if spread == 0.0 else warm, 2.0, true)
+			MoonLight.glow(self, mouth + along * 2.0, 13.0, warm)
+			for spread: float in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+				MoonLight.streak(self, mouth + Vector2.from_angle(angle + spread) * 17.0, mouth,
+					8.0, hot if spread == 0.0 else warm)
 		MUZZLE_CANNON:
-			draw_circle(mouth + along * 3.0, 6.5 * fade + 2.0, warm)
-			draw_circle(mouth + along * 3.0, 3.2 * fade + 1.0, hot)
-			draw_line(mouth - along * 2.0, mouth + along * 10.0, hot, 2.8, true)
+			MoonLight.glow(self, mouth + along * 3.0, 17.0, warm)
+			MoonLight.burst(self, mouth + along * 3.0, 11.0 + 6.0 * (1.0 - fade), hot, angle)
+			MoonLight.streak(self, mouth + along * 19.0, mouth - along * 2.0, 14.0, hot)
 		_:
-			draw_circle(mouth, 3.4 * fade + 1.2, hot)
-			draw_arc(mouth, 5.5, 0.0, TAU, 12, warm, 1.2, true)
+			MoonLight.glow(self, mouth, 8.0, hot)
+			MoonLight.ring(self, mouth, 5.0 + 4.0 * (1.0 - fade), warm)

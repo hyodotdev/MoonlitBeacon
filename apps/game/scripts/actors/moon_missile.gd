@@ -25,7 +25,6 @@ const TRAIL_INTERVAL: float = 1.0 / 15.0
 const MISSILE_RADIUS: float = 6.0
 const BLAST: float = 26.0
 const FLASH_LIFETIME: float = 0.22
-const FLASH_SEGMENTS: int = 20
 ## One physics move of a homing volley is about 8px. A 64px cell reads only
 ## spirits near the segment and still keeps a 26px splash inside a few
 ## neighbor cells.
@@ -113,6 +112,7 @@ var _capture_last_draw_trail_geometry_lanes: int = 0
 
 func _ready() -> void:
 	z_index = 3
+	texture_filter = TEXTURE_FILTER_LINEAR
 	add_to_group("friendly_projectiles")
 	set_process(false)
 
@@ -334,19 +334,8 @@ func _debug_lane_head_geometry(index: int) -> bool:
 	if index < 0 or index >= _positions.size() \
 			or index >= _headings.size() or index >= _ages.size():
 		return false
-	var rank: float = float(clampi(upgrade_rank, 0, 10))
-	var radius: float = 3.2 + 0.18 * rank + (0.6 if awakened else 0.0)
-	var head: Vector2 = to_local(_positions[index])
-	var heading: Vector2 = _headings[index]
-	if heading.length_squared() <= 0.000001:
-		return false
-	var side := Vector2(-heading.y, heading.x)
-	var head_lines := PackedVector2Array()
-	var halo_lines := PackedVector2Array()
-	_append_profile_head(
-		head_lines, halo_lines, head, heading, side, radius,
-		upgrade_rank >= 3 or awakened, _ages[index])
-	return _debug_segments_have_geometry(head_lines)
+	return _debug_segments_have_geometry(
+		_head_span(to_local(_positions[index]), _headings[index]))
 
 
 func _debug_lane_trail_geometry(index: int) -> bool:
@@ -832,35 +821,27 @@ func _draw() -> void:
 	var drawn_live_lanes: int = 0
 	var drawn_head_geometry_lanes: int = 0
 	var drawn_trail_geometry_lanes: int = 0
-	var trail_lines: PackedVector2Array = PackedVector2Array()
-	var head_lines: PackedVector2Array = PackedVector2Array()
-	var halo_lines: PackedVector2Array = PackedVector2Array()
-	var flash_lines: PackedVector2Array = PackedVector2Array()
-	var flash_colors: PackedColorArray = PackedColorArray()
 	var rank: float = float(clampi(upgrade_rank, 0, 10))
-	var seed_radius: float = 3.2 + 0.18 * rank + (0.6 if awakened else 0.0)
+	var outer: Color = Color(1.0, 0.72, 0.3) if awakened else profile_primary
+	var core: Color = Color(1.0, 0.95, 0.78) if awakened \
+		else profile_secondary.lerp(Color.WHITE, 0.35)
+	# Tails first, so no head is ever under another lane's light.
 	for i in _trails.size():
 		if _dead[i]:
 			continue
 		if capture_diagnostics:
 			drawn_live_lanes += 1
-		var trail: Array = _trails[i]
 		if capture_diagnostics and _debug_lane_trail_geometry(i):
 			drawn_trail_geometry_lanes += 1
-		if not trail.is_empty():
-			for j in trail.size() - 1:
-				trail_lines.append(to_local(trail[j]))
-				trail_lines.append(to_local(trail[j + 1]))
+		_draw_trail(_trails[i], outer, core, 3.6 + 0.2 * rank + (0.8 if awakened else 0.0))
+	for i in _positions.size():
+		if _dead[i]:
+			continue
 		var head: Vector2 = to_local(_positions[i])
-		var heading: Vector2 = _headings[i]
-		var side := Vector2(-heading.y, heading.x)
-		var head_first: int = head_lines.size()
-		_append_profile_head(
-			head_lines, halo_lines, head, heading, side, seed_radius,
-			upgrade_rank >= 3 or awakened, _ages[i])
 		if capture_diagnostics \
-				and _debug_segments_have_geometry(head_lines, head_first):
+				and _debug_segments_have_geometry(_head_span(head, _headings[i])):
 			drawn_head_geometry_lanes += 1
+		_draw_head(i, head, outer, core)
 	if capture_diagnostics:
 		_capture_last_draw_live_lanes = drawn_live_lanes
 		_capture_last_draw_head_geometry_lanes = drawn_head_geometry_lanes
@@ -869,179 +850,47 @@ func _draw() -> void:
 		var grow: float = 1.0 - _flash_lefts[i] / FLASH_LIFETIME
 		var fade: float = 1.0 - grow
 		# Even the outermost circle stays inside the real BLAST splash radius.
-		var radius: float = lerpf(4.0, BLAST, grow)
+		var radius: float = lerpf(4.0, BLAST, 1.0 - fade * fade)
 		var center: Vector2 = to_local(_flash_positions[i])
-		var color := Color(1.35, 0.82, 0.30, 0.84 * fade) if awakened \
-			else Color(profile_primary.r * (1.05 + 0.025 * rank),
-				profile_primary.g * (1.05 + 0.025 * rank),
-				profile_primary.b * (1.05 + 0.025 * rank), 0.76 * fade)
-		_append_profile_flash(flash_lines, flash_colors, center, radius, color)
-	if not trail_lines.is_empty():
-		var trail_outer := Color(1.18, 0.70, 0.24, 0.32) if awakened \
-			else Color(profile_primary.r, profile_primary.g, profile_primary.b,
-				0.24 + 0.012 * rank + 0.012 * float(vfx_tier))
-		var trail_core := Color(0.72, 0.94, 1.12, 0.62) if awakened \
-			else Color(profile_secondary.r, profile_secondary.g, profile_secondary.b,
-				0.46 + 0.012 * rank + 0.015 * float(vfx_tier))
-		draw_multiline(trail_lines, trail_outer,
-			3.0 + 0.18 * rank + 0.12 * float(vfx_tier)
-				+ (0.8 if awakened else 0.0), false)
-		draw_multiline(trail_lines, trail_core,
-			1.1 + 0.07 * rank, false)
-	if not head_lines.is_empty():
-		var head_outer := Color(1.55, 0.94, 0.34, 0.94) if awakened \
-			else _glow(profile_primary, 1.46, 0.82)
-		var head_core := Color(0.92, 1.18, 1.28, 0.98) if awakened \
-			else _glow(profile_secondary, 1.52, 0.94)
-		draw_multiline(head_lines, head_outer, 2.4 + 0.12 * rank, false)
-		draw_multiline(head_lines, head_core, 1.1 + 0.05 * rank, false)
-	if not halo_lines.is_empty():
-		var halo_color := Color(1.42, 0.88, 0.30, 0.54) if awakened \
-			else _glow(profile_secondary, 1.34, 0.46 + 0.02 * float(vfx_tier))
-		draw_multiline(halo_lines, halo_color, 1.0 + 0.04 * rank, false)
-	if not flash_lines.is_empty():
-		draw_multiline_colors(flash_lines, flash_colors,
-			2.4 + 0.10 * rank + (0.5 if awakened else 0.0), false)
+		MoonLight.glow(self, center, radius, Color(outer, 0.5 * fade))
+		MoonLight.ring(self, center, radius, Color(core, 0.85 * fade))
+		MoonLight.burst(self, center, radius * 0.92, Color(core, 0.8 * fade), float(i))
 
 
-func _append_profile_head(
-		head_lines: PackedVector2Array,
-		halo_lines: PackedVector2Array,
-		head: Vector2,
-		heading: Vector2,
-	side: Vector2,
-	radius: float,
-	show_halo: bool,
-	age: float,
-	) -> void:
-	match attack_profile:
-		Hero.AttackProfile.DANCER:
-			for twin in [-1.0, 1.0]:
-				var center: Vector2 = head + side * radius * 0.55 * twin
-				for segment in 6:
-					var a0: float = heading.angle() - 1.1 + 2.2 * float(segment) / 6.0
-					var a1: float = heading.angle() - 1.1 + 2.2 * float(segment + 1) / 6.0
-					head_lines.append(center + Vector2.from_angle(a0) * radius)
-					head_lines.append(center + Vector2.from_angle(a1) * radius)
-		Hero.AttackProfile.KEEPER:
-			var top: Vector2 = head - heading * radius
-			var bottom: Vector2 = head + heading * radius
-			var left: Vector2 = head - side * radius * 0.82
-			var right: Vector2 = head + side * radius * 0.82
-			for pair in [[top, left], [left, bottom], [bottom, right], [right, top]]:
-				head_lines.append(pair[0])
-				head_lines.append(pair[1])
-			halo_lines.append(head - side * radius * 1.35)
-			halo_lines.append(head + side * radius * 1.35)
-		Hero.AttackProfile.KNIGHT:
-			for lane in [-1.0, 0.0, 1.0]:
-				var center_angle: float = heading.angle() + lane * 0.42
-				for segment in 5:
-					var a0: float = center_angle - 0.48 + 0.96 * float(segment) / 5.0
-					var a1: float = center_angle - 0.48 + 0.96 * float(segment + 1) / 5.0
-					head_lines.append(head + Vector2.from_angle(a0) * radius * 1.15)
-					head_lines.append(head + Vector2.from_angle(a1) * radius * 1.15)
-			halo_lines.append(head - side * radius * 0.7)
-			halo_lines.append(head + side * radius * 0.7)
-		Hero.AttackProfile.ECLIPSE:
-			_append_circle_lines(head_lines, head, radius * 0.82, 12)
-			_append_circle_lines(halo_lines, head, radius * 1.55, 14)
-		Hero.AttackProfile.SAGE:
-			var stars := PackedVector2Array([
-				head - heading * radius, head - side * radius * 0.8,
-				head + heading * radius * 0.85, head + side * radius * 0.75,
-			])
-			for i in stars.size():
-				head_lines.append(stars[i])
-				head_lines.append(stars[(i + 1) % stars.size()])
-				halo_lines.append(stars[i] - heading * 1.2)
-				halo_lines.append(stars[i] + heading * 1.2)
-		_:
-			var front: Vector2 = head + heading * radius
-			var back: Vector2 = head - heading * radius * 0.82
-			var left: Vector2 = head - side * radius * 0.76
-			var right: Vector2 = head + side * radius * 0.76
-			for pair in [[front, left], [left, back], [back, right], [right, front]]:
-				head_lines.append(pair[0])
-				head_lines.append(pair[1])
-			if show_halo:
-				_append_circle_lines(halo_lines, head, radius * 1.55, 8)
+## The head from its back to its front. Nothing is drawn of a head that points nowhere.
+func _head_span(head: Vector2, heading: Vector2) -> PackedVector2Array:
+	var reach: Vector2 = heading * _seed_radius()
+	return PackedVector2Array([head - reach, head + reach])
 
-	# Tier does not change shape; it only adds small satellites. Not in hit or damage arrays.
+
+func _seed_radius() -> float:
+	return 5.6 + 0.22 * float(clampi(upgrade_rank, 0, 10)) + (0.8 if awakened else 0.0)
+
+
+func _draw_head(index: int, head: Vector2, outer: Color, core: Color) -> void:
+	var heading: Vector2 = _headings[index]
+	if heading.length_squared() <= 0.000001:
+		return
+	var radius: float = _seed_radius()
+	MoonLight.glow(self, head, radius * 1.9, Color(outer, 0.55))
+	var angle: float = heading.angle()
+	# Round shapes spin; the ones with a front fly point first.
+	if attack_profile == Hero.AttackProfile.ECLIPSE or attack_profile == Hero.AttackProfile.SAGE \
+			or attack_profile == Hero.AttackProfile.DANCER:
+		angle += _ages[index] * 9.0
+	MoonLight.seed_of(self, attack_profile, head, radius, angle, outer.lerp(core, 0.5))
+	# Tier does not change the shape; it only adds small satellites. Not in hit or damage arrays.
 	for mote in vfx_tier:
-		var angle: float = age * 2.0 + TAU * float(mote) \
-			/ float(maxi(vfx_tier, 1))
-		var at: Vector2 = head + Vector2.from_angle(angle) * radius * 1.9
-		halo_lines.append(at - side * 0.7)
-		halo_lines.append(at + side * 0.7)
+		var turn: float = _ages[index] * 2.0 + TAU * float(mote) / float(maxi(vfx_tier, 1))
+		MoonLight.glow(self, head + Vector2.from_angle(turn) * radius * 1.35, 1.8, core)
 
 
-func _append_profile_flash(
-		lines: PackedVector2Array,
-		colors: PackedColorArray,
-		center: Vector2,
-		radius: float,
-		color: Color,
-	) -> void:
-	var segments: int = FLASH_SEGMENTS
-	match attack_profile:
-		Hero.AttackProfile.DANCER:
-			for twin in [-1.0, 1.0]:
-				_append_colored_circle(lines, colors,
-					center + Vector2(twin * radius * 0.22, 0.0), radius * 0.78,
-					segments / 2, color)
-		Hero.AttackProfile.KEEPER:
-			var diamond := PackedVector2Array([
-				center + Vector2(0.0, -radius), center + Vector2(radius, 0.0),
-				center + Vector2(0.0, radius), center + Vector2(-radius, 0.0),
-			])
-			for i in diamond.size():
-				lines.append(diamond[i])
-				lines.append(diamond[(i + 1) % diamond.size()])
-				colors.append(color)
-		Hero.AttackProfile.KNIGHT, Hero.AttackProfile.SAGE:
-			var points: int = 6 if attack_profile == Hero.AttackProfile.KNIGHT else 8
-			for i in points * 2:
-				var from_radius: float = radius if i % 2 == 0 else radius * 0.3
-				var to_radius: float = radius if (i + 1) % 2 == 0 else radius * 0.3
-				lines.append(center + Vector2.from_angle(TAU * float(i) / float(points * 2))
-					* from_radius)
-				lines.append(center + Vector2.from_angle(
-					TAU * float(i + 1) / float(points * 2)) * to_radius)
-				colors.append(color)
-		Hero.AttackProfile.ECLIPSE:
-			_append_colored_circle(lines, colors, center, radius, segments, color)
-			_append_colored_circle(lines, colors, center, radius * 0.55,
-				segments / 2, color)
-		_:
-			_append_colored_circle(lines, colors, center, radius, segments, color)
-
-
-func _append_circle_lines(
-		lines: PackedVector2Array,
-		center: Vector2,
-		radius: float,
-		segments: int,
-	) -> void:
-	for segment in maxi(segments, 3):
-		lines.append(center + Vector2.from_angle(
-			TAU * float(segment) / float(segments)) * radius)
-		lines.append(center + Vector2.from_angle(
-			TAU * float(segment + 1) / float(segments)) * radius)
-
-
-func _append_colored_circle(
-		lines: PackedVector2Array,
-		colors: PackedColorArray,
-		center: Vector2,
-		radius: float,
-		segments: int,
-		color: Color,
-	) -> void:
-	_append_circle_lines(lines, center, radius, segments)
-	for segment in maxi(segments, 3):
-		colors.append(color)
-
-
-func _glow(color: Color, energy: float, alpha: float) -> Color:
-	return Color(color.r * energy, color.g * energy, color.b * energy, alpha)
+## Soft light, thinner and fainter the older it is. `trail` starts at the newest point.
+func _draw_trail(trail: Array, outer: Color, core: Color, width: float) -> void:
+	var steps: int = trail.size()
+	for j in steps:
+		var left: float = 1.0 - float(j) / float(steps)
+		var at: Vector2 = to_local(trail[j])
+		MoonLight.glow(self, at, width * (0.5 + 0.9 * left), Color(outer, 0.6 * left))
+		if j % 2 == 0:
+			MoonLight.glow(self, at, width * 0.7 * left, Color(core, 0.7 * left))

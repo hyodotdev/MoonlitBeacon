@@ -58,6 +58,7 @@ var _toss: Tween = null
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	z_index = 4
 	add_to_group("power_orbs")
 	collision_layer = 0
@@ -158,9 +159,5 @@ func _draw() -> void:
 	# Fade the whole orb when time is almost up. Blink alone does not say it is urgent.
 	var urgency: float = 1.0 if _left > URGENT_AT else 0.45 + 0.55 * pulse
 
-	draw_circle(Vector2.ZERO, 9.4 + 2.6 * pulse,
-		Color(tone.r, tone.g, tone.b, 0.16 * urgency))
-	draw_circle(Vector2.ZERO, 5.1, Color(tone.r, tone.g, tone.b, 0.92 * urgency))
-	draw_circle(Vector2.ZERO, 2.2, Color(1, 1, 1, 0.95 * urgency))
-	draw_arc(Vector2.ZERO, 7.7, 0.0, TAU, 24,
-		Color(1, 1, 1, 0.5 * urgency), 1.0, false)
+	MoonLight.ring(self, Vector2.ZERO, 8.6 + 1.6 * pulse, Color(tone, 0.8 * urgency))
+	MoonLight.orb(self, Vector2.ZERO, 5.4, Color(tone.lightened(0.45), urgency))

@@ -56,6 +56,15 @@ func _new_arena() -> Node2D:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	arena.call("debug_shield")
+	# Nobody else on the map: a kill can raise the level, and the card that offers stops the clock
+	# in the middle of whatever is being timed.
+	arena.set("_spawn_timer", 9999.0)
+	arena.set("_raid_left", 9999.0)
+	for spirit in (arena.get("_spirits") as Array).duplicate():
+		if is_instance_valid(spirit):
+			spirit.queue_free()
+	(arena.get("_spirits") as Array).clear()
+	await get_tree().process_frame
 	return arena
 
 

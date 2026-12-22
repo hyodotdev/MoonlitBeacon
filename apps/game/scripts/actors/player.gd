@@ -217,6 +217,7 @@ var _debug_direction_capture_vfx_suppressed: bool = false
 
 
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	_seat_sprite(_sprite.scale.x, 192)
 	_set_facing(facing)
 	_slash.visible = false
@@ -1073,35 +1074,25 @@ func _draw() -> void:
 		var eased: float = 1.0 - pow(1.0 - burst_progress, 2.0)
 		var burst_radius: float = lerpf(10.0, _continue_burst_radius, eased)
 		var burst_fade: float = pow(1.0 - burst_progress, 1.4)
-		var burst_tone: Color = _hero_secondary.lerp(Color.WHITE, 0.46)
-		draw_arc(Vector2(0.0, -7.0), burst_radius, 0.0, TAU, 40,
-			Color(burst_tone.r * 1.8, burst_tone.g * 1.8,
-				burst_tone.b * 1.8, 0.88 * burst_fade), 2.4, false)
-		draw_arc(Vector2(0.0, -7.0), burst_radius * 0.72, 0.0, TAU, 32,
-			Color(1.0, 0.94, 0.68, 0.46 * burst_fade), 1.2, false)
-		for ray_index in 8:
-			var ray: Vector2 = Vector2.RIGHT.rotated(
-				TAU * float(ray_index) / 8.0)
-			draw_line(
-				Vector2(0.0, -7.0) + ray * burst_radius * 0.80,
-				Vector2(0.0, -7.0) + ray * burst_radius,
-				Color(1.0, 0.88, 0.58, 0.55 * burst_fade), 1.2, false)
+		var burst_tone: Color = _hero_secondary.lerp(Color.WHITE, 0.46) * WeaponRig.PAINT_TINT
+		burst_tone.a = burst_fade
+		var chest := Vector2(0.0, -7.0)
+		MoonLight.ring(self, chest, burst_radius, burst_tone)
+		MoonLight.burst(self, chest, burst_radius,
+			Color(1.0, 0.92, 0.66, 0.8 * burst_fade) * WeaponRig.PAINT_TINT)
 
 	if _dash_streak_left > 0.0:
 		var progress: float = _dash_streak_left / DASH_STREAK_SECONDS
 		var trail: Vector2 = -_dash_streak_direction
 		var side := Vector2(-trail.y, trail.x)
-		var tone: Color = _hero_secondary.lerp(Color.WHITE, 0.28)
-		var color := Color(
-			tone.r * 1.9, tone.g * 1.9, tone.b * 1.9, 0.38 * progress)
-		# Do not copy the full silhouette — leave short 1px lines beside the body.
-		# Parent `_draw` runs before the Sprite child, so the lines sit behind the body.
+		var tone: Color = _hero_secondary.lerp(Color.WHITE, 0.4) * WeaponRig.PAINT_TINT
+		tone.a = 0.7 * progress
+		# Do not copy the full silhouette: three strokes of light run into the body.
+		# Parent `_draw` runs before the Sprite child, so they sit behind it.
 		var center := Vector2(0.0, -11.0)
-		draw_line(center + side * 4.0 + trail * 3.0,
-			center + side * 4.0 + trail * 13.0, color, 1.0, false)
-		draw_line(center - side * 4.0 + trail * 5.0,
-			center - side * 4.0 + trail * 11.0,
-			Color(color.r, color.g, color.b, color.a * 0.72), 1.0, false)
+		for stroke: Vector3 in [Vector3(-7.0, 20.0, 5.0), Vector3(0.0, 30.0, 8.0), Vector3(7.0, 17.0, 5.0)]:
+			var at: Vector2 = center + side * stroke.x
+			MoonLight.streak(self, at + trail * stroke.y, at, stroke.z, tone)
 
 	if _slash_echo_wave >= 0.0:
 		var echo_count: int = mini(ceili(float(slash_rank) / 2.0), 3)
@@ -1129,10 +1120,10 @@ func _draw() -> void:
 	if _full_wave >= 0.0:
 		var fade: float = 1.0 - _full_wave
 		var reach: float = lerpf(18.0, attack_range * 1.3, _full_wave)
-		draw_arc(SLASH_PIVOT, reach, 0.0, TAU, 36,
-			Color(1.0, 0.82, 0.42, 0.88 * fade), 3.0, false)
-		draw_arc(SLASH_PIVOT, reach * 0.78, 0.0, TAU, 28,
-			Color(0.72, 0.58, 1.0, 0.58 * fade), 1.5, false)
+		MoonLight.ring(self, SLASH_PIVOT, reach,
+			Color(1.0, 0.84, 0.46, 0.95 * fade) * WeaponRig.PAINT_TINT)
+		MoonLight.burst(self, SLASH_PIVOT, reach * 0.8,
+			Color(0.86, 0.76, 1.0, 0.7 * fade) * WeaponRig.PAINT_TINT, _full_wave)
 
 	if _starfall_preview >= 0.0:
 		var fade: float = 1.0 - _starfall_preview
@@ -1141,11 +1132,8 @@ func _draw() -> void:
 		for i in _starfall_preview_count:
 			var direction: Vector2 = Vector2.UP.rotated(
 				TAU * float(i) / float(_starfall_preview_count))
-			draw_line(SLASH_PIVOT + direction * inner,
-				SLASH_PIVOT + direction * outer,
-				Color(0.5, 0.86, 1.0, 0.9 * fade), 2.2)
-			draw_circle(SLASH_PIVOT + direction * outer, 2.4,
-				Color(1.0, 0.94, 0.68, 0.88 * fade))
+			MoonLight.streak(self, SLASH_PIVOT + direction * inner, SLASH_PIVOT + direction * outer,
+				10.0, Color(0.72, 0.92, 1.0, 0.95 * fade) * WeaponRig.PAINT_TINT)
 
 
 ## Lesson 6 passes stick direction as-is. Near-zero length leaves facing unchanged.

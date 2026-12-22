@@ -68,6 +68,9 @@ var _candidates: Array[Node2D] = []
 
 func _ready() -> void:
 	z_index = 3
+	texture_filter = TEXTURE_FILTER_LINEAR
+	# The hero carries the night's tint; light does not.
+	self_modulate = WeaponRig.PAINT_TINT
 	_rebuild()
 
 
@@ -163,42 +166,19 @@ func _strike(orb: int, spirit: Object, at: Vector2, now: float) -> void:
 	Impact.strike(spirit, damage, at, Impact.Weight.LIGHT)
 
 
-## The orbs and the trail they draw.
+## The orbs and the light they pull behind them.
 ##
-## Drawn directly, no sprites. Orbs are a few circles, and **the trail must
-## remain or "orbiting" does not read** — dots alone look like blinking.
+## **The trail must remain or "orbiting" does not read** — dots alone look like blinking.
 func _draw() -> void:
 	var shown: int = visible_count()
 	var radius: float = orbit_radius()
-	var size: float = orb_size()
 	var step: float = TAU / float(shown)
-
-	# Bundle the trail into one arc. Four circles per orb would be 32 calls at
-	# eight orbs, and `draw_circle` is not batched in Compatibility so each is
-	# a draw call.
-	var trail: Color = Color(0.76, 0.68, 1.0, 0.26) if evolved \
-		else Color(0.55, 0.75, 1.0, 0.14)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, trail, 3.2 if evolved else 2.6, false)
-	if evolved:
-		draw_arc(Vector2.ZERO, radius - 5.0, 0.0, TAU, 28,
-			Color(0.92, 0.82, 1.0, 0.16), 1.2, false)
-
-	var glow_lines: PackedVector2Array = PackedVector2Array()
-	var body_lines: PackedVector2Array = PackedVector2Array()
+	var trail: Color = Color(0.86, 0.72, 1.0, 0.62) if evolved else Color(0.62, 0.82, 1.0, 0.5)
+	# Two tails are enough to say which way it turns; six would close into a hoop.
+	for i in mini(shown, 2):
+		MoonLight.curl(self, Vector2.ZERO, radius,
+			_spin + step * float(i * maxi(shown / 2, 1)), trail)
+	var body: Color = Color(1.0, 0.9, 1.0) if evolved else Color.WHITE
 	for i in shown:
-		var at: Vector2 = Vector2.RIGHT.rotated(_spin + step * float(i)) * radius
-		glow_lines.append(at + Vector2(-size, 0))
-		glow_lines.append(at + Vector2(size, 0))
-		glow_lines.append(at + Vector2(0, -size))
-		glow_lines.append(at + Vector2(0, size))
-		body_lines.append(at + Vector2(-size, 0))
-		body_lines.append(at + Vector2(size, 0))
-		body_lines.append(at + Vector2(0, -size))
-		body_lines.append(at + Vector2(0, size))
-	var glow: Color = Color(0.72, 0.52, 1.0, 0.28) if evolved \
-		else Color(0.45, 0.70, 1.0, 0.20)
-	var body: Color = Color(0.96, 0.88, 1.0, 0.98) if evolved \
-		else Color(0.86, 0.94, 1.0, 0.96)
-	if not glow_lines.is_empty():
-		draw_multiline(glow_lines, glow, size * 1.7, false)
-		draw_multiline(body_lines, body, size * 0.8, false)
+		MoonLight.orb(self, Vector2.RIGHT.rotated(_spin + step * float(i)) * radius,
+			orb_size() * 1.1, body)

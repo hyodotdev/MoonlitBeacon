@@ -17,6 +17,8 @@ var host: Node2D = null
 
 # --- Lantern Familiar ---
 const FAMILIAR_ORBIT: float = 27.0
+const FAMILIAR: Texture2D = preload("res://assets/custom/ui/icons/lantern_familiar.png")
+const FAMILIAR_SIZE: float = 21.0
 const FAMILIAR_SPIN: float = 1.7
 const FAMILIAR_INTERVAL: float = 1.5
 const FAMILIAR_RANGE: float = 170.0
@@ -97,6 +99,7 @@ func _ready() -> void:
 	y_sort_enabled = false
 	z_as_relative = false
 	z_index = 20
+	texture_filter = TEXTURE_FILTER_LINEAR
 	set_process(false)
 
 
@@ -412,58 +415,37 @@ func _draw() -> void:
 	if _ward_stacks > 0:
 		if _ward_ready:
 			var breathe: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
-			draw_circle(centre, 15.0, Color(0.62, 0.86, 1.0, 0.07 + 0.05 * breathe))
-			draw_arc(centre, 15.0, 0.0, TAU, 32, Color(0.72, 0.92, 1.0, 0.4 + 0.25 * breathe), 1.4)
+			MoonLight.ring(self, centre, 17.0, Color(0.72, 0.92, 1.0, 0.5 + 0.25 * breathe))
 		elif _ward_pop > 0.0:
-			draw_arc(centre, 15.0 + 12.0 * (1.0 - _ward_pop), 0.0, TAU, 32,
-				Color(0.8, 0.96, 1.0, _ward_pop), 2.0)
+			MoonLight.burst(self, centre, 17.0 + 16.0 * (1.0 - _ward_pop),
+				Color(0.8, 0.96, 1.0, _ward_pop))
 	if _thorn_pop > 0.0:
 		var grown: float = THORN_RADIUS * (1.0 - _thorn_pop * 0.6)
 		var thorn_centre: Vector2 = to_local(_thorn_at)
-		draw_arc(thorn_centre, grown, 0.0, TAU, 40, Color(1.0, 0.5, 0.62, 0.8 * _thorn_pop), 2.0)
-		for spike in 10:
-			var angle: float = TAU * float(spike) / 10.0
-			var inner: Vector2 = thorn_centre + Vector2.RIGHT.rotated(angle) * grown * 0.62
-			var outer: Vector2 = thorn_centre + Vector2.RIGHT.rotated(angle) * grown
-			draw_line(inner, outer, Color(1.0, 0.72, 0.8, 0.7 * _thorn_pop), 1.5)
+		MoonLight.ring(self, thorn_centre, grown, Color(1.0, 0.62, 0.72, 0.85 * _thorn_pop))
+		MoonLight.burst(self, thorn_centre, grown, Color(1.0, 0.8, 0.86, 0.9 * _thorn_pop))
 	if _burst_pop > 0.0:
 		var burst_centre: Vector2 = to_local(_burst_at)
 		var reach: float = _burst_reach * (1.0 - _burst_pop * _burst_pop)
-		draw_circle(burst_centre, reach, Color(1.0, 0.86, 0.5, 0.08 * _burst_pop))
-		draw_arc(burst_centre, reach, 0.0, TAU, 44, Color(1.0, 0.9, 0.62, 0.85 * _burst_pop), 2.2)
-		for spark in 12:
-			var angle: float = TAU * float(spark) / 12.0
-			draw_line(burst_centre + Vector2.RIGHT.rotated(angle) * reach * 0.72,
-				burst_centre + Vector2.RIGHT.rotated(angle) * reach * 1.0,
-				Color(1.0, 0.96, 0.78, 0.8 * _burst_pop), 1.6)
+		MoonLight.ring(self, burst_centre, reach, Color(1.0, 0.9, 0.62, 0.9 * _burst_pop))
+		MoonLight.burst(self, burst_centre, reach, Color(1.0, 0.96, 0.78, 0.9 * _burst_pop))
 	if _bell_pop > 0.0:
 		var bell_centre: Vector2 = to_local(_bell_at)
 		var rolled: float = BELL_RADIUS * (1.0 - _bell_pop * _bell_pop)
-		draw_circle(bell_centre, rolled, Color(0.7, 0.9, 1.0, 0.06 * _bell_pop))
-		draw_arc(bell_centre, rolled, 0.0, TAU, 44, Color(0.78, 0.94, 1.0, 0.8 * _bell_pop), 2.0)
-		for crystal in 8:
-			var facing: float = TAU * float(crystal) / 8.0 + 0.3
-			draw_line(bell_centre + Vector2.RIGHT.rotated(facing) * rolled * 0.9,
-				bell_centre + Vector2.RIGHT.rotated(facing) * rolled * 1.04,
-				Color(0.92, 0.98, 1.0, 0.8 * _bell_pop), 1.6)
+		MoonLight.ring(self, bell_centre, rolled, Color(0.78, 0.94, 1.0, 0.85 * _bell_pop))
+		MoonLight.burst(self, bell_centre, rolled, Color(0.92, 0.98, 1.0, 0.7 * _bell_pop), 0.3)
 	for index in _familiars:
 		_draw_familiar(to_local(_familiar_position(index, player)), index)
 	for spark in _sparks:
 		var fade: float = clampf(float(spark["left"]) / SPARK_SECONDS, 0.0, 1.0)
-		draw_line(to_local(spark["from"] as Vector2), to_local(spark["to"] as Vector2),
-			Color(1.0, 0.86, 0.5, 0.9 * fade), 1.6)
+		MoonLight.streak(self, to_local(spark["from"] as Vector2), to_local(spark["to"] as Vector2),
+			9.0, Color(1.0, 0.86, 0.5, fade))
 
 
-## A small paper lantern with two eyes and a flame: cute, and easy to tell from an enemy.
+## The painted lantern of its own card, swaying at your side.
 func _draw_familiar(at: Vector2, index: int) -> void:
-	var bob: float = sin(float(Time.get_ticks_msec()) * 0.006 + float(index) * 2.0) * 1.2
-	var body: Vector2 = at + Vector2(0, bob)
-	draw_circle(body, 9.0, Color(1.0, 0.72, 0.36, 0.16))
-	draw_circle(body, 4.0, Color(1.0, 0.62, 0.28, 1.0))
-	draw_circle(body + Vector2(0, -0.5), 2.6, Color(1.0, 0.86, 0.55, 1.0))
-	draw_rect(Rect2(body + Vector2(-2.5, -4.6), Vector2(5.0, 1.2)), Color(0.42, 0.24, 0.14, 1.0))
-	draw_colored_polygon(PackedVector2Array([
-		body + Vector2(0, -9.2), body + Vector2(-1.7, -5.2), body + Vector2(1.7, -5.2)]),
-		Color(1.0, 0.94, 0.62, 1.0))
-	draw_rect(Rect2(body + Vector2(-2.2, -1.0), Vector2(1.0, 1.4)), Color(0.24, 0.14, 0.1, 1.0))
-	draw_rect(Rect2(body + Vector2(1.2, -1.0), Vector2(1.0, 1.4)), Color(0.24, 0.14, 0.1, 1.0))
+	var beat: float = float(Time.get_ticks_msec()) * 0.006 + float(index) * 2.0
+	draw_set_transform(at + Vector2(0.0, sin(beat) * 1.6), sin(beat * 0.6) * 0.14)
+	draw_texture_rect(FAMILIAR, Rect2(-FAMILIAR_SIZE * 0.5, -FAMILIAR_SIZE * 0.5,
+		FAMILIAR_SIZE, FAMILIAR_SIZE), false)
+	draw_set_transform(Vector2.ZERO)
