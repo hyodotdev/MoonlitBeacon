@@ -68,6 +68,31 @@ The free starter hero and the other blade heroes wait for the fight to come to t
 14. Whole bot games on the final code, seed 5, one a hero: 5 of 6 reach cycle 2, guardian fights last
     15 to 24 s, median first defeat 1.6 s and first card 7.0 s. Dancer fell in cycle 1 at 141 s.
     The settings screen fits in all five languages with the three new switches.
+15. Review by a fresh reader. Four real defects, each fixed with a test that fails without the fix:
+    a streak burst could fire behind a level-up card and hold the clock there, so the card opened
+    about 25 times too slowly; a ranged hero's homing shots never carried the moonstep's 1.5x blow;
+    an evolved Moon Dance hid the moonstep completely; and at a dash cooldown under half a second
+    one moonstep's grace reached the next dash, so a good rhythm could not be hit at all.
+    87 of 87 regressions pass.
+16. A second fresh reader, other angles. A light hit on top of a heavy one stopped the body dead
+    (0.1 px instead of 27), so any hero with a familiar or orbs hardly ever threw a spirit back;
+    Comet Trail landed lighter than the other skill bursts; a saved-up Full Moon or moonstep blow was
+    spent on a spirit only the crescent could reach; thrown bodies moved thirty times a second on
+    faster screens. All fixed, with tests. The shaded triangles of a frame now go out in one draw
+    call instead of up to a thousand, and spirits of a kind share one cut of their sheet. Two tests
+    that could not have failed were made to.
+17. A third fresh reader found nothing wrong with those fixes and seven smaller things, most round a
+    guardian: one with Echo repeated its volley while broken; the breath between two charges filled
+    the break gauge like a rest; the last beacon went dark and called for you during the fall; the
+    marks of the fight stayed on the floor under a dying one; the streak gauge lay over its name; a
+    nova left its larger bolts flying; and a continued journey never explained a first moonstep, nova
+    or break. All fixed, with tests or a picture.
+18. A Pixel 2 (2017) in the heaviest scene we can stage, about 1,130 nodes: 4.0.1 runs at 59 to 60
+    fps, 4.1.0 at 54 to 60, 58 on average, in two builds. The 8 to 40 fps seen before were the
+    emulator's.
+19. A fourth fresh reader went over the fixes alone: nothing above low. The streak gauge now makes way
+    the moment a guardian's name appears, not at the next kill, and the nova's one explanation waits
+    for a burst that no card is about to cover.
 
 ## Release, as it stands
 
