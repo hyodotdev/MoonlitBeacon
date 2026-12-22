@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  copyFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -11,7 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ANDROID_APP_PACKAGE,
   ANDROID_LOCALIZED_APP_NAMES,
@@ -1076,15 +1078,28 @@ test('rejects a release keystore that yields more than one signer certificate', 
 });
 
 test('a child told to leave .env alone does not get the release key back', () => {
-  const loader = new URL('./load-env.mjs', import.meta.url).href;
-  const child = spawnSync(process.execPath, [
-    '--input-type=module',
-    '-e',
-    `await import(${JSON.stringify(loader)});`
-      + 'console.log(Object.keys(process.env).filter((n) => n.includes("KEYSTORE_RELEASE")).length);',
-  ], { encoding: 'utf8', env: { PATH: process.env.PATH, MOONLIT_DOTENV: 'off' } });
-  assert.equal(child.status, 0, child.stderr);
-  assert.equal(child.stdout.trim(), '0');
+  const root = mkdtempSync(join(tmpdir(), 'moonlit-dotenv-'));
+  try {
+    // The loader reads the `.env` two folders up, so its copy reads this one.
+    const lib = join(root, 'scripts', 'lib');
+    mkdirSync(lib, { recursive: true });
+    copyFileSync(new URL('./load-env.mjs', import.meta.url), join(lib, 'load-env.mjs'));
+    writeFileSync(join(root, '.env'), 'GODOT_ANDROID_KEYSTORE_RELEASE_USER=example\n', { mode: 0o600 });
+    const seen = (extra) => {
+      const child = spawnSync(process.execPath, [
+        '--input-type=module',
+        '-e',
+        `await import(${JSON.stringify(pathToFileURL(join(lib, 'load-env.mjs')).href)});`
+          + 'console.log(process.env.GODOT_ANDROID_KEYSTORE_RELEASE_USER ?? "none");',
+      ], { encoding: 'utf8', env: { PATH: process.env.PATH, ...extra } });
+      assert.equal(child.status, 0, child.stderr);
+      return child.stdout.trim();
+    };
+    assert.equal(seen({}), 'example');
+    assert.equal(seen({ MOONLIT_DOTENV: 'off' }), 'none');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
   const build = readFileSync(new URL('../android-build.mjs', import.meta.url), 'utf8');
   assert.match(build, /--export-debug'\) \{\s+godotExportEnv = \{ \.\.\.buildEnv, MOONLIT_DOTENV: 'off' \}/);
 });
