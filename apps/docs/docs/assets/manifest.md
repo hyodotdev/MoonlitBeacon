@@ -22,20 +22,19 @@ Modification:   <rename / dropped frames / crop, etc.>
 ## Icon (project · iOS app icon)
 
 ```text
-Source:         painted art generated and edited from an original character
-Creator:        Moonlit Beacon · OpenAI image generation
+Source:         original painting, generated for this project with an
+                image model
+Creator:        Moonlit Beacon
 License:        follows the project license
+Original path:  notes/workflow/muse/art/5-0-0/pictures/icon-warden.webp
 Project path:   res://assets/custom/ui/app_icon_master.png
 Used:           Godot editor and window icon, iOS AppIcon generation source
-Modification:   the approved 1254×1254 of the final Moonlit Warden holding
-                a glowing beacon flame in both hands, scaled to 1024×1024,
-                with Android background and figure separated
+Modification:   tools/pack_storybook_pictures.py cuts the Moonlit Warden
+                from flat magenta and sets it before a night sky and a
+                crescent it draws itself, 1024×1024
 ```
 
-Generation and edit sources are kept in `notes/release/store-assets/source/`.
-The approved art is `app-icon-approved.png`. Android splits are
-`app-icon-night-crescent.png` and `app-icon-warden-moonlight.png`. Face,
-gold crescent, and beacon flame are meant to read large. Type, weapons,
+Face, gold crescent and beacon flame are meant to read large. Type, weapons,
 and platform rounded corners are not in the source.
 
 ## Icon (docs favicon · logo)
@@ -50,38 +49,25 @@ used for the app launcher or store icon.
 ## Icon (Android launcher icon)
 
 ```text
-Source:         original
+Source:         original painting, generated for this project with an
+                image model
 Creator:        Moonlit Beacon
 License:        follows the project license
+Original path:  notes/workflow/muse/art/5-0-0/pictures/icon-warden.webp
+                notes/workflow/muse/art/5-0-0/pictures/splash.webp
 Project path:   res://assets/custom/ui/
 Used:           app_icon_main.png (192, opaque legacy)
                 app_icon_foreground.png (432, graded-alpha adaptive foreground)
                 app_icon_background.png (432, opaque adaptive background)
                 boot_splash.png (2048×1152, opaque splash)
-Modification:   the new launcher icon uses the same Moonlit Warden · beacon
-                flame composition as app_icon_master.png. Foreground is
-                figure and flame only, fitted to a center-radius 132px
-                safe circle; farthest visible pixel is 128.55px. Background
-                is crescent and navy-violet night sky; main composites both
-                and scales to 192. The splash keeps the existing 2048×1152
-                production art. Size, alpha, and safe circle are contract-
-                enforced.
-                docs favicon.png · logo.png are derived from
-                app_icon_main.png in tools/build_app_icon_assets.py —
-                only the editor icon.svg still comes from the 108×108
-                shape definition
+Modification:   baked by tools/pack_storybook_pictures.py. The foreground is
+                the figure alone: hood and face inside the 132px safe circle
+                (farthest pixel 131.85px), the shoulders running down past
+                the lower edge of every mask. The background is the crescent
+                and the night sky; main is the 1024 master at 192.
+                tools/build_app_icon_assets.py checks size, alpha and the
+                safe circle and writes docs favicon.png · logo.png
 ```
-
-:::note Where the art moved from pixels to a painting
-Before 2.0.0 these files were drawn at fixed integer coordinates. The new
-app icon is painted art so the character's face, crescent ornament, and
-beacon flame still read together at 48–60px.
-
-**The three vectors stayed.** Favicon and logo are used by the docs site
-at mixed sizes, so coming from one definition deterministically is better.
-That is why the docs favicon and the app icon have different looks —
-intentional.
-:::
 
 :::warning Android still keeps separate foreground and background paths
 An Android adaptive icon has the launcher apply a mask (circle, squircle,
@@ -324,6 +310,8 @@ The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/world/*.webp`.
 | `<place>_ground.png` · `_road.png` · `_water.png` | 512×512 | repeating paint; the ground shader lays the road and the water into the ground along the plan of the map |
 | `beacon.png` | 4 frames | the hearth cold, catching, burning and burning high, on the same stones |
 | `gate.png` | 2 frames | the moon gate asleep and open |
+| `treasures.png` | 4×2 of 160px | what is worth leaving the road for: a moon chest shut, open, empty and with teeth; a moon altar cold, ready and burning; a potion cart. Baked by `tools/pack_storybook_items.py` |
+| `moon_rabbit.png` | 4×2 of 160px | the moon rabbit: four frames of a hop, sitting, startled, caught, waving. Same baker |
 | `title.png` | 1780×900 | the view behind the title: the hilltop, the paved spot the hearth stands on, and the places of the journey beyond it |
 
 `resources/rooms/kits/<place>.tres` says for each piece where it is in the
@@ -333,27 +321,26 @@ from that table, never from the pixels. The same seed gives the same map.
 
 ---
 
-## Place memories (Lantern Hollow motifs + settlement window)
+## Place memories (what stands beside a beacon)
 
 ```text
-Source:         original (deterministic pixel production)
+Source:         original painted sheet, generated for this project with an
+                image model
 Creator:        Moonlit Beacon
 License:        follows the project license
+Original path:  notes/workflow/muse/art/5-0-0/items/keepsakes.webp
 Project path:   res://assets/custom/world/places/
-Used:           motifs.png, window.png
-Modification:   tools/build_place_motifs.py draws both sheets from integer
-                coords and a fixed palette (--check keeps them current)
+Used:           motifs.png (768×128, six 128px cells: forest, field, camp,
+                frost, marsh, ruins)
+Modification:   cut from flat magenta by tools/pack_storybook_items.py
 ```
 
-| Sheet | Size | Cells |
-| --- | --- | --- |
-| motifs.png | 192x64 | six 32x32 terrain columns (forest, field, camp, frost, marsh, ruins), dim row then lit row |
-| window.png | 64x32 | two 32x32 cells, dim then lit |
-
-The six motifs stand beside their beacon clearings: trail ribbons, wind
-chimes, the camp kettle, a signal bell, a paper boat, a signal lens. The
-window answers Nari's opening message on the result screen: lit on an
-official win, dim on an early return, hidden on defeat.
+The six keepsakes stand beside their beacon clearings: trail ribbons, wind
+chimes, the camp kettle, a signal bell, a paper boat, a signal lens. The game
+tints them blue while they sleep and shows them as painted once the beacon
+burns. The cottage on the result screen (`ui/menu/cottage.png`) answers Nari's
+opening message the same way: lit on an official win, dim on an early return,
+hidden on defeat.
 
 ---
 
@@ -602,142 +589,102 @@ Unlike music it is a short one-shot, so lowering quality does not show.
 
 ---
 
-## UI (moonlit hearts · Moon Lantern kit)
+## Icons (relics · menus · hearts)
 
 ```text
-Source:         original (deterministic pixel production) · relic emblems drawn as
-                ChatGPT grid drops
+Source:         original painted sheets, generated for this project with an
+                image model from written descriptions (5.0.0)
 Creator:        Moonlit Beacon
 License:        follows the project license
-Project path:   res://assets/custom/ui/
-Used:           heart.png, kit/*.png (36 files), icons/*.png (22 relic emblems)
-Modification:   tools/build_world_assets.py builds the 5-step moonlight heart;
-                tools/build_ui_kit.py generates the whole nine-patch kit, the two
-                beacon icons, the shared style resources under
-                resources/ui/, and their asset-contract entries;
-                the first sixteen icons/*.png are ChatGPT grid drops (batch 3 of the
-                abandoned 2.5D re-art pass), cut into 48x48 cells on branch
-                feat/guardian-presentation (closed PR #6); only these emblems
-                were carried over, and the cutting tools were not.
-                The nine skill emblems (lantern_familiar, moon_ward, comet_call,
-                star_magnet, thorn_bloom, second_light, moon_burst, winter_bell,
-                comet_trail) were drawn with ChatGPT's image generator on 2026-09-29,
-                the first six as one 3 x 2 grid and the last three as one row, each
-                shown the existing emblems for style, cut apart with
-                tools/cut_lineup.py (tools/skill_icons/), and fitted to 48x48 by
-                tools/build_skill_icons.py
+Project path:   res://assets/custom/ui/icons/
+Project path:   res://assets/custom/ui/menu/
+Project path:   res://assets/custom/ui/heart.png
+Used:           one icon per relic, the icons of the menus and the heads-up
+                display, and the hearts
+Modification:   tools/pack_storybook_items.py cuts the pictures out of flat
+                magenta sheets, takes the spill away and fits each into its
+                cell (--check compares the committed files with a fresh bake)
 ```
 
-3.0.0 replaced the old ink-navy, moon-silver panels and their teal-edged
-buttons. Those were flat rectangles with cut corners, drawn a little
-differently in every scene, and read as a prototype. The new kit is **one set
-of chunky, rounded "sticker" nine-patches**: a cream border on deep indigo,
-lantern-gold and lavender accents, and a berry for danger. Every button label
-in the game was authored as light text on a dark box, so buttons keep a dark
-face and say primary, secondary or danger with the colour of the rim.
+The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/items/*.webp`.
 
 | File | Size | Use |
 | --- | --- | --- |
-| `heart.png` | 80×16 | five 16px cells. empty heart (0) through full heart (4) |
-| `kit/panel.png` | 24×24 | modal and large-surface frame. 8px margin |
-| `kit/chip.png` · `chip_gold.png` | 16×16 | small readout pill and list row. 6px margin. gold marks the row to look at |
-| `kit/button_<variant>_<state>.png` | 16×16 ×20 | `gold` · `lav` · `berry` · `ghost`, each in normal / hover / pressed / disabled / focus. 6px margin |
-| `kit/card_<state>.png` | 32×32 ×5 | relic card frame. 12px margin |
-| `kit/bar_back.png` · `bar_fill_<tone>.png` | 12×10 | progress track and fills (`mint` · `gold` · `berry` · `white`). `white` is tinted at runtime, as the boss bar is |
-| `kit/banner.png` | 40×24 | title ribbon. 14px horizontal, 9px vertical margin |
-| `kit/icon_beacon_on.png` · `icon_beacon_off.png` | 16×16 | the objective on the HUD: a lit and a cold brazier |
-| `icons/<relic>.png` | 48×48 ×25 | one emblem per relic, named by relic id (sixteen at the start, nine skills that unlock as cycles pass) |
-
-Every nine-patch keeps its stretched centre **one solid colour**, and every
-stretched edge strip uniform along its axis, so a panel of any size never
-shows a stripe or a seam. `tools/build_ui_kit.py` refuses to write a sheet that
-breaks that rule, and it keeps each nine-patch's margin next to its art:
-`--styles` writes the shared `resources/ui/**/*.tres` that scenes point at, and
-`--sync-contract` rewrites the `ui.kit.*` entries in the asset contract.
-
-Why textures and not rounded `StyleBoxFlat`: with `canvas_items` stretch a
-`StyleBoxFlat` is tessellated at the device resolution, so its corners come out
-smooth-vector next to pixel-art sprites. A `StyleBoxTexture` is scaled with
-nearest filtering and stays chunky.
-
-The heart has 5 steps but **we only use the one full frame.** Empty slots
-lower that one frame's opacity to 0.24. Swapping two pictures makes the
-slot jitter a little.
-
-The relic emblems are 48px art. The relic picker shows them at 48; the HUD
-strip shows them at 22 with a filtered downscale, because the project's
-default nearest filter would drop every other pixel into noise at that ratio.
+| `icons/<relic>.png` | 144×144 ×25 | one emblem per relic, named by relic id |
+| `menu/<name>.png` | 96×96 ×18 | title menu, panel headers, and the lit and cold beacon of the heads-up display |
+| `heart.png` | 192×64 | full, empty and sparkling, one 64px cell each |
 
 ---
 
-## UI (world kit · cut-bronze vector frames)
+## UI (storybook frames and buttons)
 
 ```text
-Source:         original hand-authored SVG (no generator, no pack)
+Source:         original vector drawings
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/ui/world/
-Used:           34 .svg sources (22 nine-patch faces, 12 ornaments)
-Modification:   edited directly as vector originals; tools/build_world_ui_kit.py
-                validates sizes and determinism (--check) but generates no art
+Used:           nine-patch faces of every panel, card, chip, bar and button, and
+                a few ornaments
+Modification:   tools/build_storybook_ui.py draws all of them (--check compares
+                the committed files with a fresh drawing)
 ```
 
-4.0.0 replaces the 3.x sticker kit on the production screens with **one set of
-cut-corner bronze frames**: beveled octagon silhouettes, narrow polished rims,
-a dark groove, deep-ink inset faces, etched moon diamonds at the bevels, and
-three button roads — ember (primary), steel (quiet), coral (painful). Every
-source keeps **4 texels per logical unit** (a 36-unit frame is 144px of vector
-art) and every control samples it with an explicit Linear filter; the locked
-global Nearest never touches this kit.
+Carved wood round night-blue cloth, and plump buttons on a darker lip: ember
+(the thing to do), steel (everything else) and coral (something you lose). The
+outline is the warm dark brown of the characters. Every source keeps **4 texels
+per logical unit** (a 36-unit frame is 144px of vector art) and every control
+samples it with an explicit Linear filter; the locked global Nearest never
+touches this kit.
 
 Godot 4.7 `StyleBoxTexture` passes its margins through as destination fixed
 edges, so a 48px margin corner would draw 48 logical pixels wide. The kit is
-therefore painted by four tiny classes — `WorldPanel`, `WorldFrame`,
-`WorldButton`, `WorldLabel` — whose `_draw` maps source texels to logical
-units explicitly through `WorldChrome.slices`: 48 → 12, 32 → 8, 56 → 14,
-16 → 4. Native text, icons, focus, signals and hitboxes stay native; invisible
-margin styles preserve the old kit's content margins, so no layout moves.
+therefore painted by four tiny classes (`WorldPanel`, `WorldFrame`,
+`WorldButton`, `WorldLabel`) whose `_draw` maps source texels to logical units
+through `WorldChrome.slices`: 48 → 12, 32 → 8, 56 → 14, 16 → 4. Native text,
+icons, focus, signals and hitboxes stay native.
 
 | File | Size | Use |
 | --- | --- | --- |
-| `frame_panel.svg` | 144×144 | modal frame. 48px src → 12u corners |
-| `frame_chip.svg` · `frame_chip_lit.svg` | 80×80 ×2 | pills and list rows. 32px → 8u. lit marks owned/found |
-| `frame_card.svg` · `card_focus.svg` | 176×176 ×2 | relic/hero card + focus halo. 56px → 14u |
-| `btn_<ember·steel·coral>_<state>.svg` | 80×80 ×15 | three roads × normal/hover/pressed/disabled/focus. 32px → 8u |
-| `bar_back.svg` · `bar_fill.svg` | 48×48 ×2 | progress slot + neutral-white fill the HUD tints. 16px → 4u |
-| `bead_moon.svg` | 48×48 | divider bead and title flanks |
-| `seal_win.svg` · `seal_lose.svg` | 256×256 ×2 | journey stamps: unbroken gold / broken ash + fallen ember |
-| `crest_<motif>.svg` | 80×80 ×6 | header/tab glyphs: moon · beacon · relic · book · coin · gate |
-| `dash_base.svg` · `dash_fill.svg` | 208 · 104 | dash dial ring + crescent bolt |
-| `dais.svg` | 384×96 | hero stage ellipse |
+| `frame_panel.svg` | 144×144 | window frame. 48px source → 12 units a corner |
+| `frame_chip.svg` · `frame_chip_lit.svg` | 80×80 ×2 | small plates and list rows; lit marks what is owned or found |
+| `frame_card.svg` · `card_focus.svg` | 176×176 ×2 | relic card and the ring of the chosen one |
+| `btn_<ember·steel·mint·coral>_<state>.svg` | 80×80 ×20 | normal, hover, pressed, disabled, focus |
+| `bar_back.svg` · `bar_fill.svg` | 48×48 ×2 | progress slot and a pale fill the game tints |
+| `stick_base.svg` · `stick_knob.svg` | 192×192, 84×84 | the ring and the moon that appear under the thumb |
+| `bead_moon.svg` | 48×48 | bead of dividers and title flanks |
+| `seal_win.svg` · `seal_lose.svg` | 256×256 ×2 | stamps of the journey record |
+| `dash_base.svg` · `dash_fill.svg` | 208 · 104 | ring and bolt of the dash button |
+| `dais.svg` | 384×96 | the patch of grass a hero stands on |
 
-Stretched edges carry only smooth axial gradients and full-width bands, so a
-panel of any size stretches them without a seam; all ornament sits inside the
-fixed corners. `test_run_choice_panel` proves the 48 → 12 / 32 → 8 mapping
-and that labels, focus and hitboxes are unaffected.
+`test_run_choice_panel` proves the 48 → 12 and 32 → 8 mapping and that labels,
+focus and hitboxes are unaffected.
 
 ---
 
-## Projectiles (Moon Disc · enemy moonshot)
+## Shots and things to pick up
 
 ```text
-Source:         original (deterministic pixel production)
+Source:         original painted sheets, generated for this project with an
+                image model from written descriptions (5.0.0)
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/items/projectiles/
-Used:           player Moon Disc, enemy moonshot
-Modification:   tools/build_gate_projectile_assets.py generates with a limited
-                palette and integer coordinates while preserving existing
-                runtime cell size and frame consumption
+Project path:   res://assets/custom/items/pickups/
+Project path:   res://assets/custom/items/fx/
+Used:           the shots of both sides, moon embers, missile cores, the light
+                of a swung blade and the burst where a shot lands
+Modification:   tools/pack_storybook_items.py, as above. moon_slash.png and
+                shot_burst.png are drawn by the script
 ```
 
-Moon Disc is a 128×32 sheet of four 32×32 frames; each rotation changes
-crescent direction and star shards. Enemy moonshot is a 40×40 single
-image with a magenta eclipse core and vermilion thorns so it separates
-immediately from the cyan-white player attack.
-
-The hand-generated gate picture from earlier lessons is not referenced
-at runtime, but is kept for comparison.
+| File | Size | What it holds |
+| --- | --- | --- |
+| `projectiles/moon_arrow.png` | 576×96 | one 96px cell a hero, in the order of `Hero.AttackProfile` |
+| `projectiles/hostile_moon_bolt.png` | 320×64 | the round enemy bullet in five colours, in the order of `BulletField.Tint` |
+| `pickups/power_gem.png` | 384×96 | the missile core, a star turning through four pictures |
+| `pickups/moon_embers.png` | 96×80 | a blue flame and a golden one |
+| `fx/moon_slash.png` | 384×96 | a white lens of light, four steps |
+| `fx/shot_burst.png` | 96×96 | a soft white star; the game gives it the hero's colour |
 
 ```text
 Source:         past original derivative
@@ -771,159 +718,53 @@ picture follows.
 
 ---
 
-## UI (filling ring)
+## Heroes, their weapons and Lumi
 
 ```text
-Source:         derived (generated)
-License:        n/a (we made it)
-Project path:   res://assets/derived/ui/charge_ring.png
-Used:           ring that fills at your feet when you stand by a beacon
-Modification:   40x40. ellipse ring squashed to 0.45 vertically
-```
-
-**Top-down, so a foot ring has to be flat.** Draw a true circle and it
-looks stood in front of the character, not lying on the floor.
-
----
-
-## UI (virtual stick)
-
-```text
-Source:         derived (generated)
-License:        n/a (we made it)
-Project path:   res://assets/derived/ui/
-Used:           stick_base.png, stick_knob.png
-Modification:   white circles with numpy alpha only. color is given in the scene with modulate
-```
-
-| File | Size | Shape |
-| --- | --- | --- |
-| `stick_base.png` | 48×48 | thin ring of diameter 46 (3px border) |
-| `stick_knob.png` | 22×22 | slightly filled circle + border |
-
-**Draw white only and give color in the scene.** Then a later dash stick
-is the same picture with a different color. No reason to make two files.
-
----
-
-## Player (six heroes)
-
-```text
-Source:         original painted masters (built-in image generation, 4.0.0),
-                packed deterministically
+Source:         original painted pose sheets, generated for this project with an
+                image model from written descriptions (5.0.0)
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/4-0-0/<hero>-turnaround.png,
-                notes/workflow/muse/art/4-0-0/gait/<hero>-sidewalk-v2.png
-                (side-walk donors, kept)
-Project path:   res://assets/custom/actors/heroes/warden/, res://assets/custom/actors/heroes/dancer/, res://assets/custom/actors/heroes/keeper/, res://assets/custom/actors/heroes/knight/, res://assets/custom/actors/heroes/eclipse/, res://assets/custom/actors/heroes/sage/
-Used:           each hero's walk.png, idle.png, portrait.png
-Modification:   tools/pack_painted_world.py fits each turnaround's four true
-                facings into 144×192 cells as graded-alpha RGBA (--check keeps
-                them current; source mapping in
-                notes/plans/4-0-0-art-build-log.md). Walk side columns instead
-                come from the registered gait donors: the left column holds
-                the donor's contact / recover / opposite-contact / recover
-                stride at one scale with the torso registered, and the right
-                column mirrors it exactly (crop and registration table in
-                notes/workflow/muse/gait-131-implementation.md). Down/up walk
-                columns fit all four frames at their row-0 scale, and every
-                walk frame wears its fitted row-0 head pixel-fixed, so one
-                face holds through motion. Idle columns rebuild the lower
-                body into a supported standing pose from the walk parts while
-                sharing the walk frame-0 head per facing. Hero.visual_scale
-                (0.255) renders the legacy world body with a smooth filter
+Original path:  notes/workflow/muse/art/5-0-0/heroes/
+Project path:   res://assets/custom/actors/heroes/
+Project path:   res://assets/custom/actors/lumi/
+Project path:   res://assets/custom/items/weapons/
+Project path:   res://assets/custom/ui/busts/
+Used:           walk.png, idle.png, poses.png, portrait.png and figure.png of the
+                six heroes, one weapon each, their talking pictures, and Lumi
+Modification:   tools/pack_storybook_heroes.py cuts sixteen poses a hero out of
+                two flat magenta sheets, takes the spill away, keeps one scale
+                for a whole hero with the soles on one line and the head over the
+                middle, and gives every weapon the fist that holds it (--check
+                compares the committed files with a fresh bake)
 ```
 
-| Hero | Design |
-| --- | --- |
-| Moonlit Warden | violet hood with a crescent pin, a lit beacon candle held in front |
-| Shadow Dancer | pink bob with a mint ribbon, crescent blades at both hands |
-| Beacon Keeper | green hooded cloak, a glowing lantern held in front |
-| Silver Moon Knight | silver helmet with a crescent crest, white cape, sword |
-| Eclipse Mage | black hood with a red rim, a red orb held in front |
-| Constellation Sage | teal star-hood, gold staff and two floating orbs |
+| Hero | Design | Weapon |
+| --- | --- | --- |
+| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair, a lantern at the belt | curved moon sword |
+| Shadow Dancer | pale-blue robe, silver hair in two buns | a pair of short blades |
+| Beacon Keeper | orange coat, big red beard, brass goggles, a pack with a lantern | brass lantern pistol |
+| Silver Moon Knight | brown hair, silver armour, blue cape | stout ring cannon |
+| Eclipse Mage | black and red hooded coat | scythe |
+| Constellation Sage | teal robe, dark hair | slim star rifle |
 
 | File | Size | Layout | Playback |
 | --- | --- | --- | --- |
-| `walk.png` | 576×768 | 144×192 cells, columns=down·up·left·right, rows=4 frames | 12fps |
-| `idle.png` | 576×768 | 144×192 cells, columns=4 facings, rows=4 breath frames | 4fps |
-| `portrait.png` | 96×96 | single full-body portrait | static |
+| `walk.png` | 768×768 | 192px cells, columns down·up·left·right, four steps down | with the distance walked |
+| `idle.png` | 768×768 | the same columns: standing, breathing out, standing, blinking | 4fps |
+| `poses.png` | 960×192 | dashing left, dashing right, cheering, hurt, sitting worn out | one picture each |
+| `portrait.png` | 160×160 | head and shoulders, for cards | still |
+| `figure.png` | 288×288 | the whole hero, for the preview stage and the journey record | still |
+| `ui/busts/<hero>.png` | 300×300 | head to belt, for dialogue | still |
 
-All three files use graded alpha and put the feet on the bottom of the cell. A hero's
-opaque painted body is about 28 world px tall at the existing 0.255 scale, drawn as
-a shaded chibi with a big head and a bold silhouette, and every facing keeps that
-height and foot origin, so turning does not change the size. The walk is four source
-poses per facing with one fixed head per facing; the idle stands on both feet and
-breathes with the torso band only, scaling vertically about the hips while the head
-and planted feet stay fixed. Down and up keep their turnaround bodies; both
-side columns derive from the one donor stride on the left with its exact
-mirror on the right, so the same legs alternate on both sides and the same
-character faces left or right.
+A standing hero is 156 texels tall in the sheets and about 35 world pixels in the
+game (`Hero.visual_scale`), drawn with a smooth filter. The weapon is a picture of
+its own that follows the aim (`WeaponRig`), so a hero can walk one way and strike
+another. Where the fist holds it and where a shot leaves it is measured from the
+drawing by the script and checked by `tests/test_hero_sheets.gd`.
 
-Each hero also carries an attack rig under `rig/`: 80 torso and arm PNGs
-cut deterministically from each hero's own first idle frame per facing, plus
-the two Eclipse profile off-hand nubs, which are authored fixed templates
-painted in colors sampled from that hero's near arm rather than literal
-atlas cuts, and the joints in `rig.json`. `tools/pack_attack_rig.py` bakes
-all 82 PNGs plus 6 JSON files (`--check` byte-verifies all 88 outputs), so
-the articulated arm is the same painted character. A `0.16s` casting cue
-still plays after each shot.
-
-Shrine buy/select cards and the five individual-hero IAP cards press each Hero's `48×48`
-icon, the `72×72` `preview_crop` of the idle sheet scaled smooth, to open a full-body
-detail even before purchase. The detail shows the hero's `96×96` portrait 1:1, and
-looking does not change buy, unlock, or equip state. All six hero resources and the
-Player safety fallback use these custom sheets.
-
----
-
-## Player (six held weapons)
-
-```text
-Source:         built-in image generation (one transparent 2×3 weapon atlas,
-                1536×1024, right-facing, generous alpha padding), separated
-                and packed deterministically
-Creator:        Moonlit Beacon
-License:        follows the project license
-Original path:  notes/workflow/muse/art/4-0-0/painted-weapons.png (master, kept)
-Project path:   res://assets/custom/items/weapons/
-Used:           warden.png, dancer.png, keeper.png, knight.png, eclipse.png, sage.png
-Modification:   tools/pack_painted_weapons.py separates the atlas by alpha
-                components (the grid is approximate: two blades cross the
-                middle column and the reaper curl crosses the row line),
-                floors dust alpha, scrubs matte RGB, crops each core exactly,
-                downscales to four texels per logical pixel, and expands a 4px
-                transparent margin. No repainting: the tool never draws.
-```
-
-Author note: these are the original shaded equipment for the 4.0.0 painted
-heroes — the bright primitive bars `WeaponRig` used to draw are gone, and the
-seats were deliberately recalibrated from centered hand constants to painted
-wrists, with each spawn agreeing with its new painted muzzle. Combat timing,
-damage, range, and counts are unchanged. Each sheet holds
-four texels per logical pixel and draws at quarter scale through per-item
-Linear filtering, so the paint stays smooth at real device output. Guns align
-by barrel axis so each painted tip lands exactly on its muzzle seat; melee
-weapons align by grip with the blade following the aim. The existing Dancer
-sheet supplies both fang daggers, and the runtime seats each fang on its own
-grip in its own articulated hand. Calibration (tips, grips,
-axis rows) is measured from the master alpha by the pack tool and frozen in
-`WeaponRig` logical constants, guarded by `tests/test_painted_weapons.gd`.
-
-Author note (attack motion): the painted arm chains from each hero's `rig/`
-bake carry the weapon — no drawn glove. The Dancer always draws both fangs
-from its existing sheet, each half seated on its own handle in its own hand.
-No pack-tool input changed.
-
-| Atlas cell | Runtime file | Size | Paint |
-| --- | --- | --- | --- |
-| row 1 left, Warden sword | `warden.png` | 68×20 | curved moon-silver blade, blue guard, navy grip |
-| row 1 right, Dancer fangs | `dancer.png` | 60×36 | matched pair, parallel, violet guard accents |
-| row 2 left, Keeper pistol | `keeper.png` | 60×36 | brass lantern pistol, bell barrel, glass chamber |
-| row 2 right, Knight cannon | `knight.png` | 60×28 | stout ring cannon, circular aperture, blue accent |
-| row 3 left, Eclipse reaper | `eclipse.png` | 68×32 | haft with silver crescent curling around the tip |
-| row 3 right, Sage rifle | `sage.png` | 88×28 | slim needle rifle, star sight, teal stock |
+Shrine cards and the five hero cards of the store open the full-body preview even
+before purchase, and looking changes nothing.
 
 ---
 
@@ -941,11 +782,10 @@ Original path:  notes/workflow/muse/art/4-1-0/spirits/,
 Project path:   res://assets/custom/actors/spirits/, res://assets/custom/actors/guardians/
 Used:           4-facing movement, hurt and defeat for 7 normal enemies
                 eight poses for each of the 12 guardians
-Modification:   tools/pack_painted_world.py packs the turnaround atlases into
-                3x runtime sheets as graded-alpha RGBA (--check keeps them
-                current; source mapping in notes/plans/4-0-0-art-build-log.md).
-                Every facing is true turnaround art. SpiritKind.visual_scale
-                (1/3) renders the legacy world body with a smooth filter.
+Modification:   tools/pack_spirits.py packs the drawn views of each spirit
+                into one sheet (--check compares the committed files with a
+                fresh bake). SpiritKind.visual_scale renders them with a
+                smooth filter.
                 tools/pack_storybook_guardians.py cuts the eight poses of each
                 guardian out of a flat magenta sheet, takes the spill and the
                 generator's mark away, turns every guardian to face left,
@@ -994,59 +834,6 @@ the floor.
 
 ---
 
-## Player VFX (dedicated moonlight slash)
-
-```text
-Source:         original (deterministic pixel production)
-Creator:        Moonlit Beacon
-License:        follows the project license
-Project path:   res://assets/custom/items/fx/moon_slash.png
-Used:           default slash and Full Moon front/back blades in player.tscn
-Modification:   tools/build_moon_slash_asset.py generates four 48×48 frames.
-                3,640 runtime states combining center 13px, hand-height
-                pivot (0, -6), pixel four-corners, and upgrade scale
-                independently were checked.
-                default visible tip 28.023/34px, upgrade-combo min radius
-                slack 0.323px, fan min slack 0.768°, fitting inside the
-                actual hit
-```
-
-The sheet is `192×48`, four frames across; a right-facing picture is
-rotated at runtime.
-A small thick cyan-white S-ribbon curves the other way into a crescent
-trail and fades as shard afterglow. Range, fan, and damage can upgrade
-separately without crossing the screen, and alpha uses at most 5 steps
-including transparent.
-
-The existing `res://assets/derived/fx/moon_slash.png` remains for course
-compatibility only.
-Moon Arrow was also replaced with a dedicated
-`assets/custom/items/projectiles/moon_arrow.png`, so player slash,
-ranged Moon Disc, and enemy moonshot use different textures and
-silhouettes.
-
----
-
-## Combat loot (Moonfire core)
-
-```text
-Source:         original (deterministic pixel production)
-Creator:        Moonlit Beacon
-License:        follows the project license
-Project path:   res://assets/custom/items/pickups/power_gem.png
-Used:           spirit-kill missile upgrade, pop-out and reclaim core on hit
-Modification:   tools/build_missile_core_asset.py generates four 24×24
-                frames directly with fixed integer coordinates and a
-                10-color palette
-```
-
-The sheet is `96×24`, four frames across. A small ember inside a
-cyan-white octagon crystal and four clockwise vanes are separated so it
-reads as a weapon part, not moon-embers or currency. Idle cores last
-12 seconds; cores popped by a hit last 9.
-
----
-
 ## Player (ninja compatibility sheet)
 
 ```text
@@ -1090,34 +877,25 @@ receives light. It is something that blocks light.
 
 ---
 
-## FX (custom flame / spark / moonlight shafts)
+## FX (flame and sparks)
 
 ```text
-Source:         original (deterministic pixel production)
+Source:         original (baked by a tool)
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/world/beacon/
-Project path:   res://assets/custom/world/atmosphere/
-Used:           flame.png, spark.png, raylight.png
-Modification:   tools/build_world_assets.py preserves existing frame and
-                region specs and generates new RGBA sheets with a limited
-                palette and fixed integer coordinates
+Used:           flame.png, spark.png
+Modification:   tools/build_world_assets.py computes the star and takes the colour
+                out of the ember of the pickups (--check bakes it again)
 ```
 
-The first two are frame sheets laid out horizontally.
-`CanvasItemMaterial` `particles_animation` plays them once over a
-particle lifetime.
+| File | Design | Size | Use |
+| --- | --- | --- | --- |
+| `flame.png` | the ember flame in white | 48×80 | the four beacon colours in the shop, tinted by the game |
+| `spark.png` | a star opening and closing | 280×32, seven 40×32 frames | embers of the beacon, motes in the air, dust of a beaten spirit |
 
-| File | Design | Size | Frames | Frame size | Use |
-| --- | --- | --- | --- | --- | --- |
-| `flame.png` | vermilion wick and moon-white core | 96x12 | 8 | 12x12 | flames in the shop preview |
-| `spark.png` | moon-white cross sparks | 70x8 | 7 | 10x8 | sparks, forest-spirit light |
-| `raylight.png` | cyan-white shafts of different thickness | 216x102 | - | 72x102 x 3 | moonlight falling between canopies |
-
-`flame.png` is drawn to shrink as frames advance. Lay that on particle
-lifetime and you get a flame that rises then dies. `raylight.png` is not
-an animation; three shafts of different thickness, so we crop one at a
-time with `region_rect`.
+`CanvasItemMaterial` `particles_animation` plays the seven frames of the
+star once over the life of a particle.
 
 Existing Ninja Adventure FX files are kept for course compatibility and
 license records but are not referenced at runtime now.
@@ -1135,18 +913,17 @@ Used:           currently unused at runtime, kept for course compatibility and f
 ## Custom textures (drifting mist)
 
 ```text
-Source:         original (deterministic pixel production)
+Source:         original (baked by a tool)
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/world/atmosphere/night_mist.png
 Used:           night_mist.png
-Modification:   tools/build_world_assets.py generates with a fixed palette and integer coordinates
+Modification:   tools/build_world_assets.py blurs twelve clouds into one veil
 ```
 
-`night_mist.png` is 1024x420, low-frequency noise dithered to 4 alpha steps.
-It repeats horizontally, so moving it by exactly 1024px hides the loop point.
-We drift it that way over 48 seconds, in large masses that do not cover actors
-or projectiles.
+`night_mist.png` is 1024×420, soft clouds in one colour that repeat sideways
+without a seam. It drifts over 48 seconds, in large masses that do not cover
+actors or projectiles.
 
 Existing CC0 derivatives also stay in the repo to reproduce the course-
 era screen, but are not referenced at runtime.
@@ -1227,7 +1004,10 @@ Used:           dialogue_blip.wav = the sound of letters printing in a visual-no
                 weapon_sword/twin/rifle/shotgun/cannon/scythe.wav = the six heroes' attack voices;
                 impact_hit.wav = crisp contact knock; kill_pop.wav = kill tick;
                 level_up.wav = growth surge; core_pickup.wav = core chime;
-                overcharge_win.wav = overcharge triumph
+                overcharge_win.wav = overcharge triumph;
+                hero_hurt/dash/heal.wav, moonstep.wav = what happens to the hero;
+                guardian_breath/slam/down.wav = a guardian about to strike, landing, asleep;
+                chest_open.wav, rabbit_squeak.wav = beside the road; gate_open.wav = the moon gate
 Modification:   n/a. apps/game/tools/build_dialogue_sfx.py bakes the blip,
                 apps/game/tools/build_combat_audio.py bakes the combat cues
 ```
@@ -1251,25 +1031,23 @@ talking.
 ## Title (moon gate entry background)
 
 ```text
-Source:         original title master approved for the 4.0.0 entry surface
+Source:         original painting, generated for this project with an
+                image model
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/4-0-0/moon-gate-title.png
+Original path:  notes/workflow/muse/art/5-0-0/pictures/gate.webp
 Project path:   res://assets/gate/moon_gate_title.png
-Used:           full-screen background of the new moon gate entry surface
-                (GateEntry); the shaded navy/teal/amber moon gate sits right,
-                the traveler lower left, control space stays quiet left
-Modification:   byte copy of the approved master, no repaint and no resize;
+Used:           full-screen background of the moon gate entry surface
+                (GateEntry); the gate sits right, control space stays quiet
+                left
+Modification:   scaled to 1672×941 by tools/pack_storybook_pictures.py;
                 runtime framing crops with TextureRect cover at 808x360,
                 wide-phone and tablet viewports
 ```
 
-Author note: the runtime file is the approved master copied byte for byte
-(1672x941 RGB, about 2.5MB). Nothing here is generated or repainted, so a
-later art refresh replaces one file and this row. The entry scene draws it
-with a per-item linear filter while the project keeps its global nearest
-filter, and all light, mist and dust above it are small procedural layers
-so the painting stays the single art source on this screen.
+The entry scene draws it with a per-item linear filter while the project keeps
+its global nearest filter. Light, mist and dust above it are small procedural
+layers.
 
 ---
 
@@ -1408,40 +1186,17 @@ the shipped bytes map to the donor record with no renaming step.
 ## Gate lodge room plates (first-login refuge)
 
 ```text
-Source:         painted art generated for Moonlit Beacon (gate chamber set)
-Creator:        Moonlit Beacon · built-in image generation
+Source:         original painting, generated for this project with an
+                image model
+Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/gate-chamber/gate-chamber-room.png
-                (1881x836 RGB, SHA-256
-                44df1b68919508caf1c6cfb57fc8596320765ec9271ee81bd28c22e2a80cb540)
-                notes/workflow/muse/art/gate-chamber/gate-chamber-room-tablet.png
-                (1448x1086 RGB, SHA-256
-                fc73cc31c4ff5c2fc521226b3c49f22f62aeda280d213c87cfe0965eaeb7a0a8)
+Original path:  notes/workflow/muse/art/5-0-0/pictures/room-wide.webp
+                notes/workflow/muse/art/5-0-0/pictures/room-tall.webp
 Project path:   res://assets/custom/world/lodge/room_wide.png, res://assets/custom/world/lodge/room_tablet.png
-Used:           gate lodge environment plate; the wide plate serves
-                808x360 and wider landscape, the tablet plate serves
-                taller 4:3 landscape such as 808x606
-Modification:   deterministic RGBA re-encode at native size via
-                apps/game/tools/build_lodge_assets.py; no paint changes
+Used:           gate lodge environment plate; the wide plate (1881×836)
+                serves 808x360 and wider landscape, the tablet plate
+                (1448×1086) serves taller 4:3 landscape such as 808x606
+Modification:   scaled by tools/pack_storybook_pictures.py
 ```
 
----
-
-## Lumi the Lantern Keeper (gate lodge guide)
-
-```text
-Source:         painted art generated for Moonlit Beacon (gate chamber set)
-Creator:        Moonlit Beacon · built-in image generation
-License:        follows the project license
-Original path:  notes/workflow/muse/art/gate-chamber/lumi-turnaround.png
-                (1774x887 RGBA, SHA-256
-                f80263c3d8da6d48f735a7088fc4ccc48e60390cce4f7593bbb66817687b4fa9)
-Project path:   res://assets/custom/actors/lumi/front.png, res://assets/custom/actors/lumi/rear.png, res://assets/custom/actors/lumi/left.png, res://assets/custom/actors/lumi/right.png, res://assets/custom/actors/lumi/bust.png
-Used:           four-facing grounded lodge guide sprite plus the small
-                name-form portrait; never a full-sheet billboard
-Modification:   per-facing crop with an 8px margin on one common
-                top/bottom line (front 335x869, rear 336x869,
-                left 262x869, right 247x869), bust head crop 260x320,
-                via apps/game/tools/build_lodge_assets.py; visible
-                figure heights 853/850/851/852 source px (0.35% spread)
-```
+Lumi, who keeps the lodge, is listed with the heroes above.
