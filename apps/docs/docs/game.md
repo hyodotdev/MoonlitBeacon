@@ -364,7 +364,7 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 | --- | --- | --- |
 | Moon chest | stand by it for 0.8 seconds | seven embers and about half a level, and it wakes a few spirits |
 | A chest with teeth | looks the same, then grabs the loot and runs | twelve embers and a level if you touch it again |
-| Moon altar | stand by it for 1.7 seconds | takes one heart, gives one relic pick. It never takes the last heart |
+| Heart altar | stand by it for 1.7 seconds | takes one heart, gives one relic pick. It never takes the last heart |
 | Potion cart | stand by it for 0.8 seconds | a heart if you are hurt, otherwise Moonfire, otherwise a level |
 | Moon rabbit | bolts when it notices you, for 11 seconds | drops embers as it runs; caught, a weapon core |
 
