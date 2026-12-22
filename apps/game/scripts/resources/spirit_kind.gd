@@ -181,6 +181,10 @@ static func guardian_toughness_scale(cycle: int) -> float:
 ## Frames per facing.
 @export var frames: int = 4
 
+## Rows drawn below the movement rows on a sheet with facings: the first is how it looks
+## struck, the second how it looks beaten. 0 for a sheet that has neither.
+@export_range(0, 2, 1) var reaction_rows: int = 0
+
 ## Extra lift on the sprite.
 ##
 ## The hover VFX in `spirit.tscn`'s `Hover` is tuned for a 16px cell.

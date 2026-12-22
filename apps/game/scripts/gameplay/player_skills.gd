@@ -223,7 +223,7 @@ func on_player_hit(at: Vector2) -> void:
 	var damage: int = host.call("skill_damage", 2.5 + 1.5 * float(_thorn_stacks))
 	for spirit in host.call("skill_targets"):
 		if is_instance_valid(spirit) and spirit.global_position.distance_to(at) <= THORN_RADIUS:
-			spirit.take_damage(damage, at)
+			Impact.strike(spirit, damage, at, Impact.Weight.HEAVY)
 	queue_redraw()
 	set_process(true)
 
@@ -242,7 +242,7 @@ func on_card_chosen() -> void:
 	for spirit in host.call("skill_targets"):
 		if is_instance_valid(spirit) and spirit.is_attackable() \
 				and spirit.global_position.distance_to(_burst_at) <= _burst_reach:
-			spirit.take_damage(damage, _burst_at)
+			Impact.strike(spirit, damage, _burst_at, Impact.Weight.HEAVY)
 	host.call("skill_flash", Color(1.0, 0.86, 0.5, 0.2))
 	queue_redraw()
 	set_process(true)
@@ -343,7 +343,7 @@ func _tick_familiars(delta: float, player: Node2D) -> void:
 			_familiar_wait[index] = 0.25
 			continue
 		_familiar_wait[index] = FAMILIAR_INTERVAL
-		target.take_damage(host.call("skill_damage", FAMILIAR_DAMAGE), from)
+		Impact.strike(target, host.call("skill_damage", FAMILIAR_DAMAGE), from, Impact.Weight.LIGHT)
 		_sparks.append({"from": from, "to": target.global_position, "left": SPARK_SECONDS})
 
 
@@ -398,7 +398,7 @@ func _comet_lands(at: Vector2, damage: int) -> void:
 		var offset: Vector2 = spirit.global_position - at
 		offset.y /= GroundBurst.SQUASH
 		if offset.length() <= COMET_RADIUS + 4.0:
-			spirit.take_damage(damage, at)
+			Impact.strike(spirit, damage, at, Impact.Weight.HEAVY)
 	host.call("skill_flash", Color(1.0, 0.86, 0.5, 0.18))
 
 

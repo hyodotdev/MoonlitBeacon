@@ -372,7 +372,9 @@ func _test_skills_in_the_arena() -> void:
 	_expect_true(get_tree().get_node_count_in_group("ground_bursts") >= 3,
 		"the dash button leaves the trail")
 	_free_marks()
-	runner.queue_free()
+	# A felled spirit leaves the tree at once: its body flies in the defeat field.
+	if is_instance_valid(runner):
+		runner.queue_free()
 	arena.call("_prune_spirits")
 
 	arena.queue_free()

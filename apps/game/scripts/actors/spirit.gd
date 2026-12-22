@@ -23,6 +23,9 @@ signal perished(kind: SpiritKind, at: Vector2, was_elite: bool)
 ## so the guardian never touches the spirit cap or the tree above it.
 signal calls_pack(at: Vector2, count: int)
 
+## A guardian was broken while it rested: a longer opening than the one it gives by itself.
+signal broken(at: Vector2)
+
 ## Which spirit. One `.tres` is one kind.
 ##
 ## Three scenes mean three places to fix. **One scene, many configs.**
@@ -70,8 +73,33 @@ const FALLBACK_KIND: String = "res://resources/wisp.tres"
 
 const BOLT_SCENE: PackedScene = preload("res://scenes/actors/moon_bolt.tscn")
 
+const HURT_NAMES: Array[StringName] = [
+	&"hurt_down", &"hurt_up", &"hurt_left", &"hurt_right",
+]
+const DEFEAT_NAMES: Array[StringName] = [
+	&"defeat_down", &"defeat_up", &"defeat_left", &"defeat_right",
+]
+
 ## Hit flash duration. Short so it reads as a "flash," not "went white."
 const FLASH_SECONDS: float = 0.06
+## A body under rapid fire flashes in beats. Without the gap it would simply be white.
+const FLASH_REST: float = 0.11
+## The same for the hold: a stream of pellets shoves, it does not turn to stone.
+const FREEZE_REST: float = 0.24
+## An elite is heavier than its kind.
+const ELITE_PUSH: float = 0.6
+## Where the feet are on a painted cell, below its middle, as a share of the cell. A squash
+## keeps them on the ground.
+const SOLE: float = 0.36
+const SQUASH_SECONDS: float = 0.34
+
+## Guardian break. Health it really loses fills a gauge: all of it while it rests, a quarter
+## of it the rest of the time. Full, during a rest, it sits down for `BREAK_SECONDS`. The next
+## one in the same fight takes `BREAK_GROWTH` times as much.
+const BREAK_FRACTION: float = 0.18
+const BREAK_IDLE_SHARE: float = 0.25
+const BREAK_GROWTH: float = 1.6
+const BREAK_SECONDS: float = 2.5
 
 ## Casters lock and show aim before firing. A shot you can see and dodge is an attack.
 const CASTER_WINDUP: float = 0.55
@@ -225,11 +253,10 @@ enum Telegraph {
 	VOLLEY,
 }
 
-## Knockback strength. Weaker than player knockback (190) — a hitch, not a shove.
-const KNOCKBACK_SPEED: float = 96.0
-
 ## Time to perish.
 const PERISH_SECONDS: float = 0.25
+## A guardian does not pop. It shudders, light breaking out of it, and then goes.
+const GUARDIAN_PERISH_SECONDS: float = 0.62
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
 
@@ -271,8 +298,27 @@ var _perishing: bool = false
 ## The first spirit placed in the scene is already solid; only freshly spawned ones
 ## are false during `materialize()`.
 var _materialized: bool = true
-## Even if several meteors hit in one physics tick, make only one white flash tween.
-var _last_flash_frame: int = -1
+## The body's answer to a blow. Picture only, except the push.
+var _flash_left: float = 0.0
+var _flash_rest: float = 0.0
+var _freeze_left: float = 0.0
+var _freeze_rest: float = 0.0
+var _push: Vector2 = Vector2.ZERO
+var _push_span: float = 0.1
+var _squash: float = 0.0
+var _squash_age: float = SQUASH_SECONDS
+## What the sprite's scale and colour are when nothing is happening to it.
+var _art_scale: Vector2 = LEGACY_SPRITE_SCALE
+var _tone: Color = Color.WHITE
+var _breath: float = 0.0
+var _breath_pace: float = 0.62
+var _life: float = 0.0
+var _body_settled: bool = false
+var _facing: int = 0
+## Guardian break gauge, in health points.
+var _break_filled: float = 0.0
+var _break_count: int = 0
+var _broken_left: float = 0.0
 ## Guardian moves and telegraph art. Drawn directly so hit tint and elite tint do not mix.
 var _guardian_move: GuardianMove = GuardianMove.CHASE
 var _guardian_left: float = FOREST_CHASE_SECONDS
@@ -418,6 +464,50 @@ func _drain_guardian_damage() -> void:
 		_guardian_deferred_damage = 0.0
 		_sprite.modulate = _white_flash_modulate()
 		_perish()
+		return
+	_feed_break(received)
+
+
+## How full the break gauge is, 0 to 1. While broken it is how much of the opening is left.
+func get_break_ratio() -> float:
+	if _broken_left > 0.0:
+		return clampf(_broken_left / BREAK_SECONDS, 0.0, 1.0)
+	return clampf(_break_filled / _break_need(), 0.0, 1.0)
+
+
+func is_broken() -> bool:
+	return _broken_left > 0.0
+
+
+func _break_need() -> float:
+	return maxf(float(_guardian_full_health) * BREAK_FRACTION
+		* pow(BREAK_GROWTH, float(_break_count)), 1.0)
+
+
+func _feed_break(lost: int) -> void:
+	if kind.behavior != SpiritKind.Behavior.GUARDIAN or _broken_left > 0.0:
+		return
+	var resting: bool = _guardian_move == GuardianMove.RECOVER
+	_break_filled += float(lost) * (1.0 if resting else BREAK_IDLE_SHARE)
+	_try_break()
+
+
+## Only out of a real rest: a warned attack always lands, and the breath between two charges
+## of one combo is part of the attack.
+func _try_break() -> void:
+	if _broken_left > 0.0 or _perishing or _break_filled < _break_need() \
+			or _guardian_move != GuardianMove.RECOVER or _guardian_combo_left > 0:
+		return
+	_break_filled = 0.0
+	_break_count += 1
+	_broken_left = BREAK_SECONDS
+	_guardian_left = maxf(_guardian_left, BREAK_SECONDS * _guardian_move_haste)
+	_squash = 0.34
+	_squash_age = 0.0
+	_body_settled = false
+	velocity = Vector2.ZERO
+	broken.emit(global_position)
+	queue_redraw()
 
 
 ## Become elite. Elites must look elite.
@@ -435,11 +525,8 @@ func _become_elite() -> void:
 	kind.score_value *= 4
 	scale = Vector2(1.3, 1.3)
 
-	var glow: Color = Color(1.0, 0.72, 0.42, 1)
-	_sprite.modulate = glow
-	var beat: Tween = create_tween().set_loops()
-	beat.tween_property(_sprite, "modulate", Color(1.0, 0.94, 0.78, 1), 0.5)
-	beat.tween_property(_sprite, "modulate", glow, 0.5)
+	# The golden pulse is worked out in `_body_tone()`, so a hit flash can lie over it.
+	_body_settled = false
 
 
 ## Alive and hittable. Arena uses this when picking the nearest spirit.
@@ -464,6 +551,10 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 		queue_redraw()
 		return
 
+	var weight: Impact.Weight = Impact.current
+	var away: Vector2 = (global_position - from_position).normalized()
+	if away.length() < 0.01:
+		away = Vector2.DOWN
 	var received: int = amount
 	var is_guardian: bool = kind.behavior == SpiritKind.Behavior.GUARDIAN
 	var camp_guarded: bool = is_guardian \
@@ -476,6 +567,8 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 		received = maxi(roundi(float(amount) * _camp_guard_multiplier()), 1)
 		_camp_guard_flash = 1.0
 		queue_redraw()
+	_push = away
+	_show_blow(received, away, weight)
 	if is_guardian:
 		_queue_guardian_damage(received)
 	else:
@@ -485,37 +578,57 @@ func take_damage(amount: int, from_position: Vector2) -> void:
 	if _perishing:
 		return
 	if _health <= 0:
-		# A killing hit must still read white. The node is gone in 0.25s, so skip a separate
-		# flash Tween — set white immediately and let the perish fade carry it.
+		# A killing hit must still read white; the thrown body carries it on.
 		_sprite.modulate = _white_flash_modulate()
 		_perish()
 		return
+	_take_blow(away, weight, is_guardian)
 
-	# White flash. Eight AoE meteors in one tick all deal damage, but there is no need
-	# to build eight identical tweens.
-	#
-	# **Brighten `Sprite` only, not the root.** Root modulate also lights child `Shadow`,
-	# so the foot shadow becomes a pink bar. That shipped once and was fixed from a capture.
-	#
-	# Root carries night tint (`kind.tint`), so multiply by the inverse to cancel it.
-	# tint (0.315, 0.35, 0.57) needs (3.2, 2.9, 1.8) to reach white.
-	var frame: int = Engine.get_physics_frames()
-	if frame != _last_flash_frame:
-		_last_flash_frame = frame
-		var flash: Tween = create_tween()
-		flash.tween_property(_sprite, "modulate", _white_flash_modulate(), 0.0)
-		flash.tween_interval(FLASH_SECONDS)
-		flash.tween_property(_sprite, "modulate", Color.WHITE, 0.05)
 
-	# Only normal spirits knock and hitch. Guardian position and action clocks ignore hits
-	# so charge, barrage, and armor-open patterns are not crushed by combat power.
+## What everyone sees of a blow: the mark where it landed and the number that hops off it.
+## Through the groups, so a spirit in a test or a title preview is simply quiet.
+func _show_blow(amount: int, away: Vector2, weight: Impact.Weight) -> void:
+	if not is_inside_tree():
+		return
+	var tree: SceneTree = get_tree()
+	tree.call_group(KillSparks.GROUP, "contact", global_position, away,
+		kind.boss_accent if kind.behavior == SpiritKind.Behavior.GUARDIAN
+		else kind.spark_color, weight)
+	tree.call_group(DamageNumbers.GROUP, "add_number", get_instance_id(), amount,
+		global_position, away, weight)
+
+
+## What the body does with a blow it survives: hold, flash, squash, slide.
+##
+## Only normal spirits hold and slide. Guardian position and action clocks ignore hits so
+## charge, barrage, and armor-open patterns are not crushed by combat power.
+##
+## **Brighten `Sprite` only, not the root.** Root modulate also lights child `Shadow`, so the
+## foot shadow becomes a pink bar. That shipped once and was fixed from a capture.
+func _take_blow(away: Vector2, weight: Impact.Weight, is_guardian: bool) -> void:
+	_body_settled = false
+	if _flash_rest <= 0.0 or weight == Impact.Weight.HEAVY:
+		_flash_left = FLASH_SECONDS + 0.02 * float(weight)
+		_flash_rest = _flash_left + FLASH_REST * (2.0 if is_guardian else 1.0)
+	var flat: float = Impact.SQUASH[weight] * (0.3 if is_guardian else 1.0)
+	if flat > _squash * maxf(1.0 - _squash_age / SQUASH_SECONDS, 0.0):
+		_squash = flat
+		_squash_age = 0.0
 	if is_guardian:
 		return
-	var away: Vector2 = (global_position - from_position).normalized()
-	if away.length() < 0.01:
-		away = Vector2.DOWN
-	velocity = away * KNOCKBACK_SPEED
-	_stagger_left = kind.stagger_seconds
+	if _freeze_rest <= 0.0:
+		_freeze_left = Impact.FREEZE_SECONDS[weight]
+		_freeze_rest = _freeze_left + FREEZE_REST
+	var speed: float = Impact.PUSH_SPEED[weight] * (ELITE_PUSH if elite else 1.0)
+	var span: float = Impact.PUSH_SECONDS[weight]
+	# A lighter blow never cuts a heavier slide short.
+	if _stagger_left > 0.0 and velocity.length() > speed:
+		return
+	_push = away * speed
+	_push_span = span
+	_stagger_left = span
+	velocity = _push
+	_play_facing(HURT_NAMES)
 
 
 ## The debug button verifies cycle transitions, not boss balance.
@@ -557,12 +670,58 @@ func _perish() -> void:
 	_burst_sparks()
 
 	set_physics_interpolation_mode(Node.PHYSICS_INTERPOLATION_MODE_OFF)
+	if kind.behavior == SpiritKind.Behavior.GUARDIAN and DefeatField.of(self) != null \
+			and CombatFeel.effects:
+		_perish_slowly()
+		return
+	if _throw_body():
+		visible = false
+		queue_free()
+		return
 	var out: Tween = create_tween()
 	out.set_parallel(true)
 	out.tween_property(self, "modulate:a", 0.0, PERISH_SECONDS)
 	out.tween_property(self, "scale", scale * 1.35, PERISH_SECONDS) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	out.chain().tween_callback(queue_free)
+
+
+## Hand the body to the arena's defeat pool. False when there is none, or no drawing for it.
+func _throw_body() -> bool:
+	if kind.reaction_rows < 2:
+		return false
+	var field: DefeatField = DefeatField.of(self)
+	if field == null:
+		return false
+	var away: Vector2 = _push.normalized() if _push.length_squared() > 0.0001 else Vector2.DOWN
+	field.throw_body(kind.sheet, _cell_of(_facing, kind.frames + 1), global_position, away,
+		Impact.current, _art_scale * global_scale, _tone, elite)
+	return true
+
+
+## A guardian's end: light breaks out of it a few times, it shudders, and it is gone in one
+## large burst. It is already past hurting anyone (`_perishing`).
+func _perish_slowly() -> void:
+	var out: Tween = create_tween()
+	for beat in 4:
+		out.tween_callback(func() -> void:
+			var side: Vector2 = Vector2.from_angle(randf() * TAU) * Vector2(20.0, 13.0)
+			get_tree().call_group(KillSparks.GROUP, "burst", global_position
+				+ side + Vector2(0.0, -10.0), kind.boss_accent, beat % 2 == 1)
+			_sprite.modulate = _white_flash_modulate() if beat % 2 == 0 else _tone
+			_sprite.position.x = 2.5 if beat % 2 == 0 else -2.5
+			_sprite.scale = _art_scale * Vector2(1.0 + 0.05 * float(beat), 1.0 - 0.04 * float(beat)))
+		out.tween_interval(GUARDIAN_PERISH_SECONDS / 4.0)
+	out.tween_callback(func() -> void:
+		var sparks: SceneTree = get_tree()
+		sparks.call_group(KillSparks.GROUP, "burst", global_position, Color.WHITE, true)
+		sparks.call_group(KillSparks.GROUP, "ring", global_position, 150.0, kind.boss_accent, 0.7, 9.0)
+		sparks.call_group(KillSparks.GROUP, "ring", global_position, 90.0, Color.WHITE, 0.45, 6.0)
+		_sprite.modulate = _white_flash_modulate())
+	out.tween_property(self, "scale", scale * Vector2(1.5, 0.5), 0.12) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	out.parallel().tween_property(self, "modulate:a", 0.0, 0.14)
+	out.tween_callback(queue_free)
 
 
 ## Ask the arena's spark pool for a burst where this spirit died.
@@ -620,6 +779,16 @@ func _apply_kind() -> void:
 			atlas.atlas = kind.sheet
 			atlas.region = _cell_of(facing, frame)
 			sheet.add_frame(anim, atlas)
+		# One picture each: struck, and beaten.
+		for reaction in mini(kind.reaction_rows, 2):
+			var names: Array[StringName] = HURT_NAMES if reaction == 0 else DEFEAT_NAMES
+			var pose: StringName = names[mini(facing, names.size() - 1)]
+			sheet.add_animation(pose)
+			sheet.set_animation_loop(pose, false)
+			var picture: AtlasTexture = AtlasTexture.new()
+			picture.atlas = kind.sheet
+			picture.region = _cell_of(facing, maxi(kind.frames, 1) + reaction)
+			sheet.add_frame(pose, picture)
 	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
 		_add_guardian_animation(
 			sheet, GUARDIAN_WINDUP_ANIM, kind.guardian_windup_sheet)
@@ -634,11 +803,16 @@ func _apply_kind() -> void:
 	# the zoom on top of the legacy squash, so the world body renders exactly
 	# as before. Root scale (body_scale) still owns collision, so only the
 	# sprite node shrinks.
-	_sprite.scale = LEGACY_SPRITE_SCALE * kind.visual_scale
+	_art_scale = LEGACY_SPRITE_SCALE * kind.visual_scale
+	_sprite.scale = _art_scale
 	# `offset` is overwritten every frame by the `Hover` animation. Set it here and it lives
 	# one frame then dies. Size-based lift goes on `position` instead.
 	_sprite.position.y = kind.lift
 	_sprite.play(&"float_down")
+	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
+		# A pack that arrives together must not flap together.
+		_sprite.speed_scale = randf_range(0.9, 1.12)
+		_sprite.set_frame_and_progress(randi() % maxi(kind.frames, 1), randf())
 
 
 ## Attach a directionless guardian state sheet as a one-shot animation.
@@ -699,26 +873,25 @@ func _apply_guardian_tier() -> void:
 	var grow: float = minf(1.0 + GUARDIAN_TIER_STEP * float(tier),
 		GUARDIAN_TIER_MAX_SCALE)
 	var art: float = kind.visual_scale if kind != null else 1.0
-	_sprite.scale = Vector2.ONE * grow * art
+	_art_scale = Vector2.ONE * grow * art
+	_sprite.scale = _art_scale
 
 	# Swallowed light leaks out of the body. As designed —
 	# what ate a beacon glows, and what glows is large.
 	var heat: float = minf(0.08 * float(tier), 0.5)
 	var accent: Color = kind.boss_accent if kind != null else Color(1, 0.8, 0.5)
-	_sprite.modulate = Color(
+	_tone = Color(
 		1.0 + heat * accent.r,
 		1.0 + heat * accent.g * 0.6,
 		1.0 + heat * accent.b * 0.4,
 		1.0)
+	_sprite.modulate = _tone
 
 	# Late tiers breathe. Standing still still feels oppressive.
 	if tier >= 3:
-		var beat: Tween = create_tween().set_loops()
-		var pace: float = maxf(0.62 - 0.04 * float(tier - 3), 0.32)
-		beat.tween_property(_sprite, "scale", Vector2.ONE * (grow * 1.05 * art), pace) \
-			.set_trans(Tween.TRANS_SINE)
-		beat.tween_property(_sprite, "scale", Vector2.ONE * (grow * art), pace) \
-			.set_trans(Tween.TRANS_SINE)
+		_breath = 0.05
+		_breath_pace = maxf(0.62 - 0.04 * float(tier - 3), 0.32)
+	_body_settled = false
 
 
 func materialize() -> void:
@@ -779,10 +952,53 @@ func visual_radius() -> float:
 	return CONTACT_RADIUS * spirit_scale
 
 
-func _physics_process(delta: float) -> void:
-	if not _perishing:
-		_refill_guardian_damage_budget(delta)
-		_drain_guardian_damage()
+## The sprite's colour with everything on it but a hit.
+func _body_tone() -> Color:
+	if not elite:
+		return _tone
+	return _tone * Color(1.0, 0.72, 0.42).lerp(
+		Color(1.0, 0.94, 0.78), 0.5 - 0.5 * cos(_life * TAU))
+
+
+## Scale and colour of the picture, from what has just happened to it. One place writes them,
+## so a flash, a squash, an elite's pulse and a late guardian's breathing never fight.
+func _animate_body(delta: float) -> void:
+	_life += delta
+	_flash_rest = maxf(_flash_rest - delta, 0.0)
+	_freeze_rest = maxf(_freeze_rest - delta, 0.0)
+	if _body_settled and not elite and _breath <= 0.0:
+		return
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	_squash_age += delta
+	if _flash_left > 0.0:
+		_sprite.modulate = _white_flash_modulate() \
+			if kind.behavior != SpiritKind.Behavior.GUARDIAN \
+			else Color(1.592, 1.592, 1.592)
+	else:
+		_sprite.modulate = _body_tone()
+	var shape: Vector2 = Vector2.ONE
+	if _squash_age < SQUASH_SECONDS and _squash > 0.0:
+		# Flat while it is held, then one bounce tall and home.
+		var swing: float = _squash if _freeze_left > 0.0 else _squash \
+			* cos(_squash_age * 21.0) * (1.0 - _squash_age / SQUASH_SECONDS)
+		shape = Vector2(1.0 + swing * 0.75, 1.0 - swing)
+	elif _flash_left <= 0.0:
+		_body_settled = true
+	if _breath > 0.0:
+		shape *= 1.0 + _breath * (0.5 - 0.5 * cos(_life * PI / _breath_pace))
+	_sprite.scale = _art_scale * shape
+	_sprite.position.y = kind.lift \
+		+ float(kind.cell) * SOLE * (_art_scale.y - _sprite.scale.y)
+
+
+func _physics_process(real_delta: float) -> void:
+	if _perishing:
+		return
+	_animate_body(real_delta)
+	# A moonstep slows what hunts the player, not the player.
+	var delta: float = real_delta * HostilePace.value
+	_refill_guardian_damage_budget(delta)
+	_drain_guardian_damage()
 	if _camp_guard_flash > 0.0:
 		_camp_guard_flash = maxf(_camp_guard_flash - delta * 7.0, 0.0)
 		queue_redraw()
@@ -801,8 +1017,17 @@ func _physics_process(delta: float) -> void:
 			_chill_slow = 0.0
 			queue_redraw()
 
+	if _broken_left > 0.0:
+		_broken_left = maxf(_broken_left - delta, 0.0)
+		queue_redraw()
+	elif _break_filled > 0.0:
+		_try_break()
+
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_try_hit()
+	if _freeze_left > 0.0:
+		_freeze_left -= real_delta
+		return
 	if _target == null:
 		return
 
@@ -810,6 +1035,8 @@ func _physics_process(delta: float) -> void:
 	# A bare `return` here skips `move_and_slide()` and the knockback vanishes.
 	if _stagger_left > 0.0:
 		_stagger_left -= delta
+		# Out fast, then easing to a stop.
+		velocity = _push * clampf(_stagger_left / _push_span, 0.0, 1.0)
 		_glide(delta, false)
 		return
 
@@ -859,14 +1086,16 @@ func _do_charge(delta: float, to_player: Vector2) -> Vector2:
 		_locked = to_player.normalized()
 		var shake: float = sin(_beat * 42.0) * 1.6
 		_sprite.position.x = shake
-		_sprite.modulate = Color(1.8, 0.8, 0.8, 1)
+		_tone = Color(1.8, 0.8, 0.8, 1)
+		_body_settled = false
 		return _locked
 
 	if _beat > -kind.charge_seconds:
 		# Charging. Direction is already locked — it does not track, so sidestep.
 		velocity = _locked * kind.charge_speed
 		_sprite.position.x = 0.0
-		_sprite.modulate = Color.WHITE
+		_tone = Color.WHITE
+		_body_settled = false
 		return _locked
 
 	# Catch breath. Rest until the next aim.
@@ -956,7 +1185,8 @@ func _barrage_rate() -> float:
 func _tick_barrages(delta: float) -> void:
 	if _barrages.is_empty() and _streams.is_empty():
 		return
-	if _perishing or not _materialized or _target == null or not is_instance_valid(_target):
+	if _perishing or not _materialized or _broken_left > 0.0 \
+			or _target == null or not is_instance_valid(_target):
 		return
 	var field: BulletField = _bullet_field()
 	if field == null:
@@ -1235,6 +1465,8 @@ func _tick_pack() -> void:
 ## Meteors: while it rests, marks fall on and around you. Each is a circle you can simply leave.
 func _tick_meteors(delta: float) -> void:
 	if not has_mutation(Expedition.Mutation.METEORS) or _target == null:
+		return
+	if _broken_left > 0.0:
 		return
 	if _guardian_move != GuardianMove.RECOVER:
 		_meteors_this_rest = 0
@@ -2000,7 +2232,9 @@ func _draw_guardian_silhouette() -> void:
 				Color(1.0, 0.96, 0.85, 1.0), _camp_guard_flash, 1.6, 0.9)
 	# While it rests, a mint glow: this is the window to dive in. The forest and field guardians never
 	# had one, and keep their look; every style that came with a marked rest says it the same way.
-	if _guardian_move == GuardianMove.RECOVER and kind.guardian_style != SpiritKind.GuardianStyle.FOREST \
+	if _broken_left > 0.0:
+		_draw_broken()
+	elif _guardian_move == GuardianMove.RECOVER and kind.guardian_style != SpiritKind.GuardianStyle.FOREST \
 			and kind.guardian_style != SpiritKind.GuardianStyle.FIELD:
 		var breathe: float = 0.5 + 0.5 * sin(TelegraphArt.clock() * 5.0)
 		TelegraphArt.soft_disc(self, Vector2(0, -18), 24.0, TelegraphArt.SAFE,
@@ -2008,6 +2242,26 @@ func _draw_guardian_silhouette() -> void:
 		TelegraphArt.glow_ring(self, Vector2(0, -18), 16.0 + 2.0 * breathe,
 			TelegraphArt.SAFE, 0.9, 1.4, 0.9)
 	_draw_guardian_damage_pressure(accent)
+
+
+## Broken: a wide mint pool to stand in, and dizzy stars going round its head.
+func _draw_broken() -> void:
+	var clock: float = TelegraphArt.clock()
+	var left: float = clampf(_broken_left / 0.35, 0.0, 1.0)
+	var breathe: float = 0.5 + 0.5 * sin(clock * 9.0)
+	TelegraphArt.soft_disc(self, Vector2(0, -4), 40.0, TelegraphArt.SAFE,
+		(0.5 + 0.2 * breathe) * left, 0.6)
+	TelegraphArt.glow_ring(self, Vector2(0, -4), 34.0 + 3.0 * breathe,
+		TelegraphArt.SAFE, 0.95 * left, 2.0, 0.6)
+	for index in 4:
+		var angle: float = clock * 4.2 + TAU * float(index) / 4.0
+		var at: Vector2 = Vector2(cos(angle) * 22.0, -52.0 + sin(angle) * 6.0)
+		var size: float = 4.6 + 1.2 * sin(angle)
+		var star := PackedVector2Array()
+		for point in 10:
+			star.append(at + Vector2.from_angle(-PI * 0.5 + TAU * float(point) / 10.0)
+				* (size if point % 2 == 0 else size * 0.46))
+		draw_colored_polygon(star, Color(1.0, 0.9, 0.5, left))
 
 
 ## Moonlight past the budget is still damage that already landed. Show remaining pressure as a
@@ -2138,6 +2392,10 @@ func aim_reach() -> float:
 func _face(direction: Vector2) -> void:
 	if direction.length_squared() < 0.0001:
 		return
+	if absf(direction.x) > absf(direction.y):
+		_facing = 3 if direction.x > 0.0 else 2
+	else:
+		_facing = 0 if direction.y > 0.0 else 1
 	# Per-state guardian sheets have no facing. If `_face()` replays float_down every AI tick,
 	# windup, charge, and open animations snap back to frame 0.
 	if kind.behavior == SpiritKind.Behavior.GUARDIAN \
@@ -2149,19 +2407,25 @@ func _face(direction: Vector2) -> void:
 				GUARDIAN_RECOVER_ANIM,
 			]:
 		return
-	var index: int
-	if absf(direction.x) > absf(direction.y):
-		index = 3 if direction.x > 0.0 else 2
-	else:
-		index = 0 if direction.y > 0.0 else 1
 	# Kinds with one facing (guardians) show the same art whichever way they look.
 	#
 	# **Prebuild the names.** `&"float_" + FACING_NAMES[i]` concatenates and makes a new
 	# StringName every call. Forty spirits at 30 ticks/s is 1,200 allocations, most of them
 	# discarded because the animation did not change.
-	var wanted: StringName = FLOAT_NAMES[mini(index, maxi(kind.facings, 1) - 1)]
-	if _sprite.animation != wanted:
-		_sprite.play(wanted)
+	_play_facing(FLOAT_NAMES)
+
+
+## Play one of the four-way animations for where it is looking. Turning keeps the beat of the
+## wings and feet, and a sheet without the drawing keeps what it was doing.
+func _play_facing(names: Array[StringName]) -> void:
+	var wanted: StringName = names[mini(_facing, maxi(kind.facings, 1) - 1)]
+	if _sprite.animation == wanted or not _sprite.sprite_frames.has_animation(wanted):
+		return
+	var frame: int = _sprite.frame
+	var progress: float = _sprite.frame_progress
+	_sprite.play(wanted)
+	if _sprite.sprite_frames.get_frame_count(wanted) > 1:
+		_sprite.set_frame_and_progress(frame, progress)
 
 
 ## While overlapping, hit on each cooldown.

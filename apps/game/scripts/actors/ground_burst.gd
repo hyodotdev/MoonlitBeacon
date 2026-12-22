@@ -63,7 +63,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_left -= delta
+	_left -= delta * (1.0 if _friendly else HostilePace.value)
 	if not _burst and _left <= 0.0:
 		_detonate()
 	elif _burst and _left <= -FLASH_SECONDS:

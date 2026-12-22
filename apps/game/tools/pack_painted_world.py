@@ -6,8 +6,8 @@ Sources are the original generated turnaround atlases in
 ``<hero>-turnaround.png`` sheets (columns down/up/left/right, rows are four
 walk frames), ``gait/<hero>-sidewalk-v2.png`` side-walk donor strips (four
 left-facing cells: contact, recover, opposite contact, recover),
-``spirit-turnarounds.png`` (seven species rows, four direction
-columns), ``guardian-states.png`` (six species rows, idle/windup/charge/recover
+the drawn spirit frames in ``../4-1-0/spirits/`` (one 864x432 sheet a species),
+``guardian-states.png`` (six species rows, idle/windup/charge/recover
 columns), ``biome-props.png`` (six biome rows of four obstacle props) and
 ``biome-floors.png`` (six ground panels).
 
@@ -16,18 +16,17 @@ pixelart pixel size, so ``visual_scale``/``art_zoom`` metadata in the resources
 renders the same world footprint with smooth filtering:
 
     heroes    walk/idle 576x768 (144x192 cells, 4 dirs x 4 frames), portrait 96x96
-    spirits   576x576 (144 cells, 4 dirs x 4 frames)
+    spirits   576x864 (144 cells, 4 dirs x 4 movement + hurt + defeat rows)
     guardians idle 1152x192 (6 frames), states 768x192 (4 frames), 192 cells
     obstacles <biome>_props.png 768x192 (4x 192 cells, feet at sheet y=150)
     scatter   <biome>_nature.png 1152x1008 (Room.KIND rects x3)
     props     field.png 240x720, camp.png 1104x432 (Room.PROP_KIND rects x3)
     floors    forest_floor + ground_<biome> 512x512 tileable panels
 
-Single-pose sources (spirits, guardian states) get light feet-planted
+Single-pose sources (guardian states) get light feet-planted
 breathing baked as frames; hero idle breathes through the torso band only,
 so its head and soles never move. Nothing here mirrors a front view into
-a back view. The swarm's side columns ship swapped in the master, so the pack
-swaps them back (see SPECIES_SIDES).
+a back view.
 
     python3 apps/game/tools/pack_painted_world.py           # bake
     python3 apps/game/tools/pack_painted_world.py --check   # is current
@@ -47,9 +46,10 @@ Runtime layout contract (world units stay legacy; sheet pixels are x3):
               with gathered standing legs (right mirrors left). Player and
               PlayerPreview read via Hero.cell/visual_scale
               (tests/test_hero_visuals.gd, test_hero_direction_capture.gd).
-    spirits   columns down/up/left/right, 4 breath-frame rows; soles 18px
-              above the cell foot. Spirit reads via SpiritKind.cell/
-              visual_scale (tests/test_spirit_visuals.gd).
+    spirits   columns down/up/left/right, 4 drawn movement rows, then one
+              hurt and one defeat row; soles 18px above the cell foot. Spirit
+              reads via SpiritKind.cell/visual_scale/reaction_rows
+              (tests/test_spirit_visuals.gd).
     guardians facing-less: idle 6 frames, windup/alt-windup/charge/recover 4.
               SpiritKind.guardian_*_sheet (tests/test_guardian_staging.gd).
     obstacles 4 cells of 192; feet at sheet y=150 (world y=50), collision from
@@ -59,9 +59,9 @@ Runtime layout contract (world units stay legacy; sheet pixels are x3):
     props     Room.PROP_KIND world rects x3; the camp beacon pit lives at camp
               sheet Rect2(576, 240, 96, 90) (scenes/objectives/beacon.tscn).
     floors    whole-texture tileable panels via RoomKind.floor_texture:
-              atlas-cut edges healed, then symmetric linear-ramp matching
-              (no crossfade bands; _check_floor_seams pins edges, seam-pair
-              ranks and the four-edge-smoothing rule).
+              atlas-cut edges healed, slow light levelled, then quilted along
+              the paint (_check_floor_seams pins the seam pairs and refuses
+              lines that run coherently across the tile).
 
 tests/test_painted_world.gd re-checks every rect above against the real
 texture bounds, so a layout drift fails the suite, not just this tool.
@@ -74,7 +74,7 @@ import struct
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageEnhance, ImageFilter
 
 from pack_attack_rig import SPEC as RIG_SPEC
 
@@ -82,6 +82,8 @@ TOOL_DIR = Path(__file__).resolve().parent
 GAME_ROOT = TOOL_DIR.parent
 REPO_ROOT = GAME_ROOT.parents[1]
 SOURCE_ROOT = REPO_ROOT / "notes/workflow/muse/art/4-0-0"
+## The drawn spirit frames of 4.1.0: 864x432 per species (see bake_spirits).
+SPIRIT_SOURCE_ROOT = REPO_ROOT / "notes/workflow/muse/art/4-1-0/spirits"
 
 HERO_ROOT = GAME_ROOT / "assets/custom/actors/heroes"
 SPIRIT_ROOT = GAME_ROOT / "assets/custom/actors/spirits"
@@ -153,6 +155,14 @@ GUARDIAN_CELL = 192
 OBSTACLE_CELL = 192
 NATURE_SIZE = (1152, 1008)
 FLOOR_SIZE = 512
+## The strip that covers a floor's join reaches this far to each side of it, is
+## never cut nearer than FLOOR_KEEP, and mixes over a few pixels at the cut.
+FLOOR_PATCH = 120
+FLOOR_KEEP = 24
+FLOOR_FEATHER = 2.0
+## Clean paint measures 0.27-0.40 here; the striped 4.0.0 floors 0.51-0.66.
+LINE_RUN = 96
+LINE_COHERENCE_MAX = 0.45
 
 ## Alpha below this is gutter noise and is zeroed, so contract edge padding is
 ## exact and transparent gutters stay clean under linear filtering.
@@ -171,17 +181,13 @@ SIDECAR_SHARE = 0.02
 ## feet on the bottom edge; spirits used per-species heights with a 6px float
 ## gap; guardians fitted a 54px box with a 2px sole margin.
 HERO_FIT_H = 36 * ZOOM
-SPIRIT_FIT_H = {
-    "wisp": 22 * ZOOM,
-    "stalker": 24 * ZOOM,
-    "swarm": 15 * ZOOM,
-    "ember": 22 * ZOOM,
-    "drifter": 22 * ZOOM,
-    "weaver": 23 * ZOOM,
-    "caster": 24 * ZOOM,
-}
-SPIRIT_SOLE = 6 * ZOOM
-SPIRIT_BOB = (0, -3, 0, 3)
+## Movement drawings 1-4, then the hurt and the defeat drawing.
+SPIRIT_ROWS = 6
+SPIRIT_BOB = (0, -2, 0, 2, 0, 0)
+## The bat flies: its lowest wing beat needs room above the cell edge.
+SPIRIT_LIFT = {"swarm": -6}
+## Bodies as dark as the ground get a pale edge so a crowd of them still reads.
+SPIRIT_RIM = {"swarm": (214, 204, 255, 190)}
 GUARDIAN_FIT = 54 * ZOOM
 GUARDIAN_SOLE = 2 * ZOOM
 GUARDIAN_IDLE_DY = (0, -3, -3, 0, 3, 3)
@@ -346,7 +352,6 @@ HERO_SKULL_MIN = {
     "warden": 0.85, "dancer": 0.90, "keeper": 0.90,
     "knight": 0.95, "eclipse": 0.92, "sage": 0.90,
 }
-SPIRIT_BREATHES = (1.0, 1.012, 1.02, 1.012)
 GUARDIAN_IDLE_SCALES = (1.0, 1.008, 1.012, 1.008, 1.0, 0.996)
 GUARDIAN_STATE_SCALES = {
     "windup": (1.0, 1.02, 1.04, 1.03),
@@ -1838,60 +1843,132 @@ def _heal_cut_edges(panel: Image.Image) -> Image.Image:
     return rgb
 
 
-def _ramp_match(panel: Image.Image) -> Image.Image:
-    """Make the panel repeat seamlessly with symmetric linear ramps.
-
-    Each row is tilted so its ends meet at their mean, then each column of
-    the result likewise; sequential matching is exact in both axes because
-    the column pass preserves the already-matched rows. The injected slope
-    never exceeds half a level per pixel, so there are no blend bands, no
-    corner squares, and no coherent seam ridge — unlike midpoint
-    crossfading, which fixed the seam step by injecting half the edge
-    difference into the first interior column. One final rounding keeps
-    edges within a single quantum.
-    """
-    rgb = panel.convert("RGB")
-    size = rgb.width
-    assert rgb.height == size
-    flat: list[tuple[float, float, float]] = [
-        (float(p[0]), float(p[1]), float(p[2])) for p in rgb.getdata()]
-    mid = (size - 1) / 2.0
-    span = float(size - 1)
-    for y in range(size):
-        base = y * size
-        left = flat[base]
-        right = flat[base + size - 1]
-        drift = [right[c] - left[c] for c in range(3)]
-        for x in range(size):
-            t = (x - mid) / span
-            r, g, b = flat[base + x]
-            flat[base + x] = (
-                r - t * drift[0], g - t * drift[1], b - t * drift[2])
-    for x in range(size):
-        top = flat[x]
-        bottom = flat[(size - 1) * size + x]
-        drift = [bottom[c] - top[c] for c in range(3)]
-        for y in range(size):
-            t = (y - mid) / span
-            r, g, b = flat[y * size + x]
-            flat[y * size + x] = (
-                r - t * drift[0], g - t * drift[1], b - t * drift[2])
-    out = Image.new("RGB", (size, size))
-    out.putdata([
-        tuple(min(255, max(0, round(v))) for v in pixel) for pixel in flat])
+def _rolled(panel: Image.Image, dx: int, dy: int) -> Image.Image:
+    """Circular shift, so the old outside edges meet inside the tile."""
+    width, height = panel.size
+    out = Image.new("RGB", panel.size)
+    for ox in (dx % width, dx % width - width):
+        for oy in (dy % height, dy % height - height):
+            out.paste(panel, (ox, oy))
     return out
 
 
-def _tileable(panel: Image.Image) -> Image.Image:
-    """Heal atlas cuts, then ramp-match the edges in place.
+def _seam_path(costs: list[list[float]], cyclic: bool) -> list[int]:
+    """Cheapest top-to-bottom path, one column per row, moving one at most."""
+    width = len(costs[0])
 
-    No circular shift: rolling would move the original edge discontinuity
-    into the tile interior as a visible line. Instead the healed edges meet
-    by a symmetric linear tilt spread over the whole panel — the least
-    visible place for the difference to go. The tile keeps every painted
-    detail; only sub-level drift and the healed cut lines differ.
+    def solve(fixed: int | None) -> tuple[float, list[int]]:
+        best = [c if fixed in (None, x) else 1e18
+                for x, c in enumerate(costs[0])]
+        back: list[list[int]] = []
+        for row in costs[1:]:
+            steps, line = [], []
+            for x in range(width):
+                low = max(0, x - 1)
+                parent = min(range(low, min(width, x + 2)),
+                             key=lambda k: best[k])
+                steps.append(parent)
+                line.append(best[parent] + row[x])
+            back.append(steps)
+            best = line
+        end = fixed if fixed is not None else min(
+            range(width), key=lambda k: best[k])
+        path = [end]
+        for steps in reversed(back):
+            path.append(steps[path[-1]])
+        return best[end], path[::-1]
+
+    if not cyclic:
+        return solve(None)[1]
+    # The other axis already repeats, so this path has to end where it began.
+    free = solve(None)[1]
+    starts = sorted({free[0], free[-1], (free[0] + free[-1]) // 2})
+    return min((solve(start) for start in starts), key=lambda s: s[0])[1]
+
+
+def _level(panel: Image.Image) -> Image.Image:
+    """Take out the slow light drift across the panel, keep every detail."""
+    width, height = panel.size
+    small = panel.resize((8, 8), Image.Resampling.BOX)
+    slow = small.resize((width, height), Image.Resampling.BICUBIC)
+    average = panel.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    base = slow.tobytes()
+    data = bytearray(panel.tobytes())
+    for index in range(len(data)):
+        value = data[index] - (base[index] - average[index % 3]) * 0.8
+        data[index] = min(255, max(0, round(value)))
+    return Image.frombytes("RGB", panel.size, bytes(data))
+
+
+def _quilt(panel: Image.Image, cyclic: bool) -> Image.Image:
+    """Make the panel repeat left to right by a cut that follows the paint.
+
+    The panel is rolled half a tile, so its outside edges are neighbours that
+    were always neighbours, and the old edges meet down the middle. A strip of
+    the panel's own middle is laid over that join; each side of the strip is
+    cut along the path where the two pictures differ least, and only a few
+    pixels either side of the path are mixed. Nothing is tilted, so no line of
+    the tile is lighter or darker than the next one.
     """
-    return _ramp_match(_heal_cut_edges(panel)).convert("RGBA")
+    size = panel.width
+    half = size // 2
+    ground = _rolled(panel, half, 0)
+    under, over = ground.load(), panel.load()
+    mask = Image.new("L", panel.size, 0)
+    cut = mask.load()
+    for left in (True, False):
+        x0 = half - FLOOR_PATCH if left else half + FLOOR_KEEP
+        width = FLOOR_PATCH - FLOOR_KEEP
+        costs = []
+        for y in range(size):
+            row = []
+            for x in range(x0, x0 + width):
+                a, b = under[x, y], over[x, y]
+                row.append(float((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+                                 + (a[2] - b[2]) ** 2))
+            costs.append(row)
+        for y, step in enumerate(_seam_path(costs, cyclic)):
+            path = x0 + step
+            for x in (range(path, half) if left else range(half, path + 1)):
+                cut[x, y] = 255
+    # Feather across the wrap too, so the last row mixes like the first.
+    wide = Image.new("L", (size, size + 32))
+    for y in (-size + 16, 16, size + 16):
+        wide.paste(mask, (0, y))
+    mask = wide.filter(ImageFilter.GaussianBlur(FLOOR_FEATHER)).crop(
+        (0, 16, size, size + 16))
+    return Image.composite(panel, ground, mask)
+
+
+def _tileable(panel: Image.Image) -> Image.Image:
+    """Heal atlas cuts, level the light, then quilt both axes."""
+    turn = Image.Transpose.TRANSPOSE
+    flat = _level(_heal_cut_edges(panel))
+    across = _quilt(flat, False)
+    down = _quilt(across.transpose(turn), True).transpose(turn).convert("RGB")
+    return _meet(_meet(down).transpose(turn)).transpose(turn).convert("RGBA")
+
+
+def _meet(tile: Image.Image, reach: int = 8) -> Image.Image:
+    """Make the first and last columns the same column.
+
+    The quilt already repeats, but its two edge columns are neighbours, not twins.
+    The renderer filters across the edge and the game's own check wants them equal, so
+    both ease to their average over a few pixels.
+    """
+    width, height = tile.size
+    out = tile.copy()
+    source, target = tile.load(), out.load()
+    for y in range(height):
+        first, last = source[0, y], source[width - 1, y]
+        middle = [(a + b) / 2.0 for a, b in zip(first, last)]
+        for step in range(reach):
+            share = 1.0 - step / reach
+            for x, edge in ((step, first), (width - 1 - step, last)):
+                target[x, y] = tuple(
+                    max(0, min(255, round(c + (m - e) * share)))
+                    for c, m, e in zip(source[x, y], middle, edge))
+    return out
 
 
 def _calibrate_side_head(cell: Image.Image, hero: str, neck: int) -> Image.Image:
@@ -2053,29 +2130,47 @@ def bake_heroes() -> dict[Path, Image.Image]:
     return out
 
 
+def _pale_rim(cell: Image.Image, color: tuple[int, int, int, int]) -> Image.Image:
+    """A soft light edge under the body, for a dark body on dark ground."""
+    alpha = cell.getchannel("A")
+    halo = alpha.filter(ImageFilter.MaxFilter(5)).filter(
+        ImageFilter.GaussianBlur(0.8))
+    rim = Image.new("RGBA", cell.size, color[:3] + (0,))
+    rim.putalpha(halo.point(lambda v: v * color[3] // 255))
+    rim.alpha_composite(cell)
+    return _scrub_alpha(rim)
+
+
 def bake_spirits() -> dict[Path, Image.Image]:
-    """Seven 4-direction sheets; the swarm's side columns ship swapped."""
+    """Seven drawn sheets: four movement rows, then a hurt and a defeat row.
+
+    The masters hold one row per view (front, back, side facing left) and one
+    column per drawing (four movement drawings, hurt, defeat), already cut to
+    the runtime cell with the soles on row 126. The right-facing column is the
+    left one mirrored: a side view mirrors, a front view never becomes a back.
+    """
     out: dict[Path, Image.Image] = {}
-    master = _load_master("spirit-turnarounds.png")
-    grid = _exact_cells(master, 4, 7)
-    # Source column per runtime direction (down, up, left, right). Every row
-    # reads front/back/left-facing/right-facing except the swarm, whose side
-    # views face the opposite way in the master.
-    side_columns: dict[str, tuple[int, int, int, int]] = {
-        name: (0, 1, 2, 3) for name in SPECIES
-    }
-    side_columns["swarm"] = (0, 1, 3, 2)
-    for row, name in enumerate(SPECIES):
+    for name in SPECIES:
+        path = SPIRIT_SOURCE_ROOT / f"{name}.png"
+        if not path.is_file():
+            raise RuntimeError(f"spirit master is missing: {path}")
+        master = Image.open(path).convert("RGBA")
+        want = (SPIRIT_CELL * SPIRIT_ROWS, SPIRIT_CELL * 3)
+        if master.size != want:
+            raise RuntimeError(f"{path.name} is {master.size}, want {want}")
         sheet = Image.new(
-            "RGBA", (SPIRIT_CELL * 4, SPIRIT_CELL * 4), (0, 0, 0, 0))
-        for direction, column in enumerate(side_columns[name]):
-            pose = _fit_box(
-                grid[row][column], SPIRIT_CELL - 12, SPIRIT_CELL - 12,
-                SPIRIT_CELL, SPIRIT_CELL,
-                SPIRIT_CELL - SPIRIT_SOLE, SPIRIT_FIT_H[name])
-            for frame in range(4):
-                cell = _planted_scale(pose, SPIRIT_BREATHES[frame])
-                cell = _shifted(cell, 0, SPIRIT_BOB[frame])
+            "RGBA", (SPIRIT_CELL * 4, SPIRIT_CELL * SPIRIT_ROWS), (0, 0, 0, 0))
+        for direction, view in enumerate((0, 1, 2, 2)):
+            for frame in range(SPIRIT_ROWS):
+                cell = _scrub_alpha(master.crop((
+                    frame * SPIRIT_CELL, view * SPIRIT_CELL,
+                    (frame + 1) * SPIRIT_CELL, (view + 1) * SPIRIT_CELL)))
+                if direction == 3:
+                    cell = cell.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                if name in SPIRIT_RIM:
+                    cell = _pale_rim(cell, SPIRIT_RIM[name])
+                cell = _shifted(
+                    cell, 0, SPIRIT_BOB[frame] + SPIRIT_LIFT.get(name, 0))
                 sheet.alpha_composite(
                     cell, (direction * SPIRIT_CELL, frame * SPIRIT_CELL))
         out[SPIRIT_ROOT / f"{name}.png"] = sheet
@@ -2449,7 +2544,7 @@ def output_specs() -> dict[Path, tuple[int, int, str, list[tuple[int, ...]]]]:
             96, 96, "graded", [(1, 1, 96, 96, 2, 2, 2, 2)])
     for name in SPECIES:
         specs[SPIRIT_ROOT / f"{name}.png"] = (
-            576, 576, "graded", [(4, 4, 144, 144, *actor_pad)])
+            576, 864, "graded", [(4, SPIRIT_ROWS, 144, 144, 1, 1, 1, 0)])
     for name, states in GUARDIAN_FILES.items():
         specs[GUARDIAN_ROOT / f"{name}.png"] = (
             1152, 192, "graded", [(6, 1, 192, 192, *actor_pad)])
@@ -2593,7 +2688,8 @@ def _check_geometry() -> list[str]:
                     problems.append(
                         f"heroes/{hero}/walk.png ({direction},{frame}) "
                         f"soles at {bottom}, want 181..191")
-    # Spirits hover: soles rest 18px off the cell floor, plus the 3px bob.
+    # Spirits hover: the movement drawings keep their soles near row 126, with
+    # room for a leap or a flap; hurt and defeat drawings may leave the line.
     for name in SPECIES:
         path = SPIRIT_ROOT / f"{name}.png"
         if not path.is_file():
@@ -2603,10 +2699,10 @@ def _check_geometry() -> list[str]:
                 box = (direction * 144, frame * 144,
                        direction * 144 + 144, frame * 144 + 144)
                 bottom = _cell_bottom(path, box)
-                if bottom is None or abs(bottom - 125) > 4:
+                if bottom is None or not 112 <= bottom <= 138:
                     problems.append(
                         f"spirits/{name}.png ({direction},{frame}) "
-                        f"soles at {bottom}, want 121..129")
+                        f"soles at {bottom}, want 112..138")
     # Guardians stand: soles 6px off the floor, plus state motion.
     for name in GUARDIAN_FILES:
         idle = GUARDIAN_ROOT / f"{name}.png"
@@ -3131,8 +3227,35 @@ def _strip_energy(pixels, size: int, horizontal: bool) -> list[float]:
     return strips
 
 
+def _line_coherence(image: Image.Image) -> float:
+    """How much whole lines of the tile step together, 0 (paint) to 1 (stripes).
+
+    A painted ground changes from row to row in little unrelated patches, so a
+    96px run of one row averages out against its neighbours. A row that was
+    lightened or darkened as a whole does not. The worst of the four sides is
+    returned: the tilt that made the 4.0.0 stripes was strongest there.
+    """
+    import statistics
+    gray = image.convert("L")
+    size = gray.width
+    worst = 0.0
+    for picture in (gray, gray.transpose(Image.Transpose.TRANSPOSE)):
+        rows = [picture.crop((0, y, size, y + 1)).tobytes()
+                for y in range(size)]
+        for low in (0, size - LINE_RUN):
+            lines, points = [], []
+            for y in range(1, size - 1):
+                step = [rows[y][x] - (rows[y - 1][x] + rows[y + 1][x]) / 2.0
+                        for x in range(low, low + LINE_RUN)]
+                lines.append(sum(step) / LINE_RUN)
+                points.extend(step[::3])
+            worst = max(worst, statistics.pstdev(lines)
+                        / max(statistics.pstdev(points), 0.001))
+    return worst
+
+
 def _check_floor_seams() -> list[str]:
-    """Floor repeats must be invisible: matched edges, typical seam pairs."""
+    """Floor repeats must be invisible: typical seam pairs and no stripes."""
     problems: list[str] = []
     floor_names = ("forest_floor.png", "ground_field.png", "ground_camp.png",
                    "ground_frost.png", "ground_marsh.png", "ground_ruins.png")
@@ -3143,18 +3266,25 @@ def _check_floor_seams() -> list[str]:
         image = Image.open(path).convert("RGB")
         size = image.width
         pixels = image.load()
-        # Matched edges: opposite columns/rows meet within one quantum.
-        worst = 0
-        for y in range(size):
-            for channel in range(3):
-                worst = max(worst, abs(
-                    pixels[0, y][channel] - pixels[size - 1, y][channel]))
-        for x in range(size):
-            for channel in range(3):
-                worst = max(worst, abs(
-                    pixels[x, 0][channel] - pixels[x, size - 1][channel]))
-        if worst > 1:
-            problems.append(f"{name} seam step is {worst}, want <= 1")
+        # The seam itself: the last line and the first are neighbours in the
+        # world, so they may step no harder than neighbours inside the tile.
+        for horizontal, axis in ((True, "column"), (False, "row")):
+            inside = max(_pair_means(pixels, size, horizontal))
+            total = 0
+            for k in range(size):
+                first = pixels[0, k] if horizontal else pixels[k, 0]
+                last = (pixels[size - 1, k] if horizontal
+                        else pixels[k, size - 1])
+                total += sum(abs(first[c] - last[c]) for c in range(3))
+            if total / (3.0 * size) > inside:
+                problems.append(
+                    f"{name} seam {axis} step {total / (3.0 * size):.2f}, "
+                    f"interior max {inside:.2f}")
+        coherence = _line_coherence(image)
+        if coherence > LINE_COHERENCE_MAX:
+            problems.append(
+                f"{name} has stripes: line coherence {coherence:.2f}, "
+                f"want <= {LINE_COHERENCE_MAX}")
         # Typical seam pairs: the pairs beside the seam must not step harder
         # than every interior pair — a coherent ridge (crossfade's half edge
         # difference) fails; natural detail passes. Judged against the tile

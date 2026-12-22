@@ -26,7 +26,8 @@ const PREVIEW_CROP: Rect2i = Rect2i(36, 96, 72, 72)
 const SPIRIT_IDS: Array[String] = [
 	"drifter", "ember", "caster", "weaver", "stalker", "swarm", "wisp",
 ]
-const SPIRIT_SHEET_SIZE: Vector2i = Vector2i(576, 576)
+## Four movement rows, then how each facing takes a blow and how it falls.
+const SPIRIT_SHEET_SIZE: Vector2i = Vector2i(576, 864)
 const SPIRIT_CELL: int = 144
 const SPIRIT_VISUAL_SCALE: float = 1.0 / 3.0
 
@@ -164,8 +165,9 @@ func _test_spirits() -> void:
 			kind.sheet,
 			Vector2i(SPIRIT_CELL, SPIRIT_CELL),
 			4,
-			4,
-			spirit_id)
+			6,
+			spirit_id,
+			true)
 
 
 func _test_guardians() -> void:
@@ -231,10 +233,10 @@ func _test_guardians() -> void:
 
 
 ## Every direction column holds ink and its own true art: the back is neither
-## the front again nor the front flipped. Hero walk sides are the one
-## exception: the left stride is registered donor art and the right
-## column mirrors it exactly, so the same legs alternate on both sides
-## (tests/test_hero_gait.gd proves the alternation row by row).
+## the front again nor the front flipped. Sides mirror by design. In a hero's
+## walk the left stride is registered donor art and the right column mirrors it
+## exactly, so the same legs alternate on both sides (tests/test_hero_gait.gd
+## proves the alternation row by row). Spirits face the way they hop.
 func _test_facing_columns(
 	sheet: Texture2D,
 	cell: Vector2i,

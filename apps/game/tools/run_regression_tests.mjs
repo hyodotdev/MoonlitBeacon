@@ -47,6 +47,7 @@ const checks = [
   ['Hero custom sheets and fallback', ['--script', 'res://tests/test_hero_visuals.gd'], true, false],
   ['Six-hero sidegrade combat profiles', ['--script', 'res://tests/test_hero_combat_profiles.gd'], true, false],
   ['Six real primary weapons on the arena path', ['res://tests/test_hero_weapons.tscn'], true, false],
+  ['Combat feel: weights, moonstep, nova, break, clocks given back', ['res://tests/test_combat_feel.tscn'], true, false],
   ['Original combat audio wiring and bounds', ['res://tests/test_combat_audio.tscn'], true, false],
   ['Shrine hero full-body previews', ['res://tests/test_shrine_portraits.tscn'], true, false],
   ['IAP hero full-body previews', ['res://tests/test_iap_hero_previews.tscn'], true, false],

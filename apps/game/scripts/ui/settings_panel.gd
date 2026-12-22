@@ -34,6 +34,14 @@ const REMINDER_LABEL_FONT_MAX: int = 15
 const REMINDER_LABEL_FONT_MIN: int = 11
 const REMINDER_LABEL_AVAILABLE_WIDTH: float = 128.0
 
+## Setting name to its label.
+const FEEL_SWITCHES: Dictionary = {
+	"screen_effects": "SETTINGS_EFFECTS",
+	"damage_numbers": "SETTINGS_NUMBERS",
+	"vibration": "SETTINGS_VIBRATION",
+}
+const FEEL_AVAILABLE_WIDTH: float = 128.0
+
 @onready var _title: Label = $Title
 @onready var _music_bar: HBoxContainer = $MusicBar
 @onready var _sfx_bar: HBoxContainer = $SfxBar
@@ -44,6 +52,8 @@ const REMINDER_LABEL_AVAILABLE_WIDTH: float = 128.0
 ## below. Null until open(); every touch guards or ensures first.
 var _reminder_label: Label = null
 var _reminder: Button = null
+## Combat-feel switches, stacked right of the volume rows. Built on first open for the same reason.
+var _feel: Dictionary = {}
 @onready var _analytics_consent: AnalyticsConsentPanel = $Dim/AnalyticsConsent
 @onready var _external_links: HBoxContainer = $ExternalLinks
 @onready var _privacy: Button = $ExternalLinks/Privacy
@@ -122,6 +132,7 @@ func _redraw() -> void:
 	_fill(_music_cells, Settings.music)
 	_fill(_sfx_cells, Settings.sfx)
 	_redraw_reminder()
+	_redraw_feel()
 	var analytics_available: bool = Analytics.configured()
 	_analytics_label.visible = analytics_available
 	_analytics.visible = analytics_available
@@ -223,6 +234,53 @@ func _ensure_reminder_row() -> void:
 	_reminder.add_theme_font_size_override("font_size", 13)
 	_reminder.pressed.connect(_on_reminder_pressed)
 	add_child(_reminder)
+
+
+## Screen effects, damage numbers and vibration: one button each that says what it is and
+## whether it is on.
+func _ensure_feel_switches() -> void:
+	if not _feel.is_empty():
+		return
+	var font: Font = _analytics_label.get_theme_font("font")
+	var top: float = -72.0
+	for key: String in FEEL_SWITCHES:
+		var button: Button = WorldButton.new()
+		button.name = StringName(key.to_pascal_case())
+		button.kind = "steel"
+		button.set_anchors_preset(Control.PRESET_CENTER)
+		button.offset_left = 90.0
+		button.offset_top = top
+		button.offset_right = 238.0
+		button.offset_bottom = top + 27.0
+		button.add_theme_color_override("font_color", Color(0.92, 0.9, 0.98, 1))
+		button.add_theme_font_override("font", font)
+		button.pressed.connect(_on_feel_pressed.bind(key))
+		add_child(button)
+		_feel[key] = button
+		top += 29.0
+
+
+func _redraw_feel() -> void:
+	for key: String in _feel:
+		var button: Button = _feel[key]
+		var on: bool = bool(Settings.get(key))
+		button.text = "%s  %s" % [
+			tr(FEEL_SWITCHES[key]), tr("SETTINGS_ON" if on else "SETTINGS_OFF")]
+		button.modulate = PICKED if on else UNPICKED
+		var font: Font = button.get_theme_font("font")
+		var font_size: int = ANALYTICS_FONT_MAX
+		while font_size > ANALYTICS_FONT_MIN and font.get_string_size(
+				button.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x \
+				> FEEL_AVAILABLE_WIDTH:
+			font_size -= 1
+		button.add_theme_font_size_override("font_size", font_size)
+
+
+func _on_feel_pressed(key: String) -> void:
+	Settings.call("set_" + key, not bool(Settings.get(key)))
+	if key == "vibration" and Settings.vibration:
+		# So the switch answers in the hand it is about.
+		Haptics.play(Haptics.THUMP, 0.8)
 
 
 func _on_reminder_pressed() -> void:
@@ -338,6 +396,7 @@ func open() -> void:
 		_flank_bead(0.0, -20.0, -8.0)
 		_flank_bead(1.0, 8.0, 20.0)
 	_ensure_reminder_row()
+	_ensure_feel_switches()
 	visible = true
 	_configure_external_links()
 	var controller: Node = _reminder_controller()

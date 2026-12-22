@@ -578,3 +578,13 @@ JOURNEY_CONFIRM_KEEP,여정 유지,Keep journey,旅をつづける,保留旅程,
 JOURNEY_SAVE_FAILED,여정을 저장하지 못했습니다 · 마지막 문 이후의 기록이 위험합니다,Could not save the journey · progress past the last gate is at risk,旅を保存できなかった · 最後の門からの記録が危険だ,无法保存旅程 · 上一道门之后的进度面临风险,無法儲存旅程 · 上一道門之後的進度面臨風險
 JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못했습니다 · 새로 시작합니다,The saved journey could not be read · starting over,保存された旅を読めなかった · はじめから始める,无法读取已保存的旅程 · 重新开始,無法讀取已儲存的旅程 · 重新開始
 JOURNEY_RESUMED,마지막 문으로 · %d순환,Back at the last gate · Wave %d,最後の門へ · 第%d巡,回到上一道门 · 第%d轮,回到上一道門 · 第%d輪
+MOONSTEP,달걸음!,Moonstep!,月渡り!,踏月!,踏月!
+GUARDIAN_BROKEN,무너졌다!,Broken!,崩れた!,破防!,破防!
+TUTORIAL_MOONSTEP,맞기 직전에 대시하면 밤이 느려집니다,Dash just before a hit to slow the night,当たる直前のダッシュで夜が遅くなる,受击前一刻冲刺，夜色会变慢,受擊前一刻衝刺，夜色會變慢
+TUTORIAL_NOVA,연속으로 처치하면 달빛이 터집니다,Chain kills to set off a moonlight burst,連続で倒すと月光がはじける,连续击败敌人会引爆月光,連續擊敗敵人會引爆月光
+TUTORIAL_BREAK,수호령이 쉴 때 몰아치면 무너집니다,Strike a resting guardian to break it,休む守護霊を攻めると崩れる,趁守护灵休息时猛攻可将其击破,趁守護靈休息時猛攻可將其擊破
+SETTINGS_EFFECTS,화면 효과,Screen effects,画面効果,屏幕效果,畫面效果
+SETTINGS_NUMBERS,피해 숫자,Damage numbers,ダメージ数字,伤害数字,傷害數字
+SETTINGS_VIBRATION,진동,Vibration,振動,振动,震動
+SETTINGS_ON,켜짐,On,オン,开,開
+SETTINGS_OFF,꺼짐,Off,オフ,关,關

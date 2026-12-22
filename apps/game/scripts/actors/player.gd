@@ -87,6 +87,9 @@ const DEFAULT_ATTACK_DAMAGE: int = 10
 var attack_damage: int = DEFAULT_ATTACK_DAMAGE
 ## How long the blade stays up. The 3-frame art plays fully inside this window.
 const SLASH_SECONDS: float = 0.18
+## The arena draws the smooth crescent that matches the hit; this sprite is only the glint
+## under it. At full strength its coarse pixels sat on top of the smooth one.
+const SLASH_ALPHA: float = 0.4
 ## Blade appears this far from the body.
 const SLASH_OFFSET: float = 13.0
 ## Body center. Feet are the origin, so the art sits this far above.
@@ -252,6 +255,7 @@ func _ready() -> void:
 	_sprite.offset = Vector2(0.0, -8.0)
 	_set_facing(facing)
 	_slash.visible = false
+	_slash.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_rig = WeaponRig.new()
 	_rig.name = "WeaponRig"
 	add_child(_rig)
@@ -568,7 +572,7 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 	_slash.modulate = Color(
 		slash_light.r * (3.2 + 1.2 * heat),
 		slash_light.g * (3.2 + 1.0 * heat),
-		slash_light.b * (3.2 + 0.8 * heat), 1.0)
+		slash_light.b * (3.2 + 0.8 * heat), SLASH_ALPHA)
 	if slash_rank > 0:
 		# Afterimages store a smaller angle and radius than Arena's real fan.
 		# `_draw` below also origins at zero so it never looks like it cut an out-of-hit enemy.
@@ -588,11 +592,11 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 		_slash_back.position = SLASH_PIVOT - direction.normalized() * SLASH_OFFSET * reach
 		var back_light: Color = _hero_secondary.lerp(Color.WHITE, 0.48)
 		_slash_back.modulate = Color(
-			back_light.r * 4.4, back_light.g * 4.4, back_light.b * 4.4, 1.0)
+			back_light.r * 4.4, back_light.g * 4.4, back_light.b * 4.4, SLASH_ALPHA)
 		_slash_back.frame = 0
 		_slash_back.visible = true
 		_slash.modulate = Color(
-			slash_light.r * 4.4, slash_light.g * 4.4, slash_light.b * 4.4, 1.0)
+			slash_light.r * 4.4, slash_light.g * 4.4, slash_light.b * 4.4, SLASH_ALPHA)
 		_full_wave = 0.0
 		queue_redraw()
 
@@ -1341,6 +1345,16 @@ func get_dash_ratio() -> float:
 
 func is_dashing() -> bool:
 	return _dash_left > 0.0
+
+
+## Seconds since the dash began, or infinity when not dashing.
+func dash_age() -> float:
+	return DASH_SECONDS - _dash_left if _dash_left > 0.0 else INF
+
+
+## Give back this share of the dash's wait.
+func refund_dash(share: float) -> void:
+	_dash_cooldown = maxf(_dash_cooldown - dash_cooldown_time * share, 0.0)
 
 
 ## Arena calls this on the dash button. During cooldown it does nothing.

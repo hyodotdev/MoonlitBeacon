@@ -86,7 +86,8 @@ func reserve_slot() -> void:
 	_reserved_slot = true
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(real_delta: float) -> void:
+	var delta: float = real_delta * HostilePace.value
 	var from: Vector2 = global_position
 	var destination: Vector2 = from + _direction * SPEED * _speed_scale * delta
 	var terrain_hit: Dictionary = {}

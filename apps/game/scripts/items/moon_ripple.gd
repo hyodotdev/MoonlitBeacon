@@ -108,7 +108,7 @@ func _burst() -> void:
 		var reach: float = radius() + 4.0 * body_scale
 		if global_position.distance_squared_to(center) > reach * reach:
 			continue
-		body.take_damage(damage, global_position)
+		Impact.strike(body, damage, global_position, Impact.Weight.SOLID)
 
 
 ## The spreading ring.

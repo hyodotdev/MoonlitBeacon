@@ -55,6 +55,9 @@ func _is_isolated() -> bool:
 
 
 func _run() -> void:
+	# This test counts physics ticks as game time. The short stop of a heavy blow holds game time
+	# while ticks go on, so it stays off here; tests/test_combat_feel.gd measures it.
+	CombatFeel.effects = false
 	_test_spec_table()
 	await _test_warden_cone()
 	await _test_dancer_twins()
@@ -75,6 +78,7 @@ func _run() -> void:
 	await _test_cleanup()
 	await _test_same_target_comparison()
 	await _test_grouped_comparison()
+	CombatFeel.effects = true
 	if _failed > 0:
 		printerr("hero-weapon test failed — ", _failed, "/", _checked, " case(s)")
 		get_tree().quit(1)

@@ -874,6 +874,51 @@ func _set_boss_detail(detail: String, accent: Color) -> void:
 	_boss_detail.add_theme_color_override("font_color", accent.lerp(Color.WHITE, 0.35))
 
 
+## The way to the next streak nova, and a guardian's break gauge. One small bar each, built
+## the first time it is needed.
+var _nova_bar: MiniGauge = null
+var _break_bar: MiniGauge = null
+
+
+func set_nova_ratio(ratio: float) -> void:
+	if ratio <= 0.0 or not _combo.visible:
+		if _nova_bar != null:
+			_nova_bar.visible = false
+		return
+	if _nova_bar == null:
+		_nova_bar = MiniGauge.new()
+		_nova_bar.size = Vector2(64.0, 5.0)
+		add_child(_nova_bar)
+		_nova_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	var bottom: float = _combo.offset_top + 9.0 + float(
+		_combo.get_theme_font_size("font_size"))
+	_nova_bar.position = Vector2(size.x * 0.5 - 32.0, bottom)
+	_nova_bar.visible = true
+	_nova_bar.show_ratio(ratio, Color(1.0, 0.82, 0.42))
+
+
+## `left` is how much of the streak's window remains, 0 to 1. Its last second blinks.
+func set_combo_window(left: float) -> void:
+	if not _combo.visible:
+		return
+	_combo.modulate.a = 1.0 if left > 0.32 \
+		else 0.45 + 0.55 * absf(cos(left * 26.0))
+
+
+func set_break(ratio: float, open: bool) -> void:
+	if _break_bar == null:
+		if ratio <= 0.0:
+			return
+		_break_bar = MiniGauge.new()
+		_boss.add_child(_break_bar)
+		_break_bar.size = Vector2(150.0, 5.0)
+	# Under the health bar, and under the line that names mutations when there is one.
+	var named: bool = _boss_detail != null and _boss_detail.visible
+	_break_bar.position = Vector2(_boss.size.x * 0.5 - 75.0,
+		_boss.size.y + (15.0 if named else 2.0))
+	_break_bar.show_ratio(ratio, Color(0.6, 1.0, 0.8) if open else Color(1.0, 0.95, 0.72))
+
+
 func debug_boss_visible() -> bool:
 	return OS.is_debug_build() and _boss.visible and _boss.is_visible_in_tree() \
 		and not _boss_name.text.strip_edges().is_empty()

@@ -209,6 +209,21 @@ func dissolve() -> void:
 	queue_redraw()
 
 
+## Only those within `radius` of `at` turn to sparks. Returns how many.
+func dissolve_near(at: Vector2, radius: float) -> int:
+	var gone: int = 0
+	var reach: float = radius * radius
+	for index in range(_pos.size() - 1, -1, -1):
+		if _pos[index].distance_squared_to(at) > reach:
+			continue
+		_add_spark(_pos[index], _tint[index])
+		_remove(index)
+		gone += 1
+	if gone > 0:
+		queue_redraw()
+	return gone
+
+
 func _add_spark(at: Vector2, tint: int) -> void:
 	if _spark_pos.size() >= SPARK_LIMIT:
 		return
@@ -236,7 +251,8 @@ func _remove(index: int) -> void:
 	_range_left.resize(last)
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(real_delta: float) -> void:
+	var delta: float = real_delta * HostilePace.value
 	_tick += 1
 	_quiet_left = maxf(_quiet_left - delta, 0.0)
 	_volley_wait = maxf(_volley_wait - delta, 0.0)
@@ -308,7 +324,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	# Drawn a fraction of a tick ahead of where the last tick left it, so a hundred and twenty hertz screen sees
 	# smooth flight from a sixty hertz simulation.
-	var lead: float = Engine.get_physics_interpolation_fraction() / float(Engine.physics_ticks_per_second)
+	var lead: float = Engine.get_physics_interpolation_fraction() \
+		/ float(Engine.physics_ticks_per_second) * HostilePace.value
 	var size: Vector2 = Vector2.ONE * DRAW_SIZE
 	for index in _pos.size():
 		var fade: float = clampf(_range_left[index] / FADE_DISTANCE, 0.0, 1.0)

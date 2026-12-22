@@ -16,7 +16,7 @@ extends Node
 ## It is a proxy, not a person: fixed decisions ten times a second, a fixed reaction delay, and numbers
 ## that move with the machine it runs on. No human comparison backs any claim about how a person would do.
 ## What it is good for is telling two versions of the game apart and finding what a stand-still soak cannot.
-## Arguments (`-- key=value`): runs seed speed loops tag shots verbose overcharge react trace echo farm heroes
+## Arguments (`-- key=value`): runs seed speed loops tag shots verbose overcharge react trace echo farm first heroes
 ## starts (the cycle each run begins at; above 1 it uses the debug boost) sturdy guardians (the place each
 ## run's guardian is fought in: 0 forest 1 field 2 camp 3 frost 4 marsh 5 ruins) gauntlet (one guardian fight
 ## a run) stand shield.
@@ -89,6 +89,8 @@ var _trace: bool = false
 ## Whether the ghost of an echo is read as a warning (it is drawn, so a person sees it); off to measure what it is worth.
 var _read_echoes: bool = true
 ## Shrink the farm time (a smoke test that only needs the flow).
+## With `first=60` every run stops after that many seconds: the opening, judged in a minute.
+var _first_seconds: float = 0.0
 var _farm_scale: float = 1.0
 ## Diagnostics: stand still, and/or be invulnerable, to tell what the bot's walking changes.
 var _stand: bool = false
@@ -213,6 +215,7 @@ func _ready() -> void:
 			"trace": _trace = parts[1] == "1"
 			"echo": _read_echoes = parts[1] != "0"
 			"farm": _farm_scale = float(parts[1])
+			"first": _first_seconds = float(parts[1])
 			"starts":
 				_starts.clear()
 				for value in parts[1].split(","):
@@ -370,6 +373,14 @@ func _end_run(reason: String) -> void:
 		"picks": _picks_made,
 		"dashes": int(_run.get("dashes", 0)),
 		"spikes": int(_run.get("spikes", 0)),
+		"first_kill": float(_run.get("first_kill", -1.0)),
+		"first_card": float(_run.get("first_card", -1.0)),
+		"kills_60": int(_run.get("kills_60", 0)),
+		"best_combo": int(_run.get("best_combo", 0)),
+		"hot_share": snappedf(float(_run.get("hot_ticks", 0)) / maxf(_t * float(Engine.physics_ticks_per_second), 1.0), 0.01),
+		"moonsteps": int(_run.get("moonsteps", 0)),
+		"novas": int(_run.get("novas", 0)),
+		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
 	_run["stats"] = stats
 	_results.append(_run)
@@ -417,6 +428,10 @@ func _physics_process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	_t += delta
+	_watch_pace()
+	if _first_seconds > 0.0 and _t >= _first_seconds:
+		_end_run("first")
+		return
 	if _t > RUN_CAP_SECONDS:
 		_record_event("soft_lock", {"cycle": int(_arena.get("_cycle")), "zone": int(_arena.get("_zone_index"))})
 		_snap("soft_lock")
@@ -440,6 +455,25 @@ func _physics_process(delta: float) -> void:
 		_decide()
 	# The arena reads the stick every frame; set what a thumb would be holding.
 	_stick.set("_value", _move)
+
+
+## How the run opens and how hot it runs: the first kill, the first card, the kills of the first minute, the
+## longest streak and the share of the run spent on one. A member an older tree lacks reads as null and stays 0.
+func _watch_pace() -> void:
+	var kills: int = int(_arena.get("_kills"))
+	if kills > 0 and not _run.has("first_kill"):
+		_run["first_kill"] = snappedf(_t, 0.1)
+	if _picks_made > 0 and not _run.has("first_card"):
+		_run["first_card"] = snappedf(_t, 0.1)
+	if _t <= 60.0:
+		_run["kills_60"] = kills
+	_run["best_combo"] = maxi(int(_run.get("best_combo", 0)), int(_arena.get("_combo")))
+	if int(_arena.get("_combo_tier")) > 0:
+		_run["hot_ticks"] = int(_run.get("hot_ticks", 0)) + 1
+	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
+		var value: Variant = _arena.get(key)
+		if value != null:
+			_run[key.trim_prefix("_")] = int(value)
 
 
 ## A boosted start drops three raids on the player at once, which is a stress test and not a night. Once

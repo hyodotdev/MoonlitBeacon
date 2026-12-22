@@ -73,6 +73,12 @@ void fragment() {
 		float facing_light = 1.0 - step(0.5, max(max(up.a, left.a), up_left));
 		vec3 body = own.rgb * tint.rgb;
 
+		// A hit. The game says it by raising the modulate past 1.6 on every channel,
+		// which no light in the night does. Multiplying alone leaves a dark body dark,
+		// so a struck one goes most of the way to warm white and keeps its drawing.
+		float struck = smoothstep(1.55, 1.64, min(tint.r, min(tint.g, tint.b)));
+		body = mix(body, vec3(1.0, 0.98, 0.93), struck * 0.8);
+
 		// Lantern, eyes, flame: bright and saturated. Added on top of the tint, so
 		// they stay lit when the rest of the figure is in the dark.
 		float peak = max(own.r, max(own.g, own.b));

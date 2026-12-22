@@ -758,7 +758,7 @@ func _strike(index: int, spirit: Node2D) -> void:
 		return
 
 	hit_list.append(spirit)
-	spirit.take_damage(_damages[index], _positions[index])
+	Impact.strike(spirit, _damages[index], _positions[index], Impact.Weight.LIGHT)
 	_splash(index, spirit)
 	if get_tree() != null:
 		get_tree().call_group(
@@ -807,7 +807,7 @@ func _splash(index: int, center: Node2D) -> int:
 				if at.distance_squared_to(body_center) > reach * reach:
 					continue
 				hit_list.append(body)
-				body.take_damage(maxi(_damages[index] / 2, 1), at)
+				Impact.strike(body, maxi(_damages[index] / 2, 1), at, Impact.Weight.LIGHT)
 				struck += 1
 	return struck
 

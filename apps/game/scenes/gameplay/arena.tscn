@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_kinetic.wav" id="bgm"]
@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/night_vignette.tscn" id="vignette"]
 [ext_resource type="PackedScene" path="res://scenes/ui/night_grade.tscn" id="grade"]
 [ext_resource type="Script" path="res://scripts/gameplay/kill_sparks.gd" id="sparks"]
+[ext_resource type="Script" path="res://scripts/gameplay/defeat_field.gd" id="defeats"]
+[ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
 [ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_confirm.ogg" id="confirm"]
 [ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_focus.ogg" id="focus"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
@@ -65,6 +67,12 @@ position = Vector2(640, 190)
 
 [node name="Sparks" type="Node2D" parent="."]
 script = ExtResource("sparks")
+
+[node name="Defeats" type="Node2D" parent="."]
+script = ExtResource("defeats")
+
+[node name="Numbers" type="Node2D" parent="."]
+script = ExtResource("numbers")
 
 [node name="Bgm" type="AudioStreamPlayer" parent="."]
 script = ExtResource("music")

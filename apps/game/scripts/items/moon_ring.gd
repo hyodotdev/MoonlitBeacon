@@ -164,7 +164,7 @@ func _strike(orb: int, spirit: Object, at: Vector2, now: float) -> void:
 	if float(cooldown.get(id, 0.0)) > now:
 		return
 	cooldown[id] = now + REHIT_DELAY
-	spirit.take_damage(damage, at)
+	Impact.strike(spirit, damage, at, Impact.Weight.LIGHT)
 
 
 ## The orbs and the trail they draw.

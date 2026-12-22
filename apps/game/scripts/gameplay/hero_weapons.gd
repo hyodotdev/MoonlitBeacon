@@ -33,21 +33,24 @@ static func primary_side(profile: Hero.AttackProfile) -> int:
 
 ## Melee base numbers before relics: reach px, fan degrees, cooldown seconds, damage
 ## multiplier on `Player.DEFAULT_ATTACK_DAMAGE`. Twin/orbit flags select the swing shape
-## in `Arena._swing_at`; they change hit geometry, never the damage formula.
+## in `Arena._swing_at`; they change hit geometry, never the damage formula. `wave` is how far
+## past its tip a primary blade throws a crescent (`BladeWave`), as a share of the reach; a
+## sidearm throws none. `wave_share` is the part of the damage it carries, when not
+## `BladeWave.SHARE`: the lightest blade, on the hero with the fewest hearts, keeps more of it.
 static func melee_spec(profile: Hero.AttackProfile) -> Dictionary:
 	match profile:
 		Hero.AttackProfile.WARDEN:
 			# Decisive wide sword cuts: the reference every other hero is compared to.
 			return {"reach": 46.0, "arc": 130.0, "cooldown": 0.50, "damage": 1.0,
-				"twin": false, "orbit": false}
+				"twin": false, "orbit": false, "wave": 1.35}
 		Hero.AttackProfile.DANCER:
 			# Quick alternating twin blades: narrower, faster, left-right-left.
 			return {"reach": 38.0, "arc": 85.0, "cooldown": 0.30, "damage": 0.55,
-				"twin": true, "orbit": false}
+				"twin": true, "orbit": false, "wave": 1.75, "wave_share": 0.7}
 		Hero.AttackProfile.ECLIPSE:
 			# Orbiting scythe: a full ring pulse; reach is the ring's outer edge.
 			return {"reach": 64.0, "arc": 360.0, "cooldown": 0.62, "damage": 0.8,
-				"twin": false, "orbit": true}
+				"twin": false, "orbit": true, "wave": 0.6}
 		Hero.AttackProfile.SAGE:
 			# Rifle-bash sidearm: short narrow jab for what closes in.
 			return {"reach": 30.0, "arc": 60.0, "cooldown": 0.68, "damage": 0.4,

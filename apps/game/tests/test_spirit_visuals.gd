@@ -218,10 +218,11 @@ func _test_enemies() -> void:
 		_expect_false(
 			kind.sheet.resource_path.contains("/third_party/"),
 			"%s does not use free-pack assets" % enemy_id)
-		_expect_equal(kind.sheet.get_size(), Vector2(576, 576), "%s sheet size" % enemy_id)
+		_expect_equal(kind.sheet.get_size(), Vector2(576, 864), "%s sheet size" % enemy_id)
 		_expect_equal(kind.cell, ENEMY_CELL, "%s cell size" % enemy_id)
 		_expect_equal(kind.facings, 4, "%s facing count" % enemy_id)
 		_expect_equal(kind.frames, 4, "%s frame count" % enemy_id)
+		_expect_equal(kind.reaction_rows, 2, "%s hurt and defeat rows" % enemy_id)
 		_expect_equal(kind.lift, -8.0, "%s shadow foot origin" % enemy_id)
 		_expect_equal(kind.tint, Color.WHITE, "%s original palette preserved" % enemy_id)
 
@@ -403,6 +404,19 @@ func _test_runtime_kind(
 						expected_sheet,
 						region,
 						"%s %s[%d]" % [actor_id, animation, frame_index])
+
+			# Under the four rows of movement: taking a blow, then falling.
+			for reaction in kind.reaction_rows:
+				for facing_index in facings:
+					var pose := StringName("%s_%s" % [
+						["hurt", "defeat"][reaction], DIRECTIONS[facing_index]])
+					_expect_true(
+						frames.has_animation(pose), "%s %s exists" % [actor_id, pose])
+					if frames.has_animation(pose):
+						_expect_atlas(
+							frames.get_frame_texture(pose, 0), expected_sheet,
+							Rect2(facing_index * cell, (4 + reaction) * cell, cell, cell),
+							"%s %s" % [actor_id, pose])
 
 			if kind.behavior == SpiritKind.Behavior.GUARDIAN:
 				for animation_index in GUARDIAN_ANIMATIONS.size():

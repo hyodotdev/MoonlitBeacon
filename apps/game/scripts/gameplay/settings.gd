@@ -42,6 +42,11 @@ var sfx: int = 4
 ## Calm entry surface: no drift, glow travel, or dust. Persisted like the
 ## other tastes; the production entry applies it to the moon gate.
 var reduced_motion: bool = false
+## Combat feel. Off, "effects" keeps every flash and mark that carries meaning and drops the
+## shake, the stops and the slow breath.
+var screen_effects: bool = true
+var damage_numbers: bool = true
+var vibration: bool = true
 var analytics_consent: int = AnalyticsConsent.UNKNOWN
 var analytics_cohort_unix: int = 0
 var analytics_cohort_version: String = ""
@@ -119,6 +124,11 @@ func load_settings() -> void:
 		sfx = clampi(int(cfg.get_value(SECTION, "sfx", sfx)), 0, MAX_STEP)
 		reduced_motion = bool(cfg.get_value(
 			SECTION, "reduced_motion", reduced_motion))
+		screen_effects = bool(cfg.get_value(
+			SECTION, "screen_effects", screen_effects))
+		damage_numbers = bool(cfg.get_value(
+			SECTION, "damage_numbers", damage_numbers))
+		vibration = bool(cfg.get_value(SECTION, "vibration", vibration))
 		var saved_consent: int = int(cfg.get_value(
 			SECTION, "analytics_consent", AnalyticsConsent.UNKNOWN))
 		analytics_consent = saved_consent if saved_consent in [
@@ -177,6 +187,9 @@ func save_settings() -> Error:
 	cfg.set_value(SECTION, "music", music)
 	cfg.set_value(SECTION, "sfx", sfx)
 	cfg.set_value(SECTION, "reduced_motion", reduced_motion)
+	cfg.set_value(SECTION, "screen_effects", screen_effects)
+	cfg.set_value(SECTION, "damage_numbers", damage_numbers)
+	cfg.set_value(SECTION, "vibration", vibration)
 	cfg.set_value(SECTION, "reminders_enabled", reminders_enabled)
 	cfg.set_value(SECTION, "reminder_receipt_offered",
 		reminder_receipt_offered)
@@ -226,6 +239,7 @@ func save_settings() -> Error:
 ## Changing language makes the engine notify every `Control`.
 ## Places whose text lives in the scene update in place from that alone.
 func apply() -> void:
+	_share_feel()
 	TranslationServer.set_locale(locale)
 	_apply_bus(&"Music", music)
 	_apply_bus(&"Sfx", sfx)
@@ -274,6 +288,41 @@ func set_sfx(step: int) -> void:
 		return
 	sfx = step
 	apply()
+	save_settings()
+	changed.emit()
+
+
+## Hand the combat switches to the code that reads them. Calm motion asks for the same quiet as
+## turning the effects off.
+func _share_feel() -> void:
+	CombatFeel.effects = screen_effects and not reduced_motion
+	CombatFeel.numbers = damage_numbers
+	CombatFeel.vibration = vibration
+
+
+func set_screen_effects(value: bool) -> void:
+	if value == screen_effects:
+		return
+	screen_effects = value
+	_share_feel()
+	save_settings()
+	changed.emit()
+
+
+func set_damage_numbers(value: bool) -> void:
+	if value == damage_numbers:
+		return
+	damage_numbers = value
+	_share_feel()
+	save_settings()
+	changed.emit()
+
+
+func set_vibration(value: bool) -> void:
+	if value == vibration:
+		return
+	vibration = value
+	_share_feel()
 	save_settings()
 	changed.emit()
 

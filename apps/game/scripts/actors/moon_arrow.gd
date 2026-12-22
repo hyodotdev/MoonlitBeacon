@@ -12,6 +12,8 @@ extends Node2D
 ## Hits before it vanishes. 1 bursts on the first enemy.
 var pierce: int = 1
 var damage: int = 10
+## How heavy it lands. Feel only; the arena sets it beside the damage.
+var weight: Impact.Weight = Impact.Weight.SOLID
 var speed: float = 210.0
 ## Seconds this shot may fly. Range is speed × flight, so short weapons die young.
 var flight_time: float = LIFETIME
@@ -497,7 +499,7 @@ func _strike(spirit: Node2D, at: Vector2) -> void:
 		return
 
 	_hit.append(spirit)
-	spirit.take_damage(damage, at)
+	Impact.strike(spirit, damage, at, weight)
 	# A blast shell that exhausts its pierce on this strike detonates later in
 	# the same tick, and the 2.4x detonation flash lands within a body radius of
 	# this mark, so the small strike pop would hide under it. Skipping the hidden
@@ -628,7 +630,7 @@ func _detonate() -> void:
 		if global_position.distance_squared_to(center) > reach * reach:
 			continue
 		_hit.append(spirit)
-		spirit.take_damage(damage, global_position)
+		Impact.strike(spirit, damage, global_position, Impact.Weight.HEAVY)
 	_spark(global_position, 2.4, true)
 	if get_tree() != null:
 		get_tree().call_group(
