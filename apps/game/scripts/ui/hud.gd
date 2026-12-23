@@ -296,8 +296,21 @@ func set_kills(value: int) -> void:
 	_kill_count = value
 	# A little spirit is drawn in the space before the number.
 	_kills.text = "    %d" % value
+	_hold_width(_kills)
 
 
+## The hand-written digits are not equally wide. The room a number takes is that of its widest
+## digits, so the row does not shiver sideways every second.
+func _hold_width(label: Label) -> void:
+	var font: Font = label.get_theme_font("font")
+	var tall: int = label.get_theme_font_size("font_size")
+	var widest: float = 0.0
+	for digit in 10:
+		var line: String = ""
+		for letter: String in label.text:
+			line += str(digit) if letter.is_valid_int() else letter
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, tall).x)
+	label.custom_minimum_size.x = ceilf(widest)
 
 
 ## Time survived. **It counts up, not down.**
@@ -310,6 +323,7 @@ func set_survived(seconds: float) -> void:
 		return
 	_whole_seconds = whole
 	_time.text = "%d:%02d" % [whole / 60, whole % 60]
+	_hold_width(_time)
 
 
 ## Current level.

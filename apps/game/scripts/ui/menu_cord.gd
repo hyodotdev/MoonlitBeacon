@@ -8,6 +8,7 @@ const RED: Color = Color(0.79, 0.24, 0.2)
 const DEEP: Color = Color(0.55, 0.13, 0.17)
 const GOLD: Color = Color(0.96, 0.75, 0.33)
 const THREADS: int = 9
+const GROUP: StringName = &"menu_cord"  # `store_capture_probe.gd` calls it by name.
 
 ## The charms, from the top.
 var _charms: Array[MenuCharm] = []
@@ -15,9 +16,11 @@ var _clock: float = 0.0
 var _swing: float = 0.0
 var _pull: float = 0.0
 var _still: bool = false
+var _held_to: int = -1
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for one: Node in get_parent().get_children():
 		if one is MenuCharm:
@@ -35,9 +38,18 @@ func set_still(still: bool) -> void:
 	_hang()
 
 
+## Hangs still for as long as it is asked to in every frame: a store picture is only taken of a
+## screen on which nothing moves between two looks at it.
+func hold() -> void:
+	_held_to = Engine.get_process_frames() + 2
+	if not _still:
+		set_still(true)
+
+
 func _process(delta: float) -> void:
-	if bool(Settings.reduced_motion) != _still:
-		set_still(bool(Settings.reduced_motion))
+	var still: bool = bool(Settings.reduced_motion) or Engine.get_process_frames() <= _held_to
+	if still != _still:
+		set_still(still)
 	if _still or not is_visible_in_tree():
 		return
 	_clock += delta
