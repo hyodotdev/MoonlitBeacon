@@ -2,9 +2,9 @@ extends Control
 
 ## The card that opens an act: a storybook chapter page.
 ##
-## `ACT I · The Debt`, a line under it, and nothing else. It appears on the
-## cycle an act **begins** (`Acts.starting_at`) and ahead of that cycle's
-## dialogue, so the story reads as chapters instead of one long run of lines.
+## `ACT I`, its title, a line under it, and nothing else. It appears on the
+## night an act **begins** (`Acts.starting_at`) and ahead of that night's first
+## line, so the story reads as chapters instead of one long run of lines.
 ##
 ## Same contract as the dialogue scene: it pauses the game while open, closes on
 ## a tap, unpauses, and emits `finished`. It opens only where the story already
@@ -30,6 +30,7 @@ const AUTO_CLOSE_SECONDS: float = 12.0
 @onready var _hint: Label = $Center/Column/Hint
 
 var _open: bool = false
+var _hold_pause: bool = false
 var _armed: bool = false
 var _age: float = 0.0
 
@@ -40,11 +41,13 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Show the card for one act. `act` is what `Acts` returns.
-func play(act: Dictionary) -> void:
+## Show the card for one act. `act` is what `Acts` returns. With `hold_pause` the game is still
+## paused when `finished` fires, because more of the story follows at once.
+func play(act: Dictionary, hold_pause: bool = false) -> void:
 	if act.is_empty():
 		finished.emit()
 		return
+	_hold_pause = hold_pause
 	# A moon-bead rule between the chapter title and its epigraph, hung on
 	# first card, never in `_ready` (arena node budget).
 	if _column.get_node_or_null("WorldDivider") == null:
@@ -136,5 +139,6 @@ func _close() -> void:
 	fade.tween_property(self, "modulate:a", 0.0, 0.22)
 	fade.tween_callback(func() -> void:
 		visible = false
-		get_tree().paused = false
+		if not _hold_pause:
+			get_tree().paused = false
 		finished.emit())

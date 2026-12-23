@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { csvCells } from './csv-line.mjs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -1002,8 +1003,7 @@ test('hero-preview Keeper proof built from moonlit.csv passes every locale pin',
   // module, so the two can go stale together and still agree with each other.
   // This proof is built from the live locale data instead: a stale
   // HERO_PREVIEW_COPY_BY_GAME_LOCALE pin fails here even when the duplicated
-  // fixture matches it. moonlit.csv carries no quoted commas, so a plain
-  // comma split reads it exactly.
+  // fixture matches it.
   const csvPath = fileURLToPath(
     new URL('../../apps/game/localization/moonlit.csv', import.meta.url),
   );
@@ -1011,7 +1011,7 @@ test('hero-preview Keeper proof built from moonlit.csv passes every locale pin',
   const header = lines[0].split(',');
   const rowByKey = new Map();
   for (const line of lines.slice(1)) {
-    const cells = line.split(',');
+    const cells = csvCells(line);
     rowByKey.set(cells[0], cells.slice(1));
   }
   const locales = ['ko', 'en', 'ja', 'zh_CN', 'zh_TW'];

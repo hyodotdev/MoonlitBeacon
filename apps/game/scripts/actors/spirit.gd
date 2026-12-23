@@ -1362,7 +1362,8 @@ func _build_barrages() -> void:
 
 
 func _mob_bullet_speed() -> float:
-	return kind.barrage_speed * (1.0 + 0.02 * float(mini(maxi(mob_cycle, 1) - 1, 10)))
+	return kind.barrage_speed * (1.0 + 0.02 * float(mini(maxi(mob_cycle, 1) - 1, 10))
+		+ Expedition.slow_climb(mob_cycle, 11, 0.04))
 
 
 func _bullet_field() -> BulletField:
@@ -1377,7 +1378,8 @@ func _bullet_field() -> BulletField:
 func _barrage_rate() -> float:
 	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
 		return GuardianStreams.stream_rate(guardian_cycle, _guardian_haste())
-	return 1.0 + 0.04 * float(mini(maxi(mob_cycle, 1) - 1, 12))
+	return 1.0 + 0.04 * float(mini(maxi(mob_cycle, 1) - 1, 12)) \
+		+ Expedition.slow_climb(mob_cycle, 13, 0.1)
 
 
 func _tick_barrages(delta: float) -> void:

@@ -763,6 +763,21 @@ Modification:   tools/pack_storybook_heroes.py cuts the portraits, the talking
 | `figure.png` | 288×288 | the whole hero, for the preview stage and the journey record | still |
 | `ui/busts/<hero>.png` | 300×300 | head to belt, for dialogue | still |
 
+The people of the story talk with pictures too: Nari, Grandma Sol, Duri, Oki, the guests of
+the Forgotten Road and the guardians that have a night of their own.
+
+```text
+Source:         original paintings, generated for this project with an image model
+                from written descriptions (5.0.0); the letter is drawn by script
+Creator:        Moonlit Beacon
+License:        follows the project license
+Original path:  notes/workflow/muse/art/5-0-0/story/
+Project path:   res://assets/custom/ui/busts/
+Used:           19 talking pictures, 300×300
+Modification:   tools/pack_story_faces.py takes the grey backdrop away and frames
+                them like the heroes' (--check compares them with a fresh bake)
+```
+
 A standing hero is 144 texels tall in the sheets, weapon in hand, and about 32 world
 pixels in the game (`Hero.visual_scale`). The title, the lodge and the small cards show
 the sheets; in the night the 3D model stands in their place and `WeaponRig` keeps the

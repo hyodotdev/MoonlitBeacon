@@ -39,6 +39,9 @@ const ROW_GAP: float = 0.08
 ## The total counts up a little more slowly.
 const SUM_SECONDS: float = 0.42
 
+## From the middle of the panel to the right edge of the hero's plate, less a breath.
+const ROAD_HALF_GAP: float = 152.0
+
 @onready var _dim: ColorRect = $Dim
 @onready var _card: Panel = $Card
 @onready var _title: Label = $Title
@@ -90,7 +93,7 @@ func _ready() -> void:
 
 func show_result(
 	won: bool, score: Score, is_best: bool, can_record: bool = false,
-	places_restored: int = -1, hero_path: String = ""
+	places_restored: int = -1, hero_path: String = "", night: int = 0
 ) -> void:
 	_accepting = false
 	_reveal_finished = false
@@ -134,6 +137,9 @@ func show_result(
 	var ending: String = "win" if won and score.cycles >= LEGEND_CYCLE \
 		else ("escape" if won else "lose")
 	_epitaph.text = tr("STORY_EPITAPH_" + ending.to_upper())
+	# Falling is not empty-handed: Nari speaks in a dream, and she always knows a little more.
+	if not won and night > 0 and not StoryNights.dream(night).is_empty():
+		_epitaph.text = tr("NARI_DREAM") + " · " + StoryNights.dream(night)
 	# Past the win the HUD counts Depth, so the result says it too: the same
 	# `Expedition.depth()` the HUD reads, next to the closing story line. A
 	# second line does not fit between title and score table, so it shares the
@@ -144,6 +150,10 @@ func show_result(
 	# The ending you reach is written into the chronicle.
 	Chronicle.mark("epitaph_" + ending)
 	_refresh_road(ending, score, places_restored)
+	if night > 0:
+		_road.text = _story_line()
+		_road.visible = true
+		_clear_hero_plate()
 
 	# Every line holds its place from the start; only the numbers count from 0.
 	#
@@ -233,6 +243,26 @@ func _refresh_road(ending: String, score: Score, places: int) -> void:
 		return
 	_window.modulate = Color.WHITE if ending == "win" else HOME_ASLEEP
 	_window.visible = true
+
+
+## Where the story stands and what it is still asking, so the last thing read is a reason to go on.
+## A long question is wider than the gap beside the hero's name. It keeps clear of the plate by
+## moving right, and only as far as it must.
+func _clear_hero_plate() -> void:
+	var half: float = _road.get_theme_font(&"font").get_string_size(_road.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, _road.get_theme_font_size(&"font_size")).x * 0.5
+	var shift: float = maxf(half - ROAD_HALF_GAP, 0.0)
+	_road.offset_left = shift
+	_road.offset_right = shift
+
+
+func _story_line() -> String:
+	var done: int = Chronicle.nights_done()
+	if done <= 0:
+		return tr("NIGHT_NEXT") % 1
+	var where: String = tr("NIGHT_COUNT_OF") % done if done <= StoryNights.MAIN_NIGHTS \
+		else tr("TALE_COUNT") % StoryNights.tale_of(done + 1)
+	return "%s · %s" % [where, StoryNights.open_question(done)]
 
 
 ## The journey record's hero plate: the actual completed run's full body on

@@ -124,10 +124,27 @@ const DEPTH_TOUGHNESS_GROWTH: float = 1.22
 ## The same for a guardian's own HP on top of the mob multiplier (x1.22 a cycle until 8).
 const DEPTH_GUARDIAN_GROWTH: float = 1.10
 
-## Elite chance climbs 8% a cycle to 30% in the shipped game; the endless stretch keeps
-## climbing, slowly, to this ceiling.
-const ELITE_CEILING: float = 0.45
-const ELITE_DEPTH_STEP: float = 0.02
+## Elite chance climbs 8% a cycle to 30% in the shipped game. The endless stretch closes on this
+## ceiling without ever reaching it, so every depth has a few more elites than the one before.
+const ELITE_CEILING: float = 0.8
+const ELITE_DEPTH_SPAN: float = 22.0
+
+## The endless stretch has no hardest night. What cannot grow for ever (spirits on screen, how fast a
+## bullet flies) is held where the game stays readable; the four curves below have no ceiling.
+##
+## Seconds between two circles of night rain at depth 0, before depth and lingering divide it.
+const RAIN_SECONDS: float = 7.0
+const RAIN_DEPTH_STEP: float = 0.22
+## A place is only as calm as the first minute in it. Past that, every further minute there rains
+## once as hard again.
+const RAIN_PATIENCE: float = 60.0
+const RAIN_RADIUS: float = 24.0
+## One more heart lost to every hit, every this many depths.
+const HIT_WEIGHT_DEPTHS: int = 15
+## Moon dew grows rarer by this share a depth.
+const DEW_DEPTH_STEP: float = 0.06
+## Ordinary spirits are worth this much more a depth.
+const KILL_DEPTH_STEP: float = 0.25
 
 
 ## Measurement only: `tools/soak_run.gd` sets this to replay the 2.1.0 curve (x1.58 past cycle 8)
@@ -163,8 +180,40 @@ static func elite_chance(cycle: int) -> float:
 		return 0.0
 	var chance: float = minf(0.08 * float(cycle - 1), 0.3)
 	if depth(cycle) > 0:
-		chance = minf(0.3 + ELITE_DEPTH_STEP * float(depth(cycle)), ELITE_CEILING)
+		chance = ELITE_CEILING \
+			- (ELITE_CEILING - 0.3) * exp(-float(depth(cycle)) / ELITE_DEPTH_SPAN)
 	return chance
+
+
+## Seconds until the next circle of night rain, after `lingered` seconds in one place.
+## Only meaningful past the official win; there is no rain before it.
+static func rain_interval(cycle: int, lingered: float) -> float:
+	var over: float = maxf(lingered - RAIN_PATIENCE, 0.0) / RAIN_PATIENCE
+	return RAIN_SECONDS / ((1.0 + RAIN_DEPTH_STEP * float(depth(cycle))) * (1.0 + over))
+
+
+static func rain_radius(cycle: int) -> float:
+	return RAIN_RADIUS + 2.0 * (log(1.0 + float(depth(cycle))) / log(2.0))
+
+
+## Hearts one hit costs. One through the shipped game, then one more every fifteen depths.
+static func hit_weight(cycle: int) -> int:
+	return 1 + depth(cycle) / HIT_WEIGHT_DEPTHS
+
+
+## How freely spirits drop moon dew.
+static func dew_scale(cycle: int) -> float:
+	return 1.0 / (1.0 + DEW_DEPTH_STEP * float(depth(cycle)))
+
+
+static func kill_scale(cycle: int) -> float:
+	return 1.0 + KILL_DEPTH_STEP * float(depth(cycle))
+
+
+## A curve that rises straight to `knee` cycles and then never stops, only slows: each doubling past
+## the knee adds `step`. For things that must keep growing yet stay readable at cycle 100.
+static func slow_climb(cycle: int, knee: int, step: float) -> float:
+	return step * (log(1.0 + float(maxi(cycle - knee, 0)) / 6.0) / log(2.0))
 
 
 # --- Places -------------------------------------------------------------------------

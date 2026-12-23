@@ -39,6 +39,8 @@ const CHOICE_TITLE_AVAILABLE_WIDTH: float = 252.0
 var _mode: Mode = Mode.BEACON
 var _context: Variant = null
 var _completed_overcharges: int = 0
+var _score_now: int = -1
+var _next_bonus: int = 0
 var _completed_cycle: int = 0
 var _beacon_core_available: bool = true
 var _active_touches: Dictionary = {}
@@ -93,8 +95,13 @@ func open_beacon(
 ##
 ## `context` carries the cycle number just completed. From cycle 8 on, copy
 ## matches the endless map.
-func open_cycle(completed_cycle: int) -> void:
+##
+## `score` is what the run is worth now and `next_bonus` what closing one more cycle adds, so
+## the stake is on the table. A negative score keeps the plain subtitle.
+func open_cycle(completed_cycle: int, score: int = -1, next_bonus: int = 0) -> void:
 	_mode = Mode.CYCLE
+	_score_now = score
+	_next_bonus = next_bonus
 	_context = completed_cycle
 	_completed_cycle = maxi(completed_cycle, 0)
 	_refresh_copy()
@@ -201,10 +208,12 @@ func _refresh_copy() -> void:
 			else "BEACON_CHOICE_RIGHT_DESC_MAX")
 		return
 
+	var stake: String = tr("CYCLE_CHOICE_SCORE") % [
+		_grouped(_score_now), _grouped(_next_bonus)] if _score_now >= 0 else ""
 	if _completed_cycle >= MAP_BEYOND_CYCLE:
 		_set_copy(
 			tr("CYCLE_CHOICE_MAP_BEYOND_TITLE"),
-			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE"),
+			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE") if stake.is_empty() else stake,
 			"CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE",
 			"CYCLE_CHOICE_MAP_BEYOND_LEFT_DESC",
 			"CYCLE_CHOICE_MAP_BEYOND_RIGHT_TITLE",
@@ -212,11 +221,22 @@ func _refresh_copy() -> void:
 		return
 	_set_copy(
 		_translated_int("CYCLE_CHOICE_TITLE", _completed_cycle),
-		tr("CYCLE_CHOICE_SUBTITLE"),
+		tr("CYCLE_CHOICE_SUBTITLE") if stake.is_empty() else stake,
 		"CYCLE_CHOICE_LEFT_TITLE",
 		"CYCLE_CHOICE_LEFT_DESC",
 		"CYCLE_CHOICE_RIGHT_TITLE",
 		"CYCLE_CHOICE_RIGHT_DESC")
+
+
+## 1234567 → "1,234,567".
+static func _grouped(value: int) -> String:
+	var digits: String = str(maxi(value, 0))
+	var out: String = ""
+	for index in digits.length():
+		if index > 0 and (digits.length() - index) % 3 == 0:
+			out += ","
+		out += digits[index]
+	return out
 
 
 func _set_copy(

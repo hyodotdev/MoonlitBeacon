@@ -89,18 +89,18 @@ func _check_escape(locale: String) -> void:
 
 
 ## The depth line is a caption, not a score row: five breakdown lines and the
-## same total the arithmetic always gave.
+## total is the sum of them (nine closed cycles pay 1 + 2 + … + 9 times the first).
 func _check_score_untouched(locale: String) -> void:
 	var score := Score.new()
 	score.cycles = 9
 	score.beacons = 2
 	score.survived = 191.0
 	score.level = 20
-	var expected: int = 9 * Score.PER_CYCLE + 2 * Score.PER_BEACON \
+	var expected: int = 45 * Score.PER_CYCLE + 2 * Score.PER_BEACON \
 		+ 191 * Score.PER_SECOND + 19 * Score.PER_LEVEL
 	_expect_true(
 		score.total() == expected,
-		"%s cycle-9 total has no depth points (%d)" % [locale, score.total()])
+		"%s cycle-9 total is the arithmetic (%d)" % [locale, score.total()])
 	_expect_true(
 		score.lines().size() == 5,
 		"%s breakdown stays five lines" % locale)

@@ -13,6 +13,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { createHash } from 'node:crypto';
+import { csvCells } from '../../scripts/lib/csv-line.mjs';
 
 const GAME = 'apps/game';
 const CSV = join(GAME, 'localization', 'moonlit.csv');
@@ -35,11 +36,15 @@ if (JSON.stringify(locales) !== JSON.stringify(EXPECTED_LOCALES)) {
 
 const table = new Map();
 lines.slice(1).forEach((line, i) => {
-  const cells = line.split(',');
-  const key = cells[0];
   const where = `${rel(CSV)}:${i + 2}`;
+  const cells = csvCells(line);
+  if (cells === null) {
+    problems.push(`${where}: a quoted cell is never closed`);
+    return;
+  }
+  const key = cells[0];
   if (cells.length !== header.length) {
-    problems.push(`${where}: ${cells.length} cell(s) (expected ${header.length}) — do not put commas in translations`);
+    problems.push(`${where}: ${cells.length} cell(s) (expected ${header.length}) — put a translation with a comma in double quotes`);
     return;
   }
   if (table.has(key)) problems.push(`${where}: key ${key} is duplicated`);
@@ -126,7 +131,10 @@ for (const [key, where] of used) {
   if (!table.has(key)) problems.push(`${where}: ${key} is not in the translation table — the key will show on screen`);
 }
 
-const unused = [...table.keys()].filter((key) => !used.has(key));
+// The story asks for its lines by night and place (`story_nights.gd`); tests/test_story_structure.gd
+// reads every one of them in every language.
+const STORY = /^(?:N\d\d|TALE|ACT|SPEAKER|STORY)_/;
+const unused = [...table.keys()].filter((key) => !used.has(key) && !STORY.test(key));
 
 // --- 3. project.godot --------------------------------------------------------
 const project = readFileSync(join(GAME, 'project.godot'), 'utf8');

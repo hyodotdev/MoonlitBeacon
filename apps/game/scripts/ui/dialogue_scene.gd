@@ -29,7 +29,11 @@ const BLIP_PITCH_SPREAD: float = 0.14
 @onready var _skip: Button = $Skip
 @onready var _blip: AudioStreamPlayer = $Blip
 
-var _lines: Array[String] = []
+## What is being said: `{speaker, text}` in order. A plain line has no speaker and keeps
+## whoever `play()` was given.
+var _lines: Array[Dictionary] = []
+## Leave the game paused when the last line closes, because another full screen follows at once.
+var _hold_pause: bool = false
 var _index: int = 0
 var _typed: float = 0.0
 var _typing: bool = false
@@ -47,25 +51,24 @@ func _ready() -> void:
 
 ## Show several lines in order. The hero's bust and name come with them.
 func play(hero: Hero, lines: Array[String]) -> void:
-	if lines.is_empty():
+	var rows: Array[Dictionary] = []
+	for line in lines:
+		rows.append({"text": line})
+	if hero != null and not rows.is_empty():
+		rows[0]["speaker"] = hero.resource_path.get_file().get_basename()
+	play_rows(rows)
+
+
+## Show a conversation: each row names who speaks (`StoryNights`). With `hold_pause` the game is
+## still paused when `finished` fires, and whoever listens must release it.
+func play_rows(rows: Array[Dictionary], hold_pause: bool = false) -> void:
+	if rows.is_empty():
 		finished.emit()
 		return
-	_lines = lines
+	_lines = rows
+	_hold_pause = hold_pause
 	_index = 0
 	_open = true
-
-	if hero != null:
-		_name_label.text = tr(hero.display_name)
-		_name_label.add_theme_color_override(
-			"font_color", hero.accent.lerp(Color.WHITE, 0.35))
-		var bust_path: String = "res://assets/custom/ui/busts/%s.png" % \
-			hero.resource_path.get_file().get_basename()
-		if ResourceLoader.exists(bust_path):
-			_bust.texture = load(bust_path)
-			_bust.visible = true
-		else:
-			_bust.visible = false
-
 	visible = true
 	grab_focus()
 	modulate.a = 0.0
@@ -74,12 +77,30 @@ func play(hero: Hero, lines: Array[String]) -> void:
 	_start_line()
 
 
+## Turn to whoever says this line. A row without a speaker keeps the one before it.
+func _show_speaker(row: Dictionary) -> void:
+	var speaker: String = str(row.get("speaker", ""))
+	if speaker.is_empty():
+		return
+	var named: String = str(row.get("name", ""))
+	_name_label.text = named if not named.is_empty() else StoryNights.speaker_name(speaker)
+	_name_label.add_theme_color_override("font_color", StoryNights.speaker_color(speaker))
+	var face: Texture2D = StoryNights.row_face(row)
+	_bust.visible = face != null
+	if face != null and face != _bust.texture:
+		_bust.texture = face
+		# A small lean in, so a change of speaker is seen before it is read.
+		_bust.modulate.a = 0.0
+		create_tween().tween_property(_bust, "modulate:a", 1.0, 0.14)
+
+
 func is_open() -> bool:
 	return _open
 
 
 func _start_line() -> void:
-	_text.text = Words.kept(_lines[_index])
+	_show_speaker(_lines[_index])
+	_text.text = Words.kept(str(_lines[_index]["text"]))
 	_text.visible_ratio = 0.0
 	_typed = 0.0
 	_typing = true
@@ -164,7 +185,8 @@ func _close() -> void:
 	release_focus()
 	set_process(false)
 	_blip.stop()
-	get_tree().paused = false
+	if not _hold_pause:
+		get_tree().paused = false
 	var fade: Tween = create_tween()
 	fade.tween_property(self, "modulate:a", 0.0, 0.16)
 	fade.tween_callback(func() -> void:

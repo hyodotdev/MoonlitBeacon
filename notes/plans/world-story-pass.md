@@ -6,6 +6,10 @@ this file; do not contradict it without updating it.
 
 ## Canon
 
+> Since 5.0.0 the story is the ten-act one in [`5-0-0-story.md`](5-0-0-story.md): Nari comes home on the
+> thirtieth night of the story, not after eight cycles. Where the two differ, that file wins. What is said
+> here about the dark, the spirits and the beacons still holds.
+
 - Home is **Lantern Hollow** (등불마을). **Nari / 나리** is its signal
   keeper and a friend of the chosen hero. She left to repair the failing
   beacon road and disappeared in the Moonless. Her last message: keep the

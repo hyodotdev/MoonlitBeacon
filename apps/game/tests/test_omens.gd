@@ -84,7 +84,7 @@ func _test_each_omen(arena: Node2D) -> void:
 	var base_interval: float = float(arena.call("_spawn_interval_now"))
 	var base_cap: int = int(arena.call("spirit_cap"))
 	_expect_equal(base_cap, 40, "depth 1 runs at the mobile ceiling")
-	_expect_approx(base_elite, 0.32 + (0.06 if _in_camp(arena) else 0.0), "depth 1 elite chance")
+	_expect_approx(base_elite, Expedition.elite_chance(9) + (0.06 if _in_camp(arena) else 0.0), "depth 1 elite chance")
 
 	for omen in Expedition.OMEN_COUNT:
 		var spot: Vector2i = _find(cycle, omen)
@@ -98,7 +98,7 @@ func _test_each_omen(arena: Node2D) -> void:
 		var effect: Dictionary = Expedition.OMEN_EFFECTS[omen]
 		var terrain_bonus: float = 0.06 if _in_camp(arena) else 0.0
 		_expect_approx(float(arena.call("elite_chance")),
-			minf(0.32 + terrain_bonus + float(effect["elite"]), Expedition.ELITE_CEILING),
+			minf(Expedition.elite_chance(9) + terrain_bonus + float(effect["elite"]), Expedition.ELITE_CEILING),
 			"%s elite chance" % Expedition.omen_name_key(omen))
 		_expect_equal(int(arena.call("spirit_cap")),
 			clampi(40 + int(effect["cap"]), 12, 40),

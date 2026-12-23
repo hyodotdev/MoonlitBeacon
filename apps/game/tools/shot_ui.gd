@@ -311,26 +311,29 @@ func _open(id: String, node: Node) -> void:
 		"choice_beacon":
 			node.call("open_beacon", null, 1, true)
 		"choice_cycle":
-			node.call("open_cycle", 3)
+			node.call("open_cycle", 3, 18_420, 6_000)
 		"result_lose":
+			_stage_chronicle()
 			node.call("show_result", false, _sample_score(2), true, true,
-				-1, KEEPER)
+				-1, KEEPER, 8)
 		"result_win":
+			_stage_chronicle()
 			node.call("show_result", true, _sample_score(9), true, false,
-				3, KEEPER)
+				3, KEEPER, 24)
 		"ladder":
 			node.call("view")
 		"hero":
 			node.call("open_hero", load(KEEPER) as Hero, KEEPER)
 		"dialogue":
-			var lines: Array[String] = [tr("STORY_CYCLE_2_A")]
+			var lines: Array[String] = [tr("N02_END_1")]
 			node.call("play", load(WARDEN) as Hero, lines)
 		"chronicle":
 			_stage_chronicle()
 			node.call("open")
 		"act_1", "act_2", "act_3", "act_4":
-			var cycle: int = [1, 3, 6, 9][int(id.substr(4)) - 1]
-			node.call("play", Acts.of_cycle(cycle))
+			# The first, the sixth, the ninth and the last act: short and long titles both.
+			var night: int = [1, 16, 25, 28][int(id.substr(4)) - 1]
+			node.call("play", Acts.of_night(night))
 
 
 ## A half-read chronicle: enough found to show both a lit row and a blank one.
@@ -339,8 +342,9 @@ func _stage_chronicle() -> void:
 	Chronicle.path = "user://shot_chronicle.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Chronicle.path))
 	Chronicle.forget_cache()
-	for id in ["story_open", "story_1", "story_2", "story_3", "meet_drifter",
-			"meet_swarm", "meet_guardian_forest", "epitaph_lose"]:
+	for _night in 9:
+		Chronicle.finish_night()
+	for id in ["meet_drifter", "meet_swarm", "meet_guardian_forest", "epitaph_lose"]:
 		Chronicle.mark(id)
 
 
@@ -362,6 +366,7 @@ func _fill_hud(hud: Node) -> void:
 	hud.call("set_kills", 37)
 	hud.call("set_survived", 184.0)
 	hud.call("set_world", "WORLD_CAMP", "TIME_NIGHT")
+	hud.call("set_night", 11)
 	hud.call("set_moonfire", 0.6, false, false)
 	hud.call("set_evolution", Relic.Family.FULL_MOON, 3, 0, 6)
 	hud.call("set_missile_power", 6, 8, 1, 2, false)

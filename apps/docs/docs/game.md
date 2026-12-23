@@ -378,12 +378,22 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 
 Past cycle 8 the count is **Depth** (cycle 9 is Depth 1). Cycles 1 to 8 are
 exactly the game that shipped; what follows is built to be played for as
-long as you like, getting a little harder each time and never a wall.
+long as you like. It gets a little harder every time and there is **no last
+step**: whatever carried you through one Depth is a little short at the next,
+so a higher score is always a better run and never a longer wait.
 
 - **A gentle curve.** Fodder toughness grows x1.35 a cycle through cycle 3
   and x1.58 a cycle from cycle 4 through cycle 8. Past it, x1.22, and a
-  guardian's own extra health x1.10. The elite chance keeps climbing to
-  45%. The spirit cap stays at 40 for the phone.
+  guardian's own extra health x1.10. The elite chance keeps
+  climbing towards 80% and never reaches it. The spirit cap stays at 40 for the phone.
+- **Night rain.** From Depth 1 marked circles open around you and something
+  falls into them a moment later. It comes a little more often at every Depth,
+  and more often the longer you stay in one place, so waiting is never the safe
+  plan.
+- **Heavier blows.** Every fifteenth Depth a hit costs one heart more, and Moon
+  Dew gathers a little more slowly at each one.
+- **Bigger pay.** Spirits are worth a quarter more at every Depth, and a closed
+  cycle pays its own number (see [Time and score](#time-and-score)).
 - **A tempo you can read.** A guardian's windups, gaps, bolt speed and charge
   speed harden one step a cycle through cycle 8 exactly as they shipped, then a
   quarter as fast. Left to grow one for one, a cycle-14 windup would last a
@@ -528,12 +538,18 @@ quiet — nothing ordinary throws until you have had a look round.
 ### Time and score
 
 ```text
-final score = completed cycles × 1,500
+final score = 1,500 × n × (n + 1) ÷ 2         n = completed cycles
             + beacons lit in the current cycle × 300
-            + seconds survived × 12
+            + seconds survived × 12              at most 150 seconds a cycle
             + (level - 1) × 120
-            + per-kind score of spirits scattered
+            + per-kind score of spirits scattered, more at each Depth
 ```
+
+A completed cycle pays its own number: the first is worth 1,500, the tenth
+15,000. Going one deeper is always the biggest thing you can add, and the
+choice after a guardian says how much it would be. Waiting pays only for the
+first two and a half minutes of a cycle, so nobody climbs the board by
+standing still.
 
 Ranks are **S / A / B / C / D**. Thresholds are 140,000 / 60,000 /
 20,000 / 6,000. It is an endless-survival game, so rank is not cut by
@@ -771,29 +787,44 @@ Every terrain describes itself in its `RoomKind` resource (kit, roads, water,
 landmarks, mist, shafts, motes), so a new terrain needs its ground and its models and no
 new code. The arena's node budget is unchanged in kind: the late-game test still caps the standing node count.
 
-**The story.** Home is Lantern Hollow, and Nari, its signal keeper, went to
-repair the beacon road and never came back. Her last message asks the hero to
-keep the road home lit — and the kettle on the hearth is on, so keep it warm.
-The opening dialogue says all of that before you move; the first beacon you
-light restores its place's memory and speaks one discovery line. Pause any
-time to reread the objective: the road, the current Wave, and how many of
-the six places you have remembered. Eight completed cycles resolve the
-promise out loud — her signal answers, she reaches home, and the kettle is
-warm — on the continue choice and, if you cash out, on the result screen,
-where the settlement window glows. An early return shows the lamp still
-waiting; defeat names the lamp and invites another run. Neither claims she
-was rescued.
+**The story: Why the Moon Sets.** Home is Lantern Hollow. Nari, who keeps its
+signal, has been gone for three days and left one note: light the road. Every
+night of the story asks a question and a later night answers it, and what a
+hint meant is often plain only when you look back.
 
-**Acts.** Cycles are grouped into three acts and an epilogue. The card for an act
-plays on the cycle it begins, before that cycle's dialogue, and pauses the game
-the way the dialogue does.
+The story has its own clock. **One fallen guardian is one night**, in any run and
+at any cycle, and a night that is over never comes undone. So a run may be
+short: the next one begins at the next night. The cycle still decides how hard the
+loop is.
 
-| Act | Begins on cycle | What is learned |
-| --- | --- | --- |
-| I · The Promise | 1 | Nari is gone; keep the road home lit |
-| II · The Lost | 3 | What pursues you is lost, not hateful |
-| III · The Road | 6 | Beacons must remember one another to form a road |
-| Epilogue · The Road Home | 9 | The road home restored; other lights wait past the map |
+| Nights | What happens |
+| --- | --- |
+| 1–30 | Ten acts of three nights. The moon beside the name of the place fills until night 15 and thins until night 30 |
+| 31–90 | The Forgotten Road: twelve written tales, five nights each |
+| 91 and on | New tales put together from a caller, a lost thing, a witness, a place and a reason. They never run out |
+
+A night has four parts. A line opens it, over the fight. The first and the last
+beacon each hold a clue. The guardian gets a line. Once it is asleep and you have
+your reward, the game waits while the people of the village talk, with their
+faces and names, and the question of the night closes it. Then you choose to go
+home or walk on. Everything can be skipped and read again in the book.
+
+- **The hero you play is one of the six suspects.** On the night of their secret
+  the lines change, and you confess instead of asking.
+- **The last place of an act is the Secret Forest**: trees, and a deep blue night
+  that no beacon pushes back. The road you took still decides which guardian
+  waits there.
+- **Falling is not empty-handed.** The result screen passes on a line from Nari's
+  dream, and shows the question that is still open.
+- **An act leaves a small gift** with every run after it (`StoryGifts`): a little
+  more Moon Dew, a slightly quicker step, 5% damage, a longer Moonfire, a longer
+  moment out of reach after a hit, one relic to start with, one heart, and at
+  last a friend who takes one blow for you once a run.
+- **Three falls on the same night** bring Lumi with one more heart until that
+  night is over.
+
+Who speaks on which night is in `story_nights.gd`; the words are in the
+translation table in five languages.
 
 **Place memories.** Each terrain keeps one concrete memory beside its beacon:
 trail ribbons in the forest, wind chimes in the field, her kettle at the
@@ -801,20 +832,24 @@ camp, a signal bell in the frost, a paper boat in the marsh, a signal lens
 in the ruins. Each motif stands dim until its beacon burns, and the first
 restoration of that terrain in a run speaks its line — kept readable for
 three seconds while the fork and guardian lines that share the beacon wait
-their turn. Restoring is optional — the main arc runs on cycles alone and
+their turn. Restoring is optional: the story runs on fallen guardians alone and
 the official win needs no particular terrain.
 
 **The chronicle.** Entries are written into `chronicle.json` as their moments
 occur; a place memory is recorded when its beacon is restored. A discovery or
 first-sight line may wait until the screen is quiet, with its record already
-kept. The moon gate's Chronicle door lists all forty entries, the unmet
-ones as blanks.
+kept. The moon gate's Chronicle door opens on the ten acts, a page for each
+night: who said what, the question it left, and a stamp with the night that
+answered it. Places, spirits, guardians and endings follow, the unmet ones as
+blanks. The tales of the Forgotten Road are listed once you walk into them,
+and anybody who heard the story of the earlier versions still has it, as the
+tale Lumi told.
 It has its own save file on purpose: purchases and shards live in the Vault,
 whose writes are verified and backed up, and a reading log is not worth that
 risk. A missing or unreadable chronicle simply starts empty.
 
-**Hero voices.** Each hero except the Warden opens a run in their own words and
-has their own line for the first beacon, a fallen guardian and low health. The
+**Hero voices.** Each hero except the Warden has their own line for the first
+beacon, a fallen guardian and low health. The
 Warden carries Nari's message; the Keeper tends its hearths; the Knight once
 guarded its road; the Dancer misses its festival; the Sage charted its
 signals; Eclipse recognizes the first missing light. Their line is offered

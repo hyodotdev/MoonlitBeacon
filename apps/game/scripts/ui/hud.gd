@@ -344,6 +344,12 @@ func set_moonfire(ratio: float, active: bool, locked: bool) -> void:
 ## Current terrain and time of day. Killing a guardian changes terrain and
 ## lighting beacons brings day; keep that flow on one small line. Art-only
 ## change is easy to misread as a color grade.
+const MOON_SIZE: Vector2 = Vector2(14, 14)
+
+var _night: int = 0
+var _moon: MoonPhase = null
+
+
 func set_world(world_key: String, time_key: String) -> void:
 	_world_key = world_key
 	_time_key = time_key
@@ -352,8 +358,35 @@ func set_world(world_key: String, time_key: String) -> void:
 	# where you are.
 	for key in _omen_keys:
 		line += " · " + tr(key)
+	if _night > 0:
+		line = tr("NIGHT_COUNT") % _night + " · " + line
 	_world.text = line
 	_mark_quiet(_world)
+	_place_moon()
+
+
+## Which night of the story this is. The moon beside the name of the place shows it too.
+## Built on the first call: a run that tells no story has no moon to draw.
+func set_night(night: int) -> void:
+	_night = maxi(night, 0)
+	if _moon == null and _night > 0:
+		_moon = MoonPhase.new()
+		_moon.name = &"Moon"
+		_moon.size = MOON_SIZE
+		add_child(_moon)
+	if _moon != null:
+		_moon.night = _night
+	if not _world_key.is_empty():
+		set_world(_world_key, _time_key)
+
+
+func _place_moon() -> void:
+	if _moon == null:
+		return
+	var width: float = _world.get_theme_font("font").get_string_size(
+		_world.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _world.get_theme_font_size("font_size")).x
+	_moon.position = _world.position + Vector2(
+		(_world.size.x - width) * 0.5 - MOON_SIZE.x - 4.0, (_world.size.y - MOON_SIZE.y) * 0.5)
 
 
 ## The omens of the zone you are in (translation keys). Empty clears them.

@@ -2,7 +2,7 @@ extends Node
 
 ## Capture one dialogue shot at the real resolution (808×360). For inspection.
 ##
-## Dialogue and layout have to be fixable without running eight cycles just
+## Dialogue and layout have to be fixable without playing eight nights just
 ## to see how this screen looks. Output lands under builds/, so it is not
 ## committed.
 
@@ -11,7 +11,7 @@ const HEROES: Array[String] = [
 	"res://resources/heroes/warden.tres",
 	"res://resources/heroes/keeper.tres",
 ]
-const LINES: Array[String] = ["STORY_CYCLE_1_A", "STORY_CYCLE_8_B"]
+const LINES: Array[String] = ["N01_END_1", "N08_END_1"]
 
 
 func _ready() -> void:

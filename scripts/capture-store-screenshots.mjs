@@ -141,11 +141,11 @@ const CLEAN_UI_FILES = Object.freeze({
 });
 
 const LOCALES = [
-  { asset: 'en-US', game: 'en', button: [348, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'ko-KR', game: 'ko', button: [292, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'ja-JP', game: 'ja', button: [404, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'zh-Hans', game: 'zh_CN', button: [460, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'zh-Hant', game: 'zh_TW', button: [516, 122], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'en-US', game: 'en', button: [348, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'ko-KR', game: 'ko', button: [292, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'ja-JP', game: 'ja', button: [404, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'zh-Hans', game: 'zh_CN', button: [460, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'zh-Hant', game: 'zh_TW', button: [516, 89], heroPath: HERO_PREVIEW_PATH },
 ];
 
 const EXPECTED_IAP_REVIEW_PRODUCT_IDS = [

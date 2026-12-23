@@ -95,16 +95,6 @@ const HERO_LINES: Dictionary = {
 	},
 }
 
-## The two lines that open a run, per hero. The Warden opens with the shared
-## `STORY_OPEN_A / B`, which stay the canonical text in the chronicle.
-const HERO_OPEN: Dictionary = {
-	"dancer": ["HVOICE_DANCER_OPEN_A", "HVOICE_DANCER_OPEN_B"],
-	"keeper": ["HVOICE_KEEPER_OPEN_A", "HVOICE_KEEPER_OPEN_B"],
-	"knight": ["HVOICE_KNIGHT_OPEN_A", "HVOICE_KNIGHT_OPEN_B"],
-	"eclipse": ["HVOICE_ECLIPSE_OPEN_A", "HVOICE_ECLIPSE_OPEN_B"],
-	"sage": ["HVOICE_SAGE_OPEN_A", "HVOICE_SAGE_OPEN_B"],
-}
-
 ## Translation keys already used this run.
 var _spent: Dictionary = {}
 
@@ -112,14 +102,6 @@ var _spent: Dictionary = {}
 ## Clear at the start of a new run. The next run should hear the lines from scratch.
 func reset() -> void:
 	_spent.clear()
-
-
-## The keys that open a run for this hero. Empty means "use `STORY_OPEN_A / B`".
-static func open_keys(hero_id: String) -> Array[String]:
-	var keys: Array[String] = []
-	for key in HERO_OPEN.get(hero_id, []):
-		keys.append(str(key))
-	return keys
 
 
 ## Line for this situation. Empty string if none remain.

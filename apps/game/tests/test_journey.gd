@@ -66,9 +66,8 @@ func _run() -> void:
 	_fresh_paths()
 	await _test_opening_continuous_input()
 	_fresh_paths()
-	await _test_later_story_still_modal()
+	await _test_night_end_still_modal()
 	_fresh_paths()
-	_test_catalog_consistency()
 	_fresh_paths()
 	await _test_unarmed_writes_nothing()
 	_fresh_paths()
@@ -277,8 +276,7 @@ func _test_checkpoint_roundtrip_fork_reward() -> void:
 	_expect_false(bool(revived.get("_over")), "the restored run is alive")
 	_expect_equal(int(revived.get("_tutorial_step")), 4,
 		"a resume replays no guidance")
-	_expect_true((revived.get("_journey_opening_strip") as Array).is_empty(),
-		"a resume replays no opening strip")
+	_expect_false(revived.has_node("Ui/ActCard"), "a resume replays no act card")
 	_expect_true(Room.PLAY.has_point((revived.get_node("Player") as Node2D).position),
 		"the restored hero stands inside the room")
 	revived.queue_free()
@@ -317,9 +315,8 @@ func _test_late_cycle_restore() -> void:
 	_expect_equal(int(revived.get("_cycle")), 25, "cycle 25 restores")
 	_expect_equal(int(revived.get("_zone_index")), 2, "late zone restores")
 	_expect_equal(int(revived.call("_terrain_at", 2)), 1, "late route restores")
-	_expect_true(StoryEpisodes.is_endless(25), "cycle 25 is past authored beats")
-	_expect_true((revived.call("_story_lines", 25) as Array).is_empty(),
-		"no dialogue lines past authored beats")
+	_expect_equal(int(revived.get("_story_night")), Chronicle.tonight(),
+		"a late cycle still tells tonight, whatever night that is")
 	_expect_false(bool(revived.get_node("Ui/Dialogue").call("is_open")),
 		"no modal opens on a late resume")
 	_expect_false(get_tree().paused, "a late resume never pauses")
@@ -723,8 +720,8 @@ func _test_opening_continuous_input() -> void:
 	_expect_equal(int(arena.get("_tutorial_step")), 2,
 		"moving while the instruction shows advances guidance")
 	_expect_false(get_tree().paused, "guidance advances without pausing")
-	_expect_true(Chronicle.has("story_open"), "the opening is recorded for rereading")
-	_expect_true(Chronicle.has("story_1"), "Wave 1 is recorded for rereading")
+	_expect_equal(int(arena.get("_story_night")), 1, "a new save opens on the first night")
+	_expect_false(Chronicle.has("night_1"), "a night is written down only once it is over")
 	arena.queue_free()
 	await get_tree().process_frame
 
@@ -767,8 +764,7 @@ func _test_opening_continuous_input() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_expect_true((resumed_early.get("_journey_opening_strip") as Array).is_empty(),
-		"a cycle-1 resume replays no opening strip")
+	_expect_true(Chronicle.hear(1), "the first line was already heard and is not told twice")
 	_expect_true(resumed_early.get_node_or_null("Ui/ActCard") == null,
 		"a cycle-1 resume builds no act card")
 	_expect_false(bool(resumed_early.get_node("Ui/Dialogue").call("is_open")),
@@ -778,119 +774,28 @@ func _test_opening_continuous_input() -> void:
 	await get_tree().process_frame
 
 
-## The opening change stops at cycle 1: later beats keep their modal pauses,
-## and cycles without beats pass quietly with no modal at all.
-func _test_later_story_still_modal() -> void:
+## The closing conversation is the one part of a night that pauses, and the night is
+## saved before it is told.
+func _test_night_end_still_modal() -> void:
 	_begin_human_fresh()
 	var arena: Node2D = ARENA_SCENE.instantiate() as Node2D
 	add_child(arena)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	await get_tree().process_frame
 	arena.set_process(false)
 	arena.set_physics_process(false)
-	var dialogue: Control = arena.get_node("Ui/Dialogue") as Control
-	arena.set("_pending_story_cycle", 5)
-	arena.call("_flush_cycle_story")
+	var done: int = Chronicle.nights_done()
+	arena.call("_finish_story_night")
+	_expect_equal(Chronicle.nights_done(), done + 1, "a fallen guardian ends the night at once")
+	arena.call("_play_night_end")
 	await get_tree().process_frame
-	_expect_true(bool(dialogue.call("is_open")), "cycle 5 still opens its dialogue")
-	_expect_true(get_tree().paused, "cycle 5 still pauses for its story")
-	dialogue.call("_close")
-	await get_tree().create_timer(0.3).timeout
-	arena.set("_cycle", 11)
-	arena.call("_show_cycle_story")
-	_expect_equal(int(arena.get("_pending_story_cycle")), 0,
-		"cycle 11 queues no modal without a beat")
-	_expect_true((arena.call("_story_lines", 11) as Array).is_empty(),
-		"cycle 11 has no authored lines")
+	_expect_true(bool(arena.get_node("Ui/Dialogue").call("is_open")),
+		"the night closes on a conversation")
+	_expect_true(get_tree().paused, "and the game waits for it")
 	get_tree().paused = false
 	arena.queue_free()
 	await get_tree().process_frame
-
-
-# --- catalog ------------------------------------------------------------------------------
-## Acts, the chronicle and the arena read one episode catalog, and a future
-## episode resolves as data without arena edits.
-func _test_catalog_consistency() -> void:
-	var bounds: Array[Dictionary] = StoryEpisodes.act_boundaries()
-	_expect_equal(bounds.size(), Acts.LIST.size(), "the catalog holds four act starts")
-	for index in bounds.size():
-		_expect_equal(str(bounds[index]["id"]), str(Acts.LIST[index]["id"]),
-			"act %d keeps its id" % index)
-		_expect_equal(int(bounds[index]["from"]), int(Acts.LIST[index]["from"]),
-			"act %d keeps its start cycle" % index)
-	for cycle in range(1, 16):
-		var act: Dictionary = Acts.starting_at(cycle)
-		var catalog_act: Dictionary = StoryEpisodes.act_starting_at(cycle)
-		_expect_equal(str(act.get("id", "")), str(catalog_act.get("id", "")),
-			"cycle %d opens the catalog act" % cycle)
-		_expect_equal(str(Acts.of_cycle(cycle).get("id", "")),
-			str(StoryEpisodes.act_of_cycle(cycle).get("id", "")),
-			"cycle %d belongs to the catalog act" % cycle)
-	_expect_equal(StoryEpisodes.story_beats(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
-		"the catalog beats match the shipped story")
-	_expect_equal(Chronicle.total_count(), 40, "the chronicle still holds forty entries")
-	_expect_equal(StoryEpisodes.story_keys(4),
-		["STORY_CYCLE_4_A", "STORY_CYCLE_4_B"] as Array[String],
-		"a beat resolves its translation keys")
-	_expect_true(StoryEpisodes.story_keys(11).is_empty(),
-		"the deliberate silence at cycle 11 resolves empty")
-	_expect_true(StoryEpisodes.is_endless(13), "cycle 13 falls back to endless trials")
-	_expect_false(StoryEpisodes.is_endless(12), "cycle 12 is still authored")
-
-	# Content-extension example: a hypothetical next episode appended after
-	# the endless fallback, exactly as the catalog comment documents. The
-	# shipped rows are never moved: the finite range wins over the fallback's
-	# open range by precedence, not by row order. It is data in this test
-	# only — no chapter ships.
-	var extended: Array = StoryEpisodes.episodes()
-	extended.append({
-		"id": "example_tide", "act_id": "moonless", "act_number": 4,
-		"from": 13, "to": 16, "beats": [13, 14],
-	})
-	_expect_equal(extended.size(), StoryEpisodes.EPISODES.size() + 1,
-		"the example episode only appends one row")
-	_expect_equal(str(extended[4].get("id", "")), "endless",
-		"the endless fallback is not moved")
-	_expect_equal(str(extended[5].get("id", "")), "example_tide",
-		"the example episode lands last")
-	_expect_true(StoryEpisodes.story_beats(extended).has(13)
-		and StoryEpisodes.story_beats(extended).has(14),
-		"the example episode adds its beats")
-	# Built by format, not literal: the locale check reads an all-caps
-	# literal as a shipped key, and the example episode ships nothing.
-	var want_13: Array[String] = [
-		"STORY_CYCLE_%d_A" % 13, "STORY_CYCLE_%d_B" % 13]
-	_expect_equal(StoryEpisodes.story_keys(13, extended), want_13,
-		"the lower bound resolves its keys")
-	_expect_equal(str(StoryEpisodes.episode_for_cycle(13, extended).get("id", "")),
-		"example_tide", "the lower bound belongs to the example episode")
-	_expect_false(StoryEpisodes.is_endless(13, extended),
-		"the lower bound is not endless")
-	_expect_equal(str(StoryEpisodes.act_of_cycle(13, extended).get("id", "")),
-		"moonless", "the lower bound stays in its act")
-	_expect_true(StoryEpisodes.act_starting_at(13, extended).is_empty(),
-		"the appended chapter opens no new act card")
-	_expect_equal(StoryEpisodes.story_keys(14, extended),
-		["STORY_CYCLE_%d_A" % 14, "STORY_CYCLE_%d_B" % 14] as Array[String],
-		"the second beat resolves its keys")
-	_expect_equal(str(StoryEpisodes.episode_for_cycle(16, extended).get("id", "")),
-		"example_tide", "the upper bound belongs to the example episode")
-	_expect_false(StoryEpisodes.is_endless(16, extended),
-		"the upper bound is not endless")
-	_expect_true(StoryEpisodes.story_keys(15, extended).is_empty(),
-		"the chapter's unbeaten cycle stays silent")
-	_expect_equal(str(StoryEpisodes.episode_for_cycle(15, extended).get("id", "")),
-		"example_tide", "the silent cycle still belongs to the example episode")
-	_expect_false(StoryEpisodes.is_endless(15, extended),
-		"the silent cycle is not endless")
-	_expect_equal(str(StoryEpisodes.episode_for_cycle(17, extended).get("id", "")),
-		"endless", "the cycle past the chapter falls back to endless")
-	_expect_true(StoryEpisodes.is_endless(17, extended),
-		"the cycle past the chapter is endless")
-	_expect_true(StoryEpisodes.story_keys(17, extended).is_empty(),
-		"the cycle past the chapter carries no dialogue")
-	_expect_equal(str(StoryEpisodes.episode_for_cycle(40, extended).get("id", "")),
-		"endless", "the endless fallback survives the example episode")
 
 
 ## Tests, debug boards and capture never arm writes: nothing is saved.
@@ -1283,7 +1188,6 @@ func _test_cycle_beyond_1000() -> void:
 	_expect_equal(int(revived.get("_cycle")), 1500, "cycle 1500 restores")
 	_expect_equal(int(revived.call("_terrain_at", 1)), 5,
 		"the deep route restores")
-	_expect_true(StoryEpisodes.is_endless(1500), "cycle 1500 is endless")
 	_expect_false(get_tree().paused, "a cycle-1500 resume never pauses")
 	revived.queue_free()
 	await get_tree().process_frame

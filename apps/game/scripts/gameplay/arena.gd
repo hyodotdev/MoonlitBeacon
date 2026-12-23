@@ -6,7 +6,7 @@ extends Node2D
 ## advances terrain and time of day. Long fights stay on one loop without the screen freezing into a single still.
 
 ## The chapter card shown when an act begins. Built on demand (see
-## `_flush_cycle_story`), so it costs no nodes between acts.
+## `_play_story_card`), so it costs no nodes between acts.
 const ACT_CARD_SCENE: PackedScene = preload("res://scenes/ui/act_card.tscn")
 
 ## Time to brighten. Kept longer than the catch time (`Beacon.IGNITE_SECONDS`, 0.45s) so
@@ -595,7 +595,7 @@ var _kill_score: int = 0
 
 ## Values relics change. Constants cannot rise mid-run.
 var _max_health: int = MAX_HEALTH
-var _invulnerable_time: float = HIT_INVULNERABLE
+var _invulnerable_time: float = HIT_INVULNERABLE + StoryGifts.hide_seconds()
 var _dew_multiplier: float = 1.0
 ## Dew only reserved from a physics callback still counts toward the cap.
 var _pending_dews: int = 0
@@ -794,7 +794,6 @@ var _journey_resume_failed: bool = false
 ## for the title and the next entry retries the materialize.
 var _journey_recovery_failed: bool = false
 var _journey_opening_played: bool = false
-var _journey_opening_strip: Array[String] = []
 ## If result save fails briefly, retry before leaving the run. The side that saved drops out of
 ## pending, so a stuck other side cannot duplicate shards or a new record.
 var _run_settlement_pending: bool = false
@@ -1176,7 +1175,7 @@ func _journey_apply_early(snapshot: Dictionary) -> void:
 	_regular_cores_outstanding = 0
 	_regular_core_progress_escrow = 0
 	_ejected_cores_outstanding = 0
-	_pending_story_cycle = 0
+	_night_rain = NightRain.new()
 	_journey_opening_played = bool(snapshot.get("opening_played", true))
 	_tutorial_step = 4
 	_onboarding = false
@@ -1417,33 +1416,12 @@ func _seal_defeat() -> void:
 
 ## Fresh human journey, first seconds: the opening plays as a nonmodal voice
 ## strip while combat stays live, instead of the ActCard→Dialogue pause chain
-## that made moving combat read as stuttering. The full text is recorded in
-## the chronicle for rereading.
+## that made moving combat read as stuttering. The notebook keeps the full
+## text once the night is over.
 func _open_fresh_opening() -> void:
-	Chronicle.mark("story_open")
-	Chronicle.mark("story_1")
 	_journey_opening_played = true
 	_journey_tip_learned("opening")
-	_journey_opening_strip = _story_lines(1)
-	_journey_play_opening_strip()
-
-
-func _journey_play_opening_strip() -> void:
-	var generation: int = _run_generation
-	var hero: Hero = _hero_for_run()
-	for line in _journey_opening_strip:
-		if generation != _run_generation or _over or not is_inside_tree():
-			return
-		if _voice_panel != null and is_instance_valid(_voice_panel):
-			_voice_panel.say(hero, line)
-		await get_tree().create_timer(_journey_strip_hold(line), false).timeout
-	_journey_opening_strip.clear()
-
-
-## How long one strip line stays up: the voice panel's own hold, so the next
-## line arrives as the last one fades.
-func _journey_strip_hold(line: String) -> float:
-	return VoicePanel.HOLD_BASE + VoicePanel.HOLD_PER_CHAR * float(line.length()) + 0.3
+	_open_night()
 
 
 ## A guidance tip shows unless a human run already learned it. Tests and
@@ -1663,10 +1641,14 @@ func _analytics_track_run_end(reason: String, score_total: int = -1) -> bool:
 ##
 ## Hearts and opening relics are not here. Those happen **once** when the run opens; doing them
 ## again in recompute would heal and duplicate relics.
+func _grace(kind: Boon.Grace) -> float:
+	return Vault.grace(kind) + StoryGifts.grace(kind)
+
+
 func _base_stats() -> void:
 	var hero: Hero = _hero_for_run()
 	_player.speed = Player.DEFAULT_SPEED * hero.speed_scale \
-		+ Vault.grace(Boon.Grace.START_SPEED)
+		+ _grace(Boon.Grace.START_SPEED)
 	_player.dash_cooldown_time = Player.DEFAULT_DASH_COOLDOWN * hero.dash_scale
 	# This run's weapon bases. Price and vfx_tier never enter: only the profile row.
 	var melee: Dictionary = HeroWeapons.melee_spec(hero.attack_profile)
@@ -1683,9 +1665,9 @@ func _base_stats() -> void:
 	_ranged_speed = float(ranged["speed"])
 	_ranged_blast = float(ranged["blast"])
 	_arrow_pierce = 1 + maxi(int(ranged["pierce"]), 0)
-	_damage_mult *= hero.damage_scale * (1.0 + Vault.grace(Boon.Grace.START_DAMAGE))
-	_arrow_mult *= hero.damage_scale * (1.0 + Vault.grace(Boon.Grace.START_DAMAGE))
-	_dew_multiplier *= 1.0 + Vault.grace(Boon.Grace.DEW_LUCK)
+	_damage_mult *= hero.damage_scale * (1.0 + _grace(Boon.Grace.START_DAMAGE))
+	_arrow_mult *= hero.damage_scale * (1.0 + _grace(Boon.Grace.START_DAMAGE))
+	_dew_multiplier *= 1.0 + _grace(Boon.Grace.DEW_LUCK)
 
 
 func _apply_boons() -> void:
@@ -1693,7 +1675,7 @@ func _apply_boons() -> void:
 	# reverse the order and the multipliers overwrite each other, wiping Keeper's damage bonus.
 	var hero: Hero = _hero_for_run()
 	_max_health = mini(
-		hero.health + int(Vault.grace(Boon.Grace.START_HEALTH)),
+		hero.health + int(_grace(Boon.Grace.START_HEALTH)),
 		MAX_HEALTH_LIMIT)
 	_hud.set_max_health(_max_health)
 	_health = _max_health
@@ -1713,7 +1695,7 @@ func _apply_boons() -> void:
 
 	# Grace picks are random among survival/move relics. Handing out up to two attack relics
 	# lets long-played saves skip early weapon-growth steps.
-	for i in int(Vault.grace(Boon.Grace.START_RELIC)):
+	for i in int(_grace(Boon.Grace.START_RELIC)):
 		_on_relic_picked(_relic.take_random_support(), false, "opening")
 
 
@@ -3429,6 +3411,8 @@ func _finish(won: bool) -> void:
 		# checkpoint settles nothing until now). Seal the defeat with the
 		# final bookkeeping so no exit, restore or relaunch grants it again.
 		_seal_defeat()
+	if not won and _story_night > 0:
+		Chronicle.fall()
 	# The result line's "this run" is the cumulative shards actually received in this run, not the
 	# last settlement delta. Pre-continue grants still show as this run's reward.
 	score.shards = _run_shards_awarded
@@ -3446,7 +3430,7 @@ func _finish(won: bool) -> void:
 	_board_cycles = score.cycles
 	_result.show_result(
 		won, score, is_best, Ladder.makes_board(_board_score),
-		_places_seen_run.size(), _run_hero_path)
+		_places_seen_run.size(), _run_hero_path, _story_night)
 
 
 func _on_continue_requested() -> void:
@@ -3756,6 +3740,7 @@ func _process(delta: float) -> void:
 	_tick_music_rotation()
 	_tick_overcharge(delta)
 	_tick_guardian_call()
+	_tick_night_rain(delta)
 
 	_dash_button.set_ratio(_player.get_dash_ratio())
 	_point_compass(delta)
@@ -3839,111 +3824,176 @@ func _terrain_at(zone: int) -> int:
 	return ((_cycle - 1) + slot) % Expedition.CLASSIC_TERRAINS
 
 
-## Same terrain, higher cycle — a different guardian appears.
-## Crossing a cycle advances the story one step.
+# --- The story of tonight ---------------------------------------------------------
+#
+# A night of the story is one loop: its first line when the loop opens, a clue at the first and
+# the last beacon, a line when the guardian comes, and a conversation once it has fallen and
+# its reward is taken. Which night it is comes from the notebook, never from the cycle.
+
+## The night this loop is telling, or 0 while the story is off.
 ##
-## Open only while a line for this cycle index exists. After the prepared eight lines are used,
-## pass quietly — better than repeating the same words later on.
-##
-## Never open during capture. The panel covers half the screen and would change the store image
-## entirely.
-## Queue the cycle story. 0 means none.
-##
-## Crossing a cycle also opens the loot panel. Opening dialogue at the same time buries it under
-## the panel because `Dialogue` sits before `Relic` in the scene tree — **invisible underneath.**
-## On device the story never showed for that reason. Open it after the reward pick.
-var _pending_story_cycle: int = 0
+## Off in anything a person is not playing: regression scenes simulate loops for minutes, and a
+## conversation that pauses the tree would stop them all. `Journey.armed` is set only on the way in
+## from the title. Never during capture either: a half-screen panel changes the store image.
+var _story_night: int = 0
+## The night whose closing conversation is owed, 0 for none.
+var _story_end_due: int = 0
+## Tonight's opening is owed once the choice to walk on is made.
+var _story_start_due: bool = false
+## A conversation or a card has the screen. Nothing else may open between two of its parts.
+var _story_playing: bool = false
+## Lines of the story still to be spoken over the fight, `{speaker, text}`, oldest first.
+var _clues: Array[Dictionary] = []
+var _clue_until_msec: int = 0
+var _geumeum_spent: bool = false
+var _night_rain: NightRain = NightRain.new()
+
+## The Secret Forest: trees, and a night no beacon pushes back. The road that led there still
+## decides which guardian waits and which place left its memory among the trees.
+const SECRET_FOREST_GROUND: int = 0
+const SECRET_FOREST_TONE: Color = Color(0.74, 0.86, 1.16, 1.0)
+## Which lines of tonight were heard, so a second try at the same night does not repeat its clues.
+const HEARD_START: int = 1
+const HEARD_FIRST_BEACON: int = 2
+const HEARD_LAST_BEACON: int = 4
+const HEARD_GUARDIAN: int = 8
+const GEUMEUM_SECONDS: float = 2.0
 
 
-func _show_cycle_story() -> void:
-	if OS.is_debug_build() and _debug_hero_direction_capture_active:
-		return
-	# Do not open during store capture even when a cycle crosses. Progress can be frozen and the
-	# guardian can still die; a half-screen panel then changes that shot entirely.
-	# All four locale sets would need recapture, so block it here.
-	if _capture_progress_frozen:
-		return
-	if _dialogue == null or not is_instance_valid(_dialogue):
-		return
-	if _story_lines(_cycle).is_empty():
-		# Between story beats a short aside takes the place of dialogue. The beats
-		# themselves run through cycle 9, 10 and 12 — the last two are where the
-		# endless stretch names the Moonless.
-		#
-		# This call used to live inside `_finish_cycle()`, but a few lines down
-		# `_say("guardian_down")` overwrote the balloon in the same frame — **consumed and
-		# never seen.** Balloons have no queue — the last call wins.
-		_say("cycle")
-		return
-	_pending_story_cycle = _cycle
+func _story_is_on() -> bool:
+	return _story_night > 0 and not _over and not _capture_progress_frozen \
+		and not (OS.is_debug_build() and _debug_hero_direction_capture_active)
 
 
-## Open the queued story after the loot panel closes.
-##
-## On the cycle an act begins, its title card comes first and the dialogue follows
-## it. Everything the player is about to read is written into the chronicle at the
-## moment it opens, so the Chronicle page shows exactly what was seen.
-func _flush_cycle_story() -> void:
-	if _pending_story_cycle <= 0 or _over:
-		return
-	if _relic.visible or _result.visible or _run_choice.visible \
-			or _cycle_decision_queued or _pending_beacon_choice != null \
-			or _overcharge_beacon != null:
-		return
-	var cycle: int = _pending_story_cycle
-	var lines: Array[String] = _story_lines(cycle)
-	var act: Dictionary = Acts.starting_at(cycle)
-	_pending_story_cycle = 0
-	if lines.is_empty() and act.is_empty():
-		return
+func _in_secret_forest(zone: int) -> bool:
+	return _story_is_on() and StoryNights.is_secret_forest(_story_night, zone, _beacons.size())
 
-	Chronicle.mark("story_%d" % cycle)
-	if cycle == 1:
-		Chronicle.mark("story_open")
-	if not act.is_empty():
-		# Built when an act begins and freed when it closes. A standing card is
-		# nine nodes in every run for a screen shown four times, and the late-game
-		# node budget (`test_late_game_performance`) has no room to spare.
-		var card: Control = ACT_CARD_SCENE.instantiate() as Control
-		card.name = &"ActCard"
-		$Ui.add_child(card)
-		card.call("play", act)
-		await card.finished
-		card.queue_free()
-		# The card kept the game paused, so nothing moved while it was up; only a
-		# scene change can have ended the run underneath it.
-		if _over or not is_inside_tree():
+
+func _place_name(terrain: int, zone: int) -> String:
+	return "WORLD_SECRET" if _in_secret_forest(zone) else str(WORLD_STEPS[terrain]["name"])
+
+
+## Begin telling tonight: the act's card if this night opens one, then its first line over the
+## fight. A second try at a night is met with the question still open instead.
+func _open_night() -> void:
+	_story_night = Chronicle.tonight()
+	if not _story_is_on():
+		return
+	_apply_time_tone()
+	_hud.set_night(_story_night)
+	var act: Dictionary = Acts.starting_at(_story_night)
+	# The very first card would stop the very first steps, so that act opens with its line alone.
+	if not act.is_empty() and Chronicle.take_act_card(int(act["number"])) and _story_night > 1:
+		_story_playing = true
+		await _play_story_card(act)
+		_story_playing = false
+		if not is_inside_tree() or _over:
 			return
-	if not lines.is_empty():
-		_dialogue.play(_hero_for_run(), lines)
+	if StoryGifts.lumi_helps():
+		_hud.announce(tr("LUMI_HELP"), Color(1.0, 0.86, 0.5, 1), 2.6)
+	if Chronicle.hear(HEARD_START):
+		var asked: String = StoryNights.open_question(Chronicle.nights_done())
+		if not asked.is_empty():
+			_tell([{"speaker": _hero_id(), "text": asked}] as Array[Dictionary])
+		return
+	_tell(StoryNights.rows(_story_night, StoryNights.START, _hero_id()))
 
 
-## Two story lines for one cycle.
-##
-## `_A` reacts to what just happened; `_B` is what to do next. One line cannot hold both
-## "what happened" and "so what now," so neither sticks.
-## Missing lines are skipped quietly, so a cycle with only one line still works.
-##
-## Cycle 1 opens the run, so the Warden's debt comes first: who remains and what is
-## owed. Without it the run starts with instructions and never says why.
-## Beat keys come from `StoryEpisodes`: a future episode adds data there, not here.
-func _story_lines(cycle: int) -> Array[String]:
-	var lines: Array[String] = []
-	if cycle == 1:
-		# Each hero opens the run in their own voice. The Warden, and any hero
-		# without lines of their own, keeps the shared opening.
-		var open_keys: Array[String] = HeroVoice.open_keys(_hero_id())
-		if open_keys.is_empty():
-			open_keys = ["STORY_OPEN_A", "STORY_OPEN_B"]
-		for key in open_keys:
-			var open_line: String = tr(key)
-			if open_line != key:
-				lines.append(open_line)
-	for key in StoryEpisodes.story_keys(cycle):
-		var line: String = tr(key)
-		if line != key:
-			lines.append(line)
-	return lines
+func _play_story_card(card_text: Dictionary, hold_pause: bool = false) -> void:
+	# Built when it is needed and freed when it closes. A standing card is nine nodes in every run for
+	# a screen shown a dozen times, and the late-game node budget has no room to spare.
+	var card: Control = ACT_CARD_SCENE.instantiate() as Control
+	card.name = &"ActCard"
+	$Ui.add_child(card)
+	card.call("play", card_text, hold_pause)
+	await card.finished
+	card.queue_free()
+
+
+## Speak lines over the fight, one after another. They go ahead of every routine line.
+func _tell(rows: Array[Dictionary]) -> void:
+	if rows.is_empty() or not _story_is_on():
+		return
+	_clues.append_array(rows)
+	# Held from this frame on, so nothing slips in before the first of them speaks.
+	_clue_until_msec = maxi(_clue_until_msec, Time.get_ticks_msec())
+	_schedule_strip_flush()
+
+
+## A clue of tonight at the first and at the last beacon. True when there was one, and then the
+## routine beacon line stays unspent for another time.
+func _tell_beacon() -> bool:
+	if not _story_is_on():
+		return false
+	var rows: Array[Dictionary] = StoryNights.rows(_story_night, StoryNights.BEACON, _hero_id())
+	var last: bool = _lit_count >= _beacons.size()
+	if _lit_count != 1 and not last:
+		return false
+	var index: int = 1 if last else 0
+	if index >= rows.size() or Chronicle.hear(HEARD_LAST_BEACON if last else HEARD_FIRST_BEACON):
+		return false
+	_tell([rows[index]] as Array[Dictionary])
+	return true
+
+
+func _tell_guardian() -> void:
+	if _story_is_on() and not Chronicle.hear(HEARD_GUARDIAN):
+		_tell(StoryNights.rows(_story_night, StoryNights.GUARDIAN, _hero_id()))
+
+
+## A guardian fell, so this night is over whatever happens next. Saved here and not after the
+## conversation: closing the app on the reward screen must not take the night back.
+func _finish_story_night() -> void:
+	if not _story_is_on():
+		return
+	_clues.clear()
+	_story_end_due = Chronicle.finish_night()
+	_story_start_due = true
+	_story_night = _story_end_due + 1
+
+
+## The closing conversation, with the game paused from the first line to the last. What an act
+## leaves behind and the question it opens come at the end, so they are what you walk away with.
+func _play_night_end() -> void:
+	var night: int = _story_end_due
+	_story_end_due = 0
+	_story_playing = true
+	var rows: Array[Dictionary] = StoryNights.rows(night, StoryNights.END, _hero_id())
+	if StoryNights.closes_act(night):
+		rows.append({"speaker": "lumi", "text": tr("STORY_GIFT_%d" % StoryNights.act_of(night))})
+	if night <= StoryNights.MAIN_NIGHTS:
+		rows.append({
+			"speaker": _hero_id(), "name": tr("OPEN_QUESTION"),
+			"text": StoryNights.faded(StoryNights.question(night), night)})
+	var spoken: Array[Dictionary] = []
+	rows.append({})                              # Closes the last stretch of talk.
+	for row in rows:
+		if row.has("text"):
+			spoken.append(row)
+			continue
+		if not spoken.is_empty():
+			_dialogue.play_rows(spoken.duplicate(), true)
+			await _dialogue.finished
+			spoken.clear()
+		if not is_inside_tree():
+			return
+		if row.has("card"):
+			await _play_story_card(Acts.story_card(str(row["card"])), true)
+			if not is_inside_tree():
+				return
+	_story_playing = false
+	# Whatever opens next must find the game running, and find it in this same frame.
+	get_tree().paused = false
+	_try_open_cycle_decision()
+
+
+## Open the next night once the reward, the conversation and the choice are all behind.
+func _flush_night_start() -> void:
+	if not _story_start_due or _over or _story_playing or _relic.visible or _result.visible \
+			or _run_choice.visible or _cycle_decision_queued:
+		return
+	_story_start_due = false
+	_open_night()
 
 
 ## Hero speaks one line. If none remain, pass quietly.
@@ -3957,6 +4007,12 @@ func _say(moment: String) -> void:
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
 	if _voice_panel == null or not is_instance_valid(_voice_panel):
+		return
+	if _clues_active():
+		# The story has the strip. A first sight is still written down; the line itself stays
+		# unspent and may be said another time.
+		if not Chronicle.id_for_moment(moment).is_empty():
+			Chronicle.mark(moment)
 		return
 	var line: String = _voice.take(moment, _hero_id())
 	if line.is_empty():
@@ -3988,7 +4044,7 @@ func _say_after_discovery(moment: String) -> void:
 		return
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
-	if not _place_guard_active():
+	if not _place_guard_active() and not _clues_active():
 		_say(moment)
 		return
 	var line: String = _voice.take(moment, _hero_id())
@@ -3999,6 +4055,10 @@ func _say_after_discovery(moment: String) -> void:
 		Chronicle.mark(lore_id)
 	_say_deferred_line = line
 	_schedule_strip_flush()
+
+
+func _clues_active() -> bool:
+	return not _clues.is_empty() or Time.get_ticks_msec() < _clue_until_msec
 
 
 func _place_guard_active() -> bool:
@@ -4024,12 +4084,14 @@ func _flush_strip(generation: int) -> void:
 	while waits < 40:
 		if generation != _run_generation or _over or not is_inside_tree():
 			break
-		if _say_deferred_line.is_empty() and _places_pending.is_empty():
+		if _clues.is_empty() and _say_deferred_line.is_empty() and _places_pending.is_empty():
 			break
 		if _capture_progress_frozen:
 			_say_deferred_line = ""
+			_clues.clear()
 			break
-		var remaining: float = float(_place_guard_until_msec - Time.get_ticks_msec()) / 1000.0
+		var remaining: float = float(maxi(_place_guard_until_msec, _clue_until_msec) \
+			- Time.get_ticks_msec()) / 1000.0
 		if remaining > 0.0:
 			await get_tree().create_timer(remaining, false).timeout
 			waits += 1
@@ -4037,6 +4099,14 @@ func _flush_strip(generation: int) -> void:
 		if _strip_blocked():
 			await get_tree().create_timer(1.0, false).timeout
 			waits += 1
+			continue
+		if not _clues.is_empty():
+			var row: Dictionary = _clues.pop_front()
+			var words: String = str(row["text"])
+			_clue_until_msec = Time.get_ticks_msec() + int(VoicePanel.hold_for(words) * 1000.0)
+			if _voice_panel != null and is_instance_valid(_voice_panel):
+				_voice_panel.say_as(StoryNights.row_icon(row), words)
+			waits = 0
 			continue
 		if not _places_pending.is_empty():
 			var terrain: int = _places_pending[0]
@@ -4055,12 +4125,13 @@ func _flush_strip(generation: int) -> void:
 	# already written, so nothing is lost silently.
 	_say_deferred_line = ""
 	_places_pending.clear()
+	_clues.clear()
 	_strip_flush_running = false
 
 
 ## A modal, a loot panel or a wipe is up: the strip stays quiet.
 func _strip_blocked() -> bool:
-	return _transitioning or _dialogue.is_open() or _relic.visible \
+	return _transitioning or _story_playing or _dialogue.is_open() or _relic.visible \
 		or _result.visible or _run_choice.visible
 
 
@@ -4109,6 +4180,8 @@ func _cycle_shade() -> Color:
 ## but the next cycle changes prop placement as well as terrain so it feels like a new place.
 func _make_room() -> Room:
 	var step: Dictionary = _world_step()
+	if _in_secret_forest(_zone_index):
+		step = WORLD_STEPS[SECRET_FOREST_GROUND]
 	var room_path: String = str(step["room"])
 	var room: Room = ROOM_SCENE.instantiate() as Room
 	_rooms_root.add_child(room)
@@ -4275,7 +4348,7 @@ func _name_gate(gate: Node2D, index: int) -> void:
 			names.append(tr(Expedition.omen_name_key(omen)))
 		detail = " · ".join(names)
 	gate.set_destination(
-		tr(str(step["name"])), detail, step["emblem"] as Color,
+		tr(_place_name(terrain, next_zone)), detail, step["emblem"] as Color,
 		tr(PlaceMemory.clue_key(terrain)))
 	# The caption it just named must also clear the hero reading it.
 	gate.track_player(_player)
@@ -4401,7 +4474,7 @@ func _on_gate_entered(which: int = 0) -> void:
 	_move_transition_pickups(_player.position - old_player)
 	_place_current_beacon()
 	_refresh_beacon_visibility()
-	_zone_wipe_label.text = tr("ZONE_ENTER") % tr(str(_world_step()["name"]))
+	_zone_wipe_label.text = tr("ZONE_ENTER") % tr(_place_name(_terrain_at(_zone_index), _zone_index))
 	if not _omens.is_empty():
 		var names: PackedStringArray = PackedStringArray()
 		for omen in _omens:
@@ -4518,8 +4591,12 @@ func _announce_world_rule_if_current(serial: int) -> void:
 
 ## Show beacon progress as night → blue dawn → sunrise → day.
 func _apply_time_tone(animated: bool = true) -> void:
-	var time: Dictionary = _time_step()
+	var secret: bool = _in_secret_forest(_zone_index)
+	# Beacons push the night back everywhere but there.
+	var time: Dictionary = TIME_STEPS[0] if secret else _time_step()
 	var tone: Color = time["tone"] * _cycle_shade()
+	if secret:
+		tone *= SECRET_FOREST_TONE
 
 	if _brighten != null and _brighten.is_valid():
 		_brighten.kill()
@@ -4530,8 +4607,7 @@ func _apply_time_tone(animated: bool = true) -> void:
 	else:
 		_rooms_root.modulate = tone
 
-	var world: Dictionary = _world_step()
-	_hud.set_world(str(world["name"]), str(time["name"]))
+	_hud.set_world(_place_name(_terrain_at(_zone_index), _zone_index), str(time["name"]))
 
 
 
@@ -5137,7 +5213,7 @@ func _on_relic_picked(
 	if _cycle_decision_queued:
 		_try_open_cycle_decision.call_deferred()
 	else:
-		_flush_cycle_story.call_deferred()
+		_flush_night_start.call_deferred()
 
 
 ## Whether this is one of the four moon-wheel growth effects.
@@ -5341,7 +5417,7 @@ func _recompute() -> void:
 	_player.speed = Player.DEFAULT_SPEED
 	_player.dash_cooldown_time = Player.DEFAULT_DASH_COOLDOWN
 	_relic_haste = 1.0
-	_invulnerable_time = HIT_INVULNERABLE
+	_invulnerable_time = HIT_INVULNERABLE + StoryGifts.hide_seconds()
 	_dew_multiplier = 1.0
 	_beacon_heal = 0
 	_arrow_haste = 1.0
@@ -5357,7 +5433,7 @@ func _recompute() -> void:
 	_ranged_spec_mult = 1.0
 	_twin_side = 1.0
 	_max_health = mini(
-		hero.health + int(Vault.grace(Boon.Grace.START_HEALTH)),
+		hero.health + int(_grace(Boon.Grace.START_HEALTH)),
 		MAX_HEALTH_LIMIT)
 
 	# **Re-lay character and grace first.** Without this line every hit snaps the character back
@@ -5549,14 +5625,24 @@ func skill_flash(_tint: Color) -> void:
 
 ## Second Light: a hit that would be the last leaves you standing, once a cycle.
 func _stand_again() -> bool:
-	if _skills == null:
-		return false
-	var hearts: int = _skills.revive()
+	var hearts: int = _skills.revive() if _skills != null else 0
 	if hearts <= 0:
-		return false
+		return _geumeum_stands_in()
 	_set_health(mini(hearts, _max_health))
 	_invulnerable = maxf(_invulnerable, _skills.invulnerable_after_revive())
 	_hud.announce(tr("SKILL_SECOND_LIGHT"), Color(1.0, 0.86, 0.5, 1.0), 2.2)
+	_shake(4.0)
+	return true
+
+
+## The ninth act's gift: once a run Geumeum takes the blow that would have ended it.
+func _geumeum_stands_in() -> bool:
+	if _geumeum_spent or not Journey.armed or not StoryGifts.has(StoryGifts.GEUMEUM_ACT):
+		return false
+	_geumeum_spent = true
+	_set_health(1)
+	_invulnerable = maxf(_invulnerable, GEUMEUM_SECONDS)
+	_hud.announce(tr("GEUMEUM_HELP"), StoryNights.speaker_color("geumeum"), 2.2)
 	_shake(4.0)
 	return true
 
@@ -5670,7 +5756,9 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
 	_kills += 1
-	_kill_score += kind.score_value
+	# A guardian's value is already multiplied by its cycle where it is spawned.
+	_kill_score += kind.score_value if kind.behavior == SpiritKind.Behavior.GUARDIAN \
+		else roundi(float(kind.score_value) * Expedition.kill_scale(_cycle))
 	_queue_combat_hud()
 	_drop_moon_ember(at, was_elite)
 	_maybe_drop_dew(at, was_elite)
@@ -6636,7 +6724,7 @@ func _activate_moonfire(locked: bool, announce: bool = true) -> void:
 	_moonfire_on = true
 	_moonfire_locked = _moonfire_locked or locked
 	_moonfire_charge = 0.0
-	_moonfire_left = MOONFIRE_SECONDS
+	_moonfire_left = MOONFIRE_SECONDS + StoryGifts.moonfire_seconds()
 	_player.set_moonfire(true, _moonfire_locked)
 	_settle_rates()
 	_refresh_aux_weapons()
@@ -6781,12 +6869,16 @@ func _try_open_cycle_decision() -> void:
 	if not _cycle_decision_queued or _over or _transitioning \
 			or _relic.visible or _result.visible or _run_choice.visible \
 			or _pending_beacon_choice != null or _overcharge_beacon != null \
-			or _owed > 0 or get_tree().paused:
+			or _owed > 0 or _story_playing or get_tree().paused:
+		return
+	if _story_end_due > 0:
+		_play_night_end()
 		return
 	_player.set_move_input(Vector2.ZERO)
 	_stick.set_active(false)
 	_pause.set_available(false)
-	_run_choice.open_cycle(_completed_cycle)
+	_run_choice.open_cycle(_completed_cycle, _journey_score_total(),
+		Score.cycle_points(_cycle) - Score.cycle_points(_cycle - 1))
 
 
 ## Guardian down. Close the cycle and open the next.
@@ -6839,8 +6931,8 @@ func _finish_cycle() -> void:
 	_end_moonfire()
 	_select_arena_theme()
 	# Guardian cleared. One line before the next peak.
+	_finish_story_night()
 	_say("guardian_down")
-	_show_cycle_story()
 
 	# Trash returns.
 	_spawn_timer = 2.0
@@ -6908,7 +7000,7 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 	if not mercy and _dew_drop_cooldown > 0.0:
 		return
 	var chance: float = (DEW_CHANCE_LOW if _health <= 1 else DEW_CHANCE) * _dew_multiplier \
-		* float(_omen_effects["dew"])
+		* float(_omen_effects["dew"]) * Expedition.dew_scale(_cycle)
 	if not mercy and randf() > chance:
 		return
 	if _health >= _max_health:
@@ -7387,10 +7479,12 @@ func _point_fork_compasses(safe_rect: Rect2, delta: float) -> void:
 	var second: Dictionary = WORLD_STEPS[_fork_options[1]]
 	_compass.point_to(
 		BeaconCompass.Mark.EXIT, _gate.position, _player.position, safe_rect, 0.0, delta,
-		first["emblem"] as Color, tr(str(first["name"])))
+		first["emblem"] as Color,
+		tr(_place_name(_fork_options[0], _zone_index + 1)))
 	_compass_b.point_to(
 		BeaconCompass.Mark.EXIT, _gate_b.position, _player.position, safe_rect, 0.0, delta,
-		second["emblem"] as Color, tr(str(second["name"])))
+		second["emblem"] as Color,
+		tr(_place_name(_fork_options[1], _zone_index + 1)))
 
 
 ## Pick one of the kinds currently unlocked.
@@ -7549,6 +7643,9 @@ func _summon_guardian() -> void:
 	var meeting: int = int(_guardian_meetings.get(terrain, 0)) + 1
 	_guardian_meetings[terrain] = meeting
 	_guardian_title = tr(boss.display_name) + (" " + _numeral(meeting) if meeting > 1 else "")
+	if _story_is_on() and StoryNights.STORY_GUARDIANS.has(_story_night):
+		_guardian_title = StoryNights.speaker_name(
+			str(StoryNights.STORY_GUARDIANS[_story_night]))
 	_guardian_detail = _mutation_line(_guardian.mutations)
 	boss.score_value = boss.score_value * _cycle
 	# Tighten the burst-damage budget ratio each cycle too. Scaling only HP lets the cap grow with
@@ -7591,6 +7688,7 @@ func _summon_guardian() -> void:
 	_hud.announce(tr("GUARDIAN_INTRO") % [
 		_guardian_title, tr(boss.guardian_rule)], boss.boss_accent)
 	_guardian_called = false
+	_tell_guardian()
 	_announce_guardian_meet()
 	_announce_mutations.call_deferred(_guardian, boss.boss_accent)
 
@@ -7761,6 +7859,8 @@ func _begin_tutorial() -> void:
 	# High-rank test states are not onboarding targets.
 	if _cycle != 1 or _survived > 1.0 or _over:
 		_tutorial_step = 4
+		# A journey continued deep in needs no lessons, but tonight still has something to say.
+		_open_run_story()
 		return
 	_tutorial_step = 1
 	_onboarding = true
@@ -7778,25 +7878,11 @@ func _begin_tutorial() -> void:
 		_tutorial_step = 4
 
 
-## Open the first line of a run.
+## Open the story of a run.
 ##
-## `STORY_CYCLE_1` — "this is today's ground" — never appeared before.
-## Cycle stories queue **after** `_cycle += 1`, so they always started at 2. Cycles 2–8 attach to
-## each cycle entry, so 1's place is this moment the run opens.
-##
-## This dialogue pauses the game (`get_tree().paused`). That is why it must open only on a run a
-## human is actually playing.
-##
-## - Regression tests spawn the arena and simulate combat. Pausing here derails that simulation
-##   wholesale — thirty missile-loop checks broke at once. They skip the title, so `RunEntry`
-##   filters them.
-## - Store capture enters the real game with a boot request file left behind. It also passes the
-##   title, so `RunEntry` alone cannot filter. Both freeze-enable and this call are `call_deferred`,
-##   so order is not guaranteed — read the request file directly.
-##   Even one frame of a half-screen dialogue forces all four locale sets to be recaptured.
-##
-## Other gates already live in `_show_cycle_story()` — evolution capture, progress freeze,
-## missing translation keys.
+## Only a run a person is playing: the closing conversation pauses the game, and regression scenes
+## simulate loops for minutes. They skip the title, so `RunEntry` filters them. Store capture passes the
+## title too, so the request file it leaves is read here directly.
 func _open_run_story() -> void:
 	# Only runs that entered from the title pass. Filtering by tree shape failed twice —
 	# the hero-direction capture test does `get_tree().root.add_child()` then also sets
@@ -7806,16 +7892,13 @@ func _open_run_story() -> void:
 		return
 	if not STORE_CAPTURE_BOOT.read_request().is_empty():
 		return
-	# A fresh human journey opens nonmodal: the story strip plays over live
-	# combat instead of the pausing ActCard→Dialogue chain. A resume at cycle
-	# 1 replays neither the strip nor the old modal chain. Later cycles keep
-	# their intentional pauses.
-	if _cycle == 1 and Journey.armed:
-		if not _journey_opening_played:
-			_open_fresh_opening()
+	# The first line plays over live combat instead of a pausing dialogue.
+	if not Journey.armed:
 		return
-	_show_cycle_story()
-	_flush_cycle_story()
+	if _cycle == 1 and not _journey_opening_played:
+		_open_fresh_opening()
+		return
+	_open_night()
 
 
 ## Teach a first-seen concept once, on the spot.
@@ -7901,7 +7984,7 @@ func _on_player_hit(from_position: Vector2) -> void:
 		_shake(2.0)
 		return
 	_play_hero_sfx(SFX_HURT)
-	_set_health(_health - 1)
+	_set_health(_health - Expedition.hit_weight(_cycle))
 	_onboard("TUTORIAL_HEART")
 	_eject_missile_power()
 	if _skills != null:
@@ -8004,7 +8087,8 @@ func _on_run_choice_made(
 	_journey_checkpoint(true)
 	_restore_run_controls()
 	_announce_world_rule()
-	_flush_cycle_story.call_deferred()
+	_announce_depth_rule()
+	_flush_night_start.call_deferred()
 
 
 func _restore_run_controls() -> void:
@@ -8033,6 +8117,29 @@ func _begin_overcharge(beacon: Node2D) -> void:
 	_queue_overcharge_wave(false)
 	_hud.announce(tr("OVERCHARGE_STARTED"), Color(0.78, 0.58, 1.0, 1), 2.4)
 	_shake(2.4)
+
+
+## Past the official win circles of night rain fall for as long as the run lasts, thicker every depth
+## and thicker the longer one place is held. Never while something else has the screen.
+func _tick_night_rain(delta: float) -> void:
+	if _over or _capture_progress_frozen or _fall_left > 0.0 or _escape_active:
+		return
+	for at in _night_rain.tick(delta, _cycle, _zone_serial, _player.global_position):
+		GroundBurst.mark(_player.get_parent(), _room.clamp_to_play(at),
+			Expedition.rain_radius(_cycle), NightRain.FUSE, NightRain.COLOR,
+			_player, _on_player_hit)
+
+
+## What the new depth takes from you, said once when it changes: the first rain, and each
+## time a hit starts to cost another heart.
+func _announce_depth_rule() -> void:
+	if _over:
+		return
+	var weight: int = Expedition.hit_weight(_cycle)
+	if Expedition.depth(_cycle) == 1:
+		_hud.announce(tr("DEPTH_RAIN"), NightRain.COLOR, 3.4)
+	elif weight > Expedition.hit_weight(_cycle - 1):
+		_hud.announce(tr("DEPTH_HIT_WEIGHT") % weight, NightRain.COLOR, 3.4)
 
 
 func _tick_overcharge(delta: float) -> void:
@@ -8239,8 +8346,12 @@ func _on_beacon_lit_changed(beacon: Node2D, is_lit: bool) -> void:
 		# in this run speaks its memory instead of the routine beacon line —
 		# the strip holds one line, so the discovery wins and the beacon
 		# moment stays unspent for the next beacon.
-		if not _restore_place():
-			if _lit_count >= _beacons.size():
+		if _restore_place():
+			_tell_beacon()
+		else:
+			if _tell_beacon():
+				pass
+			elif _lit_count >= _beacons.size():
 				_say("beacon_last")
 			elif _lit_count == 1:
 				_say("beacon_first")
@@ -8323,6 +8434,11 @@ func _objective_text() -> String:
 	var where: String = tr("HUD_WAVE") % _cycle \
 		if _cycle <= Expedition.OFFICIAL_WIN_CYCLE \
 		else tr("HUD_DEPTH") % Expedition.depth(_cycle)
+	var road: String = tr("OBJECTIVE_ROAD")
+	if _story_night > 0:
+		var asked: String = StoryNights.open_question(Chronicle.nights_done())
+		if not asked.is_empty():
+			road = tr("OPEN_QUESTION") + " · " + asked
 	return "%s\n%s · %s" % [
-		tr("OBJECTIVE_ROAD"), where,
+		road, where,
 		tr("OBJECTIVE_PLACES") % _places_seen_run.size()]

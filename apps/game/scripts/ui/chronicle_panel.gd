@@ -131,6 +131,11 @@ func _make_row(section: Dictionary, entry: Dictionary) -> Control:
 	card.add_child(lines)
 	if not found:
 		lines.add_child(_label("?  " + tr("CHRONICLE_LOCKED"), 10, LOCKED, false))
+	elif entry.has("night"):
+		var night: int = int(entry["night"])
+		lines.add_child(_label(_night_title(night), 10, TEXT, true))
+		if night <= StoryNights.MAIN_NIGHTS:
+			lines.add_child(_label(_question_line(night), 10, TEXT_SECOND, false))
 	else:
 		var keys: Array = entry["keys"]
 		for index in keys.size():
@@ -141,6 +146,18 @@ func _make_row(section: Dictionary, entry: Dictionary) -> Control:
 	card.focus_entered.connect(_select_row.bind(section, entry))
 	_mark_selected(card, str(entry["id"]) == _selected_id)
 	return card
+
+
+func _night_title(night: int) -> String:
+	return "%s · %s" % [tr("NIGHT_COUNT") % night, StoryNights.title(night)]
+
+
+## The question a night left, and the night that answered it once that one is behind you.
+func _question_line(night: int) -> String:
+	var done: int = Chronicle.nights_done()
+	var stamp: String = tr("CLOSED_QUESTION") % int(StoryNights.ANSWERS[night]) \
+		if StoryNights.is_answered(night, done) else tr("OPEN_QUESTION")
+	return "%s · %s" % [stamp, StoryNights.faded(StoryNights.question(night), done)]
 
 
 func _on_row_input(
@@ -205,6 +222,15 @@ func _show_page(section: Dictionary, entry: Dictionary) -> void:
 	if not found:
 		_page_title.text = "?"
 		_page_body.add_child(_label(tr("CHRONICLE_LOCKED"), 12, LOCKED, false))
+	elif entry.has("night"):
+		var night: int = int(entry["night"])
+		var done: int = Chronicle.nights_done()
+		var hero: String = Vault.hero_path().get_file().get_basename()
+		_page_title.text = _night_title(night)
+		for line in StoryNights.page(night, hero, done):
+			_page_body.add_child(_label(line, 12, TEXT_SECOND, false))
+		if night <= StoryNights.MAIN_NIGHTS:
+			_page_body.add_child(_label(_question_line(night), 12, HEADLINE, false))
 	else:
 		var keys: Array = entry["keys"]
 		_page_title.text = tr(str(keys[0])) if not keys.is_empty() else ""

@@ -19,7 +19,7 @@ extends Node
 ## Arguments (`-- key=value`): runs seed speed loops tag shots verbose overcharge react trace echo farm first heroes
 ## starts (the cycle each run begins at; above 1 it uses the debug boost) sturdy guardians (the place each
 ## run's guardian is fought in: 0 forest 1 field 2 camp 3 frost 4 marsh 5 ruins) gauntlet (one guardian fight
-## a run) stand shield.
+## a run) stand shield story (1 tells the story as a saved journey does) night (the night it stands at).
 ##
 ## What it writes down is what a person would feel: where the hits came from, how long a beacon took to
 ## light under pressure, whether it ever got stuck, how a guardian fight went, how the frame time held.
@@ -109,6 +109,10 @@ var _sturdy: float = 1.0
 ## zones take.
 var _gauntlet: bool = false
 var _guardian_places: Array[int] = []
+## Off by default: a conversation costs the bot nothing, but the story also leaves small gifts, and a run
+## that measures difficulty must not have them.
+var _story: bool = false
+var _night: int = 1
 var _goal_name: String = ""
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -148,6 +152,8 @@ var _last_progress_t: float = 0.0
 var _progress_key: String = ""
 var _dash_ready_seen: bool = true
 var _shots_taken: int = 0
+var _looking: Control = null
+var _look_until: int = 0
 var _last_shot_t: float = -99.0
 var _sample_left: float = 0.0
 var _alive_total: int = 0
@@ -228,6 +234,8 @@ func _ready() -> void:
 					_guardian_places.append(clampi(int(value), 0, 5))
 			"stand": _stand = parts[1] == "1"
 			"shield": _shield = parts[1] == "1"
+			"story": _story = parts[1] == "1"
+			"night": _night = maxi(int(parts[1]), 1)
 			"heroes":
 				_heroes.clear()
 				for id in parts[1].split(","):
@@ -259,6 +267,10 @@ func _start_run() -> void:
 	request.close()
 	# Started like a player starts one, from the title: forks and the opening story are on.
 	RunEntry.mark_from_title()
+	if _story:
+		Journey.begin_fresh()
+		while Chronicle.tonight() < _night:
+			Chronicle.finish_night()
 	_start_cycle = _starts[(_run_index - 1) % _starts.size()]
 	if _start_cycle > 1:
 		# Six levels a cycle is about what a careful player reaches; the debug presets grant the build.
@@ -512,10 +524,18 @@ func _fix_route() -> void:
 func _serve_panels() -> void:
 	var dialogue: Control = _arena.get("_dialogue") as Control
 	if dialogue != null and dialogue.has_method("is_open") and bool(dialogue.call("is_open")):
+		if _look_first(dialogue):
+			return
+		_record_event("talk", {"night": Chronicle.nights_done(),
+			"lines": (dialogue.get("_lines") as Array).size()})
 		dialogue.call("_close")
 		return
 	var card: Control = _arena.get_node_or_null("Ui/ActCard") as Control
 	if card != null and card.has_method("is_open") and bool(card.call("is_open")):
+		if _look_first(card):
+			return
+		if not bool(card.get("_armed")):
+			_record_event("card", {"night": Chronicle.tonight()})
 		card.set("_armed", true)
 		var tap: InputEventMouseButton = InputEventMouseButton.new()
 		tap.button_index = MOUSE_BUTTON_LEFT
@@ -792,8 +812,24 @@ func _record_event(kind: String, data: Dictionary) -> void:
 	(_run["events"] as Array).append(entry)
 
 
+## With pictures on, the bot looks at a story screen for a moment before it taps it away.
+func _look_first(screen: Control) -> bool:
+	if not _shots or DisplayServer.get_name() == "headless":
+		return false
+	if _looking != screen:
+		_looking = screen
+		_look_until = Time.get_ticks_msec() + 1600
+		return true
+	if Time.get_ticks_msec() < _look_until:
+		return true
+	_looking = null
+	_last_shot_t = -10.0
+	_snap("story_%d" % Chronicle.tonight())
+	return false
+
+
 func _snap(name: String) -> void:
-	if not _shots or DisplayServer.get_name() == "headless" or _shots_taken >= 14:
+	if not _shots or DisplayServer.get_name() == "headless" or _shots_taken >= 20:
 		return
 	if _t - _last_shot_t < 1.2:
 		return

@@ -67,9 +67,9 @@ func _run() -> void:
 	await _test_repeat_run_real_path()
 	await _test_suppressed_discovery_replays_real_path()
 	await _test_endings()
-	await _test_nari_resolution()
+	await _test_eight_nights_promise_no_homecoming()
 	await _test_road_geometry()
-	await _test_story_not_gated_on_places()
+	_test_story_not_gated_on_places()
 	_test_five_languages_fit()
 	await _test_voice_strip_portrait_bounds()
 	await _test_budget_and_teardown()
@@ -155,8 +155,8 @@ func _test_place_memory_data() -> void:
 
 func _test_chronicle_places() -> void:
 	_fresh_chronicle()
-	_expect_equal(Chronicle.total_count(), 40, "forty entries to find")
-	_expect_equal(Chronicle.sections().size(), 8, "eight sections with Places")
+	_expect_equal(Chronicle.total_count(), 58, "fifty-eight entries to find")
+	_expect_equal(Chronicle.sections().size(), 14, "fourteen sections with Places")
 	_expect_true(Chronicle.mark("place_forest"), "a place marks once")
 	_expect_false(Chronicle.mark("place_forest"), "a place never marks twice")
 	Chronicle.forget_cache()
@@ -627,76 +627,39 @@ func _test_endings() -> void:
 	await get_tree().process_frame
 
 
-## Eight completed cycles resolve Nari's promise out loud: her signal answers,
-## she reaches home, and the kettle is warm. Both the cash-out ending and the
-## continue choice say so, in all five languages; earlier return and defeat
-## never claim she was rescued.
-func _test_nari_resolution() -> void:
-	var names: Dictionary = {
-		"en": "Nari", "ko": "나리", "ja": "ナリ",
-		"zh_CN": "娜莉", "zh_TW": "娜莉",
-	}
-	var kettles: Dictionary = {
-		"en": "kettle", "ko": "주전자", "ja": "やかん",
-		"zh_CN": "水壶", "zh_TW": "水壺",
-	}
-	# Homecoming words that must never appear before the road is complete.
-	# The player's own return ("your return", "귀환", "帰り", "归来") is not
-	# among them: only Nari coming home counts.
-	var homecomings: Dictionary = {
-		"en": ["is home", "came home"],
-		"ko": ["돌아왔"],
-		"ja": ["帰ってきた", "帰った"],
-		"zh_CN": ["回家", "到家"],
-		"zh_TW": ["回家", "到家"],
-	}
+## Eight cycles in one run is a feat of walking, not the end of the story: the tale has thirty nights and
+## its own clock. So the cash-out line and the choice both name the walk, and neither one promises that
+## Nari is home, in all five languages.
+func _test_eight_nights_promise_no_homecoming() -> void:
 	var current: String = TranslationServer.get_locale()
 	for locale in LOCALES:
 		TranslationServer.set_locale(locale)
-		var name: String = str(names[locale])
-		# The cash-out ending on the result card.
+		var name: String = tr("NAME_NARI")
 		var panel: Control = RESULT_SCENE.instantiate() as Control
 		add_child(panel)
 		panel.show_result(true, _ending_score(8), false, false, 4)
 		await get_tree().process_frame
 		var epitaph: Label = panel.get_node("Epitaph") as Label
-		_expect_true(epitaph.text.contains(name),
-			"%s win names Nari coming home" % locale)
-		_expect_true(epitaph.text.contains(str(kettles[locale])),
-			"%s win pays off the kettle" % locale)
+		_expect_true(epitaph.text.contains(tr("STORY_EPITAPH_WIN")),
+			"%s win closes on the walk" % locale)
 		_expect_equal(epitaph.get_line_count(), 1,
 			"%s win keeps one epitaph line" % locale)
 		panel.queue_free()
 		await get_tree().process_frame
-		# The continue choice at eight completed cycles.
 		var choice: Control = CHOICE_SCENE.instantiate() as Control
 		add_child(choice)
 		choice.open_cycle(8)
 		await get_tree().process_frame
-		await get_tree().process_frame
-		var title: Label = choice.get_node(
-			"Center/Frame/Content/Rows/Title") as Label
-		var subtitle: Label = choice.get_node(
-			"Center/Frame/Content/Rows/Subtitle") as Label
+		var title: Label = choice.get_node("Center/Frame/Content/Rows/Title") as Label
 		_expect_equal(title.text, tr("CYCLE_CHOICE_MAP_BEYOND_TITLE"),
-			"%s choice carries the resolution title" % locale)
-		_expect_true(title.text.to_upper().contains(name.to_upper()),
-			"%s choice names Nari coming home" % locale)
-		_expect_true(Words.plain(subtitle.text).contains(str(kettles[locale])),
-			"%s choice pays off the kettle" % locale)
-		_expect_true(tr("CHRONICLE_ENDING_WIN").contains(name),
-			"%s chronicle ending agrees" % locale)
+			"%s choice carries the eight-night title" % locale)
 		choice.close_without_choice()
 		choice.queue_free()
 		await get_tree().process_frame
-		# Earlier return and defeat: the lamp waits, nobody is rescued.
-		for key in ["STORY_EPITAPH_ESCAPE", "STORY_EPITAPH_LOSE"]:
-			var line: String = tr(key)
-			_expect_false(line.contains(name),
-				"%s %s never names her home" % [locale, key])
-			for word in homecomings[locale] as Array:
-				_expect_false(line.contains(str(word)),
-					"%s %s never claims the rescue (%s)" % [locale, key, word])
+		for key in ["STORY_EPITAPH_WIN", "STORY_EPITAPH_ESCAPE", "STORY_EPITAPH_LOSE",
+				"CYCLE_CHOICE_MAP_BEYOND_TITLE", "CYCLE_CHOICE_MAP_BEYOND_SUBTITLE",
+				"CHRONICLE_ENDING_WIN"]:
+			_expect_false(tr(key).contains(name), "%s %s never brings Nari home" % [locale, key])
 	TranslationServer.set_locale(current)
 
 
@@ -784,32 +747,16 @@ func _check_road_case(
 			"%s road never repeats the Depth" % tag)
 
 
-## The main arc runs on cycles alone: beats play and the win lands with no
-## place ever restored.
+## The main arc runs on fallen guardians alone: nights pass with no place ever restored.
 func _test_story_not_gated_on_places() -> void:
 	_fresh_chronicle()
-	var arena: Node2D = await _new_arena()
-	arena.set("_cycle", 1)
-	_expect_equal((arena.call("_story_lines", 1) as Array).size(), 4,
-		"cycle 1 opens with its promise and its ground")
-	arena.set("_cycle", 8)
-	_expect_false((arena.call("_story_lines", 8) as Array).is_empty(),
-		"cycle 8 speaks with no places restored")
-	arena.set("_cycle", 9)
-	_expect_false((arena.call("_story_lines", 9) as Array).is_empty(),
-		"cycle 9 speaks with no places restored")
-	_expect_equal(str(Acts.starting_at(1).get("id", "")), "debt",
-		"act I still opens cycle 1")
-	_expect_equal(str(Acts.starting_at(9).get("id", "")), "moonless",
-		"the epilogue still opens cycle 9")
-	# Ambient first-sight lines may record their own entries while the arena
-	# runs; what matters is that no place and no story beat was needed.
+	for night in range(1, StoryNights.MAIN_NIGHTS + 1):
+		_expect_false(StoryNights.rows(night, StoryNights.START).is_empty(),
+			"night %d speaks with no places restored" % night)
+		_expect_equal(Chronicle.finish_night(), night, "night %d ends" % night)
 	for terrain in 6:
 		_expect_false(Chronicle.has(PlaceMemory.chronicle_id(terrain)),
 			"terrain %d needed no entry" % terrain)
-	_expect_false(Chronicle.has("story_8"), "cycle 8 needed no entry")
-	_expect_false(Chronicle.has("story_9"), "cycle 9 needed no entry")
-	await _drop(arena)
 
 
 # --- languages --------------------------------------------------------------
@@ -832,8 +779,6 @@ func _test_five_languages_fit() -> void:
 		keys.append("STORY_CYCLE_%d_A" % cycle)
 		keys.append("STORY_CYCLE_%d_B" % cycle)
 	for hero in ["DANCER", "KEEPER", "KNIGHT", "ECLIPSE", "SAGE"]:
-		keys.append("HVOICE_%s_OPEN_A" % hero)
-		keys.append("HVOICE_%s_OPEN_B" % hero)
 		keys.append("HVOICE_%s_BEACON_FIRST" % hero)
 	var current: String = TranslationServer.get_locale()
 	for locale in LOCALES:
@@ -950,7 +895,7 @@ func _check_voice_strip_case(
 		_expect_true(viewport.encloses(rect.grow(-0.5)),
 			tag + " %s inside %s" % [named[1], rect])
 	_expect_true(panel.visible, tag + " say shows the strip")
-	_expect_equal(text.text, line, tag + " strip speaks the line")
+	_expect_equal(Words.plain(text.text), Words.plain(line), tag + " strip speaks the line")
 	for node in [panel, box, row, portrait, text]:
 		_expect_equal((node as Control).mouse_filter,
 			Control.MOUSE_FILTER_IGNORE,
