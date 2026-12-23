@@ -28,6 +28,7 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 | Release | `.claude/commands/release.md` |
 | Review a change | `.claude/commands/review.md` |
 | Hand work to the implementer, judge it | `.claude/commands/muse.md` |
+| Go over the whole game and make it better (a new model is out) | `.claude/skills/upgrade-game-model/SKILL.md` |
 
 | Command | What it does |
 | --- | --- |
@@ -88,7 +89,8 @@ skill):
 
 **What the director edits itself:** briefs, `notes/workflow/muse/`, this guide, `.claude/`, `.agents/`,
 `scripts/muse*`, memory files, and git operations (branch, commit) under the rules below. Everything else, one line
-included, goes through the implementer, unless the user asks the director for a specific edit in their own message.
+included, goes through the implementer, unless the user asks the director for a specific edit in their own message,
+or runs the `upgrade-game-model` skill: there the agent that runs it builds the changes itself.
 Running builds, tests, captures and measurements is an operation, not authoring, and stays with the director.
 
 **The rules below bind both roles**, and the runner enforces the ones it can. The implementer's copy has no `.env`,

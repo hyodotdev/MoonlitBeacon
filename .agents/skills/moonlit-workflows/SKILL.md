@@ -20,6 +20,7 @@ request, read the matching file and follow it.
 | Ship / release / itch.io | `.claude/commands/release.md` |
 | Store deploy / submit for review / App Store · Play | `.claude/skills/ship-release/SKILL.md` |
 | Review / anything off | `.claude/commands/review.md` |
+| Go over the whole game and improve it / a new model is out | `.claude/skills/upgrade-game-model/SKILL.md` |
 
 Whole-repo rules are in [`AGENTS.md`](../../../AGENTS.md). Below is the
 summary.
