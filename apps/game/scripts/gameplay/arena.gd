@@ -7,7 +7,6 @@ extends Node2D
 
 ## The chapter card shown when an act begins. Built on demand (see
 ## `_play_story_card`), so it costs no nodes between acts.
-const ACT_CARD_SCENE: PackedScene = preload("res://scenes/ui/act_card.tscn")
 
 ## Time to brighten. Kept longer than the catch time (`Beacon.IGNITE_SECONDS`, 0.45s) so
 ## the beacon flames first and the forest brightens after.
@@ -103,15 +102,10 @@ const SPIRIT_UNLOCKS: Array = [
 	[144.0, "res://resources/swarm.tres"],     # Tiny ember — weak and very fast
 ]
 
-const RIPPLE_SCENE: PackedScene = preload("res://scenes/items/moon_ripple.tscn")
-const MISSILE_SCENE: PackedScene = preload("res://scenes/actors/moon_missile.tscn")
-const MISSILE_CORE_SCENE: PackedScene = preload(
-	"res://scenes/items/missile_core.tscn")
 const MISSILE_CORE_TEXTURE_PATH: String = \
 	"res://assets/custom/items/pickups/power_gem.png"
 const MISSILE_CORE_TEXTURE: Texture2D = preload(
 	"res://assets/custom/items/pickups/power_gem.png")
-const EMBER_SCENE: PackedScene = preload("res://scenes/items/moon_ember.tscn")
 
 ## Sandbox handshake used only when a store device capture explicitly asks the debug APK.
 ## Release builds have no debug tools, and the paths below also refuse under OS.is_debug_build(),
@@ -132,11 +126,6 @@ const HERO_DIRECTION_PICKUP_GROUPS: Array[StringName] = [
 	&"moon_embers", &"power_orbs", &"missile_cores", &"moon_dews",
 ]
 
-const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
-const DEW_SCENE: PackedScene = preload("res://scenes/items/moon_dew.tscn")
-const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
-const MOON_GATE_SCENE: PackedScene = preload("res://scenes/objectives/moon_gate.tscn")
-const ARROW_SCENE: PackedScene = preload("res://scenes/actors/moon_arrow.tscn")
 
 ## Moon arrow — the second weapon.
 ##
@@ -459,6 +448,20 @@ enum ResultAction {
 	RESTART,
 	SHRINE,
 }
+
+## The scenes a night puts out. They hang on arena.tscn and are not preloaded here: a script that
+## preloads a scene while a worker thread compiles it can lock up for good, because the engine hands
+## that scene to a second worker and waits for it, and the second one waits for the compiler.
+@export var act_card_scene: PackedScene
+@export var ripple_scene: PackedScene
+@export var missile_scene: PackedScene
+@export var missile_core_scene: PackedScene
+@export var ember_scene: PackedScene
+@export var spirit_scene: PackedScene
+@export var dew_scene: PackedScene
+@export var room_scene: PackedScene
+@export var moon_gate_scene: PackedScene
+@export var arrow_scene: PackedScene
 
 @onready var _rooms_root: Node2D = $Rooms
 @onready var _beacons: Array[Node2D] = [$BeaconWest, $BeaconEast, $BeaconNorth]
@@ -3867,7 +3870,7 @@ func _open_night() -> void:
 func _play_story_card(card_text: Dictionary, hold_pause: bool = false) -> void:
 	# Built when it is needed and freed when it closes. A standing card is nine nodes in every run for
 	# a screen shown a dozen times, and the late-game node budget has no room to spare.
-	var card: Control = ACT_CARD_SCENE.instantiate() as Control
+	var card: Control = act_card_scene.instantiate() as Control
 	card.name = &"ActCard"
 	$Ui.add_child(card)
 	card.call("play", card_text, hold_pause)
@@ -4150,7 +4153,7 @@ func _make_room() -> Room:
 	if _in_secret_forest(_zone_index):
 		step = WORLD_STEPS[SECRET_FOREST_GROUND]
 	var room_path: String = str(step["room"])
-	var room: Room = ROOM_SCENE.instantiate() as Room
+	var room: Room = room_scene.instantiate() as Room
 	_rooms_root.add_child(room)
 	room.build(load(room_path) as RoomKind,
 		hash([_run_seed, _cycle, _zone_index, room_path]))
@@ -4281,7 +4284,7 @@ func _open_fork(first: Dictionary, second: Dictionary) -> void:
 		return
 	_fork_options = options
 	_fork_directions = [first["direction"] as Vector2, second["direction"] as Vector2]
-	_gate_b = MOON_GATE_SCENE.instantiate() as Node2D
+	_gate_b = moon_gate_scene.instantiate() as Node2D
 	add_child(_gate_b)
 	_gate_b.position = second["at"]
 	_gate_b.reset_physics_interpolation()
@@ -5505,7 +5508,7 @@ func _try_drop_missile_core(at: Vector2) -> void:
 
 
 func _spawn_missile_core(at: Vector2, ejected: bool) -> void:
-	var core: Area2D = MISSILE_CORE_SCENE.instantiate() as Area2D
+	var core: Area2D = missile_core_scene.instantiate() as Area2D
 	core.ejected = ejected
 	core.target = _player
 	core.bounds = Room.PLAY
@@ -5578,7 +5581,7 @@ func _mount_ring(many: int) -> void:
 ## Mount a spreading ripple. If one exists, make it wider and more frequent.
 func _grant_ripple() -> void:
 	if _ripple == null or not is_instance_valid(_ripple):
-		_ripple = RIPPLE_SCENE.instantiate() as MoonRipple
+		_ripple = ripple_scene.instantiate() as MoonRipple
 		_ripple.set_candidates(_spirits)
 		_ripple.tone = _hero_for_run().projectile_primary
 		_player.add_child(_ripple)
@@ -5845,7 +5848,7 @@ func _flush_ember_drops() -> void:
 	for i in many:
 		var at: Vector2 = _ember_positions.pop_front()
 		var was_elite: bool = _ember_elites.pop_front()
-		var ember: Node2D = EMBER_SCENE.instantiate() as Node2D
+		var ember: Node2D = ember_scene.instantiate() as Node2D
 		_pending_embers = maxi(_pending_embers - 1, 0)
 		ember.charge = _ember_value(was_elite)
 		ember.elite = was_elite
@@ -5938,7 +5941,7 @@ func _fire_arrows(delta: float) -> void:
 			var ring: int = (lane + 1) / 2
 			var side: float = first_side if lane % 2 == 1 else -first_side
 			angle = deg_to_rad(_ranged_fan) * float(ring) / float(rings) * side
-		var arrow: Node2D = ARROW_SCENE.instantiate()
+		var arrow: Node2D = arrow_scene.instantiate()
 		arrow.pierce = _arrow_pierce
 		arrow.damage = lane_damages[i]
 		# One bullet is a blow; one of a spray, or the backup weapon's spark, is a tick.
@@ -6053,7 +6056,7 @@ func _fire_missiles(first: Node2D) -> void:
 		_hero_for_run().attack_profile,
 		HeroWeapons.primary_side(_hero_for_run().attack_profile) == HeroWeapons.Side.MELEE)
 	_shake(0.6 + 0.14 * float(_hero_vfx_tier()))
-	var missile: Node2D = MISSILE_SCENE.instantiate()
+	var missile: Node2D = missile_scene.instantiate()
 	missile.damage = lane_damages[0]
 	missile.pierce = _arrow_pierce
 	missile.upgrade_rank = _missile_power + invest
@@ -6412,7 +6415,7 @@ func _moonlit_return() -> void:
 func _send_back(places: PackedVector2Array) -> void:
 	if places.is_empty():
 		return
-	var volley: Node2D = MISSILE_SCENE.instantiate()
+	var volley: Node2D = missile_scene.instantiate()
 	volley.damage = skill_damage(Weave.DAMAGE)
 	volley.awakened = true
 	volley.weight = Impact.Weight.SOLID
@@ -7262,7 +7265,7 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 		return
 
 	_dew_drop_cooldown = DEW_DROP_COOLDOWN
-	var dew: Area2D = DEW_SCENE.instantiate()
+	var dew: Area2D = dew_scene.instantiate()
 	dew.position = at
 	dew.set("target", _player)
 	dew.set_meta(&"zone_serial", _zone_serial)
@@ -7405,7 +7408,7 @@ func _summon(
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return null
 	var kind_path: String = forced_kind if not forced_kind.is_empty() else _pick_kind()
-	var spirit: Node2D = SPIRIT_SCENE.instantiate()
+	var spirit: Node2D = spirit_scene.instantiate()
 	spirit.kind = load(kind_path) as SpiritKind
 	spirit.toughness = toughness() * maxf(toughness_scale, 0.1) * float(_omen_effects["hp"])
 	spirit.omen_speed = float(_omen_effects["speed"])
@@ -7908,7 +7911,7 @@ func _summon_guardian() -> void:
 	var quiet: float = 12.0 - 2.0 * float(_cycle - 1)
 	_spawn_timer = maxf(quiet, 3.0 if _cycle >= 5 else 5.0)
 
-	_guardian = SPIRIT_SCENE.instantiate()
+	_guardian = spirit_scene.instantiate()
 	var guardian_path: String = _guardian_resource_path()
 	var boss: SpiritKind = (load(guardian_path) as SpiritKind).duplicate()
 	_analytics_guardian_started_ms = _analytics_elapsed_ms()

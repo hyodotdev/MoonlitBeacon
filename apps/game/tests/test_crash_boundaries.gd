@@ -14,8 +14,10 @@ extends Node
 ## fixture. Uses temp journey paths under the isolated test HOME, so no
 ## human save is touched. The Vault autoload is real but isolated.
 
-const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
+# The title before the arena, as the game reads them: the other way round the engine leaves scripts
+# behind when it closes.
 const TITLE_SCENE: PackedScene = preload("res://scenes/menus/title_menu.tscn")
+const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const TEST_PATH: String = "user://test_crash.json"
 const TEST_BACKUP: String = "user://test_crash.json.bak"
 const VAULT_TMP: String = "user://vault.cfg.tmp"

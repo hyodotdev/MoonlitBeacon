@@ -20,9 +20,11 @@ const NATIVE_ADAPTER_SCRIPT: Script = preload(
 const ACCOUNT_SCRIPT: Script = preload("res://scripts/net/player_account.gd")
 const PLUGIN_SCRIPT: Script = preload(
 	"res://addons/moonlit-identity/moonlit_identity_plugin.gd")
-const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
+# The title before the arena, as the game reads them: the other way round the engine leaves scripts
+# behind when it closes.
 const MAIN_SCENE: PackedScene = preload(
 	"res://scenes/menus/production_entry.tscn")
+const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 
 const IDENTITY_PATH: String = "user://player_identity.cfg"
 const BINDINGS_PATH: String = "user://player_bindings.cfg"

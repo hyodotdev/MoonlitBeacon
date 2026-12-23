@@ -18,8 +18,10 @@ extends Node
 ## so no human save is touched. The Vault and Records autoloads are real but
 ## isolated; assertions use deltas, never absolutes.
 
-const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
+# The title before the arena, as the game reads them: the other way round the engine leaves scripts
+# behind when it closes.
 const TITLE_SCENE: PackedScene = preload("res://scenes/menus/title_menu.tscn")
+const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const RESULT_SCENE: PackedScene = preload("res://scenes/ui/result_panel.tscn")
 const TEST_PATH: String = "user://test_journey.json"
 const TEST_BACKUP: String = "user://test_journey.json.bak"

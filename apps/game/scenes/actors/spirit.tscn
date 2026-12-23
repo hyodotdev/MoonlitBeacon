@@ -1,9 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/spirit.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_bolt.tscn" id="bolt"]
 
 [node name="Spirit" type="Node2D"]
 modulate = Color(0.315, 0.35, 0.57, 1)
 script = ExtResource("script")
+bolt_scene = ExtResource("bolt")
 
 [node name="Pose" type="Node2D" parent="."]

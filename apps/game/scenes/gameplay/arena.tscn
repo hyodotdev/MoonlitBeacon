@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
@@ -29,11 +29,29 @@
 [ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_confirm.wav" id="confirm"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_focus.wav" id="focus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/act_card.tscn" id="actcard"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ripple.tscn" id="ripple"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_missile.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://scenes/items/missile_core.tscn" id="missilecore"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_dew.tscn" id="dew"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_arrow.tscn" id="arrow"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
 
 [node name="Arena" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("arena")
+act_card_scene = ExtResource("actcard")
+ripple_scene = ExtResource("ripple")
+missile_scene = ExtResource("missile")
+missile_core_scene = ExtResource("missilecore")
+ember_scene = ExtResource("ember")
+spirit_scene = ExtResource("spirit")
+dew_scene = ExtResource("dew")
+room_scene = ExtResource("room")
+moon_gate_scene = ExtResource("gate")
+arrow_scene = ExtResource("arrow")
 
 [node name="Rooms" type="Node2D" parent="."]
 y_sort_enabled = true

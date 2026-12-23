@@ -28,6 +28,9 @@ signal calls_pack(at: Vector2, count: int)
 ## A guardian was broken while it rested: a longer opening than the one it gives by itself.
 signal broken(at: Vector2)
 
+## Hangs on spirit.tscn and is not preloaded, for the reason written at the scenes in arena.gd.
+@export var bolt_scene: PackedScene
+
 ## Which spirit. One `.tres` is one kind.
 ##
 ## Three scenes mean three places to fix. **One scene, many configs.**
@@ -62,7 +65,7 @@ const GALLOP_SECONDS: float = 0.24
 ## Fallback when kind is unset. Missing it in the inspector does not crash.
 const FALLBACK_KIND: String = "res://resources/wisp.tres"
 
-const BOLT_SCENE: PackedScene = preload("res://scenes/actors/moon_bolt.tscn")
+const BOLT_PATH: String = "res://scenes/actors/moon_bolt.tscn"
 
 ## Hit flash duration. Short so it reads as a "flash," not "went white."
 const FLASH_SECONDS: float = 0.06
@@ -2304,7 +2307,9 @@ func _fire(direction: Vector2) -> Node2D:
 	var pending: int = int(tree.get_meta(PENDING_BOLT_META, 0))
 	if tree.get_node_count_in_group("hostile_projectiles") + pending >= HOSTILE_BOLT_LIMIT:
 		return null
-	var bolt: Node2D = BOLT_SCENE.instantiate()
+	if bolt_scene == null:
+		bolt_scene = load(BOLT_PATH) as PackedScene
+	var bolt: Node2D = bolt_scene.instantiate()
 	bolt.set_direction(direction)
 	bolt.set_target(_target)
 	bolt.set_terrain_room(_terrain_room)
