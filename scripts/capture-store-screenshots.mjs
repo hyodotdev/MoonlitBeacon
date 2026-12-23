@@ -2060,13 +2060,19 @@ async function main() {
   // discovered emulator briefly offline. Before install, confirm the same serial
   // is back in real device state.
   await waitForCaptureDeviceOnline('APK install');
-  if (freshInstall) {
+  // `adb uninstall` answers an app that is not there with an internal error, so ask first.
+  const installed = spawnSync(adb, ['-s', serial, 'shell', 'pm', 'path', PACKAGE], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    env: CAPTURE_CHILD_ENV,
+  });
+  if (freshInstall && String(installed.stdout).includes('package:')) {
     const uninstall = spawnSync(adb, ['-s', serial, 'uninstall', PACKAGE], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       env: CAPTURE_CHILD_ENV,
     });
-    if (uninstall.status !== 0 && !String(uninstall.stdout).includes('Unknown package')) {
+    if (uninstall.status !== 0) {
       fail(`app uninstall for fresh install failed: ${uninstall.stderr || uninstall.stdout}`);
     }
   }
