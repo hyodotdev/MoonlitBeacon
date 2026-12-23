@@ -171,7 +171,7 @@ Power up with relics, light three beacons, and face a changing Guardian
 월영무로 진화합니다. 카드와 HUD가 각 경로의 남은 재료를 알려 줍니다.
 순환이 쌓일수록 새 스킬 아홉 가지가 열립니다. 수호자와 정령은 느린
 탄막을 뿌립니다. 그 사이를 헤치며 나아가세요.
-다쳤을 때는 달빛 이슬로 회복하고, 피격으로 튀어나간 코어는 다시 주워 되찾으세요.
+다쳤을 때는 달빛 이슬로 회복하고, 맞아서 떨어뜨린 폭죽은 다시 주워 되찾으세요.
 일반 이슬은 전장 전체에서 12초에 한 번만 떨어집니다. 하트가 한 칸이고 전장에
 이슬이 없을 때 정예를 쓰러뜨리면 구제 이슬 하나가 보장됩니다.
 
@@ -181,9 +181,9 @@ Power up with relics, light three beacons, and face a changing Guardian
 맞기 직전에 대시하면 달걸음으로 밤이 느려지고 다음 공격이 강해집니다.
 
 ■ 봉화와 수호자
-봉화 곁에 1.3초 서서 충전을 마치면 안정 점화와 과충전 중 하나를 고릅니다.
-과충전은 봉화 곁에서 6.5초 동안 지형별 습격을 버티는 대신 무기 코어와 추가 불씨를
-노립니다. 한 순환의 봉화 셋을 모두 과충전하면 수호자 전리품을 두 단계 받습니다.
+봉화 곁에 1.3초 서 있으면 불을 어떻게 붙일지 고릅니다. 얌전히 붙이면 싸움 없이 바로
+켜지고, 활활 피우면 6.5초 동안 몰려오는 정령을 막는 대신 폭죽과 불씨를 받습니다.
+한 순환의 봉화 셋을 모두 활활 피우면 수호자 전리품을 두 단계 받습니다.
 앞의 두 봉화는 월광을 채우고 다음 지형으로 가는 달빛 문을 엽니다. 추격대를 뚫고
 다음 지형으로 오가세요. 세 번째 봉화는 지형마다 다른 수호자를 부릅니다.
 수호자를 쓰러뜨리면 세 공격 경로 중 하나를 강화하고 체력이 한 칸 회복됩니다.
@@ -257,8 +257,8 @@ heart for a relic, a potion cart, and a moon rabbit to chase. Dash just before a
 next strike is a heavy one.
 
 ■ Beacons and the Guardian
-Charge a beacon 1.3 seconds, then Safe Kindle or Overcharge. Overcharge defends 6.5 seconds
-against that region's raid for a weapon core and embers. Overcharge all three for two
+Stand by a beacon for 1.3 seconds, then light it gently or make it roar. A roaring fire
+must be held for 6.5 seconds and pays in fireworks and embers. Three of them earn two
 Guardian tiers. The first two beacons open Moon Gates; the third summons the Guardian.
 Defeat it for one of three routes and one heart. Each Wave starts in a rotated region.
 
@@ -326,7 +326,7 @@ appears only where configured. There are no ads.
 ダッシュの軌跡を斬る月影舞へ進化します。
 巡を重ねるほど、新しいスキル九つが開きます。守護者と精霊は遅い弾を放ちます。
 その弾幕の間を縫って進みましょう。
-傷ついた時は月露で回復し、被弾で落としたコアは時間内に拾い直せます。
+傷ついた時は月露で回復し、被弾で落とした花火はすぐなら拾い直せます。
 通常の月露は戦場全体で12秒のドロップ間隔があります。残り体力が1で、戦場に
 月露がない時だけ、精鋭を倒すと救済の月露が一つ確定します。
 
@@ -336,8 +336,8 @@ appears only where configured. There are no ads.
 当たる直前にダッシュすると月渡り。夜が遅くなり、次の一撃が重くなります。
 
 ■ 烽火と守護者
-烽火を1.3秒充填したら、安定点火か過充電を選びます。過充電では6.5秒間、地域固有の
-襲撃から烽火を守る代わりに、武器コアと追加の火種を狙えます。三つすべてに成功すると
+烽火のそばに1.3秒立つと、火のつけ方を選べます。そっとつければすぐに灯り、大きく
+燃やすと6.5秒守りきる代わりに花火と火種がもらえます。三つすべてに成功すると
 守護者の戦利品が二段階になります。最初の二つは月の門を開き、三つ目は地域ごとに
 異なる守護者を呼び出します。守護者を倒すと攻撃経路を一つ強化し、体力を1回復します。
 巡ごとに開始地域と襲撃が変わり、敵はさらに強くなります。烽火を灯すたび、夜は
@@ -406,7 +406,7 @@ appears only where configured. There are no ads.
 继续投入后，可进化为追踪敌人的流星雨、360度满月斩，或沿冲刺轨迹斩击的月影舞。
 随着轮次推进，九种新技能会在升级时出现。守护者与精灵会射出缓慢的子弹，
 在弹幕中穿行。
-受伤时可用月露恢复生命，被击中后掉落的核心也能在限时内找回。
+受伤时可用月露恢复生命，被击中后掉落的烟花也能在限时内捡回。
 普通月露在整个战场共享12秒掉落冷却。生命只剩1点且场上没有月露时，
 击败精英才会保证掉落1个月露。
 
@@ -416,8 +416,8 @@ appears only where configured. There are no ads.
 受击前一刻冲刺即可踏月，夜色变慢，下一击更重。
 
 ■ 烽火与守护者
-为烽火充能1.3秒后，可选择稳定点燃或过充能。过充能需要在烽火旁抵御6.5秒区域袭击，
-成功可获得武器核心和额外火种。三座全部过充能成功，守护者战利品会提升两级。
+在烽火旁站1.3秒，就能选择怎么点火。轻轻点燃马上就亮；烧得旺旺的要守住6.5秒，
+但能得到烟花和火种。三座全部烧旺，守护者战利品会提升两级。
 前两座开启月之门，第三座召唤区域守护者。击败后可强化一条攻击路线并恢复1点生命。
 下一轮的起始区域与袭击会发生变化，敌人也会更加强大。
 每点燃一座烽火，世界都会从夜晚经过蓝色黎明与破晓，逐渐亮至白昼。
@@ -476,7 +476,7 @@ appears only where configured. There are no ads.
 繼續投入後，可進化為追蹤敵人的流星雨、360度滿月斬，或沿衝刺軌跡斬擊的月影舞。
 隨著輪次推進，九種新技能會在升級時出現。守護者與精靈會射出緩慢的子彈，
 在彈幕中穿行。
-受傷時可用月露恢復生命，被擊中後掉落的核心也能在限時內找回。
+受傷時可用月露恢復生命，被擊中後掉落的煙花也能在限時內撿回。
 普通月露在整個戰場共用12秒掉落冷卻。生命只剩1點且場上沒有月露時，
 擊敗精英才會保證掉落1個月露。
 
@@ -486,8 +486,8 @@ appears only where configured. There are no ads.
 受擊前一刻衝刺即可踏月，夜色變慢，下一擊更重。
 
 ■ 烽火與守護者
-為烽火充能1.3秒後，可選擇穩定點燃或過充能。過充能需要在烽火旁抵禦6.5秒區域襲擊，
-成功可獲得武器核心和額外火種。三座全部過充能成功，守護者戰利品會提升兩階。
+在烽火旁站1.3秒，就能選擇怎麼點火。輕輕點燃馬上就亮；燒得旺旺的要守住6.5秒，
+但能得到煙花和火種。三座全部燒旺，守護者戰利品會提升兩階。
 前兩座開啟月之門，第三座召喚區域守護者。擊敗後可強化一條攻擊路線並恢復1點生命。
 下一輪的起始區域與襲擊會發生變化，敵人也會更加強大。
 每點燃一座烽火，世界都會從夜晚經過藍色黎明與破曉，逐漸亮至白晝。
@@ -613,8 +613,8 @@ The whole night is now a small 3D world.
 - A new story, "Why the Moon Sets": thirty nights in ten acts, then tales without end. The hero you play is a suspect.
 - Heroes, twelve guardians and every spirit are 3D figures, and every hero fights weapon in hand
 - Leave the road for moon chests, altars, a potion cart and a moon rabbit to chase
-- Weightier hits: dash just before a blow for a Moonstep, chain defeats, break a resting guardian
-- Larger words, new sounds, and switches for effects, numbers and vibration
+- Weave through the shots: let them brush past and they fly back at the spirits
+- A small map for beacons and roads, larger words, effects you can switch off
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
@@ -628,8 +628,8 @@ The whole night is now a small 3D world.
 - 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
 - 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
-- 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
-- 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
+- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
+- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌고, 화면 효과와 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
@@ -643,8 +643,8 @@ The whole night is now a small 3D world.
 - 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
 - 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
-- 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
-- 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
+- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
+- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
@@ -658,8 +658,8 @@ The whole night is now a small 3D world.
 - 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
 - 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
-- 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
-- 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
+- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
+- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
@@ -673,8 +673,8 @@ The whole night is now a small 3D world.
 - 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
 - 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
-- 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
-- 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
+- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
+- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
 ```
 
 ## App Store What's New — English (`en-US`)
@@ -688,8 +688,8 @@ The biggest update so far: the whole night is now a small 3D world.
 - A new story, "Why the Moon Sets": thirty nights in ten acts, then tales without end. The hero you play is a suspect.
 - Six heroes, twelve guardians and every spirit are 3D figures now, and every hero fights weapon in hand.
 - Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
-- Hits have weight. Dash just before a blow for a Moonstep, chain defeats for a burst of moonlight, break a resting guardian.
-- New screens with larger words, new sounds, and switches for effects, numbers and vibration.
+- Weave through the shots while you fight. Let them brush past and they fly back at the spirits; dash just before a blow and the night slows down.
+- A small map shows the beacons and the next road. Words are larger, and effects and vibration can be switched off.
 ```
 
 ## App Store What's New — Korean (`ko`)
@@ -703,8 +703,8 @@ The biggest update so far: the whole night is now a small 3D world.
 - 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
 - 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
-- 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
-- 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
+- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
+- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌고, 화면 효과와 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
@@ -718,8 +718,8 @@ The biggest update so far: the whole night is now a small 3D world.
 - 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
 - 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
-- 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
-- 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
+- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
+- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
@@ -733,8 +733,8 @@ The biggest update so far: the whole night is now a small 3D world.
 - 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
 - 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
-- 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
-- 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
+- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
+- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
@@ -748,8 +748,8 @@ The biggest update so far: the whole night is now a small 3D world.
 - 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
 - 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
-- 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
-- 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
+- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
+- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
 ```
 
 ## Bug reports
