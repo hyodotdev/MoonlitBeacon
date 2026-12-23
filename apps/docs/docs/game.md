@@ -20,7 +20,7 @@ title: The game we are making
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.0.0 (iOS build 18 / Android versionCode 23) |
+| Project version | 5.0.0 (iOS build 19 / Android versionCode 23) |
 
 ### One-line pitch
 
