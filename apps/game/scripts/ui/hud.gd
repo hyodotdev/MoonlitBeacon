@@ -30,13 +30,13 @@ var _beacon_icons: Array[TextureRect] = []
 @onready var _world: Label = $World
 @onready var _evolution: Label = $LeftPanel/Stack/Evolution
 ## The face, the lanterns, the notches and the seal in the corner on the left.
-var hero_tag := HeroTag.new()
-var _moonfire_gauge := MoonfireGauge.new()
-var _missile_fuse := FuseRow.new()
+@onready var hero_tag := HeroTag.new()
+@onready var _moonfire_gauge := MoonfireGauge.new()
+@onready var _missile_fuse := FuseRow.new()
 ## The paper in the corner on the right, and the map drawn on it, under the name of the place.
 const MAP_TOP: float = 24.0
-var _sheet := MapSheet.new()
-var minimap := Minimap.new()
+@onready var _sheet := MapSheet.new()
+@onready var minimap := Minimap.new()
 @onready var _missile_power: Label = $LeftPanel/Stack/MissilePower
 @onready var _missile_recovery: Label = $LeftPanel/Stack/MissileRecovery
 
@@ -489,7 +489,7 @@ func set_missile_power(
 
 var _finisher_pieces: int = 0
 var _finisher_part: float = 0.0
-var _cut: FinisherCut = FinisherCut.new()
+@onready var _cut: FinisherCut = FinisherCut.new()
 
 
 ## The finisher's gauge: a notch round the face for every piece that circles the hero.

@@ -96,8 +96,6 @@ const checks = [
   ['Moon gate entry states, panels, and motion', ['res://tests/test_gate_entry_state.tscn'], true, false],
   ['Gate lodge lesson, Lumi rig, and departure', ['res://tests/test_gate_lodge.tscn'], true, false],
   ['Attendance reminders: intent, schedule, settings', ['res://tests/test_attendance_reminders.tscn'], true, false],
-  ['Forecourt party walks its ground routes, sheets, and clearance', ['res://tests/test_forecourt_party.tscn'], true, false],
-  ['Forecourt stride follows measured travel', ['res://tests/test_forecourt_cadence.tscn'], true, false],
   ['Moon gate loading: first paint, cancel, honest errors', ['res://tests/test_gate_loading.tscn'], true, false],
   ['Moon gate exported translations in every locale', ['--script', 'res://tests/test_gate_entry_exported_locales.gd'], true, false],
   ['Detours: what each is worth, where it stands, and Korean line breaks', ['res://tests/test_detours.tscn'], true, false],

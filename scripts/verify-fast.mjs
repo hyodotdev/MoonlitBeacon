@@ -9,6 +9,8 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
+import { godotErrorMessages } from '../apps/game/tools/godot_error_filter.mjs';
+
 const args = process.argv.slice(2);
 const out = args.find((arg) => !arg.startsWith('--') && args[args.indexOf(arg) - 1] !== '--jobs');
 if (!out) {
@@ -22,7 +24,7 @@ const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
 const steps = (name) => scripts[name].split('&&').map((step) => step.trim().replace(/^pnpm /, ''));
 let failed = 0;
 
-function run({ name, command, words }) {
+function run({ name, command, words, strict = false }) {
   return new Promise((done) => {
     const began = Date.now();
     let text = '';
@@ -31,7 +33,9 @@ function run({ name, command, words }) {
     child.stderr.on('data', (data) => { text += data; });
     child.on('exit', (code) => {
       writeFileSync(`${out}/${name.replace(/[^a-z0-9]+/gi, '_').slice(-70)}.log`, text);
-      const bad = code !== 0 || /SCRIPT ERROR|Parse Error/.test(text);
+      // The full run refuses every error the engine prints, what it leaks at exit included.
+      const bad = code !== 0 || /SCRIPT ERROR|Parse Error/.test(text)
+        || (strict && godotErrorMessages(text).length > 0);
       if (bad) {
         failed += 1;
         console.log(`FAIL ${name} (${Math.round((Date.now() - began) / 1000)} s)`);
@@ -54,6 +58,7 @@ function gameCases() {
   const cases = [...source.matchAll(/^\s*\['([^']+)', \[(.*?)\], (true|false), (true|false)/gm)]
     .map((match) => ({
       name: match[1],
+      strict: true,
       command: 'node',
       words: ['scripts/godot-run.mjs', '--timeout', '280',
         ...[...match[2].matchAll(/'([^']+)'/g)].map((word) => word[1])],
