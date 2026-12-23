@@ -76,12 +76,12 @@ static func _make(shape: String) -> Mesh:
 				0.08, INK, Basis())
 		"lantern":
 			# A glass with a small roof and a ring to hold it by.
-			_turn(tool, [[-0.6, 0.0, INK], [-0.6, 0.22, INK], [-0.48, 0.25, INK], [-0.47, 0.2, PALE], [-0.2, 0.34, HOT],
-				[0.12, 0.33, HOT], [0.36, 0.18, PALE], [0.37, 0.22, INK], [0.44, 0.18, INK], [0.6, 0.05, INK],
+			_turn(tool, [[-0.6, 0.0, INK], [-0.6, 0.22, INK], [-0.48, 0.25, INK], [-0.47, 0.2, BODY], [-0.2, 0.36, PALE],
+				[0.12, 0.35, PALE], [0.36, 0.18, BODY], [0.37, 0.22, INK], [0.44, 0.18, INK], [0.6, 0.05, INK],
 				[0.62, 0.0, INK]], 8, Basis(Vector3.RIGHT, -PI * 0.5))
-			for rib in 6:
-				_plate(tool, [Vector2(0.2, -0.36), Vector2(0.27, -0.36), Vector2(0.4, 0.0), Vector2(0.27, 0.5),
-					Vector2(0.2, 0.5)], 0.05, INK, Basis(Vector3.UP, TAU * float(rib) / 6.0) * Basis(Vector3.RIGHT, PI * 0.5))
+			for rib in 4:
+				_plate(tool, [Vector2(0.2, -0.36), Vector2(0.25, -0.36), Vector2(0.385, 0.0), Vector2(0.25, 0.5),
+					Vector2(0.2, 0.5)], 0.022, BODY, Basis(Vector3.UP, TAU * (float(rib) + 0.5) / 4.0) * Basis(Vector3.RIGHT, PI * 0.5))
 		"shield":
 			var face := Basis(Vector3.RIGHT, PI * 0.5)
 			_plate(tool, _crest(0.56), 0.08, PALE, face)

@@ -129,6 +129,18 @@ func _ready() -> void:
 	minimap.offset_top = MAP_TOP
 	minimap.offset_bottom = MAP_TOP + Minimap.TALL
 	_missile_power.add_child(_missile_pips)
+	_finisher = _missile_power.duplicate() as Label
+	for child: Node in _finisher.get_children():
+		child.free()
+	_finisher.name = "Finisher"
+	_finisher.add_theme_color_override("font_color", FINISHER_TONE)
+	_missile_power.add_sibling(_finisher)
+	_finisher_pips.tone = FINISHER_TONE
+	_finisher.add_child(_finisher_pips)
+	set_finisher(0, 0.0)
+	add_child(_cut)
+	_cut.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_cut.position.y = size.y * 0.5 - 2.0
 	_evolution.visible = false
 	for label in _quiet_labels():
 		_quiet_text[label] = label.text
@@ -199,6 +211,7 @@ func _notification(what: int) -> void:
 		set_missile_power(
 			_missile_level, _missile_max, _missile_progress,
 			_missile_needed, _missile_waiting)
+		set_finisher(_finisher_pieces, _finisher_part)
 		set_missile_recovery(
 			_recovery_seconds, _recovery_direction, _recovery_active)
 		set_relics(_relic_items)
@@ -473,6 +486,32 @@ func set_missile_power(
 			if _missile_level >= MissileProgression.HOMING_AT
 			else Color(0.58, 0.86, 1.0, 1))
 	_mark_quiet(_missile_power)
+
+
+const FINISHER_TONE: Color = Color(0.74, 0.86, 1.0)
+var _finisher: Label = null
+var _finisher_pips: PipRow = PipRow.new()
+var _finisher_pieces: int = 0
+var _finisher_part: float = 0.0
+var _cut: FinisherCut = FinisherCut.new()
+
+
+## The finisher's gauge: one pill for every piece that circles the hero because of it.
+func set_finisher(pieces: int, part: float) -> void:
+	_finisher_pieces = pieces
+	_finisher_part = part
+	if _finisher == null:
+		return
+	_finisher.text = tr("HUD_FINISHER")
+	_finisher_pips.show_count(pieces, Finisher.PIECES, part)
+	_finisher_pips.position = Vector2(_finisher.get_minimum_size().x + 6.0,
+		(_finisher.get_minimum_size().y - PipRow.TALL) * 0.5)
+
+
+## The hero's face and the name of the finisher shoot across the left of the screen.
+func play_finisher(face: Texture2D, text: String, tone: Color) -> void:
+	_cut.position = Vector2(0.0, size.y * 0.5 - 2.0)
+	_cut.play(face, text, tone, _banner.get_theme_font("font"))
 
 
 ## Lifetime and direction of a core dropped by a hit.

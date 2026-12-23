@@ -37,6 +37,7 @@ var _glows: StageSpots = null
 var _tone_of: CanvasItem = null
 ## Pictures left in which everything that may come later is drawn once, too small to be seen.
 ## A graphics chip prepares a paint when it first needs it, and that would stop the fight.
+var _dim: float = 1.0
 var _warm: int = 4
 
 
@@ -174,7 +175,12 @@ func _process(delta: float) -> void:
 	_glows.finish()
 	if _place != null:
 		_place.see_past(_cast.people, _shots.close, view, delta)
-	var tone: Color = _tone_of.modulate * _light
+	# The night goes dark round a finisher while it gathers.
+	var gathers: bool = false
+	for storm: Node in get_tree().get_nodes_in_group(BladeStorm.GROUP):
+		gathers = gathers or (storm as BladeStorm).is_rising()
+	_dim = move_toward(_dim, 0.42 if gathers else 1.0, delta * (6.0 if gathers else 2.4))
+	var tone: Color = _tone_of.modulate * _light * Color(_dim, _dim, lerpf(1.0, _dim, 0.8))
 	_air.ambient_light_color = AMBIENT * tone
 	_sun.light_color = SUN * tone
 
@@ -193,6 +199,10 @@ func _follow_shots(delta: float) -> void:
 			_shots.follow_volley(shot)
 	for guards: Node in get_tree().get_nodes_in_group(MoonRing.GROUP):
 		_shots.follow_guards(guards as MoonRing, hero)
+	for storm: Node in get_tree().get_nodes_in_group(BladeStorm.GROUP):
+		_shots.follow_storm(storm as BladeStorm)
+	for burst: Node in get_tree().get_nodes_in_group(GroundBurst.GROUP):
+		_shots.follow_burst(burst as GroundBurst)
 	for one: Vector4 in _cast.charging:
 		_shots.charge(Vector2(one.x, one.y), Vector2.from_angle(one.z), one.w)
 	_shots.finish(delta)

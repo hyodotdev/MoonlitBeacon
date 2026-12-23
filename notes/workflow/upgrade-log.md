@@ -41,6 +41,10 @@ waist. It was right for flat pictures and looked like toys beside figures that s
 now have a `grow` in `tools/pack_storybook_world.py`. When something grows, check four things: the circle that blocks,
 the reach of the distance map in `RoomPlan` (a house wider than it measures finds no place at all), what hides behind
 the crown, and the border trees at the lower edge.
+Pieces that only circled the hero: the user said swords going round and round mean nothing. They are now the gauge of
+a finisher that throws them all away. An ornament near the hero has to be about to do something.
+Bullets that only fly straight: the user asked for things thrown in a bow, so some now go over everybody's head and the
+mark on the floor is what you dodge.
 Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
 the way somebody would call it across a room.
 

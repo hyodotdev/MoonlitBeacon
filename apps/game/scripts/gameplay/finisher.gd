@@ -1,0 +1,53 @@
+class_name Finisher
+extends RefCounted
+
+## The gauge of a hero's finisher.
+##
+## Fighting forges what circles the hero, one piece for each sixth of the gauge. The sixth completes
+## the circle, and then all of it is thrown at the night at once (`BladeStorm`): what goes round is
+## not a decoration but a blow that is being saved up. Then it starts again from nothing.
+
+const PIECES: int = 6
+## What fills it, in kills.
+const KILL: float = 1.0
+const ELITE: float = 3.0
+const GRAZE: float = 0.4
+## Taking a guardian all the way down is worth this much.
+const GUARDIAN: float = 80.0
+## A full gauge on the first night, and at most: the packs grow, so the gauge does too.
+const FULL_FIRST: float = 32.0
+const FULL_MORE: float = 6.0
+const FULL_MOST: float = 74.0
+
+var filled: float = 0.0
+## How many have gone off tonight, for the play bot and the tests.
+var spent: int = 0
+
+
+static func full_at(cycle: int) -> float:
+	return minf(FULL_FIRST + FULL_MORE * float(maxi(cycle, 1) - 1), FULL_MOST)
+
+
+## Returns whether another piece has been forged by it.
+func gain(worth: float, cycle: int) -> bool:
+	var before: int = pieces()
+	filled = minf(filled + maxf(worth, 0.0) / full_at(cycle), 1.0)
+	return pieces() > before
+
+
+func pieces() -> int:
+	return int(floor(filled * float(PIECES) + 0.001))
+
+
+func is_full() -> bool:
+	return filled >= 0.999
+
+
+## How far the piece after the finished ones has come.
+func part() -> float:
+	return 0.0 if is_full() else fposmod(filled * float(PIECES), 1.0)
+
+
+func spend() -> void:
+	filled = 0.0
+	spent += 1

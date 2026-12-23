@@ -575,6 +575,15 @@ TUTORIAL_NOVA,쉬지 않고 쓰러뜨리면 달빛이 펑 터져요,Keep knockin
 TUTORIAL_BREAK,수호자가 숨을 고를 때 마구 때리면 쓰러져요,Hit a Guardian hard while it rests and it topples,守護者が休んでいるときにたたくとひっくり返るよ,趁守护者喘气时猛打，它就会倒下,趁守護者喘氣時猛打，它就會倒下
 TUTORIAL_GRAZE,탄을 아슬아슬하게 피할수록 발밑 고리가 차올라요,"The closer you dodge, the more the ring at your feet fills",ぎりぎりでよけるほど足もとの輪がたまるよ,躲得越惊险，脚下的光环涨得越快,躲得越驚險，腳下的光環漲得越快
 TUTORIAL_SOLO,혼자 멈춰 선 정령을 쓰러뜨리면 탄도 같이 사라져요,Knock down the spirit standing still and its bullets go too,立ち止まった精霊を倒すと弾も消えるよ,打倒站着不动的精灵，子弹也会一起消失,打倒站著不動的精靈，子彈也會一起消失
+TUTORIAL_FINISHER,곁을 도는 친구가 여섯이 되면 필살기가 터져요,Fill all six charms round you and your finisher goes off,まわりのお守りが六つそろうと必殺技が出るよ,身边的护符集齐六个就会放必杀技,身邊的護符集齊六個就會放必殺技
+TUTORIAL_TOSS,바닥에 동그라미가 보이면 얼른 비켜요. 위에서 떨어져요!,A circle on the floor? Step out. Something is coming down!,地面に丸が見えたらすぐどいて。上から落ちてくるよ！,看到地上的圆圈就快让开，有东西要掉下来！,看到地上的圓圈就快讓開，有東西要掉下來！
+HUD_FINISHER,필살기,Finisher,必殺技,必杀技,必殺技
+FINISHER_WARDEN,칼비 내려라!,Raining swords!,剣の雨だ！,下剑雨啦！,下劍雨啦！
+FINISHER_DANCER,부채 돌개바람!,Fan whirlwind!,扇のつむじ風！,扇子旋风！,扇子旋風！
+FINISHER_KEEPER,등불 던지기!,Lanterns away!,ちょうちん投げ！,灯笼飞出去！,燈籠飛出去！
+FINISHER_KNIGHT,방패로 밀어!,Shields out!,盾でどーん！,盾牌推开！,盾牌推開！
+FINISHER_ECLIPSE,달이 꿀꺽!,Moon gulp!,月がごくり！,月亮一口吞！,月亮一口吞！
+FINISHER_SAGE,별 쏟아진다!,Star downpour!,星がざあざあ！,星星哗啦啦！,星星嘩啦啦！
 MOONLIT_RETURN,달빛 되받기!,Moonlit Return!,月光返し!,月光反击!,月光反擊!
 SOLO_SILENCED,연주 끝!,Silenced!,演奏終了!,演奏终止!,演奏終止!
 SETTINGS_EFFECTS,화면 효과,Screen effects,画面効果,屏幕效果,畫面效果

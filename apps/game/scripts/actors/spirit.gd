@@ -433,6 +433,14 @@ var mob_cycle: int = 1
 ## What it throws (`SpiritKind.barrage`; for a guardian the aura that never stops) and, for a guardian, the heavier
 ## stream it adds while it chases, glides or rests.
 var _solo: SpiritSolo = null
+## Things thrown in a bow. The circle can be left by the slowest hero in a third of the time it gives.
+const TOSS_RADIUS: float = 25.0
+const TOSS_FUSE: float = 1.25
+const TOSS_LEAD: float = 0.45
+const TOSS_TONE: Color = Color(1.0, 0.36, 0.42)
+const TOSS_FROM_NIGHT: int = 2
+const TOSS_SPLASH_AT: int = 5
+var _toss_wait: float = 3.5
 var _barrages: Array[BulletEmitter] = []
 var _charge: float = 0.0
 var _streams: Array[BulletEmitter] = []
@@ -793,6 +801,8 @@ func _perish() -> void:
 			silenced.emit(global_position, field.dissolve_from(get_instance_id()))
 	else:
 		_throw_parting_shot()
+	if is_inside_tree():
+		GroundBurst.call_off(get_tree(), get_instance_id())
 	_target = null
 	_clear_telegraph()
 	_materialized = false
@@ -1278,6 +1288,8 @@ func _physics_process(real_delta: float) -> void:
 		return
 
 	_tick_barrages(delta)
+	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
+		_tick_guardian_tosses(delta)
 	if _solo != null:
 		_tick_solo(delta)
 		return
@@ -1340,9 +1352,63 @@ func _tick_solo(delta: float) -> void:
 	queue_redraw()
 	if field != null:
 		_solo.tick(delta, global_position, to_player.angle(), field)
+		for off: Vector2 in _solo.tosses:
+			_toss(off, _solo.toss_shape())
+		_solo.tosses.clear()
 	if _solo.is_over() or field == null:
 		_solo = null
 		_beat = maxf(_beat, 1.0)
+
+
+## Throw something in a high bow to where the hero will be, `off` that. The mark on the floor is there
+## from the first moment, and from the fifth night what lands sends a few slow bullets on.
+func _toss(off: Vector2, what: String) -> void:
+	var at: Vector2 = _target.global_position + off
+	if _target is CharacterBody2D:
+		at += (_target as CharacterBody2D).velocity * TOSS_LEAD
+	if _terrain_room != null and is_instance_valid(_terrain_room):
+		at = _terrain_room.clamp_to_play(at)
+	var mark: GroundBurst = GroundBurst.toss(get_parent(), global_position, at, TOSS_RADIUS, TOSS_FUSE,
+		TOSS_TONE, _target, _projectile_hit_handler, get_instance_id(), what)
+	if mark == null:
+		return
+	mark.apex = clampf(global_position.distance_to(at) * 0.42, 52.0, 92.0)
+	var night: int = maxi(mob_cycle, guardian_cycle)
+	if night >= TOSS_SPLASH_AT:
+		var field: BulletField = _bullet_field()
+		var many: int = mini(4 + (night - TOSS_SPLASH_AT) / 3, 7)
+		mark.splash = func(from: Vector2) -> void:
+			if field != null and is_instance_valid(field):
+				field.ring(from, many, randf() * TAU, 58.0, BulletField.Tint.ROSE, 120.0, 0.0,
+					BulletField.Source.SOLO)
+
+
+## A guardian throws as well, from the second night on: one where you are going and one either side, so
+## the way out is forward or back.
+func _tick_guardian_tosses(delta: float) -> void:
+	if guardian_cycle < TOSS_FROM_NIGHT or _target == null or not is_instance_valid(_target):
+		return
+	if _guardian_move != GuardianMove.CHASE:
+		return
+	_toss_wait -= delta
+	if _toss_wait > 0.0:
+		return
+	_toss_wait = maxf(6.4 - 0.25 * float(guardian_cycle), 4.2)
+	var across: Vector2 = (_target.global_position - global_position).normalized().orthogonal()
+	_toss(Vector2.ZERO, "rocket")
+	for side: float in [-1.0, 1.0]:
+		_toss(across * side * 78.0, "rocket")
+
+
+## Something pulls at it (a hero's finisher). A guardian does not budge.
+func drag(towards: Vector2, far: float) -> void:
+	if _perishing or kind == null or kind.behavior == SpiritKind.Behavior.GUARDIAN:
+		return
+	var motion: Vector2 = (towards - position).limit_length(far)
+	if _terrain_room != null and is_instance_valid(_terrain_room):
+		position = _terrain_room.resolve_terrain_motion(position, motion, terrain_radius(), true)
+	else:
+		position += motion
 
 
 ## Stop, aim, then rush in a straight line.
@@ -1779,6 +1845,7 @@ func _tick_meteors(delta: float) -> void:
 		get_parent(), at, METEOR_RADIUS, METEOR_FUSE, kind.boss_accent,
 		_target, _projectile_hit_handler)
 	if mark != null:
+		mark.shape = "burr"
 		_meteors_this_rest += 1
 
 

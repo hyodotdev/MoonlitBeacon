@@ -55,6 +55,7 @@ const checks = [
   ['Painted-world resource contract', ['--script', 'res://tests/test_painted_world.gd'], true, false],
   ['3D stage: same spots as the flat rules, a model for everyone', ['res://tests/test_stage.tscn'], true, false],
   ['Flight: how high things fly and what they touch', ['res://tests/test_flight.tscn'], true, false],
+  ['Finishers, and what is thrown in a bow', ['res://tests/test_finisher.tscn'], true, false],
   ['Painted heroes and weapons: figures, steps, grips and tips', ['--script', 'res://tests/test_hero_sheets.gd'], true, false],
   ['Hero motion: blows, shots, poses and node count', ['--script', 'res://tests/test_hero_motion.gd'], true, false],
   ['Painted title view covers every screen', ['--script', 'res://tests/test_title_view.gd'], true, false],

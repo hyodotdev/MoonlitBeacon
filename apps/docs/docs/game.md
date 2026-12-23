@@ -253,7 +253,9 @@ one each at 13 and 16.
 - Moon Ring circles the hero as something of their own: the Warden's
   swords, the Dancer's fans, the Keeper's lanterns, the Knight's
   shields, the Eclipse Mage's black moons, the Sage's stars. They hit
-  what they touch, at the height they are drawn.
+  what they touch, at the height they are drawn. Fighting forges them
+  too, one by one, and then throws them all at once: see
+  [Finishers](#finishers).
 - Every spirit leaves moonlight embers. A normal ember fills one Moonfire
   pip, an elite ember four. You have to walk onto them to pick them up.
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
@@ -480,6 +482,28 @@ bullets inside it to sparks. What the burst itself fells keeps the streak alive 
 does not count toward the next one. The bar under the streak shows how near the
 next nova is, and the streak blinks in its last second.
 
+### Finishers
+
+What circles the hero is a blow that is being saved up. Every defeat, every graze and
+every wound of a guardian fills the finisher's gauge, and each sixth of it forges one more
+sword, fan, lantern, shield, moon or star round the hero. The sixth completes the
+circle. The finisher then goes off by itself as soon as somebody is near: the night slows down and
+goes dark, the whole circle rises over the hero's head, and it is thrown.
+
+| Hero | Finisher | What it does |
+| --- | --- | --- |
+| Moonlit Warden | Raining swords! | twelve swords fall point down, one spirit after another |
+| Shadow Dancer | Fan whirlwind! | the fans sweep out, round and back, and cut every bullet they meet |
+| Beacon Keeper | Lanterns away! | six lanterns are lobbed in high bows and burst wide |
+| Silver Moon Knight | Shields out! | a wall of shields runs outwards and throws the crowd back |
+| Eclipse Mage | Moon gulp! | the moons gather where the crowd is thickest, drag it together and shut |
+| Constellation Sage | Star downpour! | eighteen stars fall out of the sky |
+
+Everything thrown is spent and the gauge starts again from nothing; what the Moon Ring
+relic gave comes back after a moment, and each piece of it makes the finisher hit a tenth harder. Where a piece lands, bullets turn
+to sparks and marks on the floor go out. The first night asks for 32 defeats' worth, each
+later one for six more, up to 74.
+
 **Breaking a guardian.** Blows fill a gauge under the guardian's health bar, fully
 while it rests after an attack and at a quarter of that otherwise. When it is full
 the guardian breaks at its next rest: it stands still for 2.5 seconds with a mint
@@ -550,6 +574,13 @@ there and hurts that one.
 **Solos.** Every few seconds one spirit stops, takes a breath and plays a whole pattern:
 rings, turning arms, a curtain with a door that moves, or a run of rockets. Go in through
 the gaps and fell the player: its tune goes out with it.
+
+**Things thrown in a bow.** Not everything comes straight at you. From the second night some
+spirits throw spiky balls and rockets high over everybody's head, and guardians throw three at
+a time. Look at the floor, not at the air: the circle where it will land is there from the
+moment it is thrown, 1.25 seconds before it bursts, and nothing hurts until then. From the fifth night a few slow bullets
+fly on from the spot. Whatever somebody has thrown goes out in the air when they fall. Meteors and the
+night's rain fall out of the sky the same way.
 
 **Moonlit return.** A bullet that brushes past without hitting is a graze. Each one
 quickens your attack for a moment and fills the gold ring at your feet. When the ring

@@ -51,7 +51,27 @@ var damage: int = 10
 ## How many orbit. One more per stack.
 var count: int = 1:
 	set(value):
-		count = maxi(value, 1)
+		count = maxi(value, 0)
+		if is_inside_tree():
+			_rebuild()
+## Those the finisher's gauge has made (`Finisher`). They circle and strike like the others, and all
+## of them are thrown when the gauge is full.
+var forged: int = 0:
+	set(value):
+		if forged == maxi(value, 0):
+			return
+		if value > forged:
+			_newest = 0.0
+		forged = maxi(value, 0)
+		if is_inside_tree():
+			_rebuild()
+## Thrown: nothing goes round until this is over.
+var away: bool = false:
+	set(value):
+		if away == value:
+			return
+		away = value
+		_newest = 0.0
 		if is_inside_tree():
 			_rebuild()
 
@@ -68,6 +88,9 @@ var evolved: bool = false:
 			_rebuild()
 
 var _spin: float = 0.0
+## Seconds since the last one came, and the angle between two: they make room for a new one.
+var _newest: float = 1.0
+var _apart: float = TAU
 ## Each orb has its own cooldown. See the `REHIT_DELAY` comment above.
 var _cooldowns: Array[Dictionary] = []
 var _candidates: Array[Node2D] = []
@@ -81,7 +104,7 @@ func _ready() -> void:
 
 ## Where one of them is, from the middle of the hero. `turned` looks a little ahead of the last tick.
 func spot(index: int, turned: float = 0.0) -> Vector2:
-	var angle: float = _spin + turned + TAU / float(visible_count()) * float(index)
+	var angle: float = _spin + turned + _apart * float(index)
 	return Vector2(cos(angle), sin(angle) * SLANT) * orbit_radius()
 
 
@@ -89,6 +112,11 @@ func spot(index: int, turned: float = 0.0) -> Vector2:
 func pace() -> float:
 	# More of them turn faster. Four is already too fast for the eye to follow.
 	return (1.9 + 0.22 * float(visible_count())) * (EVOLVED_SPIN if evolved else 1.0)
+
+
+## How far the one with this number has come into being, 0 to 1. Only the newest is still growing.
+func grown(index: int) -> float:
+	return clampf(_newest / 0.3, 0.0, 1.0) if away == false and index == visible_count() - 1 else 1.0
 
 
 func set_candidates(candidates: Array[Node2D]) -> void:
@@ -108,7 +136,7 @@ func _rebuild() -> void:
 
 
 func visible_count() -> int:
-	return mini(count, MAX_VISIBLE_ORBS)
+	return 0 if away else mini(count + forged, MAX_VISIBLE_ORBS)
 
 
 ## Stacks not drawn. Arena can compensate this many as damage.
@@ -126,6 +154,9 @@ func orb_size() -> float:
 
 func _physics_process(delta: float) -> void:
 	_spin += delta * pace()
+	_newest += delta
+	if visible_count() > 0:
+		_apart = lerpf(_apart, TAU / float(visible_count()), minf(delta * 7.0, 1.0))
 	# Skip a 30Hz physics tick and a 300px/s charging spirit tunnels between
 	# two samples. This is at most 40×6 distance checks instead of a physics
 	# server query, so check every tick.

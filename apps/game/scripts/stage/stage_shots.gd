@@ -31,7 +31,7 @@ const GUARDS: Dictionary = {
 }
 ## Those that do not take the colour of the hero's own shots: white steel would be a white blot, so the
 ## shields wear the blue of the cape, and a lantern burns warm.
-const GUARD_TONES: Dictionary = {"shield": Color(0.36, 0.55, 1.0), "lantern": Color(1.0, 0.74, 0.3)}
+const GUARD_TONES: Dictionary = {"shield": Color(0.36, 0.55, 1.0), "lantern": Color(1.0, 0.46, 0.14)}
 const GUARD_SIZE: float = 0.7
 const OWN_MOST: int = 96
 ## Shapes that turn like a wheel as they fly; the others go point first.
@@ -186,7 +186,9 @@ func finish(delta: float) -> void:
 
 
 ## One shot over the point `at` of the floor.
-func put(shape: String, at: Vector2, way: Vector2, size: float, color: Color, roll: float = 0.0) -> void:
+## `up` is how high, `dive` how far its point is turned to the floor.
+func put(shape: String, at: Vector2, way: Vector2, size: float, color: Color, roll: float = 0.0,
+		up: float = Flight.HEIGHT, dive: float = 0.0) -> void:
 	if not _shapes.has(shape):
 		prepare(shape)
 	var turned: Basis = Basis(Vector3.UP, StageSpace.turn(way))
@@ -194,11 +196,13 @@ func put(shape: String, at: Vector2, way: Vector2, size: float, color: Color, ro
 		# A wheel leans towards the camera, or it would be seen from the side.
 		turned = Basis(Vector3.RIGHT, 0.45) * Basis(Vector3.UP, StageSpace.turn(way) + roll)
 	else:
-		turned = turned * Basis(Vector3.RIGHT, 0.16) * Basis(Vector3.BACK, roll)
+		turned = turned * Basis(Vector3.RIGHT, 0.16 if dive == 0.0 else dive) * Basis(Vector3.BACK, roll)
 	(_shapes[shape] as Batch).put(
-		Transform3D(turned.scaled(Vector3.ONE * size), StageSpace.place(at, Flight.HEIGHT)), color)
-	shadows.put(StageSpace.place(at) + Vector3(0.05, 0.0, -0.03), Vector2(0.95, 0.75) * size,
-		Color(0.0, 0.0, 0.0, 0.5 * color.a))
+		Transform3D(turned.scaled(Vector3.ONE * size), StageSpace.place(at, up)), color)
+	# The higher, the wider and the fainter its shadow.
+	var far: float = clampf((up - Flight.HEIGHT) / 160.0, 0.0, 1.0)
+	shadows.put(StageSpace.place(at) + Vector3(0.05, 0.0, -0.03), Vector2(0.95, 0.75) * size * (1.0 + 0.5 * far),
+		Color(0.0, 0.0, 0.0, 0.5 * color.a * (1.0 - 0.6 * far)))
 
 
 ## Soft light at a shot's height; `wide` in map pixels.
@@ -211,11 +215,11 @@ func _glow(at: Vector2, wide: float, color: Color, up: float = Flight.HEIGHT) ->
 	_glows_used += 1
 
 
-func _alarm(at: Vector2, wide: float, color: Color) -> void:
+func _alarm(at: Vector2, wide: float, color: Color, up: float = Flight.HEIGHT) -> void:
 	if _alarms_used >= MOST_ALARMS or color.a <= 0.01:
 		return
 	_alarms.set_instance_transform(_alarms_used, Transform3D(
-		_facing.scaled(Vector3.ONE * wide / StageSpace.PIXELS), StageSpace.place(at, Flight.HEIGHT)))
+		_facing.scaled(Vector3.ONE * wide / StageSpace.PIXELS), StageSpace.place(at, up)))
 	_alarms.set_instance_color(_alarms_used, color)
 	_alarms_used += 1
 
@@ -357,9 +361,73 @@ func follow_guards(ring: MoonRing, hero: Vector2) -> void:
 			"lantern", "dark_moon":
 				way = Vector2.DOWN
 				spin = 0.16 * sin(_clock * 5.0 + float(index) * 2.0)
-		put(guard, hero + off, way, size, Color(guard_tone, 1.0), spin)
+		var grown: float = ring.grown(index)
+		put(guard, hero + off, way, size * (grown + 0.7 * sin(PI * grown)), Color(guard_tone, 1.0), spin)
 		_glow(hero + off, 30.0 * size / GUARD_SIZE, Color(guard_tone, 0.3))
 		_glow(hero + before, 15.0, Color(guard_tone, 0.22))
+
+
+## A finisher: what circled the hero, thrown.
+func follow_storm(storm: BladeStorm) -> void:
+	for piece: BladeStorm.Piece in storm.pieces:
+		if piece.there <= 0.01:
+			continue
+		var pointed: bool = guard == "sword" or guard == "fan"
+		var roll: float = piece.roll + (_clock * 5.0 if guard == "star" else 0.0)
+		put(guard, piece.at, piece.way, GUARD_SIZE * piece.size, Color(guard_tone, piece.there), roll,
+			piece.up, piece.dive if pointed else 0.0)
+		_glow(piece.at, 44.0 * piece.size, Color(guard_tone, 0.42 * piece.there), piece.up)
+		if piece.landed >= 0.0:
+			# Light jumps out of the ground where it struck.
+			var fresh: float = 1.0 - (storm.age - piece.landed) / 0.22
+			if fresh > 0.0:
+				_glow(piece.at, float(storm.style["radius"]) * (4.2 - 1.6 * fresh), Color(guard_tone, fresh), 6.0)
+				_glow(piece.at, 46.0, Color(1.0, 1.0, 1.0, fresh), 14.0)
+			continue
+		if storm.is_rising():
+			continue
+		if float(storm.style.get("sky", 0.0)) > 0.0 and age_of(storm, piece) > 0.0:
+			# The streak it draws down the sky.
+			for step in 6:
+				var over: float = 16.0 * float(step + 1)
+				_glow(piece.at + Vector2(over * 0.16, 0.0), 30.0 - 3.4 * float(step),
+					Color(guard_tone, 0.6 - 0.09 * float(step)), piece.up + over)
+
+
+static func age_of(storm: BladeStorm, piece: BladeStorm.Piece) -> float:
+	return storm.age - piece.begins
+
+
+## What comes down on a mark: the bow of something thrown, or a fall from the sky.
+func follow_burst(burst: GroundBurst) -> void:
+	var ahead: float = Engine.get_physics_interpolation_fraction() / float(Engine.physics_ticks_per_second)
+	var spot: Vector3 = burst.falling(ahead)
+	if spot == Vector3.INF:
+		return
+	var at := Vector2(spot.x, spot.y)
+	var before: Vector3 = burst.falling(ahead - 0.05)
+	var tone: Color = Color(burst.color, 1.0) if burst.is_friendly() else TINTS[0]
+	var way: Vector2 = burst.global_position - at
+	way = way.normalized() if way.length() > 1.0 else Vector2.DOWN
+	# It looks along its way: up at first, then down.
+	var dive: float = 0.01
+	if before != Vector3.INF:
+		dive = atan2(before.z - spot.z, maxf(Vector2(before.x, before.y).distance_to(at), 0.5))
+	var size: float = clampf(burst.radius / 25.0, 0.8, 1.5)
+	if burst.is_friendly():
+		put("star", at, Vector2.DOWN, size, tone, _clock * 9.0, spot.z)
+		_glow(at, 60.0 * size, Color(tone, 0.5), spot.z)
+	elif burst.shape == "rocket":
+		put("rocket", at, way, size * 1.1, Color(1.0, 0.1, 0.24), 0.0, spot.z, dive)
+	else:
+		put("burr", at, way, size * 1.2, tone, _clock * 9.0, spot.z, _clock * 7.0)
+	if not burst.is_friendly():
+		_alarm(at, 62.0 * size, Color(tone, 0.8), spot.z)
+	for step in range(1, 6):
+		var past: Vector3 = burst.falling(ahead - 0.035 * float(step))
+		if past != Vector3.INF:
+			_glow(Vector2(past.x, past.y), (26.0 - 3.6 * float(step)) * size,
+				Color(tone.lerp(GOLD, 0.35), 0.7 - 0.11 * float(step)), past.z)
 
 
 static func _own_tone(color: Color, awakened: bool) -> Color:

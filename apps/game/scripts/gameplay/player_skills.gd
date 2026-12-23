@@ -390,6 +390,8 @@ func _call_comet(player: Node2D) -> void:
 		_comet_lands.bind(damage), true)
 	if mark == null:
 		_comet_wait = 1.0
+	else:
+		mark.shape = "star"
 
 
 func _comet_lands(at: Vector2, damage: int) -> void:

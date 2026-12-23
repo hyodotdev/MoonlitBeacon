@@ -10,6 +10,7 @@ const FULL: Color = Color(1.0, 0.8, 0.36)
 const EMPTY: Color = Color(0.2, 0.22, 0.4, 0.9)
 const EDGE: Color = Color(0.09, 0.07, 0.16)
 
+var tone: Color = FULL
 var _count: int = 0
 var _most: int = 0
 var _part: float = 0.0
@@ -37,11 +38,11 @@ func _draw() -> void:
 		_pill(bar.grow(1.5), EDGE)
 		_pill(bar, EMPTY)
 		if index < _count:
-			_pill(bar, FULL)
+			_pill(bar, tone)
 			draw_circle(bar.position + Vector2(WIDE * 0.5, 2.8), 1.3, Color(1.0, 1.0, 1.0, 0.8))
 		elif index == _count and _part > 0.0:
 			# The next one fills from the foot up.
-			_pill(bar.grow_individual(0.0, -TALL * (1.0 - _part), 0.0, 0.0), Color(FULL, 0.6))
+			_pill(bar.grow_individual(0.0, -TALL * (1.0 - _part), 0.0, 0.0), Color(tone, 0.6))
 
 
 func _pill(rect: Rect2, color: Color) -> void:

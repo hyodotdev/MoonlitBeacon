@@ -403,6 +403,7 @@ func _end_run(reason: String) -> void:
 		"grazes": int(_run.get("grazes", 0)), "returns": int(_run.get("returns", 0)),
 		"silenced": int(_run.get("silenced", 0)),
 		"novas": int(_run.get("novas", 0)),
+		"finishers": int(_run.get("finishers", 0)),
 		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
 	_run["stats"] = stats
@@ -497,6 +498,7 @@ func _watch_pace() -> void:
 	_run["grazes"] = weave.grazes
 	_run["returns"] = weave.returns
 	_run["silenced"] = int(_arena.get("_solos_silenced"))
+	_run["finishers"] = (_arena.get("_finisher") as Finisher).spent
 	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
 		var value: Variant = _arena.get(key)
 		if value != null:

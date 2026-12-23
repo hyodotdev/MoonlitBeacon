@@ -175,6 +175,8 @@ const TEST_STRESS_RELICS: Array[String] = [
 ## melted spirits before the player touched them. Auto attacks open a path; the blade finishes.
 const ARROW_BASE_HIT: int = 5
 const AUX_BASE_HIT: int = 5
+## What circles a hero without the relic for it is lighter.
+const FORGED_SHARE: float = 0.6
 
 ## Every place a run can visit. The table lives in `Expedition`; the index is the terrain id.
 ##
@@ -841,6 +843,8 @@ const ONBOARD_JOURNEY_KEYS: Dictionary = {
 	"TUTORIAL_BREAK": "break",
 	"TUTORIAL_GRAZE": "graze",
 	"TUTORIAL_SOLO": "solo",
+	"TUTORIAL_FINISHER": "finisher",
+	"TUTORIAL_TOSS": "toss",
 }
 var _onboarding: bool = false
 var _onboarded: Dictionary = {}
@@ -867,6 +871,12 @@ var _slow_left: float = 0.0
 ## Streak nova: how many have gone off in this streak, and whether one is going off now.
 var _novas_in_streak: int = 0
 var _nova_bursting: bool = false
+## What circles the hero is saved up for one blow (`Finisher`, `BladeStorm`).
+var _finisher: Finisher = Finisher.new()
+var _storm: BladeStorm = null
+## Seconds until the pieces a relic gives come back after they were thrown.
+var _ring_back: float = 0.0
+var _guardian_seen: float = 1.0
 ## Counters for the play bot and the tests.
 var _moonsteps: int = 0
 var _novas: int = 0
@@ -3751,6 +3761,7 @@ func _process(delta: float) -> void:
 	_tick_shake(delta)
 	_tick_moment(delta)
 	_tick_weave(delta)
+	_tick_finisher(delta)
 	_tick_combat_sfx(delta)
 	_tick_music_rotation()
 	_tick_overcharge(delta)
@@ -3770,6 +3781,11 @@ func _process(delta: float) -> void:
 		_guardian.kind.boss_accent if boss_alive else Color.WHITE,
 		_guardian_detail if boss_alive else "")
 	if boss_alive:
+		# A guardian leaves nobody to beat, so its own wounds fill the gauge.
+		var left: float = _guardian.get_health_ratio()
+		if left < _guardian_seen:
+			_charge_finisher((_guardian_seen - left) * Finisher.GUARDIAN)
+		_guardian_seen = left
 		_hud.set_break(_guardian.get_break_ratio(), _guardian.is_broken())
 
 	# Moon blade. No button. If a spirit is nearby it fires on its own.
@@ -5503,6 +5519,7 @@ func _recompute() -> void:
 	_hud.set_health(_health)
 	_settle_rates()
 	_refresh_aux_weapons()
+	_sync_finisher()          # What the gauge forged circles on
 	_refresh_evolution_hud()
 	if not Relic.family_resonant(_taken, Relic.Family.FULL_MOON):
 		_full_moon_primed = false
@@ -5612,13 +5629,20 @@ func _eject_missile_power() -> void:
 ## looks like it is being dragged behind.
 func _grant_ring() -> void:
 	if _ring == null or not is_instance_valid(_ring):
-		_ring = MoonRing.new()
-		_ring.damage = AUX_BASE_HIT
-		_ring.set_candidates(_spirits)
-		_ring.position = Vector2.ZERO
-		_player.add_child(_ring)
+		_mount_ring(1)
+		_ring.forged = _finisher.pieces()
 	else:
 		_ring.count += 1
+
+
+func _mount_ring(many: int) -> void:
+	_ring = MoonRing.new()
+	_ring.count = many
+	_ring.damage = AUX_BASE_HIT
+	_ring.set_candidates(_spirits)
+	_ring.position = Vector2.ZERO
+	_ring.away = _storm_blows()
+	_player.add_child(_ring)
 
 
 ## Mount a spreading ripple. If one exists, make it wider and more frequent.
@@ -5706,7 +5730,8 @@ func _refresh_aux_weapons() -> void:
 		_ring.evolved = dance
 		var overflow: int = _ring.overflow_count()
 		_ring.damage = _scaled(AUX_BASE_HIT,
-			pow(1.24, float(_ring.count - 1))
+			pow(1.24, float(maxi(_ring.count - 1, 0)))
+			* (FORGED_SHARE if _ring.count == 0 else 1.0)
 			* (1.0 + 0.16 * float(overflow))
 			* (1.22 if dance else 1.0)
 			* common)
@@ -5827,6 +5852,7 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	_gain_missile_progress(at, was_elite, was_guardian)
 	_gain_progress(not was_guardian)
 	_heat_up()
+	_charge_finisher(Finisher.ELITE if was_elite else Finisher.KILL)
 	_play_kill_sfx(was_elite or was_guardian)
 	if was_guardian:
 		# The fall is a moment of its own, and nothing left on the floor may spoil it.
@@ -6251,6 +6277,8 @@ func _hold(seconds: float) -> void:
 
 ## Put every borrowed clock back and wipe the floor of thrown bodies: result, travel.
 func _end_moment() -> void:
+	if _storm_blows():
+		_storm.queue_free()
 	_hit_stop.release()
 	HostilePace.value = 1.0
 	_slow_left = 0.0
@@ -6320,6 +6348,7 @@ func _on_graze(at: Vector2, missile: bool) -> void:
 	if _over or _transitioning or _invulnerable > 0.0:
 		return
 	var full: bool = _weave.graze(Weave.MISSILE_WORTH if missile else 1.0)
+	_charge_finisher(Finisher.GRAZE)
 	_settle_rates()
 	var seen: Vector2 = Vector2(0.0, -Flight.HEIGHT)
 	_sparks.contact(at + seen, at - _player.global_position, Color(1.0, 0.9, 0.55), Impact.Weight.LIGHT)
@@ -6340,6 +6369,84 @@ func _tick_weave(delta: float) -> void:
 	_player.weave_filled = _weave.filled
 	_player.weave_heat = float(_weave.heat) / float(Weave.MOST_HEAT)
 	_shoot_down_missiles()
+
+
+## Fighting forges another piece of what circles the hero.
+func _charge_finisher(worth: float) -> void:
+	if _over or _capture_progress_frozen or _storm_blows() \
+			or (OS.is_debug_build() and _debug_hero_direction_capture_active):
+		return
+	if _finisher.gain(worth, _cycle):
+		_play_world_sfx(SFX_CORE, 11.0, 0.9 + 0.1 * float(_finisher.pieces()))
+	_sync_finisher()
+
+
+func _sync_finisher() -> void:
+	var pieces: int = _finisher.pieces()
+	if pieces > 0 and (_ring == null or not is_instance_valid(_ring)):
+		_mount_ring(0)
+	if _ring != null and is_instance_valid(_ring) and _ring.forged != pieces:
+		_ring.forged = pieces
+		_refresh_aux_weapons()
+	_hud.set_finisher(pieces, _finisher.part())
+
+
+func _storm_blows() -> bool:
+	return _storm != null and is_instance_valid(_storm) and not _storm.is_queued_for_deletion()
+
+
+func _tick_finisher(delta: float) -> void:
+	if _ring != null and is_instance_valid(_ring) and _ring.away and not _storm_blows():
+		_ring_back -= delta
+		if _ring_back <= 0.0:
+			_ring.away = false
+	if not _finisher.is_full() or _over or _transitioning or _capture_progress_frozen \
+			or _storm_blows() or _fall_left > 0.0 or get_tree().paused:
+		return
+	# It waits for somebody to be there. A guardian counts from further away than a stray.
+	if _nearest_in(BladeStorm.REACH * 0.7) == null:
+		return
+	_unleash()
+
+
+## The gauge is full: everything that circles the hero goes up and comes down on the night.
+func _unleash() -> void:
+	_sync_finisher()
+	if _ring == null or not is_instance_valid(_ring):
+		return
+	var places := PackedVector2Array()
+	for index in _ring.visible_count():
+		places.append(_ring.spot(index))
+	var hero: Hero = _hero_for_run()
+	# Each piece a relic gave makes all of them bite a little harder.
+	var damage: int = skill_damage(float(BladeStorm.STYLES[hero.attack_profile]["damage"])
+		* (1.0 + 0.1 * float(_ring.count)))
+	_storm = BladeStorm.throw(self, _player, hero.attack_profile, places, damage, _spirits, _bullets,
+		StageShots.GUARD_TONES.get(StageShots.GUARDS[hero.attack_profile], hero.projectile_primary))
+	_storm.struck.connect(_on_storm_struck)
+	_finisher.spend()
+	_ring.away = true
+	_ring.forged = 0
+	_ring_back = 0.8
+	_hud.set_finisher(0, 0.0)
+	_hud.play_finisher(StoryNights.speaker_face(_hero_id(), "smug"),
+		tr(BladeStorm.name_of(hero.attack_profile)), hero.projectile_primary)
+	# The night holds its breath while they rise.
+	_slow_left = maxf(_slow_left, BladeStorm.RISE + BladeStorm.HANG + 0.15)
+	HostilePace.value = MOONSTEP_PACE
+	_invulnerable = maxf(_invulnerable, BladeStorm.RISE + BladeStorm.HANG + 0.3)
+	_shake(2.6)
+	_play_reward_sfx(SFX_OVERCHARGE, 0.9)
+	Haptics.play(Haptics.THUMP, 1.0)
+	_onboard("TUTORIAL_FINISHER")
+
+
+func _on_storm_struck(at: Vector2, heavy: bool) -> void:
+	_shake(4.6 if heavy else 1.9)
+	_play_world_sfx(SFX_SLAM if heavy else SFX_IMPACT, 3.0, 1.0 if heavy else randf_range(0.8, 0.95))
+	if heavy:
+		_hold(0.06)
+		_sparks.burst(at, _hero_for_run().projectile_primary, true)
 
 
 ## The ring is full: everything in the air near the hero turns round and goes for the spirits.
@@ -6434,10 +6541,11 @@ func _tick_solo(delta: float) -> void:
 			best_worth = worth
 	if best == null:
 		return
-	best.play_solo(SpiritSolo.pick(_cycle))
+	var tune: SpiritSolo.Tune = SpiritSolo.pick(_cycle)
+	best.play_solo(tune)
 	_solo_left = SpiritSolo.gap(_cycle) * randf_range(0.85, 1.2)
 	_play_world_sfx(SFX_BREATH, 9.0, 1.5)
-	_onboard("TUTORIAL_SOLO")
+	_onboard("TUTORIAL_TOSS" if tune == SpiritSolo.Tune.TOSS else "TUTORIAL_SOLO")
 
 
 func _on_solo_silenced(at: Vector2, bullets: int) -> void:
@@ -8349,9 +8457,11 @@ func _tick_night_rain(delta: float) -> void:
 	if _over or _capture_progress_frozen or _fall_left > 0.0 or _escape_active:
 		return
 	for at in _night_rain.tick(delta, _cycle, _zone_serial, _player.global_position):
-		GroundBurst.mark(_player.get_parent(), _room.clamp_to_play(at),
+		var drop: GroundBurst = GroundBurst.mark(_player.get_parent(), _room.clamp_to_play(at),
 			Expedition.rain_radius(_cycle), NightRain.FUSE, NightRain.COLOR,
 			_player, _on_player_hit)
+		if drop != null:
+			drop.shape = "burr"
 
 
 ## What the new depth takes from you, said once when it changes: the first rain, and each

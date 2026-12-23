@@ -9,7 +9,7 @@ extends Node
 ## `walk=1` lets the hero stroll, `near=<piece>` starts beside a piece of the room, `beacon=1` or
 ## `gate=1` beside a lit beacon or an open gate. `hits=1` draws what a shot can hit over the picture,
 ## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
-## sends the bullets back at that frame. Lives in `tools/`, so it is never exported.
+## sends the bullets back at that frame. `finish=60` fills the finisher at that frame, `toss=1` has things thrown. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -20,6 +20,7 @@ var _args: Dictionary = {
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
 	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
+	"finish": "0", "toss": "0",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -103,6 +104,19 @@ func _run() -> void:
 					break
 		if frame == int(_args["answer"]) and frame > 0:
 			_arena.call("_moonlit_return")
+		if frame == int(_args["finish"]) and frame > 0:
+			(_arena.get("_finisher") as Finisher).gain(999.0, 1)
+		var boss: Node2D = _arena.get("_guardian") as Node2D
+		if _args["toss"] == "1" and frame % 70 == 10 and is_instance_valid(boss):
+			# As it throws on the sixth night, with what flies on from the landing.
+			boss.set("guardian_cycle", 6)
+			for side: float in [-1.0, 0.0, 1.0]:
+				boss.call("_toss", (_player.position - boss.position).normalized().orthogonal() * 78.0 * side, "rocket")
+		elif _args["toss"] == "1" and frame % 70 == 10:
+			for spirit: Node2D in _arena.get("_spirits"):
+				if spirit.call("can_play") and spirit.position.distance_to(_player.position) > 60.0:
+					spirit.call("_toss", Vector2(30, 0), "burr" if frame % 140 == 10 else "rocket")
+					break
 		await get_tree().process_frame
 		if frame >= at and (frame - at) % every == 0:
 			# A window nobody can see is not drawn by itself.

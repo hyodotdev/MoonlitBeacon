@@ -32,7 +32,7 @@ const KEYS: Array[String] = [
 ## Things met in the middle of a fight, each explained the first time it happens. They are
 ## remembered like the rest and never hold up "every tip is learned": a player may go a long
 ## while without one.
-const MOMENT_KEYS: Array[String] = ["moonstep", "nova", "break", "graze", "solo"]
+const MOMENT_KEYS: Array[String] = ["moonstep", "nova", "break", "graze", "solo", "finisher", "toss"]
 
 ## Where to read and write. Tests point this at a temp file.
 static var path: String = DEFAULT_PATH

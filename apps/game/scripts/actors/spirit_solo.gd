@@ -12,11 +12,12 @@ enum Tune {
 	WHIRL,    ## arms that turn: walk round with them
 	CURTAIN,  ## a wide fan with one door in it, and the door moves
 	ROCKETS,  ## missiles that turn after the hero
+	TOSS,     ## things thrown in a high bow: watch the floor, not the air
 }
 
 const BREATH: float = 0.85
 ## Seconds each tune lasts after the breath.
-const LENGTH: Array[float] = [2.4, 3.0, 2.7, 1.7]
+const LENGTH: Array[float] = [2.4, 3.0, 2.7, 1.7, 2.3]
 const RANGE: float = 330.0
 ## Between two solos at the start and at the thickest of the night, in seconds.
 const GAP_FIRST: float = 8.0
@@ -32,6 +33,8 @@ var _next: float = 0.0
 var _played: int = 0
 var _owner_id: int = 0
 var _angle: float = 0.0
+## What it has just thrown, each as far from where the hero is going. `Spirit` picks them up.
+var tosses: PackedVector2Array = PackedVector2Array()
 
 
 func _init(what: Tune, night: int, owner_id: int) -> void:
@@ -45,7 +48,13 @@ func _init(what: Tune, night: int, owner_id: int) -> void:
 static func pick(night: int) -> Tune:
 	if night <= 1:
 		return [Tune.RIPPLE, Tune.WHIRL, Tune.ROCKETS].pick_random()
-	return [Tune.RIPPLE, Tune.WHIRL, Tune.CURTAIN, Tune.ROCKETS].pick_random()
+	# The first of the bows comes with the second night, and later they are every third tune.
+	return [Tune.RIPPLE, Tune.WHIRL, Tune.CURTAIN, Tune.ROCKETS, Tune.TOSS, Tune.TOSS].pick_random()
+
+
+## What it throws: a spiky ball, and later now and then a rocket.
+func toss_shape() -> String:
+	return "rocket" if cycle >= 4 and int(_angle * 10.0) % 2 == 0 else "burr"
 
 
 static func gap(night: int) -> float:
@@ -122,4 +131,15 @@ func _play(origin: Vector2, aim: float, field: BulletField) -> void:
 			var side: float = 1.0 if _played % 2 == 0 else -1.0
 			field.send_missile(origin, aim + side * 1.0, 1.0 + 0.02 * float(mini(cycle - 1, 8)), _owner_id)
 			_next += 0.8 if cycle < 3 else 0.55 if cycle < 7 else 0.42
+		Tune.TOSS:
+			# One to where the hero is going, then two with a gap between them, in turn.
+			if _played % 2 == 0:
+				tosses.append(Vector2.ZERO)
+			else:
+				var across: Vector2 = Vector2.from_angle(_angle + 1.9 * float(_played)) * 46.0
+				tosses.append(across)
+				tosses.append(-across)
+				if cycle >= 6:
+					tosses.append(across.orthogonal() * 1.9)
+			_next += 0.62 if cycle < 4 else 0.52
 	_played += 1
