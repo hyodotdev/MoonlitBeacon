@@ -34,4 +34,5 @@ not to the nearest middle.
 - The jokes on the 3D figures are simple solids glued to the head bone; the faces of the models themselves do not move.
 - Meshy batch for the people of the village, who still have no figure on the stage (`notes/plans/5-0-0-story.md`).
 - Sound was not touched: nobody speaks, laughs or gasps with their new faces yet.
-- A physical Android phone was not measured with forty of the heavier spirits.
+- Smoothness with a crowd. A phone from 2017 (debug build) runs 59 fps with 14 spirits, 51 with 28, 45 with 40 and 38
+  with 60. Before the jokes were put on it was 60, 56, 53 and 40: they are paid for with triangles.
