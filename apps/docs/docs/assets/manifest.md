@@ -749,7 +749,7 @@ Modification:   tools/pack_storybook_heroes.py cuts the weapons and Lumi out of
 | --- | --- | --- |
 | Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair with one long cowlick, a plaster on the nose | curved moon sword |
 | Shadow Dancer | pale-blue robe, silver hair in two buns with red pompoms, sleepy eyes, a cat's mouth with a tooth missing | a pair of short blades |
-| Beacon Keeper | orange coat, enormous red beard, a red nose, brass goggles with one lens too large, a propeller on the head | brass lantern pistol |
+| Beacon Keeper | orange coat, enormous red beard, two front teeth, brass goggles pushed up on the forehead, a propeller on the head | brass lantern pistol |
 | Silver Moon Knight | brown hair under a dented saucepan, silver armour, blue cape, a plaster on the cheek | stout ring cannon |
 | Eclipse Mage | red hood with stars wobbling on springs, a star on the eyepatch | scythe |
 | Constellation Sage | teal robe, dark ponytail, soot on the cheek, half asleep with a bubble at the nose | slim star rifle |
