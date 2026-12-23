@@ -104,6 +104,16 @@ export function reportGodotNotFound({ isWin, tried }) {
   );
 }
 
+/**
+ * The editor stops the adb server when it quits, exports included, and cuts off whatever else is
+ * talking to a phone or an emulator. A run without a window never needs a device, so it is given
+ * a port where nobody listens. `pnpm game:editor` keeps the real one for one-click deploy.
+ */
+function runEnvironment(args) {
+  if (!args.includes('--headless')) return process.env;
+  return { ...process.env, ANDROID_ADB_SERVER_PORT: '5999' };
+}
+
 function main() {
   const search = resolveGodot();
   if (!search.bin) {
@@ -113,6 +123,7 @@ function main() {
   }
 
   const run = spawnSync(search.bin, process.argv.slice(2), {
+    env: runEnvironment(process.argv.slice(2)),
     stdio: 'inherit',
     shell: false,
   });
