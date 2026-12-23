@@ -289,7 +289,7 @@ BOON_SHARD_SENSE_DESC,조각 획득 +%s%%,Shard gain +%s%%,欠片獲得量 +%s%%
 HERO_WARDEN_NAME,달빛 파수꾼,Moonlit Warden,月光の番人,月光守望者,月光守望者
 HERO_WARDEN_DESC,넓은 검 베기 · 하트 5칸 · 고른 성능,Wide sword cuts · 5 hearts · balanced,広い剣の斬撃 · ハート5 · バランス型,宽阔剑斩 · 5颗心 · 均衡型,寬闊劍斬 · 5顆心 · 均衡型
 HERO_DANCER_NAME,그림자 무희,Shadow Dancer,影の舞姫,暗影舞者,暗影舞者
-HERO_DANCER_DESC,쌍검 연타 · 하트 3칸 · 이속 +41% · 대시 쿨 -40% · 달빛 고리·잰걸음,Twin-blade flurry · 3 hearts · move +41% · dash CD -40% · Moon Ring/Light Step,双剣の連撃 · ハート3 · 移速 +41% · ダッシュCD -40% · 月光の輪・軽快な足さばき,双刃连击 · 3颗心 · 移速 +41% · 冲刺冷却 -40% · 月光环·轻捷步法,雙刃連擊 · 3顆心 · 移速 +41% · 衝刺冷卻 -40% · 月光環·輕捷步法
+HERO_DANCER_DESC,쌍검 연타 · 하트 4칸 · 이속 +41% · 대시 쿨 -40% · 달빛 고리·잰걸음,Twin-blade flurry · 4 hearts · move +41% · dash CD -40% · Moon Ring/Light Step,双剣の連撃 · ハート4 · 移速 +41% · ダッシュCD -40% · 月光の輪・軽快な足さばき,双刃连击 · 4颗心 · 移速 +41% · 冲刺冷却 -40% · 月光环·轻捷步法,雙刃連擊 · 4顆心 · 移速 +41% · 衝刺冷卻 -40% · 月光環·輕捷步法
 HERO_KEEPER_NAME,봉화지기,Beacon Keeper,烽火の守り人,烽火守护者,烽火守護者
 HERO_KEEPER_DESC,랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨,Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life,ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命,灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命,燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命
 HERO_KNIGHT_NAME,백월 기사,Silver Moon Knight,白月の騎士,白月骑士,白月騎士

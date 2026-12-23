@@ -161,3 +161,9 @@ saves are untouched: only what is shown became 3D.
 - Changed: all of the above; also crowns of trees thin out over the hero, a flyer casts its shadow below it, the head of
   a hero stays clear of the guardian's gauge, and open ground is answered without the slow walk round every rock.
 - Checked: `test_stage` now fails if a warning cannot be reached by the ground, or if a guardian starts too far away.
+
+### Round 13: the weakest hero was one people pay for
+
+- Looked at: twelve first loops of the Shadow Dancer by the bot, the same nights with three and with four hearts.
+- Came out: with three hearts 4 of 12 lived through the first cycle; more damage changed nothing. With four, 11 of 12.
+- Changed: the Dancer has four hearts. Speed, damage and dash are as before.

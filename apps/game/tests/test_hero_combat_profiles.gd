@@ -43,7 +43,7 @@ const CASES: Array[Dictionary] = [
 	},
 	{
 		"id": "dancer", "price": 499, "profile": Hero.AttackProfile.DANCER,
-		"tier": 1, "health": 3, "speed": 1.25, "damage": 0.9, "dash": 0.6,
+		"tier": 1, "health": 4, "speed": 1.25, "damage": 0.9, "dash": 0.6,
 		"opening": ["moon_ring.tres", "light_step.tres"],
 		"motion": &"spiral_twin_arc", "impact": &"twin_arc",
 	},
