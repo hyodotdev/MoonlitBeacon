@@ -3915,6 +3915,7 @@ func _tell(rows: Array[Dictionary]) -> void:
 	if rows.is_empty() or not _story_is_on():
 		return
 	_clues.append_array(rows)
+	StoryNights.fetch_faces(rows)
 	# Held from this frame on, so nothing slips in before the first of them speaks.
 	_clue_until_msec = maxi(_clue_until_msec, Time.get_ticks_msec())
 	_schedule_strip_flush()
@@ -3960,10 +3961,11 @@ func _play_night_end() -> void:
 	_story_playing = true
 	var rows: Array[Dictionary] = StoryNights.rows(night, StoryNights.END, _hero_id())
 	if StoryNights.closes_act(night):
-		rows.append({"speaker": "lumi", "text": tr("STORY_GIFT_%d" % StoryNights.act_of(night))})
+		rows.append({"speaker": "lumi", "mood": "laugh",
+			"text": tr("STORY_GIFT_%d" % StoryNights.act_of(night))})
 	if night <= StoryNights.MAIN_NIGHTS:
 		rows.append({
-			"speaker": _hero_id(), "name": tr("OPEN_QUESTION"),
+			"speaker": _hero_id(), "name": tr("OPEN_QUESTION"), "mood": "think",
 			"text": StoryNights.faded(StoryNights.question(night), night)})
 	var spoken: Array[Dictionary] = []
 	rows.append({})                              # Closes the last stretch of talk.
@@ -4105,7 +4107,7 @@ func _flush_strip(generation: int) -> void:
 			var words: String = str(row["text"])
 			_clue_until_msec = Time.get_ticks_msec() + int(VoicePanel.hold_for(words) * 1000.0)
 			if _voice_panel != null and is_instance_valid(_voice_panel):
-				_voice_panel.say_as(StoryNights.row_icon(row), words)
+				_voice_panel.say_as(StoryNights.row_face(row), words)
 			waits = 0
 			continue
 		if not _places_pending.is_empty():

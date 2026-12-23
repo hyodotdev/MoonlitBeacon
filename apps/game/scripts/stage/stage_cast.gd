@@ -203,7 +203,7 @@ func _follow_hero(delta: float) -> void:
 		_hero_flash = 0.14
 	_hero_knock = _player._knock_left
 	_hero_flash = maxf(_hero_flash - delta, 0.0)
-	hero.set_flash(Color(1.0, 0.72, 0.68, 0.55) if _hero_flash > 0.0 else StageModel.NO_FLASH)
+	hero.set_flash(Color(1.0, 0.62, 0.54, 0.5) if _hero_flash > 0.0 else StageModel.NO_FLASH)
 	if _player._stopped_for_result and not _player._won:
 		hero.move("dead")
 	elif speed > 8.0 and not _player._stopped_for_result:

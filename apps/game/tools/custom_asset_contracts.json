@@ -253,7 +253,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 10945,
+      "max_visible_rgb_colors": 9063,
       "max_alpha_levels": 249
     },
     {
@@ -300,8 +300,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 9529,
-      "max_alpha_levels": 240
+      "max_visible_rgb_colors": 11605,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.eclipse.walk",
@@ -347,7 +347,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 14616,
+      "max_visible_rgb_colors": 12055,
       "max_alpha_levels": 237
     },
     {
@@ -394,7 +394,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 12291,
+      "max_visible_rgb_colors": 9329,
       "max_alpha_levels": 247
     },
     {
@@ -423,7 +423,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54813,
+      "max_visible_rgb_colors": 56550,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -441,8 +441,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 8152,
-      "max_alpha_levels": 248
+      "max_visible_rgb_colors": 8737,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.sage.walk",
@@ -470,7 +470,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 60632,
+      "max_visible_rgb_colors": 62860,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -488,7 +488,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 12229,
+      "max_visible_rgb_colors": 11318,
       "max_alpha_levels": 231
     },
     {
@@ -637,160 +637,6 @@
       "max_alpha_levels": 1
     },
     {
-      "id": "ui.bust.dancer",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/dancer.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28190,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.eclipse",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/eclipse.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 21911,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.keeper",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/keeper.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 41013,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.knight",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/knight.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32795,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.sage",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/sage.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23959,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.warden",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/warden.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28425,
-      "max_alpha_levels": 204
-    },
-    {
-      "id": "ui.bust.boatman",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/boatman.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28657,
-      "max_alpha_levels": 255
-    },
-    {
-      "id": "ui.bust.bulgae",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/bulgae.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 24234,
-      "max_alpha_levels": 254
-    },
-    {
-      "id": "ui.bust.child",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/child.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 20384,
-      "max_alpha_levels": 255
-    },
-    {
-      "id": "ui.bust.duri",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/duri.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23461,
-      "max_alpha_levels": 254
-    },
-    {
-      "id": "ui.bust.geumeum",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/geumeum.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 5988,
-      "max_alpha_levels": 251
-    },
-    {
-      "id": "ui.bust.haetae",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/haetae.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 21756,
-      "max_alpha_levels": 250
-    },
-    {
-      "id": "ui.bust.imugi",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/imugi.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 39664,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "ui.bust.jangseung",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/jangseung.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 34563,
-      "max_alpha_levels": 251
-    },
-    {
       "id": "ui.bust.letter",
       "category": "ui",
       "status": "final",
@@ -802,72 +648,6 @@
       "max_alpha_levels": 77
     },
     {
-      "id": "ui.bust.lion",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/lion.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 44324,
-      "max_alpha_levels": 250
-    },
-    {
-      "id": "ui.bust.lumi-moon",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/lumi_moon.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23302,
-      "max_alpha_levels": 254
-    },
-    {
-      "id": "ui.bust.names",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/names.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 42432,
-      "max_alpha_levels": 255
-    },
-    {
-      "id": "ui.bust.nari",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/nari.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18222,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "ui.bust.nari-maybe",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/nari_maybe.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18222,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "ui.bust.oki",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/oki.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 14674,
-      "max_alpha_levels": 253
-    },
-    {
       "id": "ui.bust.paperboat",
       "category": "ui",
       "status": "final",
@@ -877,39 +657,6 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 11722,
       "max_alpha_levels": 248
-    },
-    {
-      "id": "ui.bust.postman",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/postman.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17683,
-      "max_alpha_levels": 252
-    },
-    {
-      "id": "ui.bust.ricecake",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/ricecake.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25095,
-      "max_alpha_levels": 253
-    },
-    {
-      "id": "ui.bust.sol",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/busts/sol.png",
-      "width": 300,
-      "height": 300,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 22752,
-      "max_alpha_levels": 256
     },
     {
       "id": "ui.relic_icon_dew_hunter",
@@ -1341,10 +1088,10 @@
       "category": "lodge",
       "status": "final",
       "path": "assets/custom/actors/lumi/bust.png",
-      "width": 260,
-      "height": 320,
+      "width": 300,
+      "height": 300,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 39729,
+      "max_visible_rgb_colors": 32589,
       "max_alpha_levels": 256
     },
     {
@@ -1979,7 +1726,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18175,
+      "max_visible_rgb_colors": 18771,
       "max_alpha_levels": 256
     },
     {
@@ -2008,7 +1755,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17865,
+      "max_visible_rgb_colors": 18888,
       "max_alpha_levels": 256
     },
     {
@@ -2019,7 +1766,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25684,
+      "max_visible_rgb_colors": 26208,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,

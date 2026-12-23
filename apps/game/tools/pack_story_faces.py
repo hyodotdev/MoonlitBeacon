@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Bake the talking pictures of everyone in the story who is not one of the six heroes.
+"""Bake the two things in the story that are read instead of heard, for the place of a face.
 
-``notes/workflow/muse/art/5-0-0/story/<id>.webp`` holds one figure from the front on flat light
-grey. The grey that touches the edge goes away and the upper part becomes ``ui/busts/<id>.png``,
-framed like the heroes' own (``pack_storybook_heroes.py``): head high, cut off below the chest.
-
-Two pictures are made here instead of painted: ``nari_maybe`` is Nari in a mirror, so her ribbon
-hangs on the wrong side for anybody who looks twice, and ``letter`` is a folded sheet of paper.
+``paperboat`` is cut out of ``notes/workflow/muse/art/5-0-0/story/paperboat.webp``, painted on
+flat light grey; ``letter`` is a folded sheet of paper drawn here. The people are in
+``pack_faces.py``.
 
     node scripts/python.mjs -B apps/game/tools/pack_story_faces.py [--check]
 """
@@ -16,19 +13,13 @@ import sys
 from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 GAME = Path(__file__).resolve().parents[1]
 SOURCE = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/story"
 BUSTS = GAME / "assets/custom/ui/busts"
 SIZE = 300
 
-# id: how much of the figure's height the picture keeps, from the top.
-PEOPLE = {
-    "nari": 0.56, "geumeum": 0.62, "lumi_moon": 0.56, "sol": 0.56, "duri": 0.60, "oki": 0.68,
-    "child": 0.56, "boatman": 0.66, "ricecake": 0.56, "postman": 0.56,
-    "jangseung": 0.80, "lion": 0.86, "imugi": 0.78, "haetae": 0.82, "bulgae": 0.76, "names": 0.86,
-}
 OUTLINE = (58, 36, 34)
 
 
@@ -55,23 +46,6 @@ def cut(name: str) -> Image.Image:
     out = image.convert("RGBA")
     out.putalpha(alpha)
     return out.crop(alpha.point(lambda v: 255 if v > 128 else 0).getbbox())
-
-
-def face(name: str, keep: float) -> Image.Image:
-    figure = cut(name)
-    tall = round(figure.height * keep)
-    head = figure.crop((0, 0, figure.width, tall))
-    # The middle of the head, not of the whole figure: an arm or a tail must not push it aside.
-    top = head.getchannel("A").crop((0, 0, figure.width, round(tall * 0.5))).getbbox()
-    middle = (top[0] + top[2]) / 2
-    side = tall
-    square = Image.new("RGBA", (side, side))
-    square.paste(head, (round(side / 2 - middle), 0))
-    margin = 8
-    small = square.resize((SIZE - margin, SIZE - margin), Image.LANCZOS)
-    out = Image.new("RGBA", (SIZE, SIZE))
-    out.paste(small, (margin // 2, margin))
-    return out
 
 
 def paper_boat() -> Image.Image:
@@ -110,17 +84,14 @@ def letter() -> Image.Image:
 
 
 def pictures() -> dict[str, Image.Image]:
-    out = {name: face(name, keep) for name, keep in PEOPLE.items()}
-    out["nari_maybe"] = ImageOps.mirror(out["nari"])
-    out["paperboat"] = paper_boat()
-    out["letter"] = letter()
-    return out
+    return {"paperboat": paper_boat(), "letter": letter()}
 
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
     stale = []
-    for name, picture in pictures().items():
+    baked = pictures()
+    for name, picture in baked.items():
         path = BUSTS / f"{name}.png"
         if check:
             if not path.exists() or ImageChops.difference(
@@ -129,9 +100,9 @@ def main() -> int:
         else:
             picture.save(path, optimize=True)
     if stale:
-        print("stale story faces:", ", ".join(stale))
+        print("stale story pictures:", ", ".join(stale))
         return 1
-    print(f"{len(PEOPLE) + 3} story faces {'match' if check else 'baked'}")
+    print(f"{len(baked)} story pictures {'match' if check else 'baked'}")
     return 0
 
 

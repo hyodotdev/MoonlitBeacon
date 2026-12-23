@@ -24,7 +24,8 @@ void fragment() {
 		discard;
 	}
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6) * rim;
-	ALBEDO = mix(color, vec3(0.0), flash.a);
+	// A blow brightens the hero and leaves the face to be seen under it.
+	ALBEDO = mix(color, vec3(0.0), flash.a * 0.4);
 	ROUGHNESS = 1.0;
 	EMISSION = mix(color * edge * vec3(0.35, 0.45, 0.75) + color * glow, flash.rgb, flash.a);
 }

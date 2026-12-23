@@ -18,6 +18,23 @@ const TYPE_SPEED: float = 42.0
 const BLIP_EVERY: int = 3
 ## Jitter pitch by this much. The same sound on repeat sounds like a machine talking.
 const BLIP_PITCH_SPREAD: float = 0.14
+## What the shoulders do when a face changes: `[scale, turn, seconds]` one after another, ending
+## where they began.
+const GESTURES: Dictionary = {
+	"calm": [[Vector2(1.02, 0.98), 0.0, 0.07], [Vector2.ONE, 0.0, 0.1]],
+	"laugh": [[Vector2(1.05, 0.93), 0.0, 0.07], [Vector2(0.98, 1.05), 0.0, 0.08],
+		[Vector2(1.04, 0.95), 0.0, 0.07], [Vector2(0.99, 1.03), 0.0, 0.08], [Vector2.ONE, 0.0, 0.08]],
+	"shock": [[Vector2(1.1, 0.82), 0.0, 0.05], [Vector2(0.9, 1.16), 0.0, 0.08],
+		[Vector2(1.03, 0.97), 0.0, 0.08], [Vector2.ONE, 0.0, 0.1]],
+	"cry": [[Vector2(1.03, 0.94), -0.03, 0.12], [Vector2(1.0, 0.98), 0.03, 0.12],
+		[Vector2(1.02, 0.95), -0.02, 0.12], [Vector2.ONE, 0.0, 0.12]],
+	"angry": [[Vector2(1.08, 1.04), -0.04, 0.05], [Vector2(1.08, 1.04), 0.04, 0.05],
+		[Vector2(1.06, 1.03), -0.03, 0.05], [Vector2(1.04, 1.02), 0.03, 0.05], [Vector2.ONE, 0.0, 0.08]],
+	"nervous": [[Vector2(0.96, 1.0), -0.02, 0.04], [Vector2(0.96, 1.0), 0.02, 0.04],
+		[Vector2(0.97, 1.0), -0.02, 0.04], [Vector2(0.98, 1.0), 0.02, 0.04], [Vector2.ONE, 0.0, 0.08]],
+	"smug": [[Vector2(1.03, 1.02), 0.06, 0.14], [Vector2(1.03, 1.02), 0.06, 0.12], [Vector2.ONE, 0.0, 0.14]],
+	"think": [[Vector2(1.0, 1.02), -0.05, 0.16], [Vector2(1.0, 1.02), -0.05, 0.1], [Vector2.ONE, 0.0, 0.16]],
+}
 
 @onready var _dim: ColorRect = $Dim
 @onready var _box: Panel = $Box
@@ -29,7 +46,7 @@ const BLIP_PITCH_SPREAD: float = 0.14
 @onready var _skip: Button = $Skip
 @onready var _blip: AudioStreamPlayer = $Blip
 
-## What is being said: `{speaker, text}` in order. A plain line has no speaker and keeps
+## What is being said: `{speaker, mood, text}` in order. A plain line has no speaker and keeps
 ## whoever `play()` was given.
 var _lines: Array[Dictionary] = []
 ## Leave the game paused when the last line closes, because another full screen follows at once.
@@ -39,6 +56,11 @@ var _typed: float = 0.0
 var _typing: bool = false
 var _blipped: int = 0
 var _open: bool = false
+## The faces of this conversation, loaded before its first line so no line waits for a picture.
+var _faces: Array[Texture2D] = []
+## Who is on the left now, and with which face.
+var _shown: String = ""
+var _gesture: Tween = null
 
 
 func _ready() -> void:
@@ -66,6 +88,10 @@ func play_rows(rows: Array[Dictionary], hold_pause: bool = false) -> void:
 		finished.emit()
 		return
 	_lines = rows
+	_faces.clear()
+	for row in rows:
+		_faces.append(StoryNights.row_face(row))
+	_shown = ""
 	_hold_pause = hold_pause
 	_index = 0
 	_open = true
@@ -85,13 +111,34 @@ func _show_speaker(row: Dictionary) -> void:
 	var named: String = str(row.get("name", ""))
 	_name_label.text = named if not named.is_empty() else StoryNights.speaker_name(speaker)
 	_name_label.add_theme_color_override("font_color", StoryNights.speaker_color(speaker))
-	var face: Texture2D = StoryNights.row_face(row)
+	var face: Texture2D = _faces[_index]
 	_bust.visible = face != null
-	if face != null and face != _bust.texture:
-		_bust.texture = face
-		# A small lean in, so a change of speaker is seen before it is read.
-		_bust.modulate.a = 0.0
-		create_tween().tween_property(_bust, "modulate:a", 1.0, 0.14)
+	var mood: String = str(row.get("mood", StoryMoods.PLAIN))
+	var shown: String = "%s %s" % [row.get("face", speaker), mood]
+	if face == null or shown == _shown:
+		return
+	var same_person: bool = _shown.get_slice(" ", 0) == shown.get_slice(" ", 0)
+	_shown = shown
+	_bust.texture = face
+	_act_out(mood, not same_person)
+
+
+## A new face arrives with a small move of its own, from the shoulders up. Whoever takes over
+## the talk also fades in, so a change of speaker is seen before it is read.
+func _act_out(mood: String, arrives: bool) -> void:
+	if _gesture != null and _gesture.is_valid():
+		_gesture.kill()
+	_bust.pivot_offset = Vector2(_bust.size.x * 0.5, _bust.size.y)
+	_bust.scale = Vector2.ONE
+	_bust.rotation = 0.0
+	_bust.modulate.a = 0.0 if arrives else 1.0
+	_gesture = create_tween()
+	_gesture.tween_property(_bust, "modulate:a", 1.0, 0.12)
+	if not CombatFeel.effects:
+		return
+	for step: Array in GESTURES.get(mood, GESTURES[StoryMoods.PLAIN]):
+		_gesture.tween_property(_bust, "scale", step[0], step[2]).set_trans(Tween.TRANS_SINE)
+		_gesture.parallel().tween_property(_bust, "rotation", step[1], step[2]).set_trans(Tween.TRANS_SINE)
 
 
 func is_open() -> bool:
@@ -191,4 +238,6 @@ func _close() -> void:
 	fade.tween_property(self, "modulate:a", 0.0, 0.16)
 	fade.tween_callback(func() -> void:
 		visible = false
+		_faces.clear()
+		_bust.texture = null
 		finished.emit())

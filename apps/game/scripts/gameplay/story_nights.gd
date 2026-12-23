@@ -32,7 +32,7 @@ const END: String = "end"
 
 const HEROES: Array[String] = ["warden", "dancer", "keeper", "knight", "eclipse", "sage"]
 
-## Everyone else who speaks: the colour of their name. Their face is `busts/<id>.png`.
+## Everyone else who speaks: the colour of their name. Their faces are `faces/<id>.webp`.
 const FACES: Dictionary = {
 	"lumi": Color(1.0, 0.9, 0.6), "nari": Color(1.0, 0.72, 0.68), "nari_maybe": Color(0.78, 0.76, 0.92),
 	"geumeum": Color(0.76, 0.72, 0.98), "sol": Color(0.8, 0.92, 0.7), "duri": Color(0.62, 0.9, 0.84),
@@ -43,10 +43,20 @@ const FACES: Dictionary = {
 	"haetae": Color(1.0, 0.86, 0.6), "bulgae": Color(0.8, 0.76, 1.0), "names": Color(0.96, 0.92, 1.0),
 }
 
-## Whose picture is not simply their own id.
-const FACE_FILES: Dictionary = {
-	"lumi": "res://assets/custom/actors/lumi/bust.png",
+## Things that speak without a face: one picture each.
+const THINGS: Dictionary = {
 	"note": "res://assets/custom/ui/busts/letter.png",
+	"letter": "res://assets/custom/ui/busts/letter.png",
+	"paperboat": "res://assets/custom/ui/busts/paperboat.png",
+}
+## Everybody else has a sheet of faces, one for each word in `StoryMoods.ALL`.
+const FACE_SHEET: String = "res://assets/custom/ui/faces/%s.webp"
+const FACE_SIZE: int = 300
+const FACE_GAP: int = 4
+## The guardians who speak have one sheet between them: the cell for each face they make.
+const GUARDIAN_FACES: Dictionary = {
+	"lion": {"smug": 0}, "imugi": {"angry": 1}, "haetae": {"angry": 2}, "bulgae": {"angry": 3},
+	"names": {"cry": 4}, "jangseung": {"angry": 5, "nervous": 6, "laugh": 7},
 }
 
 ## Nights on which somebody looks different while they talk. The Nari who comes home on the fifteenth
@@ -264,7 +274,7 @@ static func rows(night: int, slot: String, hero_id: String = "warden") -> Array[
 				key = own
 				who = str((HANDED_OVER.get("%d_%s_%d" % [night, slot.to_upper(), count], {})
 					as Dictionary).get(hero_id, who))
-		var row: Dictionary = _row(who, tr_key(key))
+		var row: Dictionary = _row(who, tr_key(key), StoryMoods.of_line(night, slot, count, key))
 		if OTHER_FACES.has(night):
 			row["face"] = (OTHER_FACES[night] as Dictionary).get(who, who)
 		out.append(row)
@@ -326,21 +336,48 @@ static func speaker_color(speaker: String) -> Color:
 	return FACES.get(speaker, Color.WHITE)
 
 
-## The talking picture of whoever says a row.
+## The talking picture of whoever says a row, with the face that goes with the words.
 static func row_face(row: Dictionary) -> Texture2D:
-	return speaker_face(str(row.get("face", row.get("speaker", ""))))
+	return speaker_face(str(row.get("face", row.get("speaker", ""))), str(row.get("mood", "")))
 
 
-## The same for the small strip over the fight, where a hero shows the head-and-shoulders card.
-static func row_icon(row: Dictionary) -> Texture2D:
-	var who: String = str(row.get("speaker", ""))
-	return (load("res://resources/heroes/%s.tres" % who) as Hero).portrait if HEROES.has(who) \
-		else row_face(row)
+static func speaker_face(speaker: String, mood: String = StoryMoods.PLAIN) -> Texture2D:
+	var path: String = _face_path(speaker)
+	if path.is_empty():
+		return null
+	# A sheet somebody asked for with `fetch_faces` is collected; any other is read now.
+	var sheet: Texture2D = (load(path)
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		else ResourceLoader.load_threaded_get(path)) as Texture2D
+	if THINGS.has(speaker):
+		return sheet
+	var guardian: Dictionary = GUARDIAN_FACES.get(speaker, {})
+	var at: int = maxi(StoryMoods.ALL.find(mood), 0)
+	if not guardian.is_empty():
+		at = int(guardian.get(mood, guardian.values()[0]))
+	var face := AtlasTexture.new()
+	face.atlas = sheet
+	# The shoulders of the row above end right at this cell; stay a little away from them.
+	face.region = Rect2(Vector2(at % 4, floori(at / 4.0)) * FACE_SIZE + Vector2(0, FACE_GAP),
+		Vector2(FACE_SIZE, FACE_SIZE - FACE_GAP))
+	face.filter_clip = true
+	return face
 
 
-static func speaker_face(speaker: String) -> Texture2D:
-	var path: String = str(FACE_FILES.get(speaker, "res://assets/custom/ui/busts/%s.png" % speaker))
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+## Read the faces of these rows in the background, for lines that are spoken over the fight: a sheet
+## read at the moment it is shown would hold up the frame.
+static func fetch_faces(spoken: Array[Dictionary]) -> void:
+	for row in spoken:
+		var path: String = _face_path(str(row.get("face", row.get("speaker", ""))))
+		if not path.is_empty() and not ResourceLoader.has_cached(path):
+			ResourceLoader.load_threaded_request(path)
+
+
+static func _face_path(speaker: String) -> String:
+	if THINGS.has(speaker):
+		return str(THINGS[speaker])
+	var path: String = FACE_SHEET % ("guardians" if GUARDIAN_FACES.has(speaker) else speaker)
+	return path if ResourceLoader.exists(path) else ""
 
 
 ## A finished night as the notebook shows it, line by line.
@@ -358,8 +395,8 @@ static func tr_key(key: String) -> String:
 
 
 # --- internals ----------------------------------------------------------------
-static func _row(speaker: String, text: String) -> Dictionary:
-	return {"speaker": speaker, "text": text}
+static func _row(speaker: String, text: String, mood: String) -> Dictionary:
+	return {"speaker": speaker, "text": text, "mood": mood}
 
 
 ## The pieces of a tale nobody wrote by hand. Drawn from the tale's number alone, so the
@@ -371,10 +408,11 @@ static func _pieces(night: int) -> Dictionary:
 	var suspect: String = caller
 	while suspect == caller:
 		suspect = TALE_CAST[rng.randi_range(0, TALE_CAST.size() - 1)]
+	var lost: int = rng.randi_range(1, TALE_LOST)
+	var reason: int = rng.randi_range(1, TALE_REASONS)
 	return {
-		"caller": caller, "suspect": suspect,
-		"lost": tr_key("TALE_LOST_%d" % rng.randi_range(1, TALE_LOST)),
-		"reason": tr_key("TALE_REASON_%d" % rng.randi_range(1, TALE_REASONS)),
+		"caller": caller, "suspect": suspect, "lost": tr_key("TALE_LOST_%d" % lost),
+		"reason": tr_key("TALE_REASON_%d" % reason), "mood": StoryMoods.REASONS[reason - 1],
 		"place": tr_key(str(Expedition.TERRAINS[rng.randi_range(0, Expedition.TERRAINS.size() - 1)]["name"])),
 	}
 
@@ -389,13 +427,16 @@ static func _pieced_rows(night: int, slot: String, hero_id: String) -> Array[Dic
 		START:
 			var named: String = [speaker_name(caller), str(pieces["place"]), speaker_name(suspect),
 				speaker_name(suspect), speaker_name(suspect)][part - 1]
-			return [_row(hero_id, tr_key(key) % named)]
+			return [_row(hero_id, tr_key(key) % named, StoryMoods.of_piece(part, slot, 1))]
 		BEACON:
 			var line: String = tr_key(key)
-			return [_row(hero_id, line % str(pieces["lost"]) if line.contains("%s") else line)]
+			return [_row(hero_id, line % str(pieces["lost"]) if line.contains("%s") else line,
+				StoryMoods.of_piece(part, slot, 1))]
 		END:
 			var first: String = str(pieces["reason"]) if part == 4 else tr_key(key + "_1")
 			var answers: String = "lumi" if part == 3 else hero_id
+			var how: String = str(pieces["mood"]) if part == 4 else StoryMoods.of_piece(part, slot, 1)
 			return [
-				_row(caller if part == 1 or part == 5 else suspect, first), _row(answers, tr_key(key + "_2"))]
+				_row(caller if part == 1 or part == 5 else suspect, first, how),
+				_row(answers, tr_key(key + "_2"), StoryMoods.of_piece(part, slot, 2))]
 	return []

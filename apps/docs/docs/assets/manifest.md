@@ -734,25 +734,25 @@ Original path:  notes/workflow/muse/art/5-0-0/heroes/
 Project path:   res://assets/custom/actors/heroes/
 Project path:   res://assets/custom/actors/lumi/
 Project path:   res://assets/custom/items/weapons/
-Project path:   res://assets/custom/ui/busts/
-Used:           portrait.png of the six heroes, one weapon each, their talking
-                pictures, and Lumi; walk.png, idle.png, poses.png and figure.png
-                are pictures of the 3D models (see "3D stage")
-Modification:   tools/pack_storybook_heroes.py cuts the portraits, the talking
-                pictures, the weapons and Lumi out of flat magenta sheets and
-                takes the spill away (--check compares the committed files with
-                a fresh bake); tools/stage/bake_heroes.gd photographs the models,
-                weapon in hand, on the same soles line and at one scale
+Used:           one weapon for each of the six heroes, and Lumi; portrait.png and
+                Lumi's bust.png come from the face sheets below; walk.png,
+                idle.png, poses.png and figure.png are pictures of the 3D models
+                (see "3D stage")
+Modification:   tools/pack_storybook_heroes.py cuts the weapons and Lumi out of
+                flat magenta sheets and takes the spill away (--check compares
+                the committed files with a fresh bake); tools/stage/bake_heroes.gd
+                photographs the models, weapon in hand, on the same soles line
+                and at one scale
 ```
 
 | Hero | Design | Weapon |
 | --- | --- | --- |
-| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair, a lantern at the belt | curved moon sword |
-| Shadow Dancer | pale-blue robe, silver hair in two buns | a pair of short blades |
-| Beacon Keeper | orange coat, big red beard, brass goggles, a pack with a lantern | brass lantern pistol |
-| Silver Moon Knight | brown hair, silver armour, blue cape | stout ring cannon |
-| Eclipse Mage | black and red hooded coat | scythe |
-| Constellation Sage | teal robe, dark hair | slim star rifle |
+| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair, thick round glasses that slip | curved moon sword |
+| Shadow Dancer | pale-blue robe, silver hair in two buns with red pompoms, sleepy eyes, a cat's mouth with a tooth missing | a pair of short blades |
+| Beacon Keeper | orange coat, enormous red beard, a red nose, brass goggles with one lens too large, a propeller on the head | brass lantern pistol |
+| Silver Moon Knight | brown hair under a dented saucepan, silver armour, blue cape, a plaster on the cheek | stout ring cannon |
+| Eclipse Mage | red hood with stars wobbling on springs, a star on the eyepatch | scythe |
+| Constellation Sage | teal robe, dark ponytail, soot on the cheek, half asleep with a bubble at the nose | slim star rifle |
 
 | File | Size | Layout | Playback |
 | --- | --- | --- | --- |
@@ -761,21 +761,32 @@ Modification:   tools/pack_storybook_heroes.py cuts the portraits, the talking
 | `poses.png` | 960×192 | dashing left, dashing right, proud, hurt, worn out | one picture each |
 | `portrait.png` | 160×160 | head and shoulders, for cards | still |
 | `figure.png` | 288×288 | the whole hero, for the preview stage and the journey record | still |
-| `ui/busts/<hero>.png` | 300×300 | head to belt, for dialogue | still |
 
-The people of the story talk with pictures too: Nari, Grandma Sol, Duri, Oki, the guests of
-the Forgotten Road and the guardians that have a night of their own.
+## The faces of the story
+
+Everybody who speaks has eight faces, and every line of the story names the one it is said with
+(`scripts/gameplay/story_moods.gd`): calm, laughing, shocked, crying, angry, nervous, smug, thinking.
 
 ```text
-Source:         original paintings, generated for this project with an image model
-                from written descriptions (5.0.0); the letter is drawn by script
+Source:         original expression sheets, generated for this project with an image
+                model from written descriptions and our own character pictures (5.0.0);
+                the paper boat too; the letter is drawn by script
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/5-0-0/story/
+Original path:  notes/workflow/muse/art/5-0-0/faces/
+Original path:  notes/workflow/muse/art/5-0-0/story/paperboat.webp
+Project path:   res://assets/custom/ui/faces/
 Project path:   res://assets/custom/ui/busts/
-Used:           19 talking pictures, 300×300
-Modification:   tools/pack_story_faces.py takes the grey backdrop away and frames
-                them like the heroes' (--check compares them with a fresh bake)
+Used:           19 sheets of eight faces, 1200×600, 300px cells: the six heroes, Lumi,
+                Lumi as the moon, Nari and the Nari who may not be Nari, Geumeum,
+                Grandma Sol, Duri, Oki, the child, the ferryman, the rice cake seller,
+                the postman, and one sheet the six talking guardians share;
+                letter.png and paperboat.png, 300×300
+Modification:   tools/pack_faces.py takes the grey paper away, sets all eight faces of a
+                person to one size on one shoulder line and keeps tears, steam and
+                stars with their head; it also makes portrait.png and Lumi's bust.png.
+                tools/pack_story_faces.py makes the letter and the paper boat
+                (--check compares both with a fresh bake)
 ```
 
 A standing hero is 144 texels tall in the sheets, weapon in hand, and about 32 world

@@ -826,6 +826,22 @@ home or walk on. Everything can be skipped and read again in the book.
 Who speaks on which night is in `story_nights.gd`; the words are in the
 translation table in five languages.
 
+**Everybody has a joke of their own.** The Warden's round glasses keep slipping,
+the Dancer has a cat's grin with a tooth missing, the Keeper wears a propeller
+over crooked goggles, the Knight went to war in a saucepan, the Eclipse Mage's
+stars wobble on springs and the Sage is asleep before the sentence ends. The old
+ferryman has a frog on his hat that always makes the same face as he does. The
+figures on the stage wear the same jokes: a spirit has big eyes and thick brows,
+and every guardian its own.
+
+**A face for every line.** Each person has eight faces: calm, laughing, shocked,
+crying, angry, nervous, smug and thinking. `story_moods.gd` holds one word beside
+every line of the ninety written nights, for the lines only one hero says, and for
+the pieces the endless tales are made of. `DialogueScene` changes the face with the
+line and moves it to match: a laugh bounces, a shock jumps, anger shakes. The
+story test counts the words against the lines, so a line added without its face
+fails.
+
 **Place memories.** Each terrain keeps one concrete memory beside its beacon:
 trail ribbons in the forest, wind chimes in the field, her kettle at the
 camp, a signal bell in the frost, a paper boat in the marsh, a signal lens

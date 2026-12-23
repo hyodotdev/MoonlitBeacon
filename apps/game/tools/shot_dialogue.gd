@@ -1,43 +1,38 @@
 extends Node
 
-## Capture one dialogue shot at the real resolution (808×360). For inspection.
+## Capture a night's conversation at the real resolution (808×360), line by line. For inspection.
 ##
-## Dialogue and layout have to be fixable without playing eight nights just
-## to see how this screen looks. Output lands under builds/, so it is not
-## committed.
+## Dialogue, layout and faces have to be fixable without playing thirty nights just to see how a
+## line looks. Output lands under builds/shots, so it is not committed.
+##
+##     node scripts/godot-run.mjs --windowed --timeout 60 res://tools/shot_dialogue.tscn -- night=8 slot=end hero=warden locale=ko out=DIR
 
 const DIALOGUE: PackedScene = preload("res://scenes/ui/dialogue_scene.tscn")
-const HEROES: Array[String] = [
-	"res://resources/heroes/warden.tres",
-	"res://resources/heroes/keeper.tres",
-]
-const LINES: Array[String] = ["N01_END_1", "N08_END_1"]
 
 
 func _ready() -> void:
+	var args: Dictionary = {"night": "1", "slot": "end", "hero": "warden", "locale": "ko",
+		"out": ProjectSettings.globalize_path("res://../../builds/shots")}
+	for arg in OS.get_cmdline_user_args():
+		args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
 	# Headless defaults to en. Inspection should use the Korean players actually read.
-	TranslationServer.set_locale("ko")
+	TranslationServer.set_locale(args["locale"])
 	get_window().size = Vector2i(808, 360)
 	get_window().content_scale_size = Vector2i(808, 360)
-	var out: String = "res://../../builds/shots"
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
-
-	for index in HEROES.size():
-		var layer := CanvasLayer.new()
-		add_child(layer)
-		var scene: Control = DIALOGUE.instantiate() as Control
-		layer.add_child(scene)
-		var hero: Hero = load(HEROES[index]) as Hero
-		scene.play(hero, [tr(LINES[index])] as Array[String])
-		# Look at the fully typed state.
+	DirAccess.make_dir_recursive_absolute(args["out"])
+	var rows: Array[Dictionary] = []
+	for row in StoryNights.rows(int(args["night"]), args["slot"], args["hero"]):
+		if not row.has("card"):
+			rows.append(row)
+	var scene: Control = DIALOGUE.instantiate() as Control
+	add_child(scene)
+	scene.play_rows(rows)
+	for index in rows.size():
+		# Look at the fully typed state, once the face has finished moving.
 		scene.call("_advance")
-		# Opening fades in over 0.18s. Capture after it has fully appeared.
-		for _wait in 24:
+		for _wait in 45:
 			await RenderingServer.frame_post_draw
-		var shot: Image = get_viewport().get_texture().get_image()
-		shot.save_png("%s/dialogue_%d.png" % [
-			ProjectSettings.globalize_path(out), index])
-		layer.queue_free()
-		await get_tree().process_frame
-
+		get_viewport().get_texture().get_image().save_png(
+			"%s/dialogue_%s_%s_%d.png" % [args["out"], args["night"], args["slot"], index + 1])
+		scene.call("_advance")
 	get_tree().quit(0)

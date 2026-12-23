@@ -24,9 +24,15 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	# Held for the whole run: a sheet nobody holds is read from the disk again for every line.
+	var sheets: Array[Resource] = []
+	for file in ResourceLoader.list_directory("res://assets/custom/ui/faces"):
+		sheets.append(load("res://assets/custom/ui/faces/" + file))
+	_expect_equal(sheets.size(), 19, "nineteen sheets of faces")
 	_test_acts_by_night()
 	_test_moon_and_secret_forest()
 	_test_every_line_has_a_speaker()
+	_test_every_line_has_a_mood()
 	_test_questions_close()
 	_test_hero_confesses()
 	_test_tales_never_end()
@@ -102,6 +108,49 @@ func _test_every_line_has_a_speaker() -> void:
 			_expect_said(StoryNights.dream(act * 3), "%s dream of act %d" % [locale, act])
 			_expect_said(tr("STORY_GIFT_%d" % act), "%s gift of act %d" % [locale, act])
 	TranslationServer.set_locale(original)
+
+
+## The words beside the lines are kept by hand, so a line added in one place and not in the other
+## would push every face after it one line down.
+func _test_every_line_has_a_mood() -> void:
+	_expect_equal(StoryMoods.NIGHTS.size(), StoryNights.WRITTEN_NIGHTS, "moods for every night")
+	var used: Dictionary = {}
+	for night in range(1, StoryNights.WRITTEN_NIGHTS + 1):
+		var moods: Dictionary = StoryMoods.NIGHTS[night - 1]
+		for slot in [StoryNights.START, StoryNights.BEACON, StoryNights.GUARDIAN, StoryNights.END]:
+			var spoken: Array[Dictionary] = []
+			for row in StoryNights.rows(night, slot):
+				if not row.has("card"):
+					spoken.append(row)
+			_expect_equal(str(moods.get(slot, "")).split(" ", false).size(), spoken.size(),
+				"night %d %s has one mood a line" % [night, slot])
+			for row in spoken:
+				var who: String = str(row.get("face", row["speaker"]))
+				if StoryNights.THINGS.has(who):
+					continue
+				var mood: String = str(row.get("mood", ""))
+				_expect_true(mood in StoryMoods.ALL, "night %d %s: %s is a face" % [night, slot, mood])
+				if StoryNights.GUARDIAN_FACES.has(who):
+					_expect_true((StoryNights.GUARDIAN_FACES[who] as Dictionary).has(mood),
+						"%s has a %s face" % [who, mood])
+				else:
+					used[mood] = true
+	_expect_equal(used.size(), StoryMoods.ALL.size(), "every face is worn in the story")
+	var faces: Dictionary = {}
+	for mood in StoryMoods.ALL:
+		var face: AtlasTexture = StoryNights.speaker_face("lumi", mood) as AtlasTexture
+		_expect_true(Rect2(Vector2.ZERO, face.atlas.get_size()).encloses(face.region),
+			"the %s face lies on the sheet" % mood)
+		faces[face.region.position] = true
+	_expect_equal(faces.size(), StoryMoods.ALL.size(), "eight moods are eight pictures")
+	# Lines over a fight have their sheets read ahead; what is shown must be the same picture.
+	StoryNights.fetch_faces([{"speaker": "oki"}, {"speaker": "letter"}, {"speaker": "nobody"}] as Array[Dictionary])
+	_expect_true(StoryNights.speaker_face("oki", "cry") is AtlasTexture, "a fetched face arrives")
+	_expect_true(StoryNights.speaker_face("letter") != null, "so does a fetched thing")
+	_expect_true(StoryNights.speaker_face("nobody") == null, "and nobody stays nobody")
+	for key: String in StoryMoods.OWN:
+		_expect_true(str(StoryMoods.OWN[key]) in StoryMoods.ALL, "%s has a face" % key)
+		_expect_true(tr(key) != key, "%s is a line of the story" % key)
 
 
 ## A line that came back as its own key is a missing translation.

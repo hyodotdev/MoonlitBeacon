@@ -1,11 +1,12 @@
 """Turn the downloaded still models into light GLB files. Runs inside Blender:
 
-    blender -b --factory-startup -P apps/game/tools/stage/props.py -- <source folder> <out folder> [part parts]
+    blender -b --factory-startup -P apps/game/tools/stage/props.py -- <source folder> <out folder> [part parts [names]]
 
 The source folder holds one folder per model with `*_texture.fbx` and its picture beside it. Every
 model comes out standing on the ground (a weapon: centred), its longest side 1 long, with one
 picture and no more triangles than the table says. `part parts` lets several Blenders share the
-work. `split_glb.py` then sorts the result into the game.
+work, and `names` (`mob_wisp,guard_camp`) makes only those. Spirits and guardians get their joke here
+(`jokes.py`). `split_glb.py` then sorts the result into the game.
 """
 
 import glob
@@ -15,6 +16,9 @@ import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jokes  # noqa: E402 (Blender does not look beside the script by itself)
 
 # A word of the source name: (name here, triangles, picture size).
 MODELS = {
@@ -125,10 +129,15 @@ def paint(thing, picture, size, name):
     thing.data.materials.append(material)
 
 
+def picture_of(thing):
+    return next(node.image for node in thing.data.materials[0].node_tree.nodes if node.type == "TEX_IMAGE")
+
+
 def main():
     given = sys.argv[sys.argv.index("--") + 1:]
     source, out = given[0], given[1]
     part, parts = (int(given[2]), int(given[3])) if len(given) > 3 else (0, 1)
+    only = given[4].split(",") if len(given) > 4 else []
     for index, path in enumerate(sorted(glob.glob(source + "/*/*_texture.fbx"))):
         if index % parts != part:
             continue
@@ -137,10 +146,13 @@ def main():
             print("SKIP", os.path.basename(path))
             continue
         name, wanted, size = found[0]
+        if only and name not in only:
+            continue
         thing = read(path)
         thin_out(thing, wanted)
         stand(thing, name.startswith("w_"))
         paint(thing, path[:-4] + ".png", size, name)
+        jokes.tell(name, thing, picture_of(thing))
         thing.name = thing.data.name = name
         bpy.ops.object.select_all(action="DESELECT")
         thing.select_set(True)

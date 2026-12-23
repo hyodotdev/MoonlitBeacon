@@ -1,23 +1,19 @@
 #!/usr/bin/env python3
-"""Bake the portraits of the six heroes from their painted pose sheets.
+"""Bake the six weapons and Lumi from their painted sheets on flat magenta.
 
-``notes/workflow/muse/art/5-0-0/heroes/<id>-a.webp`` holds four poses across and two down on flat
-magenta; the first is the hero from the front. It becomes ``portrait.png`` (head and shoulders)
-and the ``ui/busts`` picture that talks in dialogue.
+The heroes themselves come from elsewhere: ``walk``, ``idle``, ``poses`` and ``figure`` are pictures
+of the 3D models (``tools/stage/bake_heroes.gd``), ``portrait`` and the talking faces are cut by
+``pack_faces.py``, and so is the bust of Lumi.
 
-The walking sheets and the standing figure (``walk``, ``idle``, ``poses``, ``figure``) come from the 3D models:
-``tools/stage/bake_heroes.gd``.
-
-``weapons.webp`` holds the six weapons lying on their sides, three across
+``notes/workflow/muse/art/5-0-0/heroes/weapons.webp`` holds the six weapons lying on their sides, three across
 and two down; each is shrunk to its size in the hand and gets the fist that holds it. The rows of
 WEAPONS end with the numbers ``scripts/actors/weapon_rig.gd`` needs, printed by ``--points``.
 
-    node scripts/python.mjs -B apps/game/tools/pack_storybook_heroes.py [--check] [id…]
+    node scripts/python.mjs -B apps/game/tools/pack_storybook_heroes.py [--check]
 """
 from __future__ import annotations
 
 import sys
-from multiprocessing import Pool
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
@@ -28,16 +24,8 @@ from pack_storybook_world import TEXELS, cut, lift, png, same, scaled
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME.parents[1]
 SOURCE = ROOT / "notes/workflow/muse/art/5-0-0/heroes"
-ART = GAME / "assets/custom/actors/heroes"
-BUSTS = GAME / "assets/custom/ui/busts"
 LUMI_ART = GAME / "assets/custom/actors/lumi"
 HANDS = GAME / "assets/custom/items/weapons"
-
-PORTRAIT = 160
-# The talking picture ends at the belt, below the edge of the screen.
-BUST = (300, 300)
-
-HEROES = ("warden", "dancer", "keeper", "knight", "sage", "eclipse")
 
 # Texels per world pixel in the weapon sheets.
 HELD = 4
@@ -58,21 +46,6 @@ FIST = 21
 def head_middle(piece: Image.Image) -> float:
     """The column the head balances on."""
     return weight_middle(piece.crop((0, 0, piece.width, round(piece.height * 0.42))))
-
-
-def poses(name: str, part: str) -> list[Image.Image]:
-    sheet = Image.open(SOURCE / f"{name}-{part}.webp").convert("RGB")
-    unsign(sheet)
-    return [unstain(pose) for pose in cut(lift(sheet), 4, 2)]
-
-
-def portrait(front: Image.Image) -> Image.Image:
-    """The head and shoulders, filling the card."""
-    side = round(front.height * 0.62)
-    middle = round(head_middle(front))
-    square = Image.new("RGBA", (side, side))
-    square.paste(front, (side // 2 - middle, round(side * 0.04)))
-    return scaled(square, PORTRAIT / TEXELS)
 
 
 def fist(colour: tuple[int, int, int]) -> Image.Image:
@@ -143,46 +116,12 @@ def bake_lumi() -> dict[str, bytes]:
         files[name] = png(cell)
         if name == "right":
             files["left"] = png(ImageOps.mirror(cell))
-    talking = pieces[LUMI["talk"]]
-    scale = 300 / (talking.height * 0.66)
-    close = talking.convert("RGBa").resize(
-        (round(talking.width * scale), round(talking.height * scale)),
-        Image.LANCZOS).convert("RGBA")
-    bust = Image.new("RGBA", (260, 320))
-    bust.paste(close, (round(130 - head_middle(close)), 14))
-    files["bust"] = png(bust)
     return files
-
-
-def bust(front: Image.Image) -> Image.Image:
-    """Head to belt at the size it was painted."""
-    out = Image.new("RGBA", BUST)
-    ratio = BUST[1] / (front.height * 0.72)
-    small = scaled(front, front.height * ratio / TEXELS)
-    left = BUST[0] // 2 - round(head_middle(front) * ratio)
-    out.paste(small, (left, 2))
-    return out
-
-
-def bake(name: str) -> dict[str, bytes]:
-    front = poses(name, "a")[0]
-    return {"portrait": png(portrait(front)), "bust": png(bust(front))}
 
 
 def main() -> None:
     check = "--check" in sys.argv
-    names = [arg for arg in sys.argv[1:] if not arg.startswith("-")] or list(HEROES)
     wrong = []
-    with Pool(min(len(names), 4)) as pool:
-        baked = pool.map(bake, names)
-    for name, pictures in zip(names, baked):
-        for part, data in pictures.items():
-            path = BUSTS / f"{name}.png" if part == "bust" else ART / name / f"{part}.png"
-            if check:
-                if not path.exists() or not same(path, data):
-                    wrong.append(f"{name}/{part}")
-            else:
-                path.write_bytes(data)
     weapons, points = bake_weapons()
     for name, data in weapons.items():
         path = HANDS / f"{name}.png"
@@ -199,7 +138,7 @@ def main() -> None:
     if "--points" in sys.argv:
         for name, point in points.items():
             print(name, "grip", point[:2], "tip", point[2:4], "sheet", point[4])
-    print(f"{len(names)} heroes {'checked' if check else 'baked'}")
+    print(f"{len(weapons)} weapons and Lumi {'checked' if check else 'baked'}")
     if wrong:
         raise SystemExit("not the baked picture: " + ", ".join(wrong))
 

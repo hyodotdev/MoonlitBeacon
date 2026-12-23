@@ -154,7 +154,8 @@ func _test_paint_tables() -> void:
 					"paint: %s column %d stands on the box %s" % [hero_id, facing, measured])
 				_expect_true(absf(measured.get_center().x - standing.get_center().x) <= 34.0,
 					"paint: %s column %d is in the middle %s" % [hero_id, facing, measured])
-				_expect_true(absf(measured.size.y / standing.size.y - 1.0) <= 0.14,
+				# What dangles over a head (a hood's moon, a propeller) may reach a little higher.
+				_expect_true(absf(measured.size.y / standing.size.y - 1.0) <= 0.17,
 					"paint: %s column %d fills the box %s" % [hero_id, facing, measured])
 
 

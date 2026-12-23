@@ -14,6 +14,9 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jokes  # noqa: E402 (Blender does not look beside the script by itself)
+
 # Hero: (word of the source name, weapon length, grip along the weapon from -.5 to .5,
 #        height of the grip, kind of weapon).
 HEROES = {
@@ -133,6 +136,9 @@ def main():
     rig = read(path, hero)
     rig.data.pose_position = "REST"
     bpy.context.view_layer.update()
+    body = bpy.data.objects["Body"]
+    jokes.tell("hero_" + hero, body, next(node.image for node in body.data.materials[0].node_tree.nodes
+                                          if node.type == "TEX_IMAGE"), rig)
     if length:
         arm(rig, f"{weapons}/w_{hero}.glb", length, grip, height, kind)
     rig.data.pose_position = "POSE"
