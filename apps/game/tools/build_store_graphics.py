@@ -34,6 +34,7 @@ import math
 import os
 import plistlib
 import posixpath
+import random
 import re
 import shutil
 import stat
@@ -41,9 +42,11 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 import zipfile
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import ModuleType
 from typing import Iterable
@@ -122,7 +125,7 @@ APP_STORE_LOCALES = {
 STALE_APP_STORE_LOCALES = ("ko-KR", "ja-JP")
 SCENE_CROP_BOTTOM = {
     "combat": 0,
-    "title": 90,
+    "title": 0,
     "shrine": 0,
     "hero-preview": 0,
 }
@@ -132,34 +135,39 @@ MARKETING_FONT = (
 CAPTURE_DEBUG_APK = (
     REPO_ROOT / "builds/shots/store-localized/capture-debug.apk"
 )
-BRAND_LABELS = {
-    "en-US": "MOONLIT BEACON",
-    "ko-KR": "Moonlit Beacon",
-    "ja-JP": "月明かりの烽火",
-    "zh-Hans": "月光烽火",
-    "zh-Hant": "月光烽火",
-}
+# The game's own handwriting. It has no Chinese or Japanese letters, so those keep the CJK face.
+HAND_FONT = GAME_ROOT / "assets/third_party/fonts/MoonlitBeaconHand.ttf"
+HAND_LOCALES = ("en-US", "ko-KR")
+PAPER_GRAIN = GAME_ROOT / "assets/custom/ui/paper/grain.png"
+PAPER_DYE = (251, 240, 214)
+PAPER_PULP = (254, 249, 235)
+PAPER_INK = "2a1e26"
 APP_STORE_FORMATS = {
     "iphone-6.5": {
         "display_type": "APP_IPHONE_65",
         "size": (2778, 1284),
-        "header": 160,
-        "footer": 70,
-        "margin": 24,
-        "font_size": 52,
-        "brand_size": 28,
-        "border": 6,
+        "header": 146,
+        "footer": 0,
+        "margin": 32,
+        "font_size": 98,
     },
     "ipad-13": {
         "display_type": "APP_IPAD_PRO_3GEN_129",
         "size": (2732, 2048),
-        "header": 230,
-        "footer": 120,
-        "margin": 32,
-        "font_size": 66,
-        "brand_size": 36,
-        "border": 8,
+        "header": 236,
+        "footer": 0,
+        "margin": 44,
+        "font_size": 116,
     },
+}
+SCREENSHOT_WORKERS = 4
+MOUNT_LOCK = threading.Lock()
+PLAY_PHONE_FORMAT = {
+    "size": (1920, 1080),
+    "header": 124,
+    "footer": 0,
+    "margin": 24,
+    "font_size": 68,
 }
 PLAY_TABLET_FORMATS = {
     "seven-inch-tablet": {
@@ -215,61 +223,61 @@ SCREENSHOT_CONTRACTS = {
     "01-moonlight-barrage.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "UNLEASH A STORM OF HOMING MOONLIGHT",
-            "ko-KR": "추적하는 달빛 탄막을 펼치세요",
-            "ja-JP": "追尾する月光の弾幕を解き放て",
-            "zh-Hans": "释放追踪敌人的月光弹幕",
-            "zh-Hant": "釋放追蹤敵人的月光彈幕",
+            "en-US": "Let the moonlit fireworks fly",
+            "ko-KR": "달빛 폭죽을 우르르 쏟아 내요",
+            "ja-JP": "月あかりの花火をどんどん放とう",
+            "zh-Hans": "把月光烟花统统放出去",
+            "zh-Hant": "把月光煙花統統放出去",
         },
     },
     "02-field-guardian.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "THREE BEACONS • A DIFFERENT GUARDIAN",
-            "ko-KR": "봉화 셋 뒤에는 지형별 수호자",
-            "ja-JP": "3つの烽火・地形ごとの守護者",
-            "zh-Hans": "点燃三座烽火，挑战地形守护者",
-            "zh-Hant": "點燃三座烽火，挑戰地形守護者",
+            "en-US": "Light three beacons and a guardian wakes",
+            "ko-KR": "봉화 셋을 켜면 수호자가 나와요",
+            "ja-JP": "烽火を三つ灯すと守護者が現れる",
+            "zh-Hans": "点亮三座烽火，守护者就会现身",
+            "zh-Hant": "點亮三座烽火，守護者就會現身",
         },
     },
     "03-missile-core-drop.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "TAKE A HIT • RECLAIM YOUR MISSILE CORE",
-            "ko-KR": "피격하면 떨어진 미사일 코어를 되찾으세요",
-            "ja-JP": "被弾で落としたミサイルコアを取り戻せ",
-            "zh-Hans": "受伤后，夺回掉落的导弹核心",
-            "zh-Hant": "受傷後，奪回掉落的飛彈核心",
+            "en-US": "Got hit? Go grab your fireworks",
+            "ko-KR": "맞으면 폭죽을 떨어뜨려요. 얼른 주워요",
+            "ja-JP": "当たると花火を落とす。すぐ拾おう",
+            "zh-Hans": "被打中会掉烟花，快去捡回来",
+            "zh-Hant": "被打中會掉煙花，快去撿回來",
         },
     },
     "04-title.png": {
-        "scene": "title", "crop_bottom": 90,
+        "scene": "title", "crop_bottom": 0,
         "labels": {
-            "en-US": "LIGHT THE BEACONS • OUTLAST THE NIGHT",
-            "ko-KR": "봉화를 밝히고 밤을 버티세요",
-            "ja-JP": "烽火を灯し、夜を生き抜け",
-            "zh-Hans": "点燃烽火，熬过长夜",
-            "zh-Hant": "點燃烽火，撐過長夜",
+            "en-US": "Keep the beacon burning till dawn",
+            "ko-KR": "오늘 밤도 봉화를 지켜요",
+            "ja-JP": "今夜も烽火を守ろう",
+            "zh-Hans": "今晚也要守住烽火",
+            "zh-Hant": "今晚也要守住烽火",
         },
     },
     "05-moonlit-shrine.png": {
         "scene": "shrine", "crop_bottom": 0,
         "labels": {
-            "en-US": "CHOOSE YOUR MOONLIT HERO",
-            "ko-KR": "나만의 달빛 영웅을 선택하세요",
-            "ja-JP": "月明かりの英雄を選ぼう",
-            "zh-Hans": "选择你的月光英雄",
-            "zh-Hant": "選擇你的月光英雄",
+            "en-US": "Who will you take into the night?",
+            "ko-KR": "오늘 밤은 누구와 나설까요?",
+            "ja-JP": "今夜は誰と出かけよう？",
+            "zh-Hans": "今晚带谁上路？",
+            "zh-Hant": "今晚帶誰上路？",
         },
     },
     "06-hero-preview.png": {
         "scene": "hero-preview", "crop_bottom": 0,
         "labels": {
-            "en-US": "PREVIEW EACH HERO BEFORE YOU CHOOSE",
-            "ko-KR": "선택 전에 영웅 모습을 확인하세요",
-            "ja-JP": "選ぶ前に英雄をプレビュー",
-            "zh-Hans": "选择前预览每位英雄",
-            "zh-Hant": "選擇前預覽每位英雄",
+            "en-US": "The Beacon Keeper fires a lantern shotgun",
+            "ko-KR": "덩치 큰 봉화지기는 랜턴 산탄을 쏴요",
+            "ja-JP": "烽火の守り人はランタンの散弾を撃つ",
+            "zh-Hans": "烽火守护者用灯笼打散弹",
+            "zh-Hant": "烽火守護者用燈籠打散彈",
         },
     },
 }
@@ -1330,12 +1338,15 @@ def _runtime_fingerprint() -> str:
         "tools",
     }
     excluded_files = {"export_presets.cfg", "iapkit_publishable.cfg"}
+    # Sorted as text, the way the capture tool sorts: a Path compares folder by folder and would
+    # put values/ ahead of values-ja/.
     files = sorted(
-        path
+        (path
         for path in GAME_ROOT.rglob("*")
         if path.is_file()
         and path.relative_to(GAME_ROOT).parts[0] not in excluded_roots
-        and path.relative_to(GAME_ROOT).as_posix() not in excluded_files
+        and path.relative_to(GAME_ROOT).as_posix() not in excluded_files),
+        key=lambda path: path.relative_to(GAME_ROOT).as_posix(),
     )
     digest = hashlib.sha256()
     for path in files:
@@ -1365,13 +1376,8 @@ def _screenshot_entries() -> list[dict[str, object]]:
             or MARKETING_TEXT_LANGUAGES != {
                 "en-US": "en", "ko-KR": "ko", "ja-JP": "ja",
                 "zh-Hans": "zh-cn", "zh-Hant": "zh-tw",
-            } \
-            or BRAND_LABELS != {
-                "en-US": "MOONLIT BEACON", "ko-KR": "Moonlit Beacon",
-                "ja-JP": "月明かりの烽火", "zh-Hans": "月光烽火",
-                "zh-Hant": "月光烽火",
             }:
-        raise RuntimeError("store locale/language/brand literal contract differs")
+        raise RuntimeError("store locale/language literal contract differs")
     manifest = json.loads(SCREENSHOT_MANIFEST.read_text(encoding="utf-8"))
     entries = manifest.get("screenshots", [])
     if not isinstance(entries, list) or len(entries) != 6:
@@ -1501,17 +1507,27 @@ def _marketing_text_tools() -> tuple[str, str]:
             "macOS: brew install harfbuzz, "
             "Ubuntu: sudo apt-get install libharfbuzz-bin"
         )
-    if not MARKETING_FONT.is_file():
-        raise RuntimeError(f"CJK marketing font is missing: {MARKETING_FONT}")
+    for font in (MARKETING_FONT, HAND_FONT):
+        if not font.is_file():
+            raise RuntimeError(f"marketing font is missing: {font}")
     return hb_shape, hb_view
 
 
-def _shape_marketing_text(hb_shape: str, text: str, language: str) -> str:
+def _marketing_font(locale: str) -> Path:
+    return HAND_FONT if locale in HAND_LOCALES else MARKETING_FONT
+
+
+def _shape_marketing_text(
+    hb_shape: str,
+    text: str,
+    language: str,
+    font: Path | None = None,
+) -> str:
     return subprocess.run(
         (
             hb_shape,
             f"--language={language}",
-            str(MARKETING_FONT),
+            str(font or MARKETING_FONT),
             text,
         ),
         check=True,
@@ -1527,13 +1543,14 @@ def _validate_marketing_glyphs(
     for entry in entries:
         labels = dict(entry["labels"])
         for locale in SCREENSHOT_LOCALES:
-            text = f"{labels[locale]} {BRAND_LABELS[locale]}"
             shaped = _shape_marketing_text(
                 hb_shape,
-                text,
+                str(labels[locale]),
                 MARKETING_TEXT_LANGUAGES[locale],
+                _marketing_font(locale),
             )
-            if "gid0" in shaped:
+            # A font with glyph names says .notdef, one without says gid0.
+            if re.search(r"(?:^\[|\|)(?:gid0|\.notdef)=", shaped):
                 raise RuntimeError(
                     f"marketing label has missing glyphs: "
                     f"{entry['output']} ({locale})"
@@ -5203,6 +5220,7 @@ def _render_marketing_text(
             "--background=none",
             f"--foreground={color}ff",
             f"--font-size={font_size}",
+            f"--font-bold={0.0 if locale in HAND_LOCALES else 0.022}",
             "--margin=0",
             "--ink",
             f"--language={language}",
@@ -5224,6 +5242,145 @@ def _render_marketing_text(
     return canvas.width, canvas.height
 
 
+def _torn_edge(length: int, seed: int, reach: float) -> list[float]:
+    """How far a torn edge strays, pixel by pixel: slow bends with small nicks on them."""
+    chance = random.Random(seed)
+    edge = [0.0] * length
+    for step, weight in ((190, 0.5), (47, 0.3), (9, 0.2)):
+        knots = [chance.uniform(-1.0, 1.0) for _ in range(length // step + 3)]
+        for at in range(length):
+            index, part = divmod(at / step, 1.0)
+            ease = part * part * (3.0 - 2.0 * part)
+            low = knots[int(index)]
+            edge[at] += weight * reach * (low + (knots[int(index) + 1] - low) * ease)
+    return edge
+
+
+def _render_paper_mount(
+    size: tuple[int, int],
+    hole: tuple[int, int, int, int],
+    output: Path,
+) -> Path:
+    """A sheet of the game's hanji with a window torn in it, to lie over a screen.
+
+    The window is a little smaller than `hole`, so the tear always lies on the picture. The white
+    pulp shows along the tear and the sheet throws a soft shadow on what is under it.
+    """
+    width, height = size
+    left, top, hole_width, hole_height = hole
+    if left < 0 or top < 0 or left + hole_width > width or top + hole_height > height:
+        raise RuntimeError(f"paper mount window is outside the sheet: {hole} in {size}")
+    reach = width / 560.0
+    pulp = reach * 1.5
+    shadow = width / 110.0
+    inset = reach * 2.0 + pulp
+    band = math.ceil(inset + reach * 2.0 + shadow)
+    grain = _read_png_rgba(PAPER_GRAIN)
+    sheets: list[bytes] = []
+    for y in range(grain.height):
+        row = bytearray()
+        for x in range(width):
+            shade = grain.pixels[(y * grain.width + x % grain.width) * 4]
+            row.extend((*(channel * shade // 255 for channel in PAPER_DYE), 255))
+        sheets.append(bytes(row))
+    tear_top = _torn_edge(hole_width, 11, reach)
+    tear_bottom = _torn_edge(hole_width, 23, reach)
+    tear_left = _torn_edge(hole_height, 37, reach)
+    tear_right = _torn_edge(hole_height, 41, reach)
+    raw = bytearray()
+    for y in range(height):
+        row = bytearray(sheets[y % grain.height])
+        down = y - top
+        if 0 <= down < hole_height:
+            up = hole_height - 1 - down
+            if min(down, up) < band:
+                near: Iterable[int] = range(hole_width)
+            else:
+                near = (*range(band), *range(hole_width - band, hole_width))
+                start = (left + band) * 4
+                row[start : start + (hole_width - 2 * band) * 4] = bytes(
+                    (hole_width - 2 * band) * 4
+                )
+            for across in near:
+                # Distance into the window from its nearest torn edge; below zero is still paper.
+                depth = min(
+                    across - tear_left[down],
+                    hole_width - 1 - across - tear_right[down],
+                    down - tear_top[across],
+                    up - tear_bottom[across],
+                ) - inset
+                at = (left + across) * 4
+                if depth >= shadow:
+                    row[at : at + 4] = b"\0\0\0\0"
+                elif depth >= 0.0:
+                    fade = 1.0 - depth / shadow
+                    row[at : at + 4] = bytes((20, 12, 28, int(150 * fade * fade)))
+                elif depth >= -pulp:
+                    row[at : at + 4] = bytes((*PAPER_PULP, 255))
+        raw.append(0)
+        raw.extend(row)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + _png_chunk(b"IDAT", zlib.compress(bytes(raw), 1))
+        + _png_chunk(b"IEND", b"")
+    )
+    return output
+
+
+def _mounted_screenshot(
+    ffmpeg: str,
+    hb_view: str,
+    source: Path,
+    caption: str,
+    locale: str,
+    transform: dict[str, object],
+    font_size: int,
+    temporary_path: Path,
+    name: str,
+    output: Path,
+) -> None:
+    """One store picture: the whole screen under a paper mount, the caption written above it."""
+    source_width, source_height = _png_size(source)
+    size = (int(transform["target_width"]), int(transform["target_height"]))
+    hole = (
+        int(transform["offset_x"]),
+        int(transform["offset_y"]),
+        int(transform["scaled_width"]),
+        int(transform["scaled_height"]),
+    )
+    mount = temporary_path / ("mount-" + "-".join(map(str, (*size, *hole))) + ".png")
+    with MOUNT_LOCK:
+        if not mount.is_file():
+            _render_paper_mount(size, hole, mount)
+    label_path = temporary_path / f"{name}-label.png"
+    label_width, label_height = _render_marketing_text(
+        hb_view,
+        _marketing_font(locale),
+        caption,
+        locale,
+        # The CJK face fills its square, the handwriting does not.
+        font_size if locale in HAND_LOCALES else round(font_size * 0.78),
+        PAPER_INK,
+        label_path,
+    )
+    if label_width > hole[2] or label_height > hole[1]:
+        raise RuntimeError(f"caption does not fit above the picture: {caption}")
+    crop_height = source_height - int(transform["crop_bottom"])
+    _run_screenshot_composite(
+        ffmpeg,
+        (source, mount, label_path),
+        output,
+        f"[0:v]crop={source_width}:{crop_height}:0:0,"
+        f"scale={hole[2]}:{hole[3]}:flags=lanczos,"
+        f"pad={size[0]}:{size[1]}:{hole[0]}:{hole[1]}[screen];"
+        "[screen][1:v]overlay=0:0:format=gbrp[mounted];"
+        f"[mounted][2:v]overlay=x=(W-w)/2:y={(hole[1] - label_height) // 2}:format=gbrp,"
+        "format=rgb24[out]",
+    )
+
+
 def _render_play_screenshot(
     ffmpeg: str,
     hb_view: str,
@@ -5241,60 +5398,28 @@ def _render_play_screenshot(
     crop_bottom = int(entry.get("crop_bottom", 0))
     if crop_bottom >= height:
         raise RuntimeError(f"invalid crop_bottom: {source} ({crop_bottom})")
-    crop_height = height - crop_bottom
-    scaled_width, scaled_height = _fit_dimensions(width, crop_height, 1920, 1080)
-    offset_x = (1920 - scaled_width) // 2
-    offset_y = (1080 - scaled_height) // 2
-
     labels = entry["labels"]
     if not isinstance(labels, dict):
         raise RuntimeError(f"invalid screenshot label: {entry['output']}")
-    label_path = temporary_path / f"play-{locale}-label-{index}.png"
-    _, label_height = _render_marketing_text(
-        hb_view,
-        font,
-        str(labels[locale]),
-        locale,
-        36,
-        "d6f3ff",
-        label_path,
-    )
     output = (
         (output_root or PLAY_SCREENSHOT_OUTPUT)
         / PLAY_LOCALES[locale]
         / "screenshots"
         / str(entry["output"])
     )
-    brand_path = temporary_path / f"play-{locale}-brand-{index}.png"
-    _, brand_height = _render_marketing_text(
-        hb_view,
-        font,
-        BRAND_LABELS[locale],
-        locale,
-        24,
-        "758bb6",
-        brand_path,
-    )
-    label_y = max((offset_y - label_height) // 2, 6)
-    brand_y = min(
-        offset_y + scaled_height + 28,
-        1080 - brand_height - 10,
-    )
-    filter_graph = (
-        f"[0:v]crop={width}:{crop_height}:0:0,"
-        f"scale={scaled_width}:{scaled_height}:flags=lanczos,"
-        f"pad=1920:1080:{offset_x}:{offset_y}:color=0x0b0e1c,"
-        f"drawbox=x={offset_x}:y={offset_y}:w={scaled_width}:h={scaled_height}:"
-        "color=0xf5c84b@0.85:t=4[base];"
-        f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-        f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-        "format=rgb24[out]"
-    )
-    _run_screenshot_composite(
+    transform = _app_store_transform(width, height - crop_bottom, PLAY_PHONE_FORMAT)
+    transform["crop_bottom"] = crop_bottom
+    _mounted_screenshot(
         ffmpeg,
-        (source, label_path, brand_path),
+        hb_view,
+        source,
+        str(labels[locale]),
+        locale,
+        transform,
+        int(PLAY_PHONE_FORMAT["font_size"]),
+        temporary_path,
+        f"play-{locale}-{index}",
         output,
-        filter_graph,
     )
     _validate_screenshot_file(
         f"Play {PLAY_LOCALES[locale]}", output, (1920, 1080))
@@ -5419,17 +5544,6 @@ def _render_app_store_screenshot(
     crop_bottom = int(transform["crop_bottom"])
     if crop_bottom >= source_height:
         raise RuntimeError(f"invalid crop_bottom: {source} ({crop_bottom})")
-    crop_height = source_height - crop_bottom
-
-    target_width = int(transform["target_width"])
-    target_height = int(transform["target_height"])
-    header = int(transform["header"])
-    footer = int(transform["footer"])
-    margin = int(spec["margin"])
-    scaled_width = int(transform["scaled_width"])
-    scaled_height = int(transform["scaled_height"])
-    offset_x = int(transform["offset_x"])
-    offset_y = int(transform["offset_y"])
 
     labels = entry["labels"]
     if not isinstance(labels, dict):
@@ -5441,76 +5555,17 @@ def _render_app_store_screenshot(
         / device
         / str(entry["output"])
     )
-    font_size = int(spec["font_size"])
-    brand_size = int(spec["brand_size"])
-    border = int(spec["border"])
-    label_path = temporary_path / f"apple-{locale}-{device}-{index}-label.png"
-    _, label_height = _render_marketing_text(
+    _mounted_screenshot(
+        ffmpeg,
         hb_view,
-        font,
+        source,
         str(labels[locale]),
         locale,
-        font_size,
-        "d6f3ff",
-        label_path,
-    )
-    brand_path = temporary_path / f"apple-{locale}-{device}-{index}-brand.png"
-    _, brand_height = _render_marketing_text(
-        hb_view,
-        font,
-        BRAND_LABELS[locale],
-        locale,
-        brand_size,
-        "758bb6",
-        brand_path,
-    )
-    label_y = (header - label_height) // 2
-    brand_y = target_height - footer + (footer - brand_height) // 2
-    decoration = (
-        f"drawbox=x=0:y=0:w={target_width}:h={header}:color=0x121932@1:t=fill,"
-        f"drawbox=x=0:y={target_height - footer}:w={target_width}:h={footer}:"
-        "color=0x121932@1:t=fill,"
-        f"drawbox=x={offset_x}:y={offset_y}:w={scaled_width}:h={scaled_height}:"
-        f"color=0xf5c84b@0.9:t={border},"
-        f"drawbox=x={margin // 2}:y={margin // 2}:"
-        f"w={target_width - margin}:h={target_height - margin}:"
-        f"color=0x758bb6@0.7:t={max(border // 2, 2)}"
-    )
-    if device == "ipad-13":
-        # iPad is much squarer than the game's 808:360 landscape screen. Without cropping or
-        # stretching the full UI, reuse the same device capture as a darkened blurred backdrop
-        # to fill the large vertical margins as a marketing frame. The sharp front screen is the only UI.
-        filter_graph = (
-            f"[0:v]crop={source_width}:{crop_height}:0:0,"
-            "split=2[background][foreground];"
-            f"[background]scale={target_width}:{target_height}:"
-            "force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={target_width}:{target_height},"
-            "gblur=sigma=32:steps=3,eq=brightness=-0.18:saturation=0.65[backdrop];"
-            f"[foreground]scale={scaled_width}:{scaled_height}:flags=lanczos[game];"
-            f"[backdrop][game]overlay={offset_x}:{offset_y},"
-            + decoration
-            + "[base];"
-            f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-            f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-            "format=rgb24[out]"
-        )
-    else:
-        filter_graph = (
-            f"[0:v]crop={source_width}:{crop_height}:0:0,"
-            f"scale={scaled_width}:{scaled_height}:flags=lanczos,"
-            f"pad={target_width}:{target_height}:{offset_x}:{offset_y}:color=0x0b0e1c,"
-            + decoration
-            + "[base];"
-            f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-            f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-            "format=rgb24[out]"
-        )
-    _run_screenshot_composite(
-        ffmpeg,
-        (source, label_path, brand_path),
+        transform,
+        int(spec["font_size"]),
+        temporary_path,
+        f"apple-{locale}-{device}-{index}",
         output,
-        filter_graph,
     )
     _validate_screenshot_file(
         f"App Store {app_store_locale} {device}", output, spec["size"])
@@ -5665,34 +5720,37 @@ def _render_app_store_screenshot_outputs(
     app_store_output_root: Path,
     iphone_source_mode: str,
 ) -> list[Path]:
-    outputs: list[Path] = []
-    for index, entry in enumerate(entries, start=1):
-        for locale in SCREENSHOT_LOCALES:
-            for device, spec in APP_STORE_FORMATS.items():
-                outputs.append(
-                    _render_app_store_screenshot(
-                        ffmpeg,
-                        hb_view,
-                        font,
-                        entry,
-                        index,
-                        locale,
-                        device,
-                        spec,
-                        temporary_path,
-                        app_store_output_root,
-                        iphone_source_mode,
-                    )
-                )
-    for review in iap_reviews:
-        outputs.append(
-            _render_iap_review_screenshot(
+    # The work is done by ffmpeg and hb-view, so threads are enough. The order stays the same.
+    with ThreadPoolExecutor(max_workers=SCREENSHOT_WORKERS) as pool:
+        jobs = [
+            pool.submit(
+                _render_app_store_screenshot,
+                ffmpeg,
+                hb_view,
+                font,
+                entry,
+                index,
+                locale,
+                device,
+                spec,
+                temporary_path,
+                app_store_output_root,
+                iphone_source_mode,
+            )
+            for index, entry in enumerate(entries, start=1)
+            for locale in SCREENSHOT_LOCALES
+            for device, spec in APP_STORE_FORMATS.items()
+        ]
+        jobs.extend(
+            pool.submit(
+                _render_iap_review_screenshot,
                 ffmpeg,
                 review,
                 app_store_output_root / "iap-review",
             )
+            for review in iap_reviews
         )
-    return outputs
+        return [job.result() for job in jobs]
 
 
 def _render_all_screenshot_outputs(

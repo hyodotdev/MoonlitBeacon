@@ -767,15 +767,14 @@ else:
     raise RuntimeError("reordered SCREENSHOT_LOCALES was accepted")
 module.SCREENSHOT_LOCALES = canonical_screenshot_locales
 
-canonical_brands = dict(module.BRAND_LABELS)
-module.BRAND_LABELS = dict(canonical_brands)
-module.BRAND_LABELS["ja-JP"] = "月光烽火"
+renamed = json.loads(json.dumps(original))
+renamed["screenshots"][2]["labels"]["ko-KR"] = "미사일 코어를 되찾으세요"
 try:
-    write_and_validate(original)
+    write_and_validate(renamed)
 except RuntimeError:
     pass
 else:
-    raise RuntimeError("wrong Japanese brand literal was accepted")
+    raise RuntimeError("a caption that differs from the contract was accepted")
 `;
     const result = spawnSync(
       process.execPath,
@@ -4487,6 +4486,7 @@ entries = module._screenshot_entries()
 module._entry_source = lambda entry, locale, device=None: source
 module._png_size = lambda path: (2424, 1080)
 module._render_marketing_text = lambda *args: (200, 40)
+module._render_paper_mount = lambda size, hole, output: output
 calls = []
 module._run_screenshot_composite = (
     lambda ffmpeg, sources, output, graph: calls.append(
@@ -4548,20 +4548,19 @@ print(json.dumps({
       const call = payload.calls[payload.entries.indexOf(entry)];
       // The obsolete 180-row cut cropped to 2424x900 and fitted 1920x712,
       // deleting the dialogue ribbon and clipping the dash control. The full
-      // viewport fits 1920x854 centered at y=113, so the restored bottom
-      // strip (source rows 900..1080) lands at output y 824..967, inside the
-      // game frame and above the brand caption zone starting at y=995.
+      // viewport fits 1872x834 under the caption, so the bottom strip
+      // (source rows 900..1080) stays inside the window of the paper mount.
       assert.match(call.graph, /crop=2424:1080:0:0/u);
-      assert.match(call.graph, /scale=1920:854:flags=lanczos/u);
-      assert.match(call.graph, /pad=1920:1080:0:113/u);
-      assert.match(call.graph, /drawbox=x=0:y=113:w=1920:h=854/u);
+      assert.match(call.graph, /scale=1872:834:flags=lanczos/u);
+      assert.match(call.graph, /pad=1920:1080:24:185\[screen\]/u);
+      assert.match(call.graph, /\[screen\]\[1:v\]overlay=0:0/u);
+      assert.doesNotMatch(call.graph, /drawbox/u);
     }
     const byOutput = Object.fromEntries(
       payload.entries.map((entry, index) => [entry.output, payload.calls[index]]),
     );
-    // Title, shrine, and hero-preview policies are unchanged by this fix.
-    assert.match(byOutput['04-title.png'].graph, /crop=2424:990:0:0/u);
-    assert.match(byOutput['04-title.png'].graph, /scale=1920:784:flags=lanczos/u);
+    // The title once lost its bottom 90 rows, which now hold "Tap to start".
+    assert.match(byOutput['04-title.png'].graph, /crop=2424:1080:0:0/u);
     assert.match(byOutput['05-moonlit-shrine.png'].graph, /crop=2424:1080:0:0/u);
     assert.match(byOutput['06-hero-preview.png'].graph, /crop=2424:1080:0:0/u);
   } finally {

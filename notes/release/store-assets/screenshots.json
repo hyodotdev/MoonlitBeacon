@@ -54,11 +54,11 @@
       },
       "crop_bottom": 0,
       "labels": {
-        "en-US": "UNLEASH A STORM OF HOMING MOONLIGHT",
-        "ko-KR": "추적하는 달빛 탄막을 펼치세요",
-        "ja-JP": "追尾する月光の弾幕を解き放て",
-        "zh-Hans": "释放追踪敌人的月光弹幕",
-        "zh-Hant": "釋放追蹤敵人的月光彈幕"
+        "en-US": "Let the moonlit fireworks fly",
+        "ko-KR": "달빛 폭죽을 우르르 쏟아 내요",
+        "ja-JP": "月あかりの花火をどんどん放とう",
+        "zh-Hans": "把月光烟花统统放出去",
+        "zh-Hant": "把月光煙花統統放出去"
       }
     },
     {
@@ -73,11 +73,11 @@
       },
       "crop_bottom": 0,
       "labels": {
-        "en-US": "THREE BEACONS • A DIFFERENT GUARDIAN",
-        "ko-KR": "봉화 셋 뒤에는 지형별 수호자",
-        "ja-JP": "3つの烽火・地形ごとの守護者",
-        "zh-Hans": "点燃三座烽火，挑战地形守护者",
-        "zh-Hant": "點燃三座烽火，挑戰地形守護者"
+        "en-US": "Light three beacons and a guardian wakes",
+        "ko-KR": "봉화 셋을 켜면 수호자가 나와요",
+        "ja-JP": "烽火を三つ灯すと守護者が現れる",
+        "zh-Hans": "点亮三座烽火，守护者就会现身",
+        "zh-Hant": "點亮三座烽火，守護者就會現身"
       }
     },
     {
@@ -92,11 +92,11 @@
       },
       "crop_bottom": 0,
       "labels": {
-        "en-US": "TAKE A HIT • RECLAIM YOUR MISSILE CORE",
-        "ko-KR": "피격하면 떨어진 미사일 코어를 되찾으세요",
-        "ja-JP": "被弾で落としたミサイルコアを取り戻せ",
-        "zh-Hans": "受伤后，夺回掉落的导弹核心",
-        "zh-Hant": "受傷後，奪回掉落的飛彈核心"
+        "en-US": "Got hit? Go grab your fireworks",
+        "ko-KR": "맞으면 폭죽을 떨어뜨려요. 얼른 주워요",
+        "ja-JP": "当たると花火を落とす。すぐ拾おう",
+        "zh-Hans": "被打中会掉烟花，快去捡回来",
+        "zh-Hant": "被打中會掉煙花，快去撿回來"
       }
     },
     {
@@ -109,13 +109,13 @@
         "zh-Hans": "builds/shots/store-localized/zh-Hans/04-title.png",
         "zh-Hant": "builds/shots/store-localized/zh-Hant/04-title.png"
       },
-      "crop_bottom": 90,
+      "crop_bottom": 0,
       "labels": {
-        "en-US": "LIGHT THE BEACONS • OUTLAST THE NIGHT",
-        "ko-KR": "봉화를 밝히고 밤을 버티세요",
-        "ja-JP": "烽火を灯し、夜を生き抜け",
-        "zh-Hans": "点燃烽火，熬过长夜",
-        "zh-Hant": "點燃烽火，撐過長夜"
+        "en-US": "Keep the beacon burning till dawn",
+        "ko-KR": "오늘 밤도 봉화를 지켜요",
+        "ja-JP": "今夜も烽火を守ろう",
+        "zh-Hans": "今晚也要守住烽火",
+        "zh-Hant": "今晚也要守住烽火"
       }
     },
     {
@@ -130,11 +130,11 @@
       },
       "crop_bottom": 0,
       "labels": {
-        "en-US": "CHOOSE YOUR MOONLIT HERO",
-        "ko-KR": "나만의 달빛 영웅을 선택하세요",
-        "ja-JP": "月明かりの英雄を選ぼう",
-        "zh-Hans": "选择你的月光英雄",
-        "zh-Hant": "選擇你的月光英雄"
+        "en-US": "Who will you take into the night?",
+        "ko-KR": "오늘 밤은 누구와 나설까요?",
+        "ja-JP": "今夜は誰と出かけよう？",
+        "zh-Hans": "今晚带谁上路？",
+        "zh-Hant": "今晚帶誰上路？"
       }
     },
     {
@@ -149,11 +149,11 @@
       },
       "crop_bottom": 0,
       "labels": {
-        "en-US": "PREVIEW EACH HERO BEFORE YOU CHOOSE",
-        "ko-KR": "선택 전에 영웅 모습을 확인하세요",
-        "ja-JP": "選ぶ前に英雄をプレビュー",
-        "zh-Hans": "选择前预览每位英雄",
-        "zh-Hant": "選擇前預覽每位英雄"
+        "en-US": "The Beacon Keeper fires a lantern shotgun",
+        "ko-KR": "덩치 큰 봉화지기는 랜턴 산탄을 쏴요",
+        "ja-JP": "烽火の守り人はランタンの散弾を撃つ",
+        "zh-Hans": "烽火守护者用灯笼打散弹",
+        "zh-Hant": "烽火守護者用燈籠打散彈"
       }
     }
   ]

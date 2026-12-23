@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { csvCells } from './csv-line.mjs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -2080,6 +2082,47 @@ test('Pixel capture and Python gate fingerprint file sets match both ways', () =
   );
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.deepEqual(JSON.parse(result.stdout), captureInputs);
+});
+
+test('capture and derived generator read the game files in the same order', () => {
+  // A path sorted by its folders puts values/ before values-ja/, a path sorted as text the other way
+  // round. The two tools once disagreed there and every finished capture looked stale.
+  const captureSource = readFileSync(
+    new URL('../capture-store-screenshots.mjs', import.meta.url),
+    'utf8',
+  );
+  const start = captureSource.indexOf('function runtimeFingerprint() {');
+  const body = captureSource.slice(start, captureSource.indexOf('\n}\n', start) + 2);
+  assert.ok(start > 0 && body.length > 200);
+  const root = mkdtempSync(join(tmpdir(), 'moonlit-fingerprint-'));
+  try {
+    for (const path of ['a/values/x.xml', 'a/values-ja/x.xml', 'a/values.txt', 'a/Z.gd', 'tests/no.gd', 'project.godot']) {
+      const file = join(root, 'apps/game', path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, path);
+    }
+    const captured = new Function(
+      'REPO_ROOT', 'join', 'readdirSync', 'readFileSync', 'createHash',
+      `${body}\nreturn runtimeFingerprint();`,
+    )(root, join, readdirSync, readFileSync, createHash);
+    const probe = [
+      'import importlib.util, pathlib, sys',
+      'spec = importlib.util.spec_from_file_location("store_graphics", sys.argv[1])',
+      'module = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(module)',
+      'module.GAME_ROOT = pathlib.Path(sys.argv[2])',
+      'print(module._runtime_fingerprint())',
+    ].join('\n');
+    const result = spawnSync(process.execPath, [
+      fileURLToPath(new URL('../python.mjs', import.meta.url)), '-B', '-c', probe,
+      fileURLToPath(new URL('../../apps/game/tools/build_store_graphics.py', import.meta.url)),
+      join(root, 'apps/game'),
+    ], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.equal(result.stdout.trim(), captured);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('uses the explicit Godot launcher once and falls back to monkey only on failure', () => {

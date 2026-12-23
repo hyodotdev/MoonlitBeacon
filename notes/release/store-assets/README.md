@@ -49,12 +49,13 @@ pnpm check:store-graphics
 the current 2-head-tall heroes. Capture automation hides the debug UI
 (TestLauncher, ArenaTools, FrameMeter) before each shot, so the three combat
 sources are clean and keep their full 2424×1080 viewport, including the
-dialogue ribbon and the dash control; only the title keeps its existing
-90-pixel bottom crop.
+dialogue ribbon and the dash control. No picture is cropped.
 Do not overpaint game pixels or composite a scene. The real screen keeps
-aspect ratio and sits inside a per-store night-sky marketing frame. The game
-screen is not stretched; title and brand marks are drawn only in the margin
-outside real UI.
+aspect ratio and lies under a sheet of the game's own hanji with a window torn
+in it (`_render_paper_mount`). The game screen is not stretched; one caption is
+written on the paper above it, in the game's handwriting for English and Korean
+and in the CJK face for the rest. The tear covers about ten pixels of each edge.
+Captions use the words the game uses: fireworks, not missile cores.
 
 Default release reuses already-uploaded screenshots as-is. Run the full
 capture below only when layout, art, visible copy, or composition has fully
@@ -98,9 +99,7 @@ The feature graphic and every screenshot are encoded as PNG color type 2,
 for alpha. App and IAP icons are RGBA PNGs with no transparent pixels.
 Outputs are build products and are not tracked by the repo.
 
-iPad 13" places the physical iPad framebuffer with aspect preserved and uses
-only a dark, strongly blurred background from the same iPad source in empty
-areas. Play 7-inch and 10-inch sets are the official large-screen 16:9 spec:
+iPad 13" uses the same paper mount with aspect preserved. Play 7-inch and 10-inch sets are the official large-screen 16:9 spec:
 the full Android source shot on each set's native tablet target sits centered
 with no distortion or crop, and only a neutral dark extension of that same
 Android source fills
