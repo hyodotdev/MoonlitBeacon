@@ -443,6 +443,8 @@ func _make_boon_card(boon: Boon, path: String) -> PanelContainer:
 	var recommended: bool = path == _recommended_path
 	var card: PanelContainer = _card(boon.accent, recommended)
 	card.custom_minimum_size = BOON_CARD_SIZE
+	# On a 4:3 tablet the frame is wider than two cards. Share the rest out.
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var body: HBoxContainer = HBoxContainer.new()
 	body.add_theme_constant_override("separation", 5)

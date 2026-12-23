@@ -281,7 +281,7 @@ BOON_KEEN_EDGE_DESC,시작 피해 +%s%%,Starting damage +%s%%,開始時ダメー
 BOON_LIGHT_FOOT_NAME,가벼운 발,Light Foot,軽い足取り,轻盈步伐,輕盈步伐
 BOON_LIGHT_FOOT_DESC,걷는 속도 +%s,Move speed +%s,移動速度 +%s,移动速度 +%s,移動速度 +%s
 BOON_FIRST_GIFT_NAME,첫 선물,First Gift,最初の贈り物,初始赠礼,初始贈禮
-BOON_FIRST_GIFT_DESC,유물 %s개를 들고 출발,Set out with %s relics,遺物を%s個持って出発,带着%s件遗物出发,帶著%s件遺物出發
+BOON_FIRST_GIFT_DESC,유물 %s개를 들고 출발,Starting relics: %s,遺物を%s個持って出発,带着%s件遗物出发,帶著%s件遺物出發
 BOON_DEW_SENSE_NAME,이슬 냄새,Dew Sense,露の気配,月露感知,月露感知
 BOON_DEW_SENSE_DESC,이슬 확률 +%s%%,Moon Dew chance +%s%%,月露の確率 +%s%%,月露概率 +%s%%,月露機率 +%s%%
 BOON_SHARD_SENSE_NAME,조각 감각,Shard Sense,欠片の気配,碎片感知,碎片感知
