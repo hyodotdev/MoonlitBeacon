@@ -130,6 +130,14 @@ func _batch(shape: String, most: int, hostile: bool) -> Batch:
 	for index in most:
 		many.set_instance_color(index, Color.WHITE)
 	many.visible_instance_count = 0
+	_show(many, paint_for(hostile))
+	var batch := Batch.new()
+	batch.mesh = many
+	return batch
+
+
+## What a shot is painted with: its body and the line round it.
+static func paint_for(hostile: bool) -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	paint.shader = SHOT_SHADER
 	paint.set_shader_parameter("heart", 1.0 if hostile else 0.0)
@@ -138,10 +146,7 @@ func _batch(shape: String, most: int, hostile: bool) -> Batch:
 	edge.set_shader_parameter("width", 0.075 if hostile else 0.05)
 	edge.set_shader_parameter("own_light", 0.0 if hostile else 0.55)
 	paint.next_pass = edge
-	_show(many, paint)
-	var batch := Batch.new()
-	batch.mesh = many
-	return batch
+	return paint
 
 
 func _show(many: MultiMesh, paint: Material) -> void:

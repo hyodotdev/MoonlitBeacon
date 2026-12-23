@@ -146,6 +146,7 @@ const AHEAD: float = PI * 0.5 - 0.42
 ## Seconds a spirit that was hit is gone.
 const GONE: float = 2.6
 const SHOT_SPEED: float = 15.0
+const SHOT_SIZE: float = 0.62
 
 var _camera: Camera3D = null
 var _paper: Node3D = null
@@ -375,6 +376,8 @@ func _build_things() -> void:
 			_stand(thing[0], _angle_of(place, thing[1]), thing[2], thing[3], thing[4])
 	_fire.light_energy = 0.0
 	_embers = _new_scraps(18, 2.4, Color(1.0, 0.84, 0.42), Color(0.86, 0.25, 0.12))
+	# The fire has burnt for a while: a spark that is still to be born shows as a black speck in it.
+	_embers.preprocess = _embers.lifetime
 	_embers.direction = Vector3.UP
 	_embers.spread = 24.0
 	_embers.gravity = Vector3(-0.3, 0.5, 0.0)
@@ -506,6 +509,7 @@ func _build_people() -> void:
 		var kind := load("res://resources/heroes/%s.tres" % id) as Hero
 		one.merge({"id": id, "at": RUNNERS[id]["at"], "does": RUNNERS[id]["does"][0],
 			"every": RUNNERS[id]["does"][1], "left": RUNNERS[id]["does"][2], "back": 0.0,
+			"shape": StageShots.OWN[kind.attack_profile],
 			"colour": kind.accent if kind.accent.s > 0.25 else Color("63b2ff"), "sway": hash(id) % 100 * 0.063})
 		(one["figure"] as StageHero).move("run", SPEED / RUN_STRIDE)
 		_people.append(one)
@@ -525,20 +529,21 @@ func _build_pack() -> void:
 		_pack.append(one)
 	_frog = _carry(StageModel.make("guardians/marsh", FROG_SIZE, 0.0, {"lift": 1.1, "rim": 0.8}, LINE * 1.3))
 	for _i in 4:
-		var ball := MeshInstance3D.new()
-		var shape := SphereMesh.new()
-		shape.radius = 0.2
-		shape.height = 0.4
-		shape.radial_segments = 10
-		shape.rings = 6
-		ball.mesh = shape
-		var glow := StandardMaterial3D.new()
-		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		ball.material_override = glow
+		# The same shots as in a night. Their paint takes its colour from a crowd, so each is a crowd of one.
+		var ball := MultiMeshInstance3D.new()
+		var one := MultiMesh.new()
+		one.transform_format = MultiMesh.TRANSFORM_3D
+		one.use_colors = true
+		one.use_custom_data = true
+		one.instance_count = 1
+		one.set_instance_transform(0, Transform3D.IDENTITY)
+		one.set_instance_color(0, Color.WHITE)
+		ball.multimesh = one
+		ball.material_override = StageShots.paint_for(false)
 		ball.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		ball.visible = false
 		add_child(ball)
-		_shots.append({"ball": ball, "paint": glow, "prey": {}})
+		_shots.append({"ball": ball, "prey": {}, "wheel": false, "age": 0.0})
 
 
 ## Everyone holds still, and the camera too. The fire still burns.
@@ -775,10 +780,15 @@ func _act(one: Dictionary) -> void:
 			for shot: Dictionary in _shots:
 				if (shot["ball"] as Node3D).visible:
 					continue
-				(shot["paint"] as StandardMaterial3D).albedo_color = (one["colour"] as Color).lightened(0.15)
-				(shot["ball"] as Node3D).position = figure.global_position + Vector3(-0.9, 1.0, 0.2)
-				(shot["ball"] as Node3D).visible = true
+				var ball := shot["ball"] as MultiMeshInstance3D
+				ball.multimesh.mesh = ShotShapes.of(one["shape"])
+				ball.multimesh.set_instance_custom_data(0, one["colour"])
+				ball.position = figure.global_position + Vector3(-0.9, 1.0, 0.2)
+				ball.visible = true
+				shot["wheel"] = StageShots.WHEELS.has(one["shape"])
+				shot["age"] = 0.0
 				shot["prey"] = prey
+				_point(shot, _heart_of(prey))
 				return
 
 
@@ -871,12 +881,29 @@ func _hop_ahead(delta: float) -> void:
 		0.75, AHEAD, 0.9, delta)
 
 
+func _heart_of(prey: Dictionary) -> Vector3:
+	return (prey["figure"] as Node3D).global_position + Vector3(0.0, 0.5, 0.0)
+
+
+## A shot flies point first, or turns like a wheel with its face to the camera.
+func _point(shot: Dictionary, wanted: Vector3) -> void:
+	var ball: Node3D = shot["ball"]
+	var way: Vector3 = wanted - ball.position
+	if shot["wheel"]:
+		ball.basis = Basis(Vector3.RIGHT, 1.1) * Basis(Vector3.UP, 13.0 * float(shot["age"]))
+	elif Vector2(way.x, way.z).length() > 0.05:
+		ball.basis = Basis.looking_at(way, Vector3.UP, true)
+	ball.basis = ball.basis.scaled(Vector3.ONE * SHOT_SIZE)
+
+
 func _fly(shot: Dictionary, delta: float) -> void:
 	var ball: Node3D = shot["ball"]
 	if not ball.visible:
 		return
 	var prey: Dictionary = shot["prey"]
-	var wanted: Vector3 = (prey["figure"] as Node3D).global_position + Vector3(0.0, 0.5, 0.0)
+	var wanted: Vector3 = _heart_of(prey)
+	shot["age"] += delta
+	_point(shot, wanted)
 	ball.position = ball.position.move_toward(wanted, SHOT_SPEED * delta)
 	if prey["gone"] > 0.0 or ball.position.distance_to(wanted) < 0.3:
 		ball.visible = false

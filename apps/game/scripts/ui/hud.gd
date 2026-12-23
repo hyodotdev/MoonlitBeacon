@@ -35,6 +35,12 @@ var _beacon_icons: Array[TextureRect] = []
 @onready var _missile_fuse := FuseRow.new()
 ## The paper in the corner on the right, and the map drawn on it, under the name of the place.
 const MAP_TOP: float = 24.0
+## The line at the foot of the paper: its lettering, how small it may get, the size of a brazier
+## beside it, and the bare paper left at both ends.
+const FOOT_FONT: int = 12
+const FOOT_LEAST: int = 8
+const BRAZIER: Vector2 = Vector2(15.0, 17.0)
+const FOOT_MARGIN: float = 10.0
 @onready var _sheet := MapSheet.new()
 @onready var minimap := Minimap.new()
 @onready var _missile_power: Label = $LeftPanel/Stack/MissilePower
@@ -47,6 +53,7 @@ var _lit: int = 0
 var _beacons_ready: bool = false
 var _total: int = 0
 var _kill_count: int = 0
+var _kills_room: String = "    000"
 var _cycle: int = 1
 var _moonfire_ratio: float = 0.0
 var _moonfire_active: bool = false
@@ -124,7 +131,8 @@ func _ready() -> void:
 	hero_tag.position = Vector2(2.0, 4.0)
 	_relics.add_sibling(_missile_fuse)
 	_kills.draw.connect(func() -> void:
-		Cutout.spirit(_kills.get_canvas_item(), Vector2(6.0, _kills.size.y * 0.5)))
+		var big: float = float(_kills.get_theme_font_size("font_size")) / float(FOOT_FONT)
+		Cutout.spirit(_kills.get_canvas_item(), Vector2(6.0 * big, _kills.size.y * 0.5), big))
 	add_child(_cut)
 	set_finisher(0, 0.0)
 	_cut.set_anchors_preset(Control.PRESET_CENTER_LEFT)
@@ -238,12 +246,14 @@ func set_health(value: int) -> void:
 func set_cloud_rank(display: String) -> void:
 	_rank.text = display
 	_rank.visible = not display.strip_edges().is_empty()
+	_fit_foot()
 
 
 ## Hide the rank chip: no rank, no cloud, or signed out.
 func clear_cloud_rank() -> void:
 	_rank.text = ""
 	_rank.visible = false
+	_fit_foot()
 
 
 func set_beacons(lit: int, total: int) -> void:
@@ -266,6 +276,7 @@ func set_beacons(lit: int, total: int) -> void:
 	else:
 		_beacons.text = tr("HUD_WAVE") % _cycle if _cycle > 1 else ""
 	_beacons_ready = true
+	_fit_foot()
 
 
 ## Grow or shrink the brazier strip to `total`, cloning the first cell like the
@@ -297,7 +308,24 @@ func set_kills(value: int) -> void:
 	# A little spirit is drawn in the space before the number.
 	_kills.text = "    %d" % value
 	# Three figures' room from the first one on: the tenth of a night comes in a busy moment.
-	_hold_width(_kills, "    %03d" % value)
+	_kills_room = "    %03d" % value
+	_hold_width(_kills, _kills_room)
+
+
+## The foot of the map stays on the paper: with a word beside the braziers the whole line is written
+## smaller, braziers and all.
+func _fit_foot() -> void:
+	var row: HBoxContainer = $RightPanel/Row
+	for tall in range(FOOT_FONT, FOOT_LEAST - 1, -1):
+		for label: Label in [_beacons, _kills, _time, _rank]:
+			label.add_theme_font_size_override("font_size", tall)
+		for icon: TextureRect in _beacon_icons:
+			icon.custom_minimum_size = (BRAZIER * tall / FOOT_FONT).round()
+		row.add_theme_constant_override("separation", 5 if tall == FOOT_FONT else 3)
+		_hold_width(_kills, _kills_room)
+		_hold_width(_time, _time.text)
+		if row.get_combined_minimum_size().x <= MapSheet.WIDE - FOOT_MARGIN:
+			return
 
 
 ## The hand-written digits are not equally wide. The room a number takes is that of its widest
@@ -323,8 +351,11 @@ func set_survived(seconds: float) -> void:
 	if whole == _whole_seconds:
 		return
 	_whole_seconds = whole
+	var longer: bool = whole % 600 == 0
 	_time.text = "%d:%02d" % [whole / 60, whole % 60]
 	_hold_width(_time, _time.text)
+	if longer:
+		_fit_foot()
 
 
 ## Current level.
@@ -383,7 +414,8 @@ func set_world(world_key: String, time_key: String) -> void:
 	_world.text = line
 	var font: Font = _world.get_theme_font("font")
 	var room: float = _world.offset_right - _world.offset_left
-	var tall: int = 13
+	# Chinese letters fill their whole square, down to the frame of the map.
+	var tall: int = 11 if TranslationServer.get_locale().begins_with("zh") else 13
 	while tall > 9 and _widest(font, line, tall) > room:
 		tall -= 1
 	_world.add_theme_font_size_override("font_size", tall)

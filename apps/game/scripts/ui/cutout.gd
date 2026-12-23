@@ -124,12 +124,14 @@ static func rocket(to: RID, at: Vector2, lit: bool) -> void:
 
 
 ## A spirit the size of a letter.
-static func spirit(to: RID, at: Vector2) -> void:
-	Paper.piece(to, worn([at + Vector2(-4.2, 4.4), at + Vector2(-4.4, -2.0), at + Vector2(-2.2, -5.2),
-		at + Vector2(2.0, -5.3), at + Vector2(4.4, -2.2), at + Vector2(4.4, 4.6), at + Vector2(2.4, 3.0),
-		at + Vector2(0.2, 5.0), at + Vector2(-2.0, 3.0)], 1), Color(0.46, 0.4, 0.55), 0.8)
+static func spirit(to: RID, at: Vector2, big: float = 1.0) -> void:
+	var cut: Array = []
+	for corner: Vector2 in [Vector2(-4.2, 4.4), Vector2(-4.4, -2.0), Vector2(-2.2, -5.2), Vector2(2.0, -5.3),
+			Vector2(4.4, -2.2), Vector2(4.4, 4.6), Vector2(2.4, 3.0), Vector2(0.2, 5.0), Vector2(-2.0, 3.0)]:
+		cut.append(at + corner * big)
+	Paper.piece(to, worn(cut, 1), Color(0.46, 0.4, 0.55), 0.8)
 	for eye: float in [-1.6, 1.7]:
-		RenderingServer.canvas_item_add_circle(to, at + Vector2(eye, -1.2), 0.95, Paper.PULP, true)
+		RenderingServer.canvas_item_add_circle(to, at + Vector2(eye, -1.2) * big, 0.95 * big, Paper.PULP, true)
 
 
 ## The moon of the dash with the rabbit leaping over it. `full` 0..1 is how much of it is lit.

@@ -69,6 +69,7 @@ func _run() -> void:
 			"beside the guardian's bar at %s" % wide)
 		_expect(own.end.y < wide.y - 102.0, "above the dash button at %s" % wide)
 	_expect(map.mouse_filter == Control.MOUSE_FILTER_IGNORE, "a thumb on it still steers")
+	await _test_foot(hud)
 
 	arena.queue_free()
 	await get_tree().process_frame
@@ -89,3 +90,31 @@ func _expect(ok: bool, what: String) -> void:
 	if not ok:
 		_failed += 1
 		push_error("minimap: " + what)
+
+
+## Whatever the foot of the map has to say, in any language, it says on the paper.
+func _test_foot(hud: Control) -> void:
+	var spoken: String = TranslationServer.get_locale()
+	var row: Control = hud.get_node("RightPanel/Row")
+	var paper: Control = null
+	for child: Node in hud.get_children():
+		if child is MapSheet:
+			paper = child
+	for locale: String in ["ko", "en", "ja", "zh_CN", "zh_TW"]:
+		TranslationServer.set_locale(locale)
+		for cycle: int in [1, 3, 24]:
+			for seconds: float in [62.0, 754.0]:
+				hud.call("set_cycle", cycle)
+				hud.call("set_kills", 128)
+				hud.call("set_survived", seconds)
+				hud.call("set_beacons", 1, 3)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var first: Control = row.get_node("BeaconIcons/B0")
+				var last: Control = row.get_node("Time")
+				var from: float = first.get_global_rect().position.x
+				var to: float = last.get_global_rect().end.x
+				_expect(from >= paper.get_global_rect().position.x + 3.0 and to <= paper.get_global_rect().end.x - 3.0,
+					"the foot stays on the paper, %s round %d at %d s: %.0f to %.0f on %s" % [
+						locale, cycle, int(seconds), from, to, paper.get_global_rect()])
+	TranslationServer.set_locale(spoken)
