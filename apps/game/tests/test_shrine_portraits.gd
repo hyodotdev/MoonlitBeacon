@@ -65,6 +65,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _test_layout_bounds()
+	await _test_layout_between_notches()
 	var heroes: HBoxContainer = _heroes()
 	_expect_true(heroes != null, "shrine hero-card scroll row")
 	if heroes != null:
@@ -113,6 +114,23 @@ func _test_hero_descs_lead_with_weapons() -> void:
 			_expect_true(not str(tr(key)).contains(damage_marks[index]),
 				order[index] + " " + key + " shows no flat damage percent")
 	TranslationServer.set_locale(original_locale)
+
+
+## A notch takes 50 pixels from either side of an iPhone. The boons have to stay in two columns
+## there: all six under each other once pushed the title and the close button off the screen.
+func _test_layout_between_notches() -> void:
+	var frame: Control = _shrine.get_node("Frame") as Control
+	var sides := Vector2(frame.offset_left, frame.offset_right)
+	frame.offset_left = 66.0
+	frame.offset_right = -66.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect_true(is_equal_approx(frame.size.x, 676.0), "shrine frame between two notches")
+	await _test_layout_bounds()
+	frame.offset_left = sides.x
+	frame.offset_right = sides.y
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _test_layout_bounds() -> void:

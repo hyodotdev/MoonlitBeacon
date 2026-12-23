@@ -14,7 +14,7 @@ const CAPTURE_DRAW_FRAME_UNSET: int = -2
 const HERO_CARD_SIZE: Vector2 = Vector2(242, 72)
 const HERO_PORTRAIT_SIZE: Vector2 = Vector2(48, 48)
 const BOON_CARD_SIZE: Vector2 = Vector2(300, 46)
-const NARROW_FRAME_WIDTH: float = 700.0
+const NARROW_FRAME_WIDTH: float = 625.0
 
 const FONT: Font = preload(
 	"res://assets/third_party/fonts/Galmuri11-Multilingual.tres"
@@ -93,10 +93,9 @@ func open() -> void:
 
 
 func _apply_responsive_layout() -> void:
-	# Landscape iPhone with Dynamic Island has a usable width narrower than a
-	# tablet. Forcing a 2-column min width makes the parent Frame punch
-	# through the safe root again. On a narrow screen stack the three boons
-	# in one column so copy and buy buttons both survive.
+	# Two columns of boons need 621 pixels, and an iPhone with a notch leaves 676.
+	# Six boons under each other are taller than any phone, so one column is only
+	# for a frame that two cards cannot stand in side by side.
 	_list.columns = 1 if _frame.size.x < NARROW_FRAME_WIDTH else 2
 
 
