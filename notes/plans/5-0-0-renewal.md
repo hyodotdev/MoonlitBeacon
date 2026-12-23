@@ -123,3 +123,10 @@ Each round: what was looked at, what came out, what changed, how it was checked.
 - Changed: all of the above. Trails draw one glow a point instead of two.
 - Checked: each fix was reproduced first and has a test (`test_detours`, `test_combat_feel`, `test_hero_motion`, `test_beacon_choice`, `test_beacon_compass`).
 - Left for a decision: the Eclipse Mage's product text on both stores says crimson rings; they are gold now.
+
+### Round 9: the same fixes on a real screen
+
+- Looked at: the new build on a phone (a crowd, a guardian by day, a core on the ground), and every screen at a tablet's shape.
+- Came out: a pointer could stand on the dash button, and its word went under the voice strip. By day the quiet lines on the left were lost in the blossom, because they fade together with their outline.
+- Changed: pointers keep off the dash button and the voice strip. The quiet lines rest at 90%.
+- Checked: `test_beacon_compass`; photographed again on the phone.
