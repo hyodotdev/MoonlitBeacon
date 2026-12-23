@@ -34,6 +34,10 @@ const EDGE_INSET: float = ARROW_REACH + 12.0
 const TOP_HUD_SAFE_Y: float = 126.0
 ## Down the left side the chips, the build lines and the ember gauge reach lower than that.
 const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
+## The voice strip lies along the bottom, and the dash button fills the lower right corner.
+## A pointer needs room below it for its word as well.
+const BOTTOM_HUD_SAFE_Y: float = 64.0
+const DASH_SAFE := Vector2(112.0, 102.0)
 ## Two pointers closer than this would write their words over each other.
 const APART: float = 46.0
 
@@ -197,12 +201,18 @@ func _edge_point(direction: Vector2, safe_rect: Rect2) -> Vector2:
 	var tx: float = INF if absf(direction.x) < 0.0001 else half.x / absf(direction.x)
 	var ty: float = INF if absf(direction.y) < 0.0001 else half.y / absf(direction.y)
 	var edge: Vector2 = safe_rect.get_center() + direction * minf(tx, ty)
-	# Drop it to the first empty row under the top HUD. Rotation still aims
-	# at the real target, so a slight drop does not change which way to go.
+	# Drop it to the first empty row under the top HUD, or lift it over what lies below. Rotation
+	# still aims at the real target, so a slight shift does not change which way to go.
 	var top: float = LEFT_HUD_SAFE.y if edge.x < safe_rect.position.x + LEFT_HUD_SAFE.x \
 		else TOP_HUD_SAFE_Y
-	edge.y = maxf(edge.y, safe_rect.position.y + top)
+	edge.y = clampf(edge.y, safe_rect.position.y + top, _lowest(edge.x, safe_rect))
 	return edge
+
+
+## How low a pointer may stand at `x`.
+func _lowest(x: float, safe_rect: Rect2) -> float:
+	return safe_rect.end.y - (DASH_SAFE.y if x > safe_rect.end.x - DASH_SAFE.x
+		else BOTTOM_HUD_SAFE_Y)
 
 
 func _clear_of_first(at: Vector2, safe_rect: Rect2) -> Vector2:
@@ -212,7 +222,7 @@ func _clear_of_first(at: Vector2, safe_rect: Rect2) -> Vector2:
 		return at
 	# Below if there is room for it and its word, otherwise above.
 	var below: float = first.position.y + APART
-	var fits: bool = below <= safe_rect.end.y - EDGE_INSET
+	var fits: bool = below <= _lowest(at.x, safe_rect)
 	return Vector2(at.x, below if fits else first.position.y - APART)
 
 

@@ -103,7 +103,8 @@ var _offer_callback: Callable = Callable()
 ## announces itself. Hearts, beacons and the timer never dim — those are the
 ## three things a dodge game must always show.
 const QUIET_HOLD_SECONDS: float = 2.4
-const QUIET_REST_ALPHA: float = 0.7
+## Letters lose their outline with their alpha, and by day the ground is as bright as they are.
+const QUIET_REST_ALPHA: float = 0.9
 const QUIET_FADE_SPEED: float = 2.6
 
 ## `Label -> seconds of full brightness left`.

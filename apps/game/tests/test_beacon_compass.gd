@@ -121,6 +121,17 @@ func _run() -> void:
 	_expect_true(_showing(second) and second.position.distance_to(compass.position) \
 			>= BeaconCompass.APART - 0.1, "a second arrow makes way for the first")
 
+	# The lower right corner belongs to the dash button, and the bottom to the voice strip.
+	for _i in 30:
+		_point(compass, from + Vector2(1500, 700), from, FRAME)
+	_expect_true(compass.position.y + 31.0 <= SAFE_RECT.end.y - 66.0 + 0.1 \
+			or compass.position.x + 44.0 <= SAFE_RECT.end.x - 66.0,
+		"an arrow and its word stay off the dash button")
+	for _i in 30:
+		_point(compass, from + Vector2(0, 1500), from, FRAME)
+	_expect_true(compass.position.y <= SAFE_RECT.end.y - BeaconCompass.BOTTOM_HUD_SAFE_Y + 0.1,
+		"an arrow at the bottom stands over the voice strip")
+
 	if _failed > 0:
 		printerr("compass off-screen test failed — ", _failed, "/", _checked, " case(s)")
 		get_tree().quit(1)
