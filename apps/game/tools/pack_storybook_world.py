@@ -49,63 +49,63 @@ GROUND_BLEND = 64
 Piece = tuple
 LARGE: dict[str, list[Piece]] = {
     "forest": [
-        ("house_tree", "landmark", 150, 40, (22, 40, 74)),
-        ("oak", "tree", 112, 15, None),
-        ("elm", "tree", 116, 15, None),
-        ("pine", "tree", 112, 16, None),
+        ("house_tree", "landmark", 150, 58, (22, 40, 74)),
+        ("oak", "tree", 112, 20, None),
+        ("elm", "tree", 116, 20, None),
+        ("pine", "tree", 112, 21, None),
         ("boulders", "block", 50, 25, None),
         ("stump", "block", 44, 22, None),
         ("lantern_post", "lamp", 62, 0, (14, 34, 78)),
         ("log", "block", 42, 23, None),
     ],
     "field": [
-        ("windmill", "landmark", 158, 36, (0, 46, 70)),
-        ("blossom", "tree", 112, 15, None),
-        ("meadow_tree", "tree", 112, 15, None),
-        ("haystack", "block", 74, 27, None),
+        ("windmill", "landmark", 158, 54, (0, 46, 70)),
+        ("blossom", "tree", 112, 20, None),
+        ("meadow_tree", "tree", 112, 20, None),
+        ("haystack", "block", 74, 32, None),
         ("wall", "block", 40, 26, None),
         ("scarecrow", "lamp", 62, 0, (16, 26, 66)),
         ("sheaves", "block", 50, 22, None),
-        ("well", "block", 66, 24, None),
+        ("well", "block", 66, 28, None),
     ],
     "camp": [
-        ("caravan", "landmark", 118, 42, (4, 44, 88)),
-        ("tent_orange", "tree", 100, 36, (18, 12, 54)),
-        ("tent_blue", "tree", 100, 34, None),
-        ("stall", "block", 88, 34, (40, 40, 60)),
+        ("caravan", "landmark", 118, 60, (4, 44, 88)),
+        ("tent_orange", "tree", 100, 62, (18, 12, 54)),
+        ("tent_blue", "tree", 100, 60, None),
+        ("stall", "block", 88, 44, (40, 40, 60)),
         ("crates", "block", 50, 25, None),
         ("barrels", "block", 48, 24, None),
         ("lantern_pole", "lamp", 74, 0, (0, 48, 88)),
         ("cookpot", "block", 48, 22, (0, 10, 84)),
     ],
     "frost": [
-        ("inn", "landmark", 140, 46, (6, 40, 96)),
-        ("snow_pine", "tree", 108, 16, None),
-        ("tall_pine", "tree", 114, 15, None),
-        ("crystals", "block", 74, 25, (0, 26, 56)),
+        ("inn", "landmark", 140, 68, (6, 40, 96)),
+        ("snow_pine", "tree", 108, 21, None),
+        ("tall_pine", "tree", 114, 20, None),
+        ("crystals", "block", 74, 29, (0, 26, 56)),
         ("boulders", "block", 48, 26, None),
         ("snowman", "block", 58, 20, None),
         ("sled", "block", 50, 25, None),
-        ("stone_lantern", "block", 62, 16, (0, 40, 84)),
+        ("stone_lantern", "block", 62, 20, (0, 40, 84)),
     ],
     "marsh": [
-        ("hut", "landmark", 136, 44, (24, 54, 78)),
-        ("willow", "tree", 116, 16, None),
-        ("mangrove", "tree", 112, 18, None),
-        ("giant_mushroom", "tree", 96, 18, (0, 50, 80)),
+        ("hut", "landmark", 136, 64, (24, 54, 78)),
+        ("willow", "tree", 116, 22, None),
+        ("mangrove", "tree", 112, 25, None),
+        ("giant_mushroom", "tree", 96, 24, (0, 50, 80)),
         ("boulder", "block", 52, 26, None),
         ("boat", "block", 52, 27, (32, 34, 60)),
         ("cattails", "bush", 52, 0, None),
         ("float_post", "lamp", 58, 0, (18, 30, 78)),
     ],
     "ruins": [
-        ("shrine", "landmark", 138, 44, (14, 80, 74)),
-        ("arch", "landmark", 124, 36, None),
-        ("ring_tree", "tree", 118, 32, (-32, 44, 54)),
-        ("rabbit", "landmark", 104, 28, None),
-        ("columns", "block", 78, 25, None),
+        ("shrine", "landmark", 138, 64, (14, 80, 74)),
+        ("arch", "landmark", 124, 56, None),
+        ("ring_tree", "tree", 118, 44, (-32, 44, 54)),
+        ("rabbit", "landmark", 104, 38, None),
+        ("columns", "block", 78, 34, None),
         ("drum", "block", 52, 26, None),
-        ("brazier", "block", 66, 20, (0, 40, 86)),
+        ("brazier", "block", 66, 23, (0, 40, 86)),
         ("star_table", "block", 48, 26, None),
     ],
 }
@@ -113,13 +113,13 @@ LARGE: dict[str, list[Piece]] = {
 # A second 4 x 2 sheet, for a place whose first one had nothing to grow at its edge.
 EXTRA: dict[str, list[Piece]] = {
     "camp": [
-        ("palm", "tree", 116, 14, None),
-        ("coconut_palm", "tree", 108, 14, None),
-        ("twin_palms", "tree", 116, 18, None),
-        ("acacia", "tree", 104, 15, None),
-        ("rock_tower", "block", 92, 28, None),
-        ("rock_wall", "block", 60, 34, None),
-        ("saguaro", "block", 70, 18, None),
+        ("palm", "tree", 116, 19, None),
+        ("coconut_palm", "tree", 108, 19, None),
+        ("twin_palms", "tree", 116, 25, None),
+        ("acacia", "tree", 104, 21, None),
+        ("rock_tower", "block", 92, 36, None),
+        ("rock_wall", "block", 60, 40, None),
+        ("saguaro", "block", 70, 22, None),
         ("agave", "bush", 34, 0, None),
     ],
 }
@@ -195,6 +195,23 @@ SMALL: dict[str, list[Piece]] = {
         ("tiny_rabbit", "thing", 24, None), ("bench", "stone", 22, None),
         ("sign", "sign", 40, None), ("garland", "lamp", 36, None),
     ],
+}
+
+
+# The pictures were painted for a flat floor, where a tree twice as tall as the hero was tall
+# enough. Beside a figure that stands up it looked like a toy: a tent nobody could enter, lights
+# strung at the waist. How many times its painted height each piece stands. The radii above
+# already belong to the grown piece.
+GROW: dict[str, float] = {
+    "house_tree": 1.5, "oak": 1.5, "elm": 1.5, "pine": 1.55, "lantern_post": 1.35,
+    "windmill": 1.5, "blossom": 1.5, "meadow_tree": 1.5, "haystack": 1.2, "scarecrow": 1.3, "well": 1.2,
+    "caravan": 1.45, "tent_orange": 1.8, "tent_blue": 1.8, "stall": 1.35, "lantern_pole": 1.5,
+    "palm": 1.5, "coconut_palm": 1.55, "twin_palms": 1.5, "acacia": 1.5, "rock_tower": 1.3,
+    "rock_wall": 1.2, "saguaro": 1.45,
+    "inn": 1.55, "snow_pine": 1.55, "tall_pine": 1.55, "crystals": 1.2, "stone_lantern": 1.3, "baby_pine": 1.4,
+    "hut": 1.5, "willow": 1.5, "mangrove": 1.5, "giant_mushroom": 1.4, "float_post": 1.4,
+    "shrine": 1.5, "arch": 1.6, "ring_tree": 1.45, "rabbit": 1.4, "columns": 1.4, "brazier": 1.2,
+    "teal_lantern": 1.6, "garland": 1.9, "lanterns": 1.9, "sign": 1.25,
 }
 
 
@@ -430,6 +447,7 @@ def bake(place: str) -> dict[Path, bytes]:
         lines += [f'"{name}": {{',
                   f'"foot": Vector2({num(foot_x / TEXELS)}, {num(foot_y / TEXELS)}),',
                   f'"light": Vector3({", ".join(num(v) for v in (light or (0, 0, 0)))}),',
+                  f'"grow": {GROW.get(name, 1.0)},',
                   f'"radius": {float(radius)},',
                   f'"region": Rect2({spot[0]}, {spot[1]}, {picture.width}, {picture.height}),',
                   f'"role": "{role}"', "},"]

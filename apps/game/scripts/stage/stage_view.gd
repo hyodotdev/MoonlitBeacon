@@ -173,7 +173,7 @@ func _process(delta: float) -> void:
 	_shadows.finish()
 	_glows.finish()
 	if _place != null:
-		_place.see_past(_cast.people, view, delta)
+		_place.see_past(_cast.people, _shots.close, view, delta)
 	var tone: Color = _tone_of.modulate * _light
 	_air.ambient_light_color = AMBIENT * tone
 	_sun.light_color = SUN * tone

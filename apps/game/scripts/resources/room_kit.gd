@@ -17,9 +17,10 @@ const SOLID: PackedStringArray = ["landmark", "tree", "block"]
 @export var road: Texture2D = null
 @export var water: Texture2D = null
 
-## `name: {region, foot, radius, role, light}`. `region` is in atlas pixels, `foot` is
-## the point that touches the floor in world pixels from the piece's corner, `radius` the
-## collision circle (0: walk through), `light` is `(dx, up, reach)` from the foot.
+## `name: {region, foot, grow, radius, role, light}`. `region` is in atlas pixels, `foot` is
+## the point that touches the floor in painted pixels from the piece's corner, `light` is
+## `(dx, up, reach)` from the foot. `grow` is how many times its painted size the piece stands
+## in the world; `radius` is the collision circle there (0: walk through).
 @export var pieces: Dictionary = {}
 
 
@@ -44,14 +45,21 @@ func role(piece: String) -> String:
 	return str(pieces[piece]["role"])
 
 
+## How many times its painted size a piece stands.
+func grow(piece: String) -> float:
+	return float(pieces[piece]["grow"])
+
+
 ## Size in world pixels.
 func size(piece: String) -> Vector2:
-	return (pieces[piece]["region"] as Rect2).size / TEXELS
+	return (pieces[piece]["region"] as Rect2).size / TEXELS * grow(piece)
 
 
 func foot(piece: String) -> Vector2:
-	return pieces[piece]["foot"] as Vector2
+	return (pieces[piece]["foot"] as Vector2) * grow(piece)
 
 
 func light(piece: String) -> Vector3:
-	return pieces[piece]["light"] as Vector3
+	var big: float = grow(piece)
+	# A lamp hung higher lights a wider floor, but not by as much.
+	return (pieces[piece]["light"] as Vector3) * Vector3(big, big, lerpf(1.0, big, 0.5))

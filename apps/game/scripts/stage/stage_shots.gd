@@ -52,6 +52,8 @@ const ALERT: Color = Color(1.0, 0.92, 0.35)
 const MANY: float = 14.0
 ## The floor is never louder than this: it is night.
 const HUSH_LEAST: float = 0.45
+## How near the hero a shot must be for a tree in front of it to give way.
+const WATCHED: float = 190.0
 const GOLD: Color = Color(1.0, 0.74, 0.3)
 
 class Batch:
@@ -80,6 +82,8 @@ var _tails_used: int = 0
 ## How busy the air is, 0 to 1, slowly followed: the floor goes quiet with it.
 var pressure: float = HUSH_LEAST
 var _flying: int = 0
+## Where the shots are that a hero has to watch. Nothing may stand in front of them.
+var close: PackedVector2Array = PackedVector2Array()
 var _facing: Basis = Basis.IDENTITY
 var _clock: float = 0.0
 
@@ -155,6 +159,7 @@ func begin(delta: float) -> void:
 	_alarms_used = 0
 	_tails_used = 0
 	_flying = 0
+	close.clear()
 	for shape: String in _shapes:
 		(_shapes[shape] as Batch).used = 0
 
@@ -241,6 +246,8 @@ static func threat(at: Vector2, velocity: Vector2, hero: Vector2) -> float:
 
 func _heed(at: Vector2, velocity: Vector2, hero: Vector2) -> float:
 	_flying += 1
+	if at.distance_squared_to(hero) < WATCHED * WATCHED:
+		close.append(at)
 	return threat(at, velocity, hero)
 
 

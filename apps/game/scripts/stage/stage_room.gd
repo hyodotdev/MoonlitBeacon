@@ -63,16 +63,17 @@ const PLACE_COLOURS: PackedStringArray = ["forest", "meadow", "dry", "snow", "ma
 
 ## The map is built in blocks, so what is off the screen is not drawn.
 const BLOCK: Vector2 = Vector2(480.0, 400.0)
-## How much is left of a piece that hides the hero, and of one that hides only a spirit.
+## How much is left of a piece that hides the hero, of one that hides only a spirit or a shot.
 const VEILED: float = 0.34
 const VEILED_SPIRIT: float = 0.62
+const VEILED_SHOT: float = 0.45
 const VEIL_SPEED: float = 5.0
 const VEIL_EVERY: int = 4
 ## Pieces lower than this hide nobody.
 const TALL: float = 60.0
 const LINE: float = 0.014
 ## How far below a tree the hero's head can still be under its crown, and how high the head is.
-const UNDER: float = 45.0
+const UNDER: float = 58.0
 const HEAD: float = 52.0
 
 static var _meshes: Dictionary = {}
@@ -356,8 +357,9 @@ func _veil(one: Dictionary, size: Vector2, what: Dictionary, foot: float = -1.0)
 	_veils.append(what)
 
 
-## `people` are the feet of everyone who must stay in sight, the hero first, `view` the part of the map shown.
-func see_past(people: PackedVector2Array, view: Rect2, delta: float) -> void:
+## `people` are the feet of everyone who must stay in sight, the hero first, `shots` the bullets
+## near the hero, `view` the part of the map shown.
+func see_past(people: PackedVector2Array, shots: PackedVector2Array, view: Rect2, delta: float) -> void:
 	_turn = (_turn + 1) % VEIL_EVERY
 	if _turn == 0:
 		_near.clear()
@@ -376,6 +378,12 @@ func see_past(people: PackedVector2Array, view: Rect2, delta: float) -> void:
 					behind = at.y < float(veil["foot"]) + UNDER and cover.has_point(at - Vector2(0.0, HEAD))
 				if behind:
 					veil["target"] = VEILED if index == 0 else VEILED_SPIRIT
+					break
+			if veil["target"] <= VEILED_SHOT:
+				continue
+			for at: Vector2 in shots:
+				if at.y < float(veil["foot"]) and cover.has_point(at - Vector2(0.0, Flight.HEIGHT)):
+					veil["target"] = VEILED_SHOT
 					break
 	for veil: Dictionary in _near:
 		var alpha: float = veil["alpha"]

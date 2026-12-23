@@ -16,34 +16,39 @@ pieces = {
 "house_tree": {
 "foot": Vector2(77.4, 132),
 "light": Vector3(22, 40, 74),
-"radius": 40.0,
+"grow": 1.5,
+"radius": 58.0,
 "region": Rect2(4, 4, 429, 450),
 "role": "landmark"
 },
 "oak": {
 "foot": Vector2(45.4, 105.3),
 "light": Vector3(0, 0, 0),
-"radius": 15.0,
+"grow": 1.5,
+"radius": 20.0,
 "region": Rect2(719, 4, 274, 336),
 "role": "tree"
 },
 "elm": {
 "foot": Vector2(48.2, 109),
 "light": Vector3(0, 0, 0),
-"radius": 15.0,
+"grow": 1.5,
+"radius": 20.0,
 "region": Rect2(437, 4, 278, 348),
 "role": "tree"
 },
 "pine": {
 "foot": Vector2(41.1, 105.3),
 "light": Vector3(0, 0, 0),
-"radius": 16.0,
+"grow": 1.55,
+"radius": 21.0,
 "region": Rect2(4, 458, 244, 336),
 "role": "tree"
 },
 "boulders": {
 "foot": Vector2(34.9, 38),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 25.0,
 "region": Rect2(351, 458, 183, 150),
 "role": "block"
@@ -51,6 +56,7 @@ pieces = {
 "stump": {
 "foot": Vector2(29, 33.4),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 22.0,
 "region": Rect2(538, 458, 174, 132),
 "role": "block"
@@ -58,6 +64,7 @@ pieces = {
 "lantern_post": {
 "foot": Vector2(7, 57),
 "light": Vector3(14, 34, 78),
+"grow": 1.35,
 "radius": 0.0,
 "region": Rect2(252, 458, 95, 186),
 "role": "lamp"
@@ -65,6 +72,7 @@ pieces = {
 "log": {
 "foot": Vector2(11.3, 31.9),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 23.0,
 "region": Rect2(716, 458, 173, 126),
 "role": "block"
@@ -72,6 +80,7 @@ pieces = {
 "bush": {
 "foot": Vector2(14.6, 23.9),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(165, 798, 89, 78),
 "role": "bush"
@@ -79,6 +88,7 @@ pieces = {
 "white_bush": {
 "foot": Vector2(14.6, 23.9),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(258, 798, 90, 78),
 "role": "bush"
@@ -86,6 +96,7 @@ pieces = {
 "fern": {
 "foot": Vector2(13.2, 22.1),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(352, 798, 87, 72),
 "role": "plant"
@@ -93,6 +104,7 @@ pieces = {
 "small_fern": {
 "foot": Vector2(13.1, 15.6),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(716, 798, 73, 51),
 "role": "plant"
@@ -100,6 +112,7 @@ pieces = {
 "mushrooms": {
 "foot": Vector2(8.2, 16.6),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(550, 798, 52, 54),
 "role": "plant"
@@ -107,6 +120,7 @@ pieces = {
 "glow_mushrooms": {
 "foot": Vector2(8.7, 16.6),
 "light": Vector3(0, 9, 26),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(606, 798, 53, 54),
 "role": "plant"
@@ -114,6 +128,7 @@ pieces = {
 "grass": {
 "foot": Vector2(9.4, 15.6),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(793, 798, 57, 51),
 "role": "plant"
@@ -121,6 +136,7 @@ pieces = {
 "flowers": {
 "foot": Vector2(10.7, 13.8),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(918, 798, 61, 45),
 "role": "plant"
@@ -128,6 +144,7 @@ pieces = {
 "blue_flowers": {
 "foot": Vector2(9.2, 13.8),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(4, 904, 57, 45),
 "role": "plant"
@@ -135,6 +152,7 @@ pieces = {
 "rock": {
 "foot": Vector2(11.6, 14.7),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(854, 798, 60, 48),
 "role": "stone"
@@ -142,6 +160,7 @@ pieces = {
 "pebbles": {
 "foot": Vector2(7.7, 4.5),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(217, 904, 46, 27),
 "role": "flat"
@@ -149,6 +168,7 @@ pieces = {
 "sign": {
 "foot": Vector2(13.9, 36.8),
 "light": Vector3(0, 0, 0),
+"grow": 1.25,
 "radius": 0.0,
 "region": Rect2(893, 458, 84, 120),
 "role": "sign"
@@ -156,6 +176,7 @@ pieces = {
 "lilies": {
 "foot": Vector2(12, 7.5),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(65, 904, 72, 45),
 "role": "float"
@@ -163,6 +184,7 @@ pieces = {
 "steps": {
 "foot": Vector2(12, 7.5),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(141, 904, 72, 45),
 "role": "flat"
@@ -170,6 +192,7 @@ pieces = {
 "root": {
 "foot": Vector2(9.9, 22.1),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(443, 798, 103, 72),
 "role": "stone"
@@ -177,6 +200,7 @@ pieces = {
 "basket": {
 "foot": Vector2(8.1, 16.6),
 "light": Vector3(0, 0, 0),
+"grow": 1.0,
 "radius": 0.0,
 "region": Rect2(663, 798, 49, 54),
 "role": "thing"
@@ -184,6 +208,7 @@ pieces = {
 "lanterns": {
 "foot": Vector2(25.6, 31.3),
 "light": Vector3(0, 20, 60),
+"grow": 1.9,
 "radius": 0.0,
 "region": Rect2(4, 798, 157, 102),
 "role": "lamp"

@@ -129,6 +129,7 @@ func _test_night() -> void:
 		for _i in 3:
 			await get_tree().process_frame
 		_test_same_spot(stage, player, PLACES[place])
+		_test_in_sight(stage._place, arena.get("_room") as Room, PLACES[place])
 	var spirit := arena.call("_summon", player.position + Vector2(60, 20),
 		"res://resources/stalker.tres", 5000.0) as Node2D
 	for _i in 3:
@@ -150,6 +151,30 @@ func _test_night() -> void:
 	await get_tree().process_frame
 	_expect(get_viewport().canvas_cull_mask & StageFloor.LAYER != 0,
 		"the next screen draws every layer again")
+
+
+## Nothing tall may hide a shot near the hero, and everything that grows stands over the hero.
+func _test_in_sight(place: StageRoom, room: Room, name: String) -> void:
+	var nobody := PackedVector2Array([Vector2(-900, -900)])
+	var hidden: int = 0
+	var thin: int = 0
+	for veil: Dictionary in place._veils:
+		var cover: Rect2 = veil["cover"]
+		var behind: Vector2 = cover.get_center() + Vector2(0.0, Flight.HEIGHT)
+		behind.y = minf(behind.y, float(veil["foot"]) - 2.0)
+		for step in StageRoom.VEIL_EVERY:
+			place.see_past(nobody, PackedVector2Array([behind]), cover, 0.0)
+		hidden += int(veil["target"] > StageRoom.VEILED_SHOT)
+		for step in StageRoom.VEIL_EVERY:
+			place.see_past(nobody, PackedVector2Array([Vector2(behind.x, float(veil["foot"]) + 4.0)]), cover, 0.0)
+		thin += int(veil["target"] < 1.0)
+	_expect(not place._veils.is_empty() and hidden == 0, "%s: %d pieces hide a shot" % [name, hidden])
+	_expect(thin == 0, "%s: %d pieces give way to a shot in front" % [name, thin])
+	for piece: String in room.kind.kit.pieces:
+		var role: String = room.kind.kit.role(piece)
+		if role in ["tree", "landmark", "lamp"]:
+			_expect(room.kind.kit.size(piece).y > StageRoom.HEAD * (2.4 if role != "lamp" else 0.95),
+				"%s: %s is a toy beside the hero" % [name, piece])
 
 
 ## The camera of the 3D view and the flat one must put the same ground on the same pixel.

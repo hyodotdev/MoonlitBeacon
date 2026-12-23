@@ -15,7 +15,6 @@ const SAFE_POINTS: Array[Vector2] = [
 	Vector2(130, 590), Vector2(1770, 590),
 	Vector2(160, 1020), Vector2(950, 1050), Vector2(1740, 1020),
 ]
-const CHASE_TICKS: int = 120
 const CHASE_STEP: float = 2.0
 const ROUTE_STEP: float = 40.0
 const ROUTE_RADIUS: float = 8.0
@@ -137,8 +136,8 @@ func _test_pictures_match_collision(
 			and sprite.position.is_equal_approx(obstacles[index]["at"]) \
 			and sprite.texture == kit.atlas \
 			and sprite.region_rect == kit.pieces[piece]["region"] \
-			and sprite.scale.is_equal_approx(Vector2.ONE / RoomKit.TEXELS) \
-			and (sprite.offset / RoomKit.TEXELS).is_equal_approx(-foot)
+			and sprite.scale.is_equal_approx(Vector2.ONE * kit.grow(piece) / RoomKit.TEXELS) \
+			and (sprite.offset * sprite.scale).is_equal_approx(-foot)
 	_expect_true(aligned, "%s art foot matches collision circle" % label)
 
 
@@ -242,7 +241,7 @@ func _find_chase_obstacle(room: Room, obstacles: Array[Dictionary]) -> Dictionar
 	return {}
 
 
-## Circle a front-facing collider for 120 ticks under live chase that re-aims at the player every tick.
+## Circle a front-facing collider, for as long as walking round it takes, under live chase that re-aims at the player every tick.
 ## Do not only look at endpoints; check each move's distance, non-intrusion, and side detour to block teleport-through.
 func _test_repeated_chase(
 		room: Room,
@@ -255,10 +254,12 @@ func _test_repeated_chase(
 	var reach: float = clearance + 42.0
 	var start: Vector2 = center - Vector2(reach, 0.0)
 	var target: Vector2 = center + Vector2(reach, 0.0)
+	# Half way round, there and off again, and a tenth to spare.
+	var ticks: int = ceili((PI * clearance + 84.0) * 1.1 / CHASE_STEP)
 	var first_path: PackedVector2Array = _trace_chase(
-		room, start, target, actor_radius)
+		room, start, target, actor_radius, ticks)
 	var second_path: PackedVector2Array = _trace_chase(
-		room, start, target, actor_radius)
+		room, start, target, actor_radius, ticks)
 
 	var all_clear: bool = true
 	var bounded_steps: bool = true
@@ -327,10 +328,11 @@ func _trace_chase(
 		start: Vector2,
 		target: Vector2,
 		actor_radius: float,
+		ticks: int,
 	) -> PackedVector2Array:
 	var result: PackedVector2Array = PackedVector2Array([start])
 	var current: Vector2 = start
-	for tick in CHASE_TICKS:
+	for tick in ticks:
 		var to_target: Vector2 = target - current
 		var motion: Vector2 = to_target.limit_length(CHASE_STEP)
 		current = room.resolve_terrain_motion(

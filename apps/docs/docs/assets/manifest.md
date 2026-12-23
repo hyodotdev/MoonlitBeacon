@@ -315,7 +315,8 @@ The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/world/*.webp`.
 | `title.png` | 1780×900 | the view behind the title: the hilltop, the paved spot the hearth stands on, and the places of the journey beyond it |
 
 `resources/rooms/kits/<place>.tres` says for each piece where it is in the
-atlas, which point of it stands on the floor, how far it blocks, and what it
+atlas, which point of it stands on the floor, how many times its painted size it
+stands in the world (`grow`), how far it blocks, and what it
 is for (landmark, tree, block, bush, plant, lamp, sign, flat). Collision comes
 from that table, never from the pixels. The same seed gives the same map.
 

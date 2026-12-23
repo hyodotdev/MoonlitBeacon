@@ -20,8 +20,8 @@ const WATER_FROM_CLEARING: float = 112.0
 const STEP: float = 9.0
 ## Distances are read from a grid of this many world pixels, filled once.
 const CELL: float = 10.0
-## Beyond this a road or a shore is simply far away.
-const REACH: float = 70.0
+## Beyond this a road or a shore is simply far away. More than the widest house needs round it.
+const REACH: float = 90.0
 
 ## Where the four clearings are looked for, as a share of the playable area.
 const CLEARING_SPOTS: Array[Vector2] = [

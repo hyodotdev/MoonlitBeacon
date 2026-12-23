@@ -791,7 +791,9 @@ copies the fight into it every frame:
   has no perspective and looks down at 44 degrees from far away, so one step is the
   same length everywhere and the canvas on top always fits;
 - `StageRoom` stands a model where the plan of the place has a tree, a house or a lamp.
-  A piece that hides the hero turns see-through. Its shadow is baked once, when the
+  Things are as big as they should be beside the hero: a tree stands three heroes high, a
+  tent can be walked into, a windmill towers and the lights hang over everybody's head.
+  A piece that hides the hero, or a shot close to the hero, turns see-through. Its shadow is baked once, when the
   place opens (`StageShade`), because a live shadow costs a phone too much;
 - `StageCast` gives every actor its figure: the hero and the guardians are models of
   their own with their clips, and the weapon hangs on the bone of the right hand

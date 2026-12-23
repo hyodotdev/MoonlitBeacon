@@ -36,6 +36,11 @@ Arrows of light on the floor that led to the next beacon: they lay under the her
 the user found them annoying. A small map in the corner, a pillar of light over the beacon and the pointer at the edge
 took their place.
 The same white orbs circling everybody: each hero has their own thing now.
+A world at the size it was painted: trees twice as tall as the hero, tents nobody could enter, lights strung at the
+waist. It was right for flat pictures and looked like toys beside figures that stand up; the user saw it at once. Pieces
+now have a `grow` in `tools/pack_storybook_world.py`. When something grows, check four things: the circle that blocks,
+the reach of the distance map in `RoomPlan` (a house wider than it measures finds no place at all), what hides behind
+the crown, and the border trees at the lower edge.
 Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
 the way somebody would call it across a room.
 

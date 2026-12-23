@@ -321,18 +321,23 @@ func _place_landmarks(rng: RandomNumberGenerator) -> void:
 		var kept: int = order[index]
 		order[index] = order[other]
 		order[other] = kept
-	for index in mini(kind.landmark_count, order.size()):
-		var piece: String = names[index % names.size()]
+	var placed: int = 0
+	for corner in order:
+		if placed >= kind.landmark_count:
+			break
+		var piece: String = names[placed % names.size()]
 		var radius: float = kind.kit.radius(piece)
-		var clearing: Vector2 = plan.clearings[order[index]]
-		# Behind the clearing first: a tall roof there hides nobody in the open ground.
-		for attempt in 40:
-			var lean: float = rng.randf_range(-0.5, 0.5) + float(attempt) * 0.16 \
+		var clearing: Vector2 = plan.clearings[corner]
+		# Behind the clearing first: a tall roof there hides nobody in the open ground. A house
+		# that finds no room at its edge looks a little further out.
+		for attempt in 120:
+			var lean: float = rng.randf_range(-0.5, 0.5) + float(attempt % 40) * 0.16 \
 				* (1.0 if attempt % 2 == 0 else -1.0)
 			var at: Vector2 = clearing + Vector2.UP.rotated(lean) \
-				* (RoomPlan.CLEARING_RADIUS + radius + 6.0)
+				* (RoomPlan.CLEARING_RADIUS + radius + 6.0 + 30.0 * floorf(attempt / 40.0))
 			if _can_stand(at, radius, 4.0):
 				_add_solid(piece, at, rng)
+				placed += 1
 				break
 
 
@@ -352,7 +357,7 @@ func _place_groves(rng: RandomNumberGenerator) -> void:
 			var piece: String = names[rng.randi_range(0, names.size() - 1)]
 			var radius: float = kind.kit.radius(piece)
 			var at: Vector2 = heart if index == 0 else heart + Vector2.RIGHT.rotated(
-				rng.randf_range(0.0, TAU)) * rng.randf_range(66.0, 104.0)
+				rng.randf_range(0.0, TAU)) * rng.randf_range(76.0, 132.0)
 			if _obstacles.size() < kind.obstacle_count and _can_stand(at, radius, 6.0):
 				_add_solid(piece, at, rng)
 
@@ -445,7 +450,7 @@ func _add_solid(piece: String, at: Vector2, rng: RandomNumberGenerator) -> void:
 func _dress_border(rng: RandomNumberGenerator) -> void:
 	var trees: PackedStringArray = _names_or(["tree"], kind.border_pieces)
 	var low: PackedStringArray = kind.kit.names(["bush", "stone"])
-	var step: float = kind.border_step
+	var step: float = kind.border_step * 1.25
 	for row in 2:
 		var x: float = -20.0 + step * 0.5 * float(row)
 		while x < MAP.x + 40.0:
@@ -454,13 +459,13 @@ func _dress_border(rng: RandomNumberGenerator) -> void:
 			# Crowns are tall: at the bottom they start further out, so they never cover
 			# the ground somebody is fighting on.
 			_add_decor(rng, trees, Vector2(
-				x - sway, PLAY.end.y + 104.0 + 34.0 * row + rng.randf_range(-6, 6)))
+				x - sway, PLAY.end.y + 160.0 + 34.0 * row + rng.randf_range(-6, 6)))
 			x += step
 	for row in 2:
 		var y: float = 110.0 + 30.0 * float(row)
 		while y < PLAY.end.y + 70.0:
 			for side: float in [0.0, 1.0]:
-				var inset: float = 58.0 - 46.0 * float(row) + rng.randf_range(-8.0, 8.0)
+				var inset: float = 40.0 - 46.0 * float(row) + rng.randf_range(-8.0, 8.0)
 				_add_decor(rng, trees, Vector2(lerpf(inset, MAP.x - inset, side), y
 					+ rng.randf_range(-10.0, 10.0)))
 			y += step * 0.95
@@ -629,10 +634,11 @@ func _add_piece(
 	sprite.region_rect = region
 	sprite.centered = false
 	sprite.flip_h = turned
-	sprite.scale = Vector2.ONE / RoomKit.TEXELS
+	var shown: float = kit.grow(piece) / RoomKit.TEXELS
+	sprite.scale = Vector2.ONE * shown
 	if turned:
-		foot.x = region.size.x / RoomKit.TEXELS - foot.x
-	sprite.offset = -foot * RoomKit.TEXELS
+		foot.x = kit.size(piece).x - foot.x
+	sprite.offset = -foot / shown
 	sprite.position = at
 	sprite.modulate = Color(shade, shade, shade)
 	parent.add_child(sprite)
