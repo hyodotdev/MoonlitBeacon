@@ -189,50 +189,7 @@ forms.
 
 ---
 
-## Player (Ninja Green)
-
-```text
-Source:         Ninja Adventure Asset Pack
-Creator:        Pixel-Boy and AAA
-License:        CC0
-Original path:  Actor/CharacterAnimated/NinjaGreen/Separate/
-Project path:   res://assets/third_party/ninja_adventure/actors/player/
-Used:           currently unused at runtime. kept to compare with pre-course versions
-Modification:   filenames changed to lowercase snake_case. pixels untouched
-```
-
-The current six heroes all use the dedicated custom sheets below.
-These five frames remain to compare frame specs with earlier lessons.
-`Attack` / `Jump` / `Swim` / `Climb` / `Push` / `Item` / `Pickup` in the
-same folder were not copied.
-
-The frame spec is a **32x32 cell**. A 16x16 character sits in the middle
-of the cell.
-The whole pack is unified at 32x32 so it matches sheets whose attack
-effects leave the cell.
-
-| File | Image size | hframes x vframes | Frames per facing |
-| --- | --- | --- | --- |
-| `idle.png` | 128x128 | 4 x 4 | 4 |
-| `walk.png` | 128x128 | 4 x 4 | 4 |
-| `roll.png` | 128x96 | 4 x 3 | 3 |
-| `hit.png` | 128x64 | 4 x 2 | 2 |
-| `dead.png` | 32x64 | 1 x 2 | 2 (no facing) |
-
-**Columns are facing, rows are animation frames.** In
-`Sprite2D.frame_coords` that is `frame_coords.x` = facing,
-`frame_coords.y` = frame number.
-
-| Column (x) | Facing |
-| --- | --- |
-| 0 | Down |
-| 1 | Up |
-| 2 | Left |
-| 3 | Right |
-
----
-
-## Tileset (night-forest arena)
+## Tileset (kept for the lessons)
 
 ```text
 Source:         Ninja Adventure Asset Pack
@@ -240,7 +197,8 @@ Creator:        Pixel-Boy and AAA
 License:        CC0
 Original path:  Backgrounds/Tilesets/
 Project path:   res://assets/third_party/ninja_adventure/tilesets/
-Used:           tileset_nature.png, tileset_field.png, tileset_floor.png, tileset_camp.png
+Used:           tileset_nature.png, tileset_camp.png — the lessons and their
+                example project; the game itself does not show them
 Modification:   filenames changed to lowercase snake_case
 ```
 
@@ -249,17 +207,11 @@ Tile size is 16x16.
 | File | Image size | 16px grid | Tile count | Use |
 | --- | --- | --- | --- | --- |
 | `tileset_nature.png` | 384x336 | 24 x 21 | 504 | trees, brush, rocks |
-| `tileset_field.png` | 80x240 | 5 x 15 | 75 | grass, flowers, floor decoration |
-| `tileset_floor.png` | 352x417 | 22 x 26 | 572 | dirt/grass floor |
 | `tileset_camp.png` | 368x144 | 23 x 9 | 207 | camp props. beacon hearth |
-
-Only `tileset_floor.png` is 417px tall, not a multiple of 16. The last
-1px row is leftover margin, so a TileSet uses 26 rows only.
 
 A tile boundary is not a sprite boundary. Large objects span several
 tiles with no empty cell between, so without looking you crop the
-neighboring tree. `region_rect` values actually used on the title screen
-are below. (units: px, relative to `tileset_nature.png`)
+neighboring tree. The `region_rect` values the lessons use are below. (units: px, relative to `tileset_nature.png`)
 
 | Name | region_rect | Notes |
 | --- | --- | --- |
@@ -281,7 +233,7 @@ Grab 32x32 and 1px of the neighboring tile comes in at the bottom.
 
 ---
 
-## The storybook world (six places · beacon · moon gate · title view)
+## The storybook world (six places)
 
 ```text
 Source:         original painted sheets, generated for this project with an
@@ -290,8 +242,7 @@ Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/world/storybook/
 Used:           <place>.png, <place>_ground.png, <place>_road.png and
-                <place>_water.png for forest, field, camp, frost, marsh, ruins;
-                beacon.png, gate.png, title.png
+                <place>_water.png for forest, field, camp, frost, marsh, ruins
 Modification:   tools/pack_storybook_world.py cuts each picture out of its flat
                 magenta sheet, removes the spill, scales it to 3 texels per
                 world pixel, packs one atlas per place, makes the grounds
@@ -305,11 +256,6 @@ The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/world/*.webp`.
 | --- | --- | --- |
 | `<place>.png` | varies | every standing and lying piece of the place on one atlas, so a whole map draws in a few batches |
 | `<place>_ground.png` · `_road.png` · `_water.png` | 512×512 | repeating paint; the ground shader lays the road and the water into the ground along the plan of the map |
-| `beacon.png` | 4 frames | the hearth cold, catching, burning and burning high, on the same stones |
-| `gate.png` | 2 frames | the moon gate asleep and open |
-| `treasures.png` | 4×2 of 160px | what is worth leaving the road for: a moon chest shut, open, empty and with teeth; a moon altar cold, ready and burning; a potion cart. Baked by `tools/pack_storybook_items.py` |
-| `moon_rabbit.png` | 4×2 of 160px | the moon rabbit: four frames of a hop, sitting, startled, caught, waving. Same baker |
-| `title.png` | 1780×900 | the view behind the title: the hilltop, the paved spot the hearth stands on, and the places of the journey beyond it |
 
 `resources/rooms/kits/<place>.tres` says for each piece where it is in the
 atlas, which point of it stands on the floor, how many times its painted size it
@@ -342,55 +288,6 @@ hidden on defeat.
 
 ---
 
-## UI theme (Theme Wood)
-
-```text
-Source:         Ninja Adventure Asset Pack
-Creator:        Pixel-Boy and AAA
-License:        CC0
-Original path:  Ui/Theme/Theme Wood/
-Project path:   res://assets/third_party/ninja_adventure/ui/
-Used:           panel_wood.png, nine_path_panel.png
-                currently unused at runtime, kept only to compare theme specs
-Modification:   copied flat, no folder hierarchy. ThemePreview.gif excluded
-```
-
-`ThemePreview.gif` is a preview document image and Godot cannot import it
-as a texture.
-The 12 unfinished themes under `Ui/Theme/Wip/` are not copied either.
-
-The current screen does not reference Theme Wood. The table below is a
-spec record for when the course-compatibility files are reused, not a
-claim that they are used now.
-
-These are margin values for stretching as 9-slice. They were taken at
-the point where border decoration ends and pixels become fully uniform.
-Smaller than this and the border mush when stretched; larger is still
-safe.
-
-| File | Size | left | top | right | bottom |
-| --- | --- | --- | --- | --- | --- |
-| `nine_path_bg.png`, `nine_path_bg_2.png` | 16x16 | 2 | 2 | 2 | 2 |
-| `nine_path_panel*.png` | 16x16 | 6 | 6 | 6 | 6 |
-| `nine_path_panel_interior.png` | 16x16 | 3 | 3 | 2 | 2 |
-| `nine_path_focus.png` | 8x8 | 3 | 3 | 3 | 3 |
-| `button_normal/hover/disabled.png` | 16x8 | 2 | 2 | 2 | 2 |
-| `button_pressed.png` | 16x8 | 2 | 3 | 2 | 1 |
-| `inventory_cell.png` | 16x16 | 3 | 3 | 1 | 1 |
-| `slider_progress*.png` | 16x16 | 3 | 3 | 4 | 3 |
-| `tab*.png` | 16x12 | 4 | 4 | 6 | 0 |
-
-`nine_path_panel` family has a thick decorative border, so margin needs
-to go to 6.
-On a 16px original the stretchable center is only 4px, so use this panel
-at 12x12 or larger.
-
-`button_pressed` and `tab` families are asymmetric top to bottom. A
-pressed button is a picture sunk 1px; tabs are open at the bottom so
-bottom is 0. Lump them into symmetric values and the shape goes wrong.
-
----
-
 ## Music (title screen)
 
 ```text
@@ -399,7 +296,8 @@ Creator:        Pixel-Boy and AAA
 License:        CC0
 Original path:  Audio/Musics/13 - Mystical.ogg
 Project path:   res://assets/third_party/ninja_adventure/audio/music/title_theme.ogg
-Used:           title-screen BGM
+Used:           the title music of the lessons. The game plays its own title
+                theme now (see "The music of the night")
 Modification:   renamed to title_theme.ogg. audio not re-encoded
 ```
 
@@ -439,7 +337,7 @@ Creator:        Pixel-Boy and AAA
 License:        CC0
 Original path:  Audio/Musics/27 - Chill.ogg
 Project path:   res://assets/third_party/ninja_adventure/audio/music/arena_theme.ogg
-Used:           formerly arena BGM; combat now runs the original arena_kinetic.wav loop.
+Used:           formerly arena BGM; the game plays its own music now.
                 kept because course lessons reference this track
 Modification:   renamed to arena_theme.ogg. audio not re-encoded
 ```
@@ -539,8 +437,8 @@ License:        CC0
 Original path:  Actor/Monster/Spirit2/SpriteSheet.png, Actor/Monster/BlueBat/SpriteSheet.png,
                 Actor/Boss/GiantSpirit/Idle.png, Audio/Musics/17 - Fight.ogg
 Project path:   res://assets/third_party/ninja_adventure/actor/, res://assets/third_party/ninja_adventure/audio/music/guardian_theme.ogg
-Used:           guardian_theme.ogg was boss music; combat now runs the original
-                guardian_assault.wav loop. kept because course lessons reference this track.
+Used:           guardian_theme.ogg was boss music; the game plays its own
+                now. kept because course lessons reference this track.
                 spirit_ember.png, spirit_bat.png, guardian.png are currently unused at runtime
 Modification:   filenames lowercased. audio not re-encoded
 ```
@@ -572,7 +470,8 @@ Creator:        Pixel-Boy and AAA
 License:        CC0
 Original path:  Audio/Sounds/Elemental/Fire2.wav
 Project path:   res://assets/third_party/ninja_adventure/audio/sfx/beacon_ignite.ogg
-Used:           the instant a beacon lights
+Used:           nowhere in the game now; it has its own sound
+                (see "The sounds of the night"). kept for the lessons
 Modification:   wav -> ogg (q4). 216KB -> 20KB
 ```
 
@@ -612,7 +511,7 @@ The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/items/*.webp`.
 | File | Size | Use |
 | --- | --- | --- |
 | `icons/<relic>.png` | 144×144 ×25 | one emblem per relic, named by relic id |
-| `menu/<name>.png` | 96×96 ×18 | title menu, panel headers, and the lit and cold beacon of the heads-up display |
+| `menu/<name>.png` | 96×96 ×14 | panel headers, and the lit and cold beacon of the heads-up display |
 | `heart.png` | 192×64 | full, empty and sparkling, one 64px cell each |
 
 ---
@@ -625,7 +524,8 @@ Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/ui/paper/
 Used:           the grain of every sheet, the seals of the result, the mat under a
-                hero and the stick under the thumb
+                hero, the stick under the thumb, the charms of the title menu and
+                the rabbits on the moon
 Modification:   tools/build_paper_grain.py and tools/build_paper_pieces.py draw all of
                 them (--check compares the committed files with a fresh drawing)
 ```
@@ -642,6 +542,8 @@ native controls; text, focus, signals and hitboxes stay native.
 | `grain.png` | 512×512 | fibres and clouds of the paper, repeated and multiplied by the dye |
 | `seal_win.svg`, `seal_lose.svg` | 256×256 | the seal pressed on the result |
 | `dais.svg` | 384×96 | the straw mat a hero stands on |
+| `charm_<name>.svg` ×5 | 128×128 | the charms (norigae) that hang from the corner of the title and open the shrine, the shop, the settings, the records and the ladder |
+| `moon_rabbits.svg` | 1024×400 | two rabbits pounding rice cake, a faint shadow on the moon of the title |
 | `stick_base.svg`, `stick_knob.svg` | 192×192, 84×84 | the ring and the moon that appear under the thumb |
 
 `test_run_choice_panel` proves that a sheet stays as it was cut, that it fills its control without
@@ -681,71 +583,36 @@ Source:         past original derivative
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/derived/objectives/moon_gate.png
-Used:           currently unused at runtime, kept for course compatibility
+Used:           the lessons and their example project, not the game
 Modification:   34×52 arch and vertical light pillar
 ```
 
 ---
 
-## FX (moonlight slash)
+## Heroes and Lumi
+
+Every figure is a 3D model (see "3D stage"); there are no walking sheets and no painted
+weapons any more. What stays painted is the face that speaks.
 
 ```text
-Source:         derived (generated)
-License:        n/a (we made it)
-Project path:   res://assets/derived/fx/moon_slash.png
-Used:           crescent mark that appears when swinging the moonlight blade
-Modification:   128x32 (four 32x32 cells). tools/build_slash.py bakes it
-```
-
-**Make only one frame facing right (+x) and rotate it in the game.** Draw
-all four facings and you have four places to fix.
-
-The fan angle must be **the same value** as `ATTACK_ARC` in `player.gd`.
-If visible range and actual hit range differ you get "I clearly hit it
-and it did not die."
-So we do not draw by hand. Code bakes it — change the angle and the
-picture follows.
-
----
-
-## Heroes, their weapons and Lumi
-
-```text
-Source:         original painted pose sheets, generated for this project with an
-                image model from written descriptions (5.0.0)
+Source:         cut from the face sheets below
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/5-0-0/heroes/
-Project path:   res://assets/custom/actors/heroes/
-Project path:   res://assets/custom/actors/lumi/
-Project path:   res://assets/custom/items/weapons/
-Used:           one weapon for each of the six heroes, and Lumi; portrait.png and
-                Lumi's bust.png come from the face sheets below; walk.png,
-                idle.png, poses.png and figure.png are pictures of the 3D models
-                (see "3D stage")
-Modification:   tools/pack_storybook_heroes.py cuts the weapons and Lumi out of
-                flat magenta sheets and takes the spill away (--check compares
-                the committed files with a fresh bake); tools/stage/bake_heroes.gd
-                photographs the models, weapon in hand, on the same soles line
-                and at one scale
+Project path:   res://assets/custom/ui/portraits/
+Used:           <hero>.png and lumi.png, 160×160, head and shoulders for small cards
+Modification:   tools/pack_faces.py writes them with the sheets
 ```
 
 | Hero | Design | Weapon |
 | --- | --- | --- |
-| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair with one long cowlick, a plaster on the nose | curved moon sword |
-| Shadow Dancer | pale-blue robe, silver hair in two buns with red pompoms, sleepy eyes, a cat's mouth with a tooth missing | a pair of short blades |
-| Beacon Keeper | orange coat, enormous red beard, two front teeth, brass goggles pushed up on the forehead, a propeller on the head | brass lantern pistol |
-| Silver Moon Knight | brown hair under a dented saucepan, silver armour, blue cape, a plaster on the cheek | stout ring cannon |
+| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair with one long cowlick | curved moon sword |
+| Shadow Dancer | pale-blue robe, silver hair in two buns with red pompoms, sleepy eyes | a pair of short blades |
+| Beacon Keeper | orange coat, enormous red beard, brass goggles, a propeller on the head | brass lantern pistol |
+| Silver Moon Knight | brown hair under a dented saucepan, silver armour, blue cape | stout ring cannon |
 | Eclipse Mage | red hood with stars wobbling on springs, a star on the eyepatch | scythe |
-| Constellation Sage | teal robe, dark ponytail, soot on the cheek, half asleep with a bubble at the nose | slim star rifle |
+| Constellation Sage | teal robe, dark ponytail, half asleep | slim star rifle |
 
-| File | Size | Layout | Playback |
-| --- | --- | --- | --- |
-| `walk.png` | 768×768 | 192px cells, columns down·up·left·right, four steps down | with the distance walked |
-| `idle.png` | 768×768 | the same columns: four moments of standing | 4fps |
-| `poses.png` | 960×192 | dashing left, dashing right, proud, hurt, worn out | one picture each |
-| `portrait.png` | 160×160 | head and shoulders, for cards | still |
-| `figure.png` | 288×288 | the whole hero, for the preview stage and the journey record | still |
+---
 
 ## The faces of the story
 
@@ -769,15 +636,10 @@ Used:           19 sheets of eight faces, 1200×600, 300px cells: the six heroes
                 letter.png and paperboat.png, 300×300
 Modification:   tools/pack_faces.py takes the grey paper away, sets all eight faces of a
                 person to one size on one shoulder line and keeps tears, steam and
-                stars with their head; it also makes portrait.png and Lumi's bust.png.
+                stars with their head; it also makes the small portraits.
                 tools/pack_story_faces.py makes the letter and the paper boat
                 (--check compares both with a fresh bake)
 ```
-
-A standing hero is 144 texels tall in the sheets, weapon in hand, and about 32 world
-pixels in the game (`Hero.visual_scale`). The title, the lodge and the small cards show
-the sheets; in the night the 3D model stands in their place and `WeaponRig` keeps the
-aim, the cuts and the flashes. `tests/test_hero_sheets.gd` checks the cells.
 
 Shrine cards and the five hero cards of the store open the full-body preview even
 before purchase, and looking changes nothing.
@@ -794,42 +656,24 @@ License:        see "3D models" in third-party.md (credited to Meshy);
                 plants follow the project license
 Original path:  not in the repository (the downloaded FBX files are kept apart)
 Project path:   res://assets/custom/models/
-Used:           6 heroes with their clips, 7 spirits, 6 guardians,
+Used:           6 heroes with their clips, Lumi, 7 spirits, 6 guardians,
                 20 buildings and pieces, 8 plants
 Modification:   tools/stage/props.py and heroes.py (Blender) reduce the triangles,
                 stand every model on the ground and hang each weapon on the bone
                 of the right hand; split_glb.py lays the pictures beside the models;
+                joints.py gives the toad and the rabbit bones and a jump of their own;
                 plants.py and leaf_sheet.py make the plants
 ```
 
-The fight itself stays flat: the 3D figures follow the painted sprites, so the rules,
-hitboxes and effects of the game do not depend on a model.
+The fight itself stays flat: the 3D figures stand where the rules put a body, so hitboxes
+and effects do not depend on a model. The same figures run on the title, stand in the lodge,
+turn on the shrine and pose on the result; nothing is a picture of them.
 
 ---
 
 ## Enemies · bosses (Moonlit spirit bestiary)
 
-```text
-Source:         normal enemies: original masters made with Google Gemini image
-                generation (Nano Banana), 4.1.0; guardians: original
-                pose sheets made the same way, 5.0.0. Packed
-                deterministically
-Creator:        Moonlit Beacon
-License:        follows the project license
-Original path:  notes/workflow/muse/art/4-1-0/spirits/,
-                notes/workflow/muse/art/5-0-0/guardians/
-Project path:   res://assets/custom/actors/spirits/, res://assets/custom/actors/guardians/
-Used:           4-facing movement, hurt and defeat for 7 normal enemies
-                eight poses for each of the 12 guardians
-Modification:   tools/pack_spirits.py packs the drawn views of each spirit
-                into one sheet (--check compares the committed files with a
-                fresh bake). SpiritKind.visual_scale renders them with a
-                smooth filter.
-                tools/pack_storybook_guardians.py cuts the eight poses of each
-                guardian out of a flat magenta sheet, takes the spill and the
-                generator's mark away, turns every guardian to face left,
-                keeps one scale for all eight and stands them on one floor
-```
+The models are listed under "3D stage". The table says who is who.
 
 | Normal enemy | Design | Behavior cue |
 | --- | --- | --- |
@@ -841,35 +685,20 @@ Modification:   tools/pack_spirits.py packs the drawn views of each spirit
 | Stalker | grey wolf pup with red eyes | straight charge |
 | Swarm | small blue bat | weak and fast cluster |
 
-Normal-enemy sheets are all `576×864` with `144×144` cells in four columns
-down·up·left·right. Four rows are movement, the fifth is the pose of taking a blow and
-the sixth the pose of being thrown. They are not recolors: each creature has its
-own silhouette, and asset regression checks that all 7 alpha silhouettes and all 7
-full-image hashes differ. Down and up are views of their own; left and right mirror
-each other. The four movement frames belong to the creature: the moth and the bat
-flap, the puppy runs, the ember hops, the ghosts drift.
+They are not recolors: each creature has its own model and its own way to move. The moth and
+the bat flap, the pup runs, the ember hops, the ghosts drift.
 
-| Guardian | File | Design |
+| Guardian | Its grown form | Design |
 | --- | --- | --- |
-| Forest stag | `forest.png` | round stag with a mossy mane and lanterns on blossoming antlers |
-| Thornheart | `forest_thorn.png` | the grown stag: dark coat, thorn crown, red roses |
-| Fieldwing | `field.png` | fluffy pale-blue moth that wraps itself in its moon wings |
-| Storm Fieldwing | `field_storm.png` | the grown moth: midnight blue with lightning drawn on its wings |
-| Camp tortoise | `camp.png` | old tortoise carrying a lit lantern tower; its shell opens into a furnace |
-| Fortress Warden | `camp_siege.png` | the grown tortoise: battlements, a flag, a white beard |
-| Snow owl | `frost.png` | round snowy owl in an orange scarf |
-| Rimecrown | `frost_rime.png` | the grown owl: crown and feathers of ice |
-| Marsh toad | `marsh.png` | wide green toad with mushrooms on its back |
-| Glowcap King | `marsh_glow.png` | the grown toad under a glowing mushroom cap |
-| Ruins sentinel | `ruins.png` | blocky stone sentinel with moon runes |
-| Halo Sentinel | `ruins_halo.png` | the grown sentinel: silver pauldrons and a ring of moons |
+| Forest stag | Thornheart | stag with lanterns on its antlers |
+| Fieldwing | Storm Fieldwing | fluffy moth that wraps itself in its moon wings |
+| Camp tortoise | Fortress Warden | old tortoise carrying a lit lantern tower |
+| Snow owl | Rimecrown | round snowy owl |
+| Marsh toad | Glowcap King | wide green toad with mushrooms on its back; it jumps with its own legs |
+| Ruins sentinel | Halo Sentinel | blocky stone sentinel with moon runes |
 
-Every guardian sheet is `1536×768`: eight poses in `384×384` cells, four across and
-two down, in the order calm, breathing, winding up, ready, striking, following
-through, worn out, asleep (`Spirit.Pose`). The pictures face left and the game
-mirrors them toward the player. Weight between the poses, such as the squash of a
-landing or the lean of a charge, is added by the game and always keeps the feet on
-the floor.
+A grown form is the same animal a little larger and in other colours. Weight, such as the squash
+of a landing or the lean of a charge, is added by the game and always keeps the feet on the floor.
 
 ---
 
@@ -902,18 +731,6 @@ picture.
 breathing (1.8s period). Solved without making more frames.
 :::
 
-```text
-Source:         derived (generated)
-License:        n/a (we made it)
-Project path:   res://assets/derived/player/shadow.png
-Used:           shadow at the player's feet
-Modification:   24x10 soft ellipse. numpy drew alpha only
-```
-
-The shadow has `light_mask = 0`. **Light hitting a shadow brightens it**,
-so beside a beacon the shadow thins. A shadow is not something that
-receives light. It is something that blocks light.
-
 ---
 
 ## FX (flame and sparks)
@@ -936,43 +753,12 @@ Modification:   tools/build_world_assets.py computes the star and takes the colo
 `CanvasItemMaterial` `particles_animation` plays the seven frames of the
 star once over the life of a particle.
 
-Existing Ninja Adventure FX files are kept for course compatibility and
-license records but are not referenced at runtime now.
-
 ```text
 Source:         Ninja Adventure Asset Pack
 Creator:        Pixel-Boy and AAA
 License:        CC0
-Project path:   res://assets/third_party/ninja_adventure/fx/
-Used:           currently unused at runtime, kept for course compatibility and frame comparison
-```
-
----
-
-## Custom textures (drifting mist)
-
-```text
-Source:         original (baked by a tool)
-Creator:        Moonlit Beacon
-License:        follows the project license
-Project path:   res://assets/custom/world/atmosphere/night_mist.png
-Used:           night_mist.png
-Modification:   tools/build_world_assets.py blurs twelve clouds into one veil
-```
-
-`night_mist.png` is 1024×420, soft clouds in one colour that repeat sideways
-without a seam. It drifts over 48 seconds, in large masses that do not cover
-actors or projectiles.
-
-Existing CC0 derivatives also stay in the repo to reproduce the course-
-era screen, but are not referenced at runtime.
-
-```text
-Source:         past derivative of Ninja Adventure Asset Pack tiles
-Creator:        Pixel-Boy and AAA (original), Moonlit Beacon (layout)
-License:        CC0
-Project path:   res://assets/derived/title/
-Used:           currently unused at runtime, kept for course compatibility
+Project path:   res://assets/third_party/ninja_adventure/fx/raylight.png
+Used:           the lessons and their example project, not the game
 ```
 
 ---
@@ -985,7 +771,8 @@ Creator:        Kenney
 License:        CC0
 Original path:  Audio/click1.ogg, Audio/rollover2.ogg
 Project path:   res://assets/third_party/kenney/ui_audio/
-Used:           ui_confirm.ogg = button confirm, ui_focus.ogg = focus move
+Used:           the lessons: ui_confirm.ogg = button confirm, ui_focus.ogg = focus
+                move. The game has its own (see "The sounds of the night")
 Modification:   rename only. audio as-is
 ```
 
@@ -1002,58 +789,75 @@ the sound. So we excluded it.
 
 ---
 
-## Original combat music loops
+## The music of the night
 
 ```text
-Source:         original (deterministic synthesis)
+Source:         original (deterministic synthesis, no samples)
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/audio/music/
-Used:           arena_kinetic/ember/watch.wav = three night-motif arena loops;
-                guardian_assault/hunt/storm.wav = three faster guardian loops
-Modification:   n/a. apps/game/tools/build_combat_audio.py bakes them
+Used:           title_theme.wav on the title; one tune for each of the six places;
+                arena_road.wav between two rounds of a place; three for the guardians
+Modification:   n/a. apps/game/tools/build_combat_audio.py bakes them with the
+                instruments of apps/game/tools/folk_band.py (--check compares the
+                committed files with a fresh bake)
 ```
 
-Same rule as the dialogue blip below: bake, do not fetch. All six share
-one A-minor lantern motif over driving drums and bass, so the guardian
-escalation sounds like the same night turning dangerous. The arena draws one
-of three tracks per region and each guardian entrance draws one of three
-faster tracks; defeating the guardian returns to a fresh arena draw, and a
-shuffled no-repeat bag tours each pool without restarting a track mid-fight.
-Musically exact whole bars with short raised-cosine edge fades, so each loop
-starts and ends at exact zero and the boundary cannot click.
+A village band plays through the night: silk zithers (gayageum, geomungo), a bamboo flute, a
+two-string fiddle, reed pipes and the farmers' drums and gongs. The pieces keep real folk metres,
+so a place can be told from the next one with closed eyes. Strings are plucked by a
+Karplus-Strong loop, the winds and gongs are computed as well, so nobody else's recording is in
+the game.
 
-| File | Length | Peak | Role |
+| File | Length | Metre | Plays |
 | --- | --- | --- | --- |
-| `arena_kinetic.wav` | 14.55s | 0.620 | kinetic arena ground, 132 BPM × 8, motif lead |
-| `arena_ember.wav` | 15.24s | 0.620 | shuffling triplets, 126 BPM × 8, motif in thirds |
-| `arena_watch.wav` | 13.91s | 0.620 | half-time watch, 138 BPM × 8, eighth-note arps |
-| `guardian_assault.wav` | 17.14s | 0.620 | same motif doubling as the loop heats, 140 BPM × 10 |
-| `guardian_hunt.wav` | 12.63s | 0.620 | four-on-the-floor pursuit, 152 BPM × 8, motif stabs |
-| `guardian_storm.wav` | 15.00s | 0.620 | double-kick storm, 160 BPM × 10, racing 8ths |
+| `title_theme.wav` | 34.29s | jajinmori at a stroll | the title; the tune of the game |
+| `arena_forest.wav` | 27.69s | gutgeori | the forest: a flute that knows something |
+| `arena_field.wav` | 30.97s | jajinmori | the fields: the farmers' band |
+| `arena_camp.wav` | 26.67s | a swaggering four | the camp |
+| `arena_frost.wav` | 27.69s | semachi | the pass: bells on a sledge |
+| `arena_marsh.wav` | 28.08s | eotmori | the marsh: frogs keep time |
+| `arena_ruins.wav` | 28.57s | a slow breath over fast drums | the ruins |
+| `arena_road.wav` | 30.00s | jajinmori | the title tune in a hurry, after two rounds of a place |
+| `guardian_assault.wav` | 28.42s | hwimori | a guardian: the shawm calls everybody out |
+| `guardian_hunt.wav` | 28.32s | eotmori at a run | a guardian that limps right behind you |
+| `guardian_storm.wav` | 27.69s | the whole band | a guardian in the rain |
 
-## Dialogue-window letter sound
+A tune goes round twice, then the next one begins at the end of a round, never in the middle of a
+phrase. A guardian draws from a bag of three that does not repeat. Every loop is laid on a
+circle: what rings past the last bar is already in the first, so there is no seam.
+
+---
+
+## The sounds of the night
 
 ```text
-Source:         original (deterministic synthesis)
+Source:         original (deterministic synthesis, no samples)
 Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://assets/custom/audio/sfx/
-Used:           dialogue_blip.wav = the sound of letters printing in a visual-novel dialogue window;
-                weapon_sword/twin/rifle/shotgun/cannon/scythe.wav = the six heroes' attack voices;
-                impact_hit.wav = crisp contact knock; kill_pop.wav = kill tick;
-                level_up.wav = growth surge; core_pickup.wav = core chime;
-                overcharge_win.wav = overcharge triumph;
-                hero_hurt/dash/heal.wav, moonstep.wav = what happens to the hero;
-                guardian_breath/slam/down.wav = a guardian about to strike, landing, asleep;
-                chest_open.wav, rabbit_squeak.wav = beside the road; gate_open.wav = the moon gate
-Modification:   n/a. apps/game/tools/build_dialogue_sfx.py bakes the blip,
-                apps/game/tools/build_combat_audio.py bakes the combat cues
+Used:           34 short sounds, played with the same instruments as the music
+Modification:   n/a. apps/game/tools/build_combat_audio.py bakes them,
+                apps/game/tools/build_dialogue_sfx.py bakes dialogue_blip.wav
 ```
 
-We do not download it. We bake it. Pictures are all made with
-`build_*_assets.py`; this sound follows the same rule, so the license-
-notice set does not grow. 40ms · 1,808 bytes.
+| File | Heard when |
+| --- | --- |
+| `weapon_sword/twin/rifle/shotgun/cannon/scythe.wav` | one of the six heroes strikes |
+| `impact_hit.wav`, `kill_pop.wav` | a blow lands; a spirit is sent home, a step higher each time |
+| `graze.wav`, `bullet_cut.wav` | a bullet passes close; the Dancer cuts one |
+| `lob_whistle.wav` | something is thrown in a bow and is on its way down |
+| `finisher_ready.wav`, `finisher.wav` | the gauge is full; all blades fly |
+| `level_up.wav`, `core_pickup.wav`, `overcharge_win.wav` | growth, a core, the overcharge |
+| `hero_hurt.wav`, `hero_dash.wav`, `hero_heal.wav`, `moonstep.wav` | what happens to the hero |
+| `guardian_breath.wav`, `guardian_slam.wav`, `guardian_down.wav` | a guardian is about to strike, lands, falls asleep |
+| `beacon_ignite.wav`, `gate_open.wav`, `chest_open.wav`, `rabbit_squeak.wav` | things on the road |
+| `ui_focus.wav`, `ui_confirm.wav`, `title_start.wav` | a finger on paper, a decision, setting out |
+| `night_won.wav`, `night_lost.wav` | the last bars of a night |
+| `frog_croak.wav` | the frog of the title lands and has an opinion |
+| `dialogue_blip.wav` | letters print in a conversation |
+
+The letter sound is 40ms and 1,808 bytes.
 
 | Value | Why |
 | --- | --- |
@@ -1061,36 +865,12 @@ notice set does not grow. 40ms · 1,808 bytes.
 | 1180Hz + 2nd harmonic | a pure tone is a grating "beep." add a harmonic and it is closer to a wooden xylophone |
 | 2ms attack | a sudden start clicks |
 
-`dialogue_scene.gd` plays once every three letters and wobbles pitch
-±14% each play. The same sound on every character sounds like a machine
-talking.
+`dialogue_scene.gd` plays once every three letters and wobbles pitch ±14% each play. The same
+sound on every character sounds like a machine talking.
 
 ---
 
-## Title (moon gate entry background)
-
-```text
-Source:         original painting, generated for this project with an
-                image model
-Creator:        Moonlit Beacon
-License:        follows the project license
-Original path:  notes/workflow/muse/art/5-0-0/pictures/gate.webp
-Project path:   res://assets/gate/moon_gate_title.png
-Used:           full-screen background of the moon gate entry surface
-                (GateEntry); the gate sits right, control space stays quiet
-                left
-Modification:   scaled to 1672×941 by tools/pack_storybook_pictures.py;
-                runtime framing crops with TextureRect cover at 808x360,
-                wide-phone and tablet viewports
-```
-
-The entry scene draws it with a per-item linear filter while the project keeps
-its global nearest filter. Light, mist and dust above it are small procedural
-layers.
-
----
-
-## UI (moon gate entry frames · forecourt lineup — drawn from code)
+## UI (moon gate entry frames — drawn from code)
 
 ```text
 Source:         original (vector geometry drawn at runtime, no image files)
@@ -1098,36 +878,16 @@ Creator:        Moonlit Beacon
 License:        follows the project license
 Project path:   res://scripts/ui/gate_frame_style.gd
                 res://scripts/ui/gate_beacon_mark.gd
-                res://scripts/ui/gate_hero_forecourt.gd
 Used:           every button face, dialog card, ID field, progress bar and
                 Hall row on the moon gate entry/account/Hall/conflict/exit/
-                loading surfaces; the crescent-and-beacon title mark; the
-                six-hero forecourt lineup behind the interaction layer
-Modification:   none — these scripts are the editable source. No PNG, SVG or
-                .tres was added for this look. The lineup reuses the shipped
-                hero sheets already recorded under the Player rows; no new hero,
-                weapon or bitmap art was introduced.
+                loading surfaces; the crescent-and-beacon title mark
+Modification:   none — these scripts are the editable source
 ```
 
-Author note: the entry screen is the smooth-shaded surface — painting, hero
-sheets and the type all render linear — so its frames are drawn as
-smooth vector chamfers at runtime instead of chunky nine-patch pixels. That
-keeps one look per surface: the pixel UI kit stays the in-game voice, these
-frames stay the gate voice. `gate_frame_style.gd` also pins the entry
-minimum-size rule (content margins only): any extra floor clamps the 420px
-Hall card wider and off-center, and the layout suite guards that width.
-
-Round 082 hardened both pieces. The lineup grounds on measured opaque
-bounds (alpha >= 32): every down/left idle cell carries 110px of paint
-tall (cell y 82..191, feet at the cell bottom), 57-82px wide depending on
-hero and facing. Those numbers live as constants in
-`gate_hero_forecourt.gd` and the state suite re-measures them from the
-source sheets, so an art refresh fails loudly instead of drifting the
-footing. The gate-mouth keep-clear rect is read off the committed master
-(painting pixels 1140,220-1450,500) and mapped through aspect-cover
-framing per viewport. The accent language is fixed: gold for the one
-gate-entry action, mint for provider/guest passage, coral for destructive
-choices, steel blue for navigation.
+`gate_frame_style.gd` also pins the entry minimum-size rule (content margins only): any extra
+floor clamps the 420px Hall card wider and off-center, and the layout suite guards that width.
+The accent language is fixed: gold for the one gate-entry action, mint for provider/guest
+passage, coral for destructive choices, steel blue for navigation.
 
 ---
 
@@ -1237,4 +997,4 @@ Used:           gate lodge environment plate; the wide plate (1881×836)
 Modification:   scaled by tools/pack_storybook_pictures.py
 ```
 
-Lumi, who keeps the lodge, is listed with the heroes above.
+Lumi, who keeps the lodge, is the 3D model listed under "3D stage".

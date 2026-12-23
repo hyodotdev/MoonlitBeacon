@@ -392,7 +392,7 @@ so a higher score is always a better run and never a longer wait.
   and x1.58 a cycle from cycle 4 through cycle 8. Past it, x1.22, and a
   guardian's own extra health x1.10. The elite chance keeps
   climbing towards 80% and never reaches it. The spirit cap stays at 40 for the phone.
-- **Night rain.** From Depth 1 marked circles open around you and something
+- **Night rain.** From Depth 1 shadows gather around you and something
   falls into them a moment later. It comes a little more often at every Depth,
   and more often the longer you stay in one place, so waiting is never the safe
   plan.
@@ -405,8 +405,8 @@ so a higher score is always a better run and never a longer wait.
   quarter as fast. Left to grow one for one, a cycle-14 windup would last a
   fifth of a second; this way a deep guardian is a little quicker each time
   and still a thing you read and step out of. However quick it has grown, a
-  fan, a ring or a charge shows itself for at least 0.45 seconds and a circle
-  on the floor stays at least 0.85 seconds before it bursts.
+  fan, a ring or a charge shows itself for at least 0.45 seconds and a shadow
+  lies on the floor at least 0.85 seconds before anything lands in it.
 - **Omens.** Each zone carries one rule that changes a single thing, one
   from Depth 1 and two from Depth 5, shown on the world line and on the
   gate that leads there, so an omen is part of the route you choose.
@@ -441,21 +441,21 @@ they stay under its health bar.
 | Spiral | the safe gap of each volley turns further round than the last |
 | Summoner | at two thirds and one third of its health it calls a pack, within the spirit cap |
 | Frenzy | everything it does runs 22% faster |
-| Aegis | a ring of light stands up for 2.4s and nothing lands; it never opens during the rest after a volley |
-| Meteors | while it rests, marked circles fall on and around you and burst after a second |
+| Aegis | its whole body shines pale blue for 2.4s and nothing lands; it never opens during the rest after a volley |
+| Meteors | while it rests, burning burrs fall on and around you, their shadows a second ahead of them |
 
 ### Guardians of the later places
 
 The three guardians of the places that open from cycle 3 are built from the
-same parts as the first three (a fan, a ring, a marked circle, a dive) and
+same parts as the first three (a fan, a ring, a falling shadow, a dive) and
 put together differently. Every one rests for a moment after its pattern, and
-that rest is marked with a mint glow: the window to dive in.
+that rest is the window to dive in.
 
 | Guardian | Pattern |
 | --- | --- |
 | Hoarfrost Owl, then Rimecrown Owl (Frost Pass) | glides in wide circles, blows a fan of feathers twice (the second aimed where you fled; the grown-up Rimecrown Owl blows a third, with fewer feathers in each), then dives through where you were standing and perches |
-| Mirewood Toad, then Glowcap Toad (Mirewood Marsh) | waddles, then hops onto a circle marked on the floor, twice; the third leap is a flop with a wider circle and a ring of bolts after it, then a long rest. The circle bursts as the toad lands |
-| Moonstone Sentinel, then Halo Sentinel (Moonlit Ruins) | keeps a little way off, writes glowing circles round you (one where you stand), then a ring of bolts with a gap facing you, then rests; more circles and a shorter rest as the cycles go on |
+| Mirewood Toad, then Glowcap Toad (Mirewood Marsh) | waddles, then hops at you twice, its shadow going ahead; the third leap is a flop with a wider shadow and a ring of bolts after it, then a long rest |
+| Moonstone Sentinel, then Halo Sentinel (Moonlit Ruins) | keeps a little way off, heaves stones high into the air that come down round you (one where you stand), then throws a ring of bolts with a gap facing you, then rests; more stones and a shorter rest as the cycles go on |
 
 ### How a blow lands
 
@@ -501,39 +501,36 @@ goes dark, the whole circle rises over the hero's head, and it is thrown.
 
 Everything thrown is spent and the gauge starts again from nothing; what the Moon Ring
 relic gave comes back after a moment, and each piece of it makes the finisher hit a tenth harder. Where a piece lands, bullets turn
-to sparks and marks on the floor go out. The first night asks for 32 defeats' worth, each
+to sparks and what was falling goes out. The first night asks for 32 defeats' worth, each
 later one for six more, up to 74.
 
 **Breaking a guardian.** Blows fill a gauge under the guardian's health bar, fully
 while it rests after an attack and at a quarter of that otherwise. When it is full
-the guardian breaks at its next rest: it stands still for 2.5 seconds with a mint
-pool at its feet and fires nothing. Each break needs a fuller gauge than the last,
+the guardian breaks at its next rest: it stands still for 2.5 seconds with stars
+going round its head and fires nothing. Each break needs a fuller gauge than the last,
 so a long fight is not one long opening.
 
 ### Reading a guardian's attack
 
-Every guardian attack is marked on the floor before it lands, in one
-language for all of them: **coral light is where it will hurt, mint light is
-where it will not**, and the boss's own colour only tints the ring at its
-feet. A charge shows the lane it will run, exactly as long and as wide as
-the charge really is, with arrowheads streaming down it and a bright fill
-racing to the end as the wind-up runs out. A ring of bolts shows a ray for
-each bolt and a calm mint wedge for the gap. A fan shows a wedge that
-strengthens toward its edge, and a single shot a soft band with dots streaming
-down it. A ground mark (Meteors, or your own Comet Call) is a circle lit
-faintly from the start, so its reach is honest, with a brighter disc that
-grows to fill it: the fill is the time you have left.
+Nothing is painted on the floor. What is about to happen is seen on whoever does it:
+
+- **Shots.** The bolts of the next volley bud round the guardian's body, one for each and each
+  on the very side it will fly to. They swell, tremble, are drawn in like a string and go. Where
+  there is no bud there will be no bolt, so the way through can be found before anything flies.
+  Small casters do the same with their own few shots.
+- **A charge.** The guardian turns to you, leans back like a spring and scrapes the ground until the dust
+  flies. The way it leans away from is the way it will run.
+- **What falls, is thrown or leaps** sends its shadow ahead: wide and faint while it is high,
+  dark and as large as the blow when it is about to land.
 
 The warning has a floor. Enrage, frenzy and the cycles can quicken a
 guardian's gaps, its bolts and its charges, but a fan, a ring or a charge is
-always shown for at least 0.45 seconds (the first fan of a sequence, the
-widest thing a guardian aims, for at least 0.75), and a circle on the floor
-stays lit for at least 0.85 seconds before it bursts. In cycle 1 nothing is
-quickened, so every warning keeps the length it was drawn with.
+always wound up for at least 0.45 seconds (the first fan of a sequence, the
+widest thing a guardian aims, for at least 0.75), and a shadow lies
+on the floor for at least 0.85 seconds before anything lands in it. In cycle 1 nothing is
+quickened, so every wind-up keeps the length it was made with.
 
-The picture is the volley. A fan is drawn as wide as it really is and a ring
-with one ray for every bolt it will fire, so the mint way through a ring is
-exactly as wide as the clear space between its bolts and never wider. Growing
+The buds are the volley: they are taken from the angles the bolts are fired along. Growing
 volleys add bolts, not width: a fan never spreads past about 70 degrees and
 carries at most seven feathers (five when the run is three fans, so the run and
 the repeat of its last fan still fit the two dozen bolts the field holds), a
@@ -541,11 +538,10 @@ ring or a cross always leaves at least 16 degrees of clear way either side of
 the aim (a cross never carries more than eleven arms, a ring never more than
 thirty-two spokes), and from cycle 5 the fans that follow the first are
 narrower spears, because you are still running when they come. The repeat of
-an Echo is shown the same way, faintly beside the volley while it winds up and then until the repeat fires, and
-a single aimed shot is drawn as a soft band all the way to you and past,
-because the bolt does not stop where the line does. A guardian's bolts fly
-about a third of the screen's width and fade out, which is as far as their
-pictures reach: beyond it there is nothing to be hit by.
+an Echo buds the same way, smaller, between the others while the volley winds up and then until the repeat fires, and
+a single aimed shot buds on the side that faces you. A guardian's bolts fly
+about a third of the screen's width and fade out: beyond it there is nothing
+to be hit by.
 
 ### Bullets
 
@@ -555,7 +551,7 @@ your belt with a shadow on the floor below, and they read the way they do in a g
 planes: hot pink with a white heart and a streak behind, a colour nothing else in the game
 has. The next shot of a spirit swells in front of it before it leaves. A bullet that is
 going to hit you where you stand flashes yellow. The more of them fly, the darker
-the floor gets. Casters loose a fan where their aim line
+the floor gets. Casters loose a fan the way their buds
 pointed, weavers drop one as they circle, wisps let fall a slow ring, chasers spit one
 now and then, and a guardian sheds a thin aura for the whole fight and a heavier stream
 while it is not winding anything up. A spirit felled from far away throws a last one
@@ -577,7 +573,7 @@ the gaps and fell the player: its tune goes out with it.
 
 **Things thrown in a bow.** Not everything comes straight at you. From the second night some
 spirits throw spiky balls and rockets high over everybody's head, and guardians throw three at
-a time. Look at the floor, not at the air: the circle where it will land is there from the
+a time. Look at the floor, not at the air: the shadow where it will land is there from the
 moment it is thrown, 1.25 seconds before it bursts, and nothing hurts until then. From the fifth night a few slow bullets
 fly on from the spot. Whatever somebody has thrown goes out in the air when they fall. Meteors and the
 night's rain fall out of the sky the same way.
@@ -647,11 +643,10 @@ A missing or corrupt save still launches with defaults.
 
 ### The moon gate: accounts, guests, and the Hall (4.0.0)
 
-The game opens on the original title composition: the same diorama
-framing, tap prompt, and small menu doors (Shrine, Shop, Settings,
-Credits, Chronicle, Ladder) in their shipped layout. The forest
-itself is a painting, with the six-hero patrol walking the forecourt in
-pictures taken from their 3D models. Before anything else it mints a durable
+The game opens on a small world that rolls under the feet of the six
+heroes, who run for the next beacon with half of the night behind them:
+the 3D figures of the game itself, a tap prompt, and five paper charms on
+a cord in the corner (Shrine, Shop, Settings, Chronicle, Ladder). Before anything else it mints a durable
 player ID; that ID names the saved gate and the Hall rows, and it never
 changes on relaunch. A tap opens the gate over that same title: the
 sign-in choice — Google, then Apple, then the always-usable guest
@@ -839,11 +834,11 @@ copies the fight into it every frame:
 - everything that flies is a small model too (`StageShots`, with shapes built in code by
   `ShotShapes`): one drawing for all of one shape, a glow behind it that shows through
   trees and a shadow under it;
-- danger marks, numbers and the HUD are still drawn on the canvas, because they have to
+- numbers and the HUD are still drawn on the canvas, because they have to
   be read first.
 
-The painted actors are still there, only not shown. They carry the rules and the timing,
-and a figure does what its painting would have done. One rule had to follow the picture:
+The rules still move flat bodies without a picture. They carry the timing, the squash and the
+hop, and a figure does what its body does. One rule had to follow the picture:
 the old hit circles sat at the feet, and a figure stands far above them, so a shot from
 above crossed a whole head before it counted. The ovals of `Flight` put that right.
 
@@ -910,7 +905,7 @@ the Dancer has a cat's grin with a tooth missing, the Keeper wears a propeller
 over his goggles, the Knight went to war in a saucepan, the Eclipse Mage's
 stars wobble on springs and the Sage is asleep before the sentence ends. The old
 ferryman has a frog on his hat that always makes the same face as he does. The
-figures on the stage wear the same jokes over the faces they were painted with: a wolf
+figures on the stage keep the faces they were painted with: a wolf
 pup lets its tongue hang out, and every guardian has something of its own.
 
 **A face for every line.** Each person has eight faces: calm, laughing, shocked,
@@ -1034,12 +1029,13 @@ Master
 
 Combat, beacon, and UI SFX share the `Sfx` bus.
 
-Arena and guardian music are six original synthesized loops on a shared
-night motif — three driving arena grounds that rotate per region and roll on
-at the end of each whole track, and three faster guardian tracks drawn at
-each entrance that add layers rather than just volume. Defeating a guardian
-returns to a fresh arena track; a shuffled bag tours each pool with no
-repeats and never restarts a track mid-fight. Each hero's primary weapon
+The music is a village band in Korean folk metres, computed by a script. Each
+of the six places has a tune of its own. A tune goes round twice, then the
+title theme takes a turn at a quicker step, then the place comes back; the
+change always falls on the end of a round. A guardian draws one of three
+faster tunes from a bag that does not repeat, and when it sleeps the place
+plays on. A near miss, a bullet cut in two, something thrown in a bow and the
+finisher can each be told by ear. Each hero's primary weapon
 speaks its own voice with the sidearm quieter on its own voice behind it, so
 both sound even when both attacks fire in the same tick; hits land with a
 crisp knock, and kills, levels, cores, and overcharge wins each play their

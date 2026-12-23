@@ -45,6 +45,21 @@ Pieces that only circled the hero: the user said swords going round and round me
 a finisher that throws them all away. An ornament near the hero has to be about to do something.
 Bullets that only fly straight: the user asked for things thrown in a bow, so some now go over everybody's head and the
 mark on the floor is what you dodge.
+Pictures of the 3D heroes on the title, first painted, then photographed: the user called the faces ghostly. The
+title is now a small round world with the real figures running on it, seen from the side and never close up. Animals
+that only bobbed up and down were noticed at once, so the frog and the rabbit got bones and a jump
+(`tools/stage/joints.py`). Every sprite sheet nobody saw any more is gone from the repo.
+A light disc around the rabbits on the moon: they are a faint shadow now, as in the tale.
+Dark boxes with gold rims for the interface: they read as made by a machine. Mulberry paper cut by hand, one
+handwriting, and things from the world for buttons.
+Music by synthesizer over a drum machine: it could have belonged to any game. A folk band in real Korean metres, one
+tune a place (`tools/folk_band.py`). An agent cannot hear; it checked tuning in cents, bar lengths, the level of
+every line and spectrograms, and the ear is the user's.
+Warnings painted on the floor, first as red lines, then as soft coral and mint light: the user called both made by a
+machine and would rather have none. Now the shots of the next volley bud round the body on the very sides they will fly
+to, a charge leans back and scrapes the ground, and what falls sends its shadow. The rings under the hero, chests,
+beacons and pick-ups went the same way. The angles still come from one function, so the test for fair volleys kept
+its meaning.
 Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
 the way somebody would call it across a room.
 

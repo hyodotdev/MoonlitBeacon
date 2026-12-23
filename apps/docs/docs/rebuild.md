@@ -1516,6 +1516,6 @@ picture tells the player something the rules depend on, check the picture as wel
 
 ### What stayed painted
 
-The title's landscape, the faces that speak, the relics and the ground are paintings. The small heroes on the title
-are pictures of the 3D models, taken by a script (`tools/stage/bake_heroes.gd`), so a hero looks the
-same everywhere.
+The faces that speak, the relics, the ground and the lodge are paintings. Everybody who stands,
+runs or jumps is a 3D model, on the title as much as in the night, so a hero looks the same
+everywhere.
