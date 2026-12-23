@@ -838,7 +838,7 @@ func _test_hall() -> void:
 	var first: PanelContainer = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0") as PanelContainer
 	_expect_true((first.get_node("Line/Middle/Headline") as Label).text \
-		== "#1 · 300", "hall: rank and score shown")
+		== "#1  300", "hall: rank and score shown")
 	_expect_true((first.get_node("Line/Middle/HeroLine") as Label).text \
 		== tr(warden.display_name), "hall: hero name on its own line")
 	_expect_true((first.get_node("Line/Middle/IdLine") as Label).text \

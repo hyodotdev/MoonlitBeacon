@@ -549,7 +549,7 @@ func _test_target_visual_mutations() -> void:
 	_expect_equal(price.text, "기기 스토어 전용", "actual price fallback in debug with no native store")
 	_expect_equal(
 		status.text,
-		"실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다",
+		"가격과 구매는 App Store나 Google Play에서 볼 수 있어요",
 		"actual help copy in debug with no native store")
 	_expect_equal(action.text, "구매", "buy copy in debug with no native store")
 	_expect_equal(restore.text, "구매 복원", "restore copy in debug with no native store")

@@ -37,6 +37,7 @@ static func primary_side(profile: Hero.AttackProfile) -> int:
 ## past its tip a primary blade throws a crescent (`BladeWave`), as a share of the reach; a
 ## sidearm throws none. `wave_share` is the part of the damage it carries, when not
 ## `BladeWave.SHARE`: the lightest blade, on the hero with the fewest hearts, keeps more of it.
+## `parry` is how many small bullets one swing knocks out of the air where it passes.
 static func melee_spec(profile: Hero.AttackProfile) -> Dictionary:
 	match profile:
 		Hero.AttackProfile.WARDEN:
@@ -44,9 +45,11 @@ static func melee_spec(profile: Hero.AttackProfile) -> Dictionary:
 			return {"reach": 46.0, "arc": 130.0, "cooldown": 0.50, "damage": 1.0,
 				"twin": false, "orbit": false, "wave": 1.35}
 		Hero.AttackProfile.DANCER:
-			# Quick alternating twin blades: narrower, faster, left-right-left.
-			return {"reach": 38.0, "arc": 85.0, "cooldown": 0.30, "damage": 0.55,
-				"twin": true, "orbit": false, "wave": 1.75, "wave_share": 0.7}
+			# Quick alternating twin blades: narrower, faster, left-right-left. Whoever stands
+			# this close cannot dodge everything, so the blades cut bullets too.
+			return {"reach": 42.0, "arc": 100.0, "cooldown": 0.30, "damage": 0.55,
+				"twin": true, "orbit": false, "wave": 1.75, "wave_share": 0.7,
+				"parry": 3}
 		Hero.AttackProfile.ECLIPSE:
 			# Orbiting scythe: a full ring pulse; reach is the ring's outer edge.
 			return {"reach": 64.0, "arc": 360.0, "cooldown": 0.62, "damage": 0.8,

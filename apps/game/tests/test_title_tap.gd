@@ -375,7 +375,7 @@ func _check_hall_supersede() -> void:
 	await _frames(3)
 	_expect_true(panel.visible,
 		"hall-order: newer result opens the Hall")
-	_expect_true(_hall_headline(panel) == "#1 · 9000",
+	_expect_true(_hall_headline(panel) == "#1  9000",
 		"hall-order: newer result shows its score")
 	_expect_true(_hall_first_id(panel) == new_id,
 		"hall-order: newer result shows its id")
@@ -385,7 +385,7 @@ func _check_hall_supersede() -> void:
 		"hall-order: stale result closes nothing")
 	_expect_true(panel.row_count() == 1,
 		"hall-order: stale result adds no rows")
-	_expect_true(_hall_headline(panel) == "#1 · 9000",
+	_expect_true(_hall_headline(panel) == "#1  9000",
 		"hall-order: stale result replaces no score")
 	_expect_true(_hall_first_id(panel) == new_id,
 		"hall-order: stale result replaces no id")
@@ -420,7 +420,7 @@ func _check_hall_fresh_after_dismiss() -> void:
 		"hall-fresh: fresh result opens the Hall")
 	stub.release_hall(1, _hall_view(100, "MB-" + "a".repeat(32)))
 	await _frames(3)
-	_expect_true(_hall_headline(panel) == "#1 · 500",
+	_expect_true(_hall_headline(panel) == "#1  500",
 		"hall-fresh: dismissed result replaces no score")
 	_expect_true(_hall_first_id(panel) == fresh_id,
 		"hall-fresh: dismissed result replaces no id")

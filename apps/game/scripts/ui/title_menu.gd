@@ -1232,11 +1232,11 @@ func _refresh_journey_ui() -> void:
 	var terrain: int = int(info.get("terrain", 0))
 	var step: Dictionary = Expedition.TERRAINS[clampi(
 		terrain, 0, Expedition.TERRAINS.size() - 1)]
-	_journey_title.text = "%s · %s" % [
+	_journey_title.text = "%s, %s" % [
 		tr("JOURNEY_CONTINUE"), tr("HUD_WAVE") % cycle]
 	var hero: Hero = load(str(info.get("hero_path", ""))) as Hero
 	var hero_name: String = tr(hero.display_name) if hero != null else ""
-	_journey_detail.text = "%s · %s" % [tr(str(step["name"])), hero_name]
+	_journey_detail.text = "%s, %s" % [tr(str(step["name"])), hero_name]
 	_journey_error.visible = not prior_error.is_empty()
 	if not prior_error.is_empty():
 		_journey_error.text = tr("JOURNEY_SAVE_FAILED")
@@ -1263,7 +1263,7 @@ func _show_stuck_revive_panel(shown: Dictionary) -> void:
 	var hero_name: String = tr(hero.display_name) if hero != null else ""
 	var step: Dictionary = Expedition.TERRAINS[clampi(
 		int(shown.get("zone_index", 0)), 0, Expedition.TERRAINS.size() - 1)]
-	_journey_detail.text = "%s · %s · %s" % [
+	_journey_detail.text = "%s, %s, %s" % [
 		tr("HUD_WAVE") % cycle, tr(str(step["name"])), hero_name]
 	_journey_error.visible = false
 	(_journey_buttons.get_child(0) as Button).visible = false

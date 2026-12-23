@@ -9,7 +9,7 @@ const HERO_SHADER: Shader = preload("res://shaders/stage/actor_hero.gdshader")
 const HERO_EDGE_SHADER: Shader = preload("res://shaders/stage/actor_hero_edge.gdshader")
 const BEHIND_SHADER: Shader = preload("res://shaders/stage/actor_behind.gdshader")
 const RING_SHADER: Shader = preload("res://shaders/stage/ring.gdshader")
-const SIZE: float = 1.12
+const SIZE: float = 0.95
 const LINE: float = 0.024
 const LEGS: PackedStringArray = ["UpLeg", "Leg", "Foot", "Toe", "Hips"]
 ## Seconds a swing is seen at least: at the end of a night the blows come faster than an arm.
@@ -90,6 +90,12 @@ func _arm_left_hand() -> void:
 func muzzle() -> Vector3:
 	var box: AABB = _weapon.get_aabb()
 	return _weapon.global_transform * Vector3(box.end.x, box.get_center().y, box.get_center().z)
+
+
+## How full the ring of near misses is, and how hot the hands are from them (`Weave`).
+func set_ring(filled: float, heat: float) -> void:
+	_ring.material_override.set_shader_parameter("filled", filled)
+	_ring.material_override.set_shader_parameter("heat", heat)
 
 
 ## Only the figure: no ring at its feet and no mark behind trees.

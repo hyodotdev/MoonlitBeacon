@@ -747,7 +747,7 @@ Modification:   tools/pack_storybook_heroes.py cuts the weapons and Lumi out of
 
 | Hero | Design | Weapon |
 | --- | --- | --- |
-| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair, thick round glasses that slip | curved moon sword |
+| Moonlit Warden | midnight-blue hooded cloak with a crescent, silver hair with one long cowlick, a plaster on the nose | curved moon sword |
 | Shadow Dancer | pale-blue robe, silver hair in two buns with red pompoms, sleepy eyes, a cat's mouth with a tooth missing | a pair of short blades |
 | Beacon Keeper | orange coat, enormous red beard, a red nose, brass goggles with one lens too large, a propeller on the head | brass lantern pistol |
 | Silver Moon Knight | brown hair under a dented saucepan, silver armour, blue cape, a plaster on the cheek | stout ring cannon |

@@ -14,11 +14,11 @@ const LIFETIME: float = 5.0
 ## A bolt with a range fades over its last stretch and is gone: it is not there to hurt past where its warning was drawn.
 const FADE_DISTANCE: float = 40.0
 const PENDING_META: StringName = &"moonlit_pending_hostile_bolts"
-## Orb 6 + player body 4. Compare the travel segment to this circle so low-FPS tunneling is blocked too.
-const HIT_RADIUS: float = 10.0
+## How much further out than a small bullet this one hits: it is larger. The whole way it moved is
+## compared, so low-FPS tunneling is blocked too.
+const LARGER: Vector2 = Vector2(3.0, 3.0)
 ## Structure hit radius fitted to the orb as it is drawn.
 const TERRAIN_RADIUS: float = 8.0
-const PLAYER_BODY_OFFSET: Vector2 = Vector2(0, -4)
 const SPIN_SPEED: float = TAU / 1.2
 
 @onready var _sprite: Sprite2D = $Sprite
@@ -31,6 +31,7 @@ var _target: Node2D = null
 var _terrain_room: Room = null
 var _speed_scale: float = 1.0
 var _range_left: float = INF
+var _brushed: bool = false
 
 
 func _enter_tree() -> void:
@@ -46,6 +47,21 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("hostile_projectiles")
+	_sprite.position.y = -Flight.HEIGHT
+	_sprite.visible = not Flight.staged
+
+
+func heading() -> Vector2:
+	return _direction
+
+
+func pace() -> float:
+	return SPEED * _speed_scale
+
+
+## How much of it is still there, 0 to 1: it fades at the end of its range and when it bursts.
+func shown() -> float:
+	return _sprite.modulate.a * modulate.a
 
 
 ## The spirit sets direction as it fires.
@@ -103,16 +119,14 @@ func _physics_process(real_delta: float) -> void:
 	# That blocks hitting a player behind cover first, while a hit in front of
 	# the structure still registers.
 	if _target != null and is_instance_valid(_target):
-		var player_center: Vector2 = _target.to_global(PLAYER_BODY_OFFSET)
-		var nearest: Vector2 = Geometry2D.get_closest_point_to_segment(
-			player_center, from, destination)
-		var player_scale: float = maxf(
-			absf(_target.global_scale.x), absf(_target.global_scale.y))
-		var reach: float = 6.0 + 4.0 * player_scale
-		if nearest.distance_squared_to(player_center) <= reach * reach:
-			global_position = nearest
+		var centre: Vector2 = _target.global_position
+		if Flight.meets(from, destination, centre, Flight.HERO_REACH + LARGER):
+			global_position = destination
 			_on_player_hit()
 			return
+		if not _brushed and Flight.meets(from, destination, centre, Flight.HERO_REACH + LARGER + Flight.GRAZE):
+			_brushed = true
+			get_tree().call_group(BulletField.GROUP, "brush", destination)
 	if not terrain_hit.is_empty():
 		global_position = destination
 		_burst()

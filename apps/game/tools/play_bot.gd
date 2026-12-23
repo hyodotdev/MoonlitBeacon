@@ -61,9 +61,10 @@ const MOB_REACH: float = 26.0
 const MOB_WEIGHT: float = 0.12
 ## A bolt's own radius and the body it would meet: what a person keeps clear of.
 const BODY_DANGER: float = 14.0
-## A small bullet's hit circle and the body it would meet, with a little room.
-const BULLET_DANGER: float = 14.0
-const BULLET_SOURCES: Array[String] = ["none", "caster", "weaver", "wisp", "aura", "stream", "mob"]
+## The oval round the feet that a small bullet hits (`Flight`), with a little room.
+const BULLET_ROOM: Vector2 = Vector2(5.0, 5.0)
+const BULLET_SOURCES: Array[String] = [
+	"none", "caster", "weaver", "wisp", "aura", "stream", "mob", "solo", "missile"]
 ## How long before an echo repeats a volley its ghost is on the floor (the game's `ECHO_WARN`).
 const ECHO_WARN: float = 0.7
 ## A run is given this long, in game seconds, before it is called a soft-lock.
@@ -77,6 +78,10 @@ var _speed: float = 3.0
 var _loops_max: int = 2
 var _tag: String = "play"
 var _shots: bool = false
+## `film=<second>,<frames between pictures>,<how many>`: a strip of the fight as a player sees it.
+var _film: PackedInt32Array = PackedInt32Array()
+var _film_dir: String = ""
+var _film_frame: int = 0
 var _verbose: bool = false
 var _heroes: Array[String] = HERO_IDS.duplicate()
 var _overcharge_share: float = 0.3
@@ -215,6 +220,10 @@ func _ready() -> void:
 			"loops": _loops_max = clampi(int(parts[1]), 1, 4)
 			"tag": _tag = parts[1]
 			"shots": _shots = parts[1] == "1"
+			"film":
+				for value in parts[1].split(","):
+					_film.append(int(value))
+			"out": _film_dir = parts[1]
 			"verbose": _verbose = parts[1] == "1"
 			"overcharge": _overcharge_share = float(parts[1])
 			"react": _react = maxf(float(parts[1]), 0.0)
@@ -241,7 +250,7 @@ func _ready() -> void:
 				for id in parts[1].split(","):
 					_heroes.append(id)
 	Engine.max_physics_steps_per_frame = 32
-	get_window().size = Vector2i(808, 360)
+	get_window().size = Vector2i(808, 360) if _film.is_empty() else Vector2i(1616, 720)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
 		DisplayServer.window_move_to_foreground()
@@ -391,6 +400,8 @@ func _end_run(reason: String) -> void:
 		"best_combo": int(_run.get("best_combo", 0)),
 		"hot_share": snappedf(float(_run.get("hot_ticks", 0)) / maxf(_t * float(Engine.physics_ticks_per_second), 1.0), 0.01),
 		"moonsteps": int(_run.get("moonsteps", 0)),
+		"grazes": int(_run.get("grazes", 0)), "returns": int(_run.get("returns", 0)),
+		"silenced": int(_run.get("silenced", 0)),
 		"novas": int(_run.get("novas", 0)),
 		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
@@ -482,6 +493,10 @@ func _watch_pace() -> void:
 	_run["best_combo"] = maxi(int(_run.get("best_combo", 0)), int(_arena.get("_combo")))
 	if int(_arena.get("_combo_tier")) > 0:
 		_run["hot_ticks"] = int(_run.get("hot_ticks", 0)) + 1
+	var weave: Weave = _arena.get("_weave")
+	_run["grazes"] = weave.grazes
+	_run["returns"] = weave.returns
+	_run["silenced"] = int(_arena.get("_solos_silenced"))
 	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
 		var value: Variant = _arena.get(key)
 		if value != null:
@@ -839,6 +854,18 @@ func _snap(name: String) -> void:
 	var dir: String = "%s/%s/run%02d" % [ProjectSettings.globalize_path(OUT), _tag, _run_index]
 	DirAccess.make_dir_recursive_absolute(dir)
 	get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [dir, index, name])
+
+
+func _process(_delta: float) -> void:
+	if _film.size() < 3 or not _active or _t < float(_film[0]):
+		return
+	_film_frame += 1
+	if _film_frame % _film[1] != 0:
+		return
+	var index: int = _film_frame / _film[1] - 1
+	get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [_film_dir, _tag, index], 0.9)
+	if index + 1 >= _film[2]:
+		get_tree().quit()
 
 
 # --- Deciding where to go ---------------------------------------------------------------------
@@ -1201,6 +1228,7 @@ func _cost(positions: Array[Vector2], direction: Vector2, goal: Dictionary, walk
 	for index in SAMPLE_TIMES.size():
 		cost += _terrain_cost(positions[index])
 		cost += _threat_cost(positions[index], SAMPLE_TIMES[index])
+	cost += _bullet_cost(positions)
 	if bool(goal["has"]):
 		var target: Vector2 = goal["pos"] as Vector2
 		var before: float = _me.distance_to(target)
@@ -1211,6 +1239,28 @@ func _cost(positions: Array[Vector2], direction: Vector2, goal: Dictionary, walk
 			cost += (after - before) * 0.16
 	if walking:
 		cost -= 2.5 * direction.dot(_last_dir)
+	return cost
+
+
+## The small bullets: does the way there cross the way of any of them? The whole way is compared and not
+## only where both stand at each moment, or a fast one would slip between two looks. What is soon weighs more.
+func _bullet_cost(positions: Array[Vector2]) -> float:
+	var cost: float = 0.0
+	var room: Vector2 = Flight.HERO_REACH + BULLET_ROOM
+	var span: float = SAMPLE_TIMES[-1]
+	for index in _near_pos.size():
+		var velocity: Vector2 = _near_vel[index]
+		var before: Vector2 = (_near_pos[index] - _me) / room
+		if before.length_squared() > pow((velocity.length() + 110.0) * span / room.x + 1.5, 2.0):
+			continue
+		var worst: float = 0.0
+		for step in SAMPLE_TIMES.size():
+			var after: Vector2 = (_near_pos[index] + velocity * SAMPLE_TIMES[step] - positions[step]) / room
+			var gap: float = Geometry2D.get_closest_point_to_segment(Vector2.ZERO, before, after).length()
+			if gap < 1.0:
+				worst = maxf(worst, (1.35 - gap) * 75.0 * (1.0 - 0.45 * SAMPLE_TIMES[step] / span))
+			before = after
+		cost += worst
 	return cost
 
 
@@ -1249,19 +1299,14 @@ func _threat_cost(at: Vector2, sample: float) -> float:
 		var reach: float = 42.0 if boss else MOB_REACH
 		if distance < reach:
 			cost += (reach - distance) * (reach - distance) * (0.05 if boss else MOB_WEIGHT)
-	# The small bullets: where each will be, kept clear of by a body's width beyond their hit circle.
-	for index in _near_pos.size():
-		var future_at: Vector2 = _near_pos[index] + _near_vel[index] * sample
-		var gap: float = future_at.distance_to(at)
-		if gap < BULLET_DANGER:
-			cost += (BULLET_DANGER - gap) * 9.0
 	for bolt in _bolts:
 		if not is_instance_valid(bolt):
 			continue
 		var direction: Vector2 = bolt.get("_direction") as Vector2
 		var bolt_speed: float = 132.0 * float(bolt.get("_speed_scale"))
 		var future_bolt: Vector2 = bolt.global_position + direction * bolt_speed * sample
-		var distance: float = future_bolt.distance_to(at)
+		var press: Vector2 = Vector2(1.0, Flight.HERO_REACH.x / Flight.HERO_REACH.y)
+		var distance: float = (future_bolt * press).distance_to(at * press)
 		if distance < BODY_DANGER + 8.0:
 			cost += (BODY_DANGER + 8.0 - distance) * 8.0
 	for mark in _marks:

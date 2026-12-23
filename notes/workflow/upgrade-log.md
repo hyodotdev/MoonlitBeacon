@@ -16,7 +16,8 @@ from pictures and bot runs. Read them as a guess and score again.
 | Story | 4 | 8 | ten acts read in five languages; dialogue pictures of eight nights |
 | Difficulty | 6 | 8 | the endless road rises forever; bot runs in `notes/plans/5-0-0-story.md` |
 | Places | 6 | 8 | tour of the six places in 3D |
-| Feel, screens, sound, smoothness | not scored again | | tests only |
+| Feel | 5 | 8 | frame by frame films of the play bot; 0.95 hits a minute, the bot spends 35% of a run with a bullet close by while it strikes (24% before) |
+| Screens, sound, smoothness | not scored again | | tests only |
 
 **Changed.** The night became a 3D stage over the old flat rules. The story grew from one episode to ten acts, thirty
 nights and a road that never ends. Every figure got a joke of its own. Every speaker got eight faces, one word per line
@@ -24,6 +25,19 @@ says which.
 
 **Thrown away.** The painted 2D figures of the first 5.0.0: weapons floated beside the hands and the poses looked stiff.
 One still picture per speaker: thirty nights with one face felt dead.
+
+Ping-pong eyes and rims stuck on the 3D faces: the user asked why everybody wore glasses. The painted eyes stay as they are.
+Bullets in five colours with little faces: on a blue river a blue bullet is a decoration. One hot pink family that
+nothing else uses, a white heart, a streak and a dark floor made them readable at once.
+A light on the hero's chest for the point that must not be touched, as in games about planes: the user asked what the dot
+was. A mark that needs explaining is not a mark. The bullet that is going to hit flashes instead.
+
+Arrows of light on the floor that led to the next beacon: they lay under the hero's feet in the middle of the fight, and
+the user found them annoying. A small map in the corner, a pillar of light over the beacon and the pointer at the edge
+took their place.
+The same white orbs circling everybody: each hero has their own thing now.
+Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
+the way somebody would call it across a room.
 
 **What worked.** One finished sheet as the style reference and one portrait of the person as the identity reference gave
 nineteen sheets that look like one hand. Cutting faces: a loose drop or star belongs to the head with the smallest gap,

@@ -245,7 +245,7 @@ func show_account(data: Dictionary) -> void:
 	else:
 		_status_label.text = "gate.account.signed_in"
 		if not provider.is_empty():
-			_status_label.text = "%s · %s" % [
+			_status_label.text = "%s, %s" % [
 				GateEntryStrings.text("gate.account.signed_in"), provider]
 	var portrait: Texture2D = data.get("portrait") as Texture2D
 	var hero: Hero = data.get("hero") as Hero

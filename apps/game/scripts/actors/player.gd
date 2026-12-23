@@ -538,6 +538,11 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 ##
 ## The player does not know beacons directly. Lesson 8 enemies reuse this body and
 ## do not light beacons.
+## For the ring at the feet (`Weave`): how full it is and how hot the hands are, 0 to 1.
+var weave_filled: float = 0.0
+var weave_heat: float = 0.0
+
+
 func set_charge(ratio: float) -> void:
 	_ring.set_progress(ratio)
 

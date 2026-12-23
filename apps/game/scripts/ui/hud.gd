@@ -43,6 +43,10 @@ var _beacon_icons: Array[TextureRect] = []
 @onready var _moonfire_gauge: Control = $LeftPanel/Stack/MoonfireRow/Gauge
 @onready var _world: Label = $World
 @onready var _evolution: Label = $LeftPanel/Stack/Evolution
+## Under the panel on the right and the pause button.
+const MAP_TOP: float = 72.0
+var minimap := Minimap.new()
+var _missile_pips := PipRow.new()
 @onready var _missile_power: Label = $LeftPanel/Stack/MissilePower
 @onready var _missile_recovery: Label = $LeftPanel/Stack/MissileRecovery
 
@@ -118,6 +122,14 @@ var _quiet_text: Dictionary = {}
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR
 	add_to_group("moonlit_hud")
+	add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	minimap.offset_left = -8.0 - Minimap.WIDE
+	minimap.offset_right = -8.0
+	minimap.offset_top = MAP_TOP
+	minimap.offset_bottom = MAP_TOP + Minimap.TALL
+	_missile_power.add_child(_missile_pips)
+	_evolution.visible = false
 	for label in _quiet_labels():
 		_quiet_text[label] = label.text
 		_quiet_hold[label] = 0.0
@@ -333,8 +345,8 @@ func set_moonfire(ratio: float, active: bool, locked: bool) -> void:
 		_moonfire_label.text = tr("HUD_MOONFIRE_ACTIVE")
 		_mark_quiet(_moonfire_label)
 	else:
-		# Write the target count so blue embers are not read as XP or currency.
-		_moonfire_label.text = tr("HUD_EMBERS") % mini(roundi(next_ratio * 10.0), 10)
+		# The ten lamps beside it do the counting.
+		_moonfire_label.text = tr("HUD_EMBERS")
 		_mark_quiet(_moonfire_label)
 	_moonfire_label.add_theme_color_override("font_color",
 		Color(1, 0.82, 0.4, 1) if active else Color(0.66, 0.88, 1, 1))
@@ -357,9 +369,9 @@ func set_world(world_key: String, time_key: String) -> void:
 	# The rule this place carries rides on the same line: no new node, and it reads as part of
 	# where you are.
 	for key in _omen_keys:
-		line += " · " + tr(key)
+		line += "  " + tr(key)
 	if _night > 0:
-		line = tr("NIGHT_COUNT") % _night + " · " + line
+		line = tr("NIGHT_COUNT") % _night + "  " + line
 	_world.text = line
 	_mark_quiet(_world)
 	_place_moon()
@@ -409,12 +421,11 @@ func set_evolution(family: Relic.Family, progress: int, tier: int,
 		else maxi(evolve_at, 1)
 
 	if family == Relic.Family.NONE:
-		_evolution.text = tr("HUD_EVOLUTION_PICK")
-		_evolution.add_theme_color_override("font_color",
-			Relic.family_accent(Relic.Family.NONE))
-		_mark_quiet(_evolution)
+		# Nothing gathered yet, nothing to say.
+		_evolution.visible = false
 		return
 
+	_evolution.visible = true
 	var family_name: String = tr(Relic.family_name_key(family))
 	if _evolution_progress >= _evolution_at:
 		_evolution.text = tr("HUD_EVOLUTION_LEVEL") % [
@@ -445,15 +456,17 @@ func set_missile_power(
 	_missile_needed = maxi(needed, 1)
 	_missile_progress = clampi(progress, 0, _missile_needed)
 	_missile_waiting = waiting
+	var full: bool = _missile_level >= _missile_max
 	if _missile_waiting:
-		_missile_power.text = tr("HUD_MISSILE_CORE_WAITING") % [
-			_missile_level, _missile_max]
-	elif _missile_level >= _missile_max:
-		_missile_power.text = tr("HUD_MISSILE_MAX") % [
-			_missile_level, _missile_max]
+		_missile_power.text = tr("HUD_MISSILE_CORE_WAITING")
 	else:
-		_missile_power.text = tr("HUD_MISSILE_POWER") % [
-			_missile_level, _missile_max, _missile_progress, _missile_needed]
+		_missile_power.text = tr("HUD_MISSILE_MAX") if full else tr("HUD_MISSILE_POWER")
+	# A row of little rockets counts for the words.
+	_missile_pips.visible = not full and not _missile_waiting
+	_missile_pips.show_count(_missile_level, _missile_max,
+		float(_missile_progress) / float(_missile_needed))
+	_missile_pips.position = Vector2(_missile_power.get_minimum_size().x + 6.0,
+		(_missile_power.get_minimum_size().y - PipRow.TALL) * 0.5)
 	_missile_power.add_theme_color_override(
 		"font_color",
 		Color(1.0, 0.82, 0.42, 1)

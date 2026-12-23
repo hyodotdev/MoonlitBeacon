@@ -28,6 +28,10 @@ class DurableTargetSpirit:
 	func is_attackable() -> bool:
 		return attackable
 
+	## Its middle is seen where the node stands, so what flies at it aims at the node.
+	func hit_offset() -> Vector2:
+		return Vector2(0.0, Flight.HEIGHT)
+
 	func take_damage(amount: int, _at: Vector2) -> void:
 		hits += 1
 		damage_taken += amount
@@ -152,6 +156,11 @@ func _target_global(arena: Node2D, at: Vector2) -> DurableTargetSpirit:
 	return double
 
 
+## A shot is kept on the floor below it and seen above.
+func _seen(shot: Node) -> Vector2:
+	return (shot as Node2D).global_position - Vector2(0.0, Flight.HEIGHT)
+
+
 func _swing(arena: Node2D, player: Node2D, target: Node2D) -> void:
 	player.set("_attack_cooldown", 0.0)
 	arena.call("_swing_at", target)
@@ -203,7 +212,7 @@ func _test_dancer_twins() -> void:
 	var setup: Array = await _fresh_arena("dancer")
 	var arena: Node2D = setup[0]
 	var player: Node2D = setup[1]
-	_expect_equal(float(player.get("attack_range")), 38.0, "twin blade reach")
+	_expect_equal(float(player.get("attack_range")), 42.0, "twin blade reach")
 	_expect_equal(float(player.get("attack_cooldown_time")), 0.30, "twin blade cadence")
 	var left: DurableTargetSpirit = _target(arena, player,
 		Vector2.RIGHT.rotated(deg_to_rad(28.0)) * 35.0)
@@ -218,6 +227,17 @@ func _test_dancer_twins() -> void:
 	_expect_equal(left.hits, 1, "first cut lands left")
 	_expect_equal(right.hits, 1, "second cut lands right")
 	_expect_equal(anchor.hits, 0, "a non-attackable anchor never takes a cut")
+	# The blades cut small bullets where they pass, no more than three a swing.
+	var bullets: Node = arena.get("_bullets")
+	bullets.call("clear")
+	var hers: Vector2 = player.global_position
+	var ahead: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(28.0))
+	for index in 5:
+		bullets.call("spawn", hers + ahead * (20.0 + 4.0 * index), 0.0, 10.0)
+	bullets.call("spawn", hers + Vector2.LEFT * 30.0, 0.0, 10.0)
+	bullets.call("spawn", hers + ahead * 90.0, 0.0, 10.0)
+	_swing(arena, player, _mid_target(arena, player))
+	_expect_equal(int(bullets.call("count")), 4, "one cut takes three bullets out of the air")
 	_expect_true(
 		str((player.get_node("WeaponRig") as Node).get("_kind")) == "twin_cut",
 		"twin-cut tick shows on the rig")
@@ -352,7 +372,7 @@ func _test_muzzle_coherence() -> void:
 				_expect_true(muzzle.distance_to(want) < 0.01,
 					"%s %s muzzle helper matches its seat" % [hero_id, side])
 				_expect_true(
-					(shot as Node2D).global_position.distance_to(muzzle) < 0.5,
+					_seen(shot).distance_to(muzzle) < 0.5,
 					"%s %s shot spawns on its lane muzzle" % [hero_id, side])
 			_expect_true(
 				rig.position.distance_to(Player.hand_seat(base)) < 1.0,
@@ -381,7 +401,7 @@ func _test_muzzle_coherence() -> void:
 	var candle: Vector2 = backup_player.call("moonlight_origin")
 	for spark in sparks:
 		_expect_true(
-			(spark as Node2D).global_position.distance_to(candle) < 0.5,
+			_seen(spark).distance_to(candle) < 0.5,
 			"warden backup spark spawns at the candle")
 	_expect_equal(
 		(backup_player.get_node("MoonlightCast") as Node2D).position,
@@ -514,7 +534,7 @@ func _test_knight_cannon() -> void:
 	shell.set("flight_time", 0.05)
 	shell.set("blast_radius", 48.0)
 	shell.call("set_candidates", arena.get("_spirits"))
-	shell.global_position = (player as Node2D).global_position
+	shell.global_position = (player as Node2D).global_position + Vector2(0.0, Flight.HEIGHT)
 	shell.call("launch", Vector2.RIGHT)
 	for frame in 30:
 		await get_tree().physics_frame

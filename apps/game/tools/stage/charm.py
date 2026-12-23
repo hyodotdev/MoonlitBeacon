@@ -1,4 +1,4 @@
-"""Make a model funny: ping-pong eyes, a big mouth, a silly thing on the head, big head and feet.
+"""Make a model funny: a big mouth, a silly thing on the head, big head and feet. The painted eyes stay.
 
 Used by `heroes.py` and `props.py` inside Blender. The models come from paintings that are pretty but
 all behave alike. Seen from the distance of the game only strong shapes tell one from another, so
@@ -136,43 +136,6 @@ class View:
         self.keep(made, colour, matrix)
 
     # --- parts of a face ------------------------------------------------------
-
-    def eye(self, across, down, wide, high=None, look=(0.0, 0.0), dot=0.36, lid=0.0, lid_colour="skin",
-            rim=None, brow=None, white="white", pupil="ink", bulge=0.42):
-        """A ping-pong eye. `look` moves the pupil, `lid` closes it from above, `rim` is
-        `(colour, size)` of a glasses ring, `brow` is `(colour, tilt)`."""
-        high = high or wide
-        middle, right, up, out = self.seat(across, down, wide, high)
-        w, h = wide * self.side, high * self.side
-        deep = min(w, h) * bulge
-        axes = (right, up, out)
-        self.ball(middle, (w, h, deep), white, axes, (14, 8))
-        size = min(w, h) * dot
-        sunk = max(0.0, 1.0 - look[0] ** 2 - look[1] ** 2) ** 0.5
-        at = middle + right * (look[0] * w) + up * (look[1] * h) + out * (deep * sunk)
-        self.ball(at, (size, size * 1.12, deep * 0.35), pupil, axes, (10, 5))
-        self.ball(at + (up * 0.42 - right * 0.36) * size + out * deep * 0.27,
-                  (size * 0.32, size * 0.32, deep * 0.14), "white", axes, (6, 4))
-        if lid:
-            # The lid is a slightly larger shell cut straight across.
-            made = bmesh.ops.create_uvsphere(self.mesh, u_segments=14, v_segments=8, radius=1.0)
-            level = 1.0 - 2.0 * lid
-            for vertex in made["verts"]:
-                vertex.co.y = max(vertex.co.y, level)
-            matrix = Matrix((right * w * 1.08, up * h * 1.08, out * deep * 1.3)).transposed().to_4x4()
-            matrix.translation = middle
-            self.keep(made, lid_colour, matrix)
-        if rim:
-            self.ring(middle + out * deep * 0.35, right, up, w * rim[1], h * rim[1], self.side * 0.013,
-                      rim[0])
-        if brow:
-            tilt = brow[1] * (1 if across < 0.5 else -1)
-            path = [middle + out * deep * 0.9 + right * (step * w * 0.95)
-                    + up * (h * 1.28 - step * tilt * h - step * step * h * 0.16)
-                    for step in (-1.0, -0.5, 0.0, 0.5, 1.0)]
-            thick = self.side * (brow[2] if len(brow) > 2 else 0.017)
-            self.tube(path, [thick * 0.5, thick, thick * 1.1, thick, thick * 0.5], brow[0], 6)
-        return middle, right, up, out
 
     def grin(self, across, down, wide, high, teeth="", tongue=True, out_tongue=0.0):
         """An open laughing mouth. `teeth`: `two` buck teeth, `gap` with one missing, `fang`, `row`."""

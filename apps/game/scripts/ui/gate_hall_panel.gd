@@ -133,9 +133,9 @@ func _make_row(data: Dictionary, index: int) -> PanelContainer:
 	headline.name = &"Headline"
 	var display: String = str(data.get("display", ""))
 	if display.is_empty():
-		headline.text = "#%d · %d" % [rank, score]
+		headline.text = "#%d  %d" % [rank, score]
 	else:
-		headline.text = "#%d · %d · %s" % [rank, score, display]
+		headline.text = "#%d  %d  %s" % [rank, score, display]
 	middle.add_child(headline)
 	var hero_name: String = str(data.get("hero_name", ""))
 	var hero: Hero = data.get("hero") as Hero

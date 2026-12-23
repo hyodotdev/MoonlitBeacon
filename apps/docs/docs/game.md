@@ -61,7 +61,7 @@ screen as it looked when that lesson was finished.
    seconds and speed up slash and Moon Disc.
 4. When kill value hits a stepped threshold, a **weapon core** drops.
    Each pickup raises missile power from 0 to 8, and the volley grows
-   from 1 shot to 8.
+   from 1 shot to 8. On screen the volley is called the **fireworks**.
 5. Kill count levels you up and you pick one of three relics. You can
    pick the same relic again and keep stacking the main weapon.
 6. After filling a region's beacon, choose **Safe Kindle** or
@@ -147,7 +147,7 @@ virtual stick work from mouse drag alone.
 | Hero | Primary weapon | How it fights |
 | --- | --- | --- |
 | Moonlit Warden | wide sword cuts | decisive close cone, the reference everything is tuned against |
-| Shadow Dancer | alternating twin blades | quick left-right cuts, fastest cadence |
+| Shadow Dancer | alternating twin blades | quick left-right cuts, fastest cadence; each cut knocks up to three small bullets out of the air |
 | Beacon Keeper | lantern shotgun fan | broad close burst that falls off fast |
 | Silver Moon Knight | heavy cannon shell | slow straight shell, then a delayed blast where it lands |
 | Eclipse Mage | orbiting scythe ring | timed full-circle sweeps with a safe hole at the feet |
@@ -248,7 +248,12 @@ one each at 13 and 16.
   while overall firepower still climbs as tiers rise.
 - The first relic pick shows each of the three evolution paths once.
   Later cards prefer missing effects on the path you are growing. Card
-  footers and the HUD show evolution progress.
+  footers show evolution progress, and so does the HUD once the first
+  piece of a path is picked.
+- Moon Ring circles the hero as something of their own: the Warden's
+  swords, the Dancer's fans, the Keeper's lanterns, the Knight's
+  shields, the Eclipse Mage's black moons, the Sage's stars. They hit
+  what they touch, at the height they are drawn.
 - Every spirit leaves moonlight embers. A normal ember fills one Moonfire
   pip, an elite ember four. You have to walk onto them to pick them up.
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
@@ -262,8 +267,7 @@ one each at 13 and 16.
   power tier** pops out as an orange core. Reclaim it within 9 seconds
   and most of the lost tier comes back with it — 70% of the next tier's
   kill value, so the rest must be fought for again; miss it and the
-  lower power is locked. The HUD's second countdown and an edge arrow
-  point at the core.
+  lower power is locked. The HUD counts down the seconds while it lies there.
 
 ### Enemies
 
@@ -371,7 +375,7 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 
 - The first region of a run always has the plain chest. After that the run seed
   decides, so a restored journey finds the same thing in the same place.
-- A small arrow points at it only from nearby, and never while a guardian, an
+- The small map marks it with a star. A small arrow points at it only from nearby, and never while a guardian, an
   Overcharge or a fork is waiting.
 
 ### The endless stretch: Depth
@@ -521,19 +525,44 @@ pictures reach: beyond it there is nothing to be hit by.
 
 ### Bullets
 
-Bullets are the night's small change: slow pastel orbs that drift across
-the room between one warned attack and the next. Casters loose a fan where
-their aim line pointed, weavers drop a single orb as they circle, wisps let
-fall a slow ring, and even the chasers spit a slow orb now and then; a
-guardian sheds a thin aura for the whole fight and a heavier stream while
-it is not winding anything up.
+Bullets are what the night is made of, and weaving through them while you strike is
+the heart of the game. They are little 3D balls that fly at the height of
+your belt with a shadow on the floor below, and they read the way they do in a game about
+planes: hot pink with a white heart and a streak behind, a colour nothing else in the game
+has. The next shot of a spirit swells in front of it before it leaves. A bullet that is
+going to hit you where you stand flashes yellow. The more of them fly, the darker
+the floor gets. Casters loose a fan where their aim line
+pointed, weavers drop one as they circle, wisps let fall a slow ring, chasers spit one
+now and then, and a guardian sheds a thin aura for the whole fight and a heavier stream
+while it is not winding anything up. A spirit felled from far away throws a last one
+back, so a bow has something to dodge too; whoever comes close gets nothing.
 
-Slip between them. Every orb is slower than the slowest hero on foot, leaves
-a wide gap to its neighbours, and fades out soon after passing you, so a way
-through is always there if you keep moving for it. Cover is
-cover: orbs stop on trees, stones and walls, and when a guardian falls,
-everything it threw turns to sparks. The first seconds in a new place are
-quiet — nothing ordinary throws until you have had a look round.
+**What touches is what you see.** A body is hit inside an oval as wide and as tall as
+the figure that is drawn (`Flight`), a little less than its outline, so the hood of a
+cloak may be brushed. `tests/test_flight.gd` holds the ovals against the 3D models and
+flies bullets at the hero from every side.
+
+**Missiles.** Some guardians and some spirits send rockets that turn after you. A rocket
+makes up its mind when it is near and flies straight on, so a step to the side is always
+an answer. Your shots and your blade burst it, and one that is led into a spirit goes off
+there and hurts that one.
+
+**Solos.** Every few seconds one spirit stops, takes a breath and plays a whole pattern:
+rings, turning arms, a curtain with a door that moves, or a run of rockets. Go in through
+the gaps and fell the player: its tune goes out with it.
+
+**Moonlit return.** A bullet that brushes past without hitting is a graze. Each one
+quickens your attack for a moment and fills the gold ring at your feet. When the ring
+is full, every bullet near you turns round and flies at the spirits, and if you are down
+to half your hearts or fewer it brings one back. A hit spills half the ring, and clears
+the air round you so that one mistake costs one heart. A moonstep sends back what is
+near as well.
+
+The slowest hero always has twice the time it takes to step out of the way of a bullet,
+every shot leaves a gap to its neighbours, and mint is never the colour of anything that
+hurts. Cover is cover: bullets stop on trees, stones and walls, and when a guardian falls,
+everything it threw turns to sparks. The first seconds in a new place are quiet: nothing
+ordinary throws until you have had a look round.
 
 ### Time and score
 
@@ -736,6 +765,14 @@ changes, so what just changed is what you see. Relics are emblem icons with a
 `×N` corner badge instead of a wall of names, and the boss bar wears each
 guardian's accent.
 
+**Finding the way.** The map is five screens large, so three things lead through it.
+The small map under the pause button (`Minimap`) shows the whole place: its ground, roads
+and water, the part that is on the screen, the hero, the spirits as red dots, and what is
+left to do. The next thing to do sends out rings: the nearest dark beacon, then the gate,
+or the guardian while it stands. A beacon that burns shrinks to a small flame. A pointer
+at the edge of the screen names the same thing and counts the steps to it, and hides as
+soon as the thing itself is in sight. Over a dark beacon stands a pillar of light.
+
 **Places you can find your way in.** Every place is laid out before it is
 dressed (`RoomPlan`): roads run in from the four gates to a clearing in the
 middle, four more clearings lie off them, and ponds and streams fill some of the
@@ -747,8 +784,7 @@ shader, so they bend freely and never show a tile. The same seed always gives
 the same map.
 
 **The night is a 3D stage (5.0.0).** The rules still run on the flat ground they always
-had: positions, hit circles, bullets, timers and saves are 2D and did not change. Only
-the picture did. `StageView` (`scripts/stage/`) puts a 3D scene under the canvas and
+had: positions, hits, bullets, timers and saves are 2D. `StageView` (`scripts/stage/`) puts a 3D scene under the canvas and
 copies the fight into it every frame:
 
 - `StageSpace` turns a place on the flat ground into a place in the 3D world. The camera
@@ -761,12 +797,16 @@ copies the fight into it every frame:
   their own with their clips, and the weapon hangs on the bone of the right hand
   (`StageHero`). The small spirits of one kind are a single drawing (`StageCrowd`), so
   forty of them cost no more than a few;
-- bullets, danger marks, numbers and the HUD are still drawn on the canvas, over the
-  models, because they have to be read first.
+- everything that flies is a small model too (`StageShots`, with shapes built in code by
+  `ShotShapes`): one drawing for all of one shape, a glow behind it that shows through
+  trees and a shadow under it;
+- danger marks, numbers and the HUD are still drawn on the canvas, because they have to
+  be read first.
 
 The painted actors are still there, only not shown. They carry the rules and the timing,
-and a figure does what its painting would have done. That is why the change of picture
-could not change the game.
+and a figure does what its painting would have done. One rule had to follow the picture:
+the old hit circles sat at the feet, and a figure stands far above them, so a shot from
+above crossed a whole head before it counted. The ovals of `Flight` put that right.
 
 On top of that the room is lit as one scene, with moonlight from the upper left:
 
@@ -826,13 +866,13 @@ home or walk on. Everything can be skipped and read again in the book.
 Who speaks on which night is in `story_nights.gd`; the words are in the
 translation table in five languages.
 
-**Everybody has a joke of their own.** The Warden's round glasses keep slipping,
+**Everybody has a joke of their own.** The Warden has a plaster on the nose and a gap in the teeth,
 the Dancer has a cat's grin with a tooth missing, the Keeper wears a propeller
-over crooked goggles, the Knight went to war in a saucepan, the Eclipse Mage's
+over his goggles, the Knight went to war in a saucepan, the Eclipse Mage's
 stars wobble on springs and the Sage is asleep before the sentence ends. The old
 ferryman has a frog on his hat that always makes the same face as he does. The
-figures on the stage wear the same jokes: a spirit has big eyes and thick brows,
-and every guardian its own.
+figures on the stage wear the same jokes over the faces they were painted with: a wolf
+pup lets its tongue hang out, and every guardian has something of its own.
 
 **A face for every line.** Each person has eight faces: calm, laughing, shocked,
 crying, angry, nervous, smug and thinking. `story_moods.gd` holds one word beside

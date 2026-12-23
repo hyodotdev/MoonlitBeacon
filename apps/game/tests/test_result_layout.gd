@@ -104,7 +104,7 @@ func _check_locale(panel: Control, locale: String) -> void:
 	_expect_fits(title, "%s title" % locale)
 	_expect_fits(epitaph, "%s closing story line with depth" % locale)
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_LOSE") + " · " + tr("HUD_DEPTH") % 115,
+		epitaph.text == tr("STORY_EPITAPH_LOSE") + ", " + tr("HUD_DEPTH") % 115,
 		"%s deep defeat shows Depth 115 next to the debt-passing epitaph" % locale)
 	_expect_fits(detail, "%s score table" % locale)
 	_expect_fits(hint, "%s record and shards" % locale)

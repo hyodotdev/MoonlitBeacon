@@ -278,7 +278,7 @@ func _shoot(id: String, path: String) -> void:
 
 	await get_tree().create_timer(float(SETTLE_OVERRIDES.get(id, SETTLE_SECONDS)), true).timeout
 	for _wait in 3:
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw(false)
 	var image: Image = get_viewport().get_texture().get_image()
 	image.save_png(path)
 

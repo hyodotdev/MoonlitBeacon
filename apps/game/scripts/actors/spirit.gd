@@ -17,6 +17,8 @@ signal touched_player(from_position: Vector2)
 ## Arena listens and decides. Lesson 18 heart drops also hear this signal.
 ## So it passes where it died (`at`) and whether it was elite. Without elite status
 ## Arena cannot keep the promise that "elites always drop a reward."
+## It fell in the middle of its solo and took `bullets` with it.
+signal silenced(at: Vector2, bullets: int)
 signal perished(kind: SpiritKind, at: Vector2, was_elite: bool)
 
 ## A guardian with the Summoner mutation calls a pack. Arena listens and brings the spirits in,
@@ -48,16 +50,8 @@ const SEPARATION_PUSH: float = 26.0
 ## Legacy Hitbox radius 7 plus player body radius 4. Centers are compared directly below,
 ## so the same 11px as the engine Area2D overlap result is used.
 const CONTACT_RADIUS: float = 7.0
-## Player art was scaled to 0.765, so body radius shrinks by the same ratio.
-## Shrink art alone and hits land when they look like misses.
-const PLAYER_BODY_RADIUS: float = 3.06
-const CONTACT_OFFSET: Vector2 = Vector2(0, -6)
-const HIT_RADIUS: float = 4.0
-const GUARDIAN_HIT_OFFSET: Vector2 = Vector2(0, -28)
-const GUARDIAN_HIT_RADIUS: float = 19.0
 ## The middle of a guardian's picture, from the root.
 const GUARDIAN_MIDDLE: Vector2 = Vector2(0, -45)
-const PLAYER_BODY_OFFSET: Vector2 = Vector2(0, -4)
 
 ## Time to appear from the dark. Untouchable while materializing.
 const MATERIALIZE_SECONDS: float = 0.9
@@ -153,15 +147,21 @@ const CASTER_WINDUP: float = 0.55
 const HOSTILE_BOLT_LIMIT: int = 24
 ## What is off the screen is not shooting at you: an ordinary spirit throws its barrage only when the player is this
 ## near, a guardian (which is always the whole of the fight) when it is nearly across the map.
-const BARRAGE_REACH: float = 250.0
+const BARRAGE_REACH: float = 300.0
+## A spirit felled from at least this far away throws a last bullet back, this fast.
+const PARTING_FROM: float = 105.0
+const PARTING_SPEED: float = 74.0
+## Nor does one throw at a hero this near: there would be no time to see it.
+const POINT_BLANK: float = 62.0
 const GUARDIAN_BARRAGE_REACH: float = 460.0
 ## Seconds between one caster starting a volley and the next one starting, wherever they stand.
-const MOB_VOLLEY_GAP: float = 1.1
+const MOB_VOLLEY_GAP: float = 0.9
 ## A spirit that has just appeared does not throw for this long, and nor does anything for the first moments in a
 ## new place (`BulletField.quiet_for`): what arrives is met before it shoots.
+const CHARGE_SECONDS: float = 0.5
 const MOB_QUIET_SECONDS: float = 0.5
 ## Ordinary spirits leave room for a guardian: they stop throwing while this many bullets are in the air.
-const MOB_BULLET_SOFT_LIMIT: int = 80
+const MOB_BULLET_SOFT_LIMIT: int = 130
 const PENDING_BOLT_META: StringName = &"moonlit_pending_hostile_bolts"
 
 ## Terrain guardians are not clones with only beat and numbers changed.
@@ -372,6 +372,8 @@ var _squash: float = 0.0
 var _squash_age: float = SQUASH_SECONDS
 ## What the sprite's scale and colour are when nothing is happening to it.
 var _art_scale: Vector2 = SPIRIT_ART_SCALE
+var _usual_scale: float = BODY_SCALE_GLOBAL
+var _sheet_name: String = ""
 var _tone: Color = Color.WHITE
 var _breath: float = 0.0
 var _breath_pace: float = 0.62
@@ -430,7 +432,9 @@ var mutations: Array[int] = []
 var mob_cycle: int = 1
 ## What it throws (`SpiritKind.barrage`; for a guardian the aura that never stops) and, for a guardian, the heavier
 ## stream it adds while it chases, glides or rests.
+var _solo: SpiritSolo = null
 var _barrages: Array[BulletEmitter] = []
+var _charge: float = 0.0
 var _streams: Array[BulletEmitter] = []
 var _field: BulletField = null
 var _shooting_age: float = 0.0
@@ -609,16 +613,28 @@ func is_attackable() -> bool:
 	return not _perishing and _materialized and _aegis_left <= 0.0
 
 
-## Where a shot meets the body, from the root, and how far that body reaches. A guardian towers
-## over its feet, so shots go for its middle and stop at its bulk.
+## Where a shot meets the body, from the root, and how far that body reaches (`Flight`).
 func hit_offset() -> Vector2:
-	return GUARDIAN_HIT_OFFSET if kind.behavior == SpiritKind.Behavior.GUARDIAN else CONTACT_OFFSET
+	return Flight.body_at(_sheet_name, _largeness()) / maxf(absf(global_scale.y), 0.01)
 
 
 func hit_radius() -> float:
-	var reach: float = GUARDIAN_HIT_RADIUS \
-		if kind.behavior == SpiritKind.Behavior.GUARDIAN else HIT_RADIUS
-	return reach * maxf(absf(global_scale.x), absf(global_scale.y))
+	return hit_reach().x
+
+
+## Its body as an oval on the floor (`Flight`): as wide as it is drawn and as long as it is tall.
+func hit_reach() -> Vector2:
+	return Flight.body_reach(_sheet_name, _largeness())
+
+
+## How near its feet and the hero's come before it has touched them.
+func touch_reach() -> Vector2:
+	return Flight.touch(_sheet_name, _largeness())
+
+
+## How many times its usual size it is: an elite, a guardian of a late cycle.
+func _largeness() -> float:
+	return maxf(absf(global_scale.x), absf(global_scale.y)) / maxf(_usual_scale, 0.001)
 
 
 ## Hit by the moonlight blade. Arena calls this.
@@ -682,12 +698,9 @@ func _show_blow(amount: int, away: Vector2, weight: Impact.Weight) -> void:
 		global_position + _mark_offset(), away, weight)
 
 
-## The marks of a blow are drawn round the root of a small spirit; a guardian wears them where
-## the shot met it.
+## The marks of a blow are drawn on the middle of the body, not at its feet.
 func _mark_offset() -> Vector2:
-	if kind.behavior != SpiritKind.Behavior.GUARDIAN:
-		return Vector2.ZERO
-	return (GUARDIAN_HIT_OFFSET - CONTACT_OFFSET) * absf(global_scale.y)
+	return Flight.body_middle(_sheet_name, _largeness())
 
 
 ## What the body does with a blow it survives: hold, flash, squash, slide.
@@ -734,6 +747,23 @@ func debug_slay() -> void:
 	_perish()
 
 
+## Felled from afar, a spirit throws its last breath at whoever did it. A bow and a gun therefore have something to
+## dodge too; whoever comes close and strikes gets nothing back.
+func _throw_parting_shot() -> void:
+	if kind == null or kind.behavior == SpiritKind.Behavior.GUARDIAN or not _materialized \
+			or _target == null or not is_instance_valid(_target):
+		return
+	var way: Vector2 = _target.global_position - global_position
+	if way.length() < PARTING_FROM or way.length() > BARRAGE_REACH:
+		return
+	var field: BulletField = _bullet_field()
+	if field == null or field.is_quiet() or field.count() >= MOB_BULLET_SOFT_LIMIT \
+			or randf() > minf(0.25 + 0.1 * float(maxi(mob_cycle, 1) - 1), 0.85) or not field.claim_parting():
+		return
+	field.fan(global_position, way.angle(), 1 if mob_cycle <= 2 else 3, 0.55, PARTING_SPEED + minf(mob_cycle, 10.0),
+		BulletField.Tint.BERRY, 330.0, 0.0, BulletField.Source.MOB)
+
+
 func _white_flash_modulate() -> Color:
 	# Original spirit sheets keep their palette with a white root tint.
 	# A plain reciprocal then is white → white and the hit flash vanishes.
@@ -755,6 +785,14 @@ func _perish() -> void:
 	if _perishing:
 		return
 	_perishing = true
+	if _solo != null:
+		# The player falls and the tune with it.
+		_solo = null
+		var field: BulletField = _bullet_field()
+		if field != null:
+			silenced.emit(global_position, field.dissolve_from(get_instance_id()))
+	else:
+		_throw_parting_shot()
 	_target = null
 	_clear_telegraph()
 	_materialized = false
@@ -877,6 +915,8 @@ func _apply_kind() -> void:
 	if guardian:
 		body *= GUARDIAN_BODY_SCALE
 	scale = Vector2.ONE * body
+	_usual_scale = body
+	_sheet_name = kind.sheet.resource_path.get_file().get_basename() if kind.sheet != null else ""
 	modulate = kind.tint
 
 	_sprite.sprite_frames = _frames_of_kind()
@@ -1238,6 +1278,9 @@ func _physics_process(real_delta: float) -> void:
 		return
 
 	_tick_barrages(delta)
+	if _solo != null:
+		_tick_solo(delta)
+		return
 	_ai_left -= delta
 	_ai_elapsed += delta
 	if _ai_left > 0.0:
@@ -1269,6 +1312,37 @@ func _physics_process(real_delta: float) -> void:
 	_apply_separation(ai_delta)
 	_glide(delta, _can_steer_around_terrain())
 	_face(_last_wish)
+
+
+## Can it be asked for a solo now?
+func can_play() -> bool:
+	return _solo == null and is_attackable() and _target != null and _broken_left <= 0.0 \
+		and _telegraph == Telegraph.NONE and kind.behavior != SpiritKind.Behavior.GUARDIAN
+
+
+## Stand still, take a breath and play a pattern (`SpiritSolo`).
+func play_solo(tune: SpiritSolo.Tune) -> void:
+	_solo = SpiritSolo.new(tune, mob_cycle, get_instance_id())
+	_locked = Vector2.ZERO
+	queue_redraw()
+
+
+func solo() -> SpiritSolo:
+	return _solo
+
+
+func _tick_solo(delta: float) -> void:
+	velocity = velocity.lerp(Vector2.ZERO, minf(9.0 * delta, 1.0))
+	_glide(delta, false)
+	var field: BulletField = _bullet_field()
+	var to_player: Vector2 = _target.global_position - global_position
+	_face(to_player.normalized())
+	queue_redraw()
+	if field != null:
+		_solo.tick(delta, global_position, to_player.angle(), field)
+	if _solo.is_over() or field == null:
+		_solo = null
+		_beat = maxf(_beat, 1.0)
 
 
 ## Stop, aim, then rush in a straight line.
@@ -1353,7 +1427,8 @@ func _build_barrages() -> void:
 				kind.barrage_tint)
 		_:
 			emitter = BulletEmitter.ring(kind.barrage_count, kind.barrage_interval, speed, 0.7, kind.barrage_tint)
-	emitter.range_px = 100.0 if kind.barrage == SpiritKind.Barrage.RING else 110.0
+	emitter.range_px = 210.0 if kind.barrage == SpiritKind.Barrage.RING else 290.0
+	emitter.owner_id = get_instance_id()
 	emitter.source = BulletField.Source.WISP if kind.barrage == SpiritKind.Barrage.RING else kind.barrage_source
 	# Spirits that appear together do not shoot together, but the first shot comes fast: most engagements
 	# last a few seconds, and a shooter that waits out its own life never throws at all.
@@ -1362,7 +1437,9 @@ func _build_barrages() -> void:
 
 
 func _mob_bullet_speed() -> float:
-	return kind.barrage_speed * (1.0 + 0.02 * float(mini(maxi(mob_cycle, 1) - 1, 10))
+	# The first night is learned at nine tenths of the pace.
+	var pace: float = 0.9 if mob_cycle <= 1 else 1.0
+	return kind.barrage_speed * pace * (1.0 + 0.012 * float(mini(maxi(mob_cycle, 1) - 1, 10))
 		+ Expedition.slow_climb(mob_cycle, 11, 0.04))
 
 
@@ -1378,11 +1455,22 @@ func _bullet_field() -> BulletField:
 func _barrage_rate() -> float:
 	if kind.behavior == SpiritKind.Behavior.GUARDIAN:
 		return GuardianStreams.stream_rate(guardian_cycle, _guardian_haste())
-	return 1.0 + 0.04 * float(mini(maxi(mob_cycle, 1) - 1, 12)) \
+	# Strays from everywhere only blur the picture; the patterns of a solo are what is to be read.
+	if mob_cycle <= 1:
+		return 0.55
+	return 0.8 + 0.04 * float(mini(maxi(mob_cycle, 1) - 1, 12)) \
 		+ Expedition.slow_climb(mob_cycle, 13, 0.1)
 
 
+## How far a shot has come up in its mouth, 0 to 1. Nothing an ordinary spirit throws leaves unannounced.
+func charge() -> float:
+	if kind.behavior == SpiritKind.Behavior.SHOOT and _locked != Vector2.ZERO:
+		return clampf(-_beat / CASTER_WINDUP, 0.0, 1.0)
+	return _charge
+
+
 func _tick_barrages(delta: float) -> void:
+	_charge = 0.0
 	if _barrages.is_empty() and _streams.is_empty():
 		return
 	if _perishing or not _materialized or _broken_left > 0.0 \
@@ -1392,17 +1480,21 @@ func _tick_barrages(delta: float) -> void:
 	if field == null:
 		return
 	var guardian: bool = kind.behavior == SpiritKind.Behavior.GUARDIAN
-	var origin: Vector2 = global_position + Vector2(0, -6)
-	var aim_at: Vector2 = _target.global_position + Vector2(0, -4)
+	var origin: Vector2 = global_position
+	var aim_at: Vector2 = _target.global_position
 	if origin.distance_to(aim_at) > (GUARDIAN_BARRAGE_REACH if guardian else BARRAGE_REACH):
 		return
 	if not guardian:
+		if origin.distance_to(aim_at) < POINT_BLANK or _solo != null:
+			return
 		_shooting_age += delta
 		if _shooting_age < MOB_QUIET_SECONDS or field.count() >= MOB_BULLET_SOFT_LIMIT or field.is_quiet():
 			return
 	var rate: float = _barrage_rate()
 	for emitter in _barrages:
 		emitter.tick(delta, origin, aim_at, field, rate)
+		if not guardian:
+			_charge = maxf(_charge, 1.0 - emitter.due_in(rate) / CHARGE_SECONDS)
 	# The heavier layer runs only while it is not winding up a volley or a charge, and half as thick while it rests.
 	if guardian and (_guardian_move == GuardianMove.CHASE or _guardian_move == GuardianMove.RECOVER):
 		var share: float = 0.5 if _guardian_move == GuardianMove.RECOVER else 1.0
@@ -1410,15 +1502,15 @@ func _tick_barrages(delta: float) -> void:
 			emitter.tick(delta, origin, aim_at, field, rate * share)
 
 
-## The caster's shot, after the windup that showed its line: a fan of bullets where it used to throw one bolt, five
-## from the third cycle.
+## The caster's shot, after the windup that showed its line: a fan of bullets where it used to throw one bolt, and
+## a wider one on later nights.
 func _fire_caster_shot(direction: Vector2) -> void:
 	var field: BulletField = _bullet_field()
 	if field == null or kind.barrage != SpiritKind.Barrage.AIMED:
 		_fire(direction)
 		return
-	field.fan(global_position + Vector2(0, -6), direction.angle(), _caster_fan_count(), _caster_fan_spread(),
-		_mob_bullet_speed(), kind.barrage_tint, 175.0, 0.0, BulletField.Source.CASTER)
+	field.fan(global_position, direction.angle(), _caster_fan_count(), _caster_fan_spread(),
+		_mob_bullet_speed(), kind.barrage_tint, 300.0, 0.0, BulletField.Source.CASTER)
 
 
 ## Keep distance and fire moonlight.
@@ -1446,7 +1538,7 @@ func _do_shoot(delta: float, to_player: Vector2) -> Vector2:
 	elif _beat <= 0.0:
 		# The screen's shooters take turns: a caster whose turn has not come waits a moment and asks again.
 		var field: BulletField = _bullet_field()
-		if field != null and not field.claim_volley(MOB_VOLLEY_GAP):
+		if field != null and not field.claim_volley(MOB_VOLLEY_GAP * (1.7 if mob_cycle <= 1 else 1.0)):
 			_beat = 0.25
 		else:
 			_locked = inward
@@ -2362,7 +2454,7 @@ func _fire(direction: Vector2) -> Node2D:
 	# Attach to the arena. The orb must keep flying even if the spirit dies.
 	# Inside this node's `_physics_process`. Defer the attach to the next frame.
 	get_parent().add_child.call_deferred(bolt)
-	bolt.global_position = global_position + Vector2(0, -6)
+	bolt.global_position = global_position
 	return bolt
 
 
@@ -2401,10 +2493,10 @@ func _draw_marks() -> void:
 		Telegraph.AIM:
 			var lanes: Array[float] = aim_angles()
 			if lanes.size() > 1:
-				TelegraphArt.aim_fan(_marks, Vector2(0, -_local(6.0)), lanes, _local(aim_reach()),
+				TelegraphArt.aim_fan(_marks, Vector2.ZERO, lanes, _local(aim_reach()),
 					_telegraph_ratio, _telegraph_accent(), _local(1.0))
 			else:
-				TelegraphArt.aim(_marks, Vector2(0, -_local(6.0)), _telegraph_direction, _local(aim_reach()),
+				TelegraphArt.aim(_marks, Vector2.ZERO, _telegraph_direction, _local(aim_reach()),
 					_telegraph_ratio, _telegraph_accent(), _local(1.0))
 		Telegraph.CHARGE:
 			_draw_forest_corridor()
@@ -2414,6 +2506,8 @@ func _draw_marks() -> void:
 			var preview: Dictionary = echo_preview_shape()
 			if not preview.is_empty():
 				_draw_volley(preview, _telegraph_ratio, 0.4)
+	if _solo != null:
+		_draw_solo()
 	# Winter Bell: a small ring of frost where it stands, fading as the chill runs out.
 	if _chill_left > 0.0:
 		var fade: float = clampf(_chill_left / 0.6, 0.0, 1.0)
@@ -2421,6 +2515,16 @@ func _draw_marks() -> void:
 			0.6 * fade, 1.0, 0.7)
 	if kind != null and kind.behavior == SpiritKind.Behavior.GUARDIAN and not _perishing:
 		_draw_guardian_ground()
+
+
+## A pool of light in the colour of the tune gathers under whoever is about to play.
+func _draw_solo() -> void:
+	var breath: float = _solo.breath()
+	var color: Color = BulletField.TINTS[_solo.tint()]
+	var beat: float = 0.5 + 0.5 * sin(TelegraphArt.clock() * 14.0)
+	TelegraphArt.soft_disc(_marks, Vector2.ZERO, _local(34.0), color, 0.5 * breath, 0.7)
+	TelegraphArt.glow_ring(_marks, Vector2.ZERO, _local(lerpf(64.0, 26.0, breath) + 3.0 * beat), color,
+		0.35 + 0.6 * breath, _local(1.6), 0.7)
 
 
 ## What a guardian's body says beyond its picture. The drawn overlays that once split the three
@@ -2540,7 +2644,7 @@ func _draw_forest_corridor() -> void:
 	var travel: float = kind.charge_speed * seconds * (1.0 + 0.06 * float(_late_cycles()))
 	# Reach plus the body's own radius; a longer lane would say safe ground is dangerous.
 	var length: float = _local(travel) + 11.0
-	var half_width: float = _local(CONTACT_RADIUS * absf(global_scale.x) + PLAYER_BODY_RADIUS + 1.5)
+	var half_width: float = _local(touch_reach().x + 1.5)
 	TelegraphArt.charge(_marks, Vector2(0, -6), _telegraph_direction, length, half_width,
 		_telegraph_ratio, _telegraph_accent())
 
@@ -2548,9 +2652,9 @@ func _draw_forest_corridor() -> void:
 ## A volley, drawn from the very angles it fires along: an aimed fan as wide as the fan really is, or a ring of
 ## bolts out in every direction with the way through them as wide as it really is.
 func _draw_volley(shape: Dictionary, ratio: float, strength: float = 1.0) -> void:
-	# The bolts fly in world pixels and leave six above the guardian's feet; a guardian's body is scaled, so
+	# The bolts fly in world pixels and their way on the floor starts at the guardian's feet; its body is scaled, so
 	# what is drawn here is converted, or the picture would reach only as far as the body is large.
-	var origin: Vector2 = Vector2(0, -_local(6.0))
+	var origin: Vector2 = Vector2.ZERO
 	if StringName(shape["kind"]) == &"fan":
 		TelegraphArt.fan(_marks, origin, float(shape["base"]), float(shape["half"]) + 0.06,
 			_local(FAN_DRAW_REACH), mini((shape["angles"] as Array).size(), 9), ratio, _telegraph_accent(),
@@ -2595,7 +2699,7 @@ func aim_angles() -> Array[float]:
 
 
 func _caster_fan_count() -> int:
-	return kind.barrage_count + (2 if mob_cycle >= 3 else 0)
+	return kind.barrage_count + (0 if mob_cycle <= 1 else 2 if mob_cycle <= 4 else 4)
 
 
 func _caster_fan_spread() -> float:
@@ -2728,15 +2832,8 @@ func _try_hit() -> void:
 		return
 	if not _materialized or _target == null or not is_instance_valid(_target):
 		return
-	# Compute the old Area2D circle centers and global scales as-is. Elites and guardians that
-	# grew larger get a contact range that grew with the scene collider they used to have.
-	var spirit_center: Vector2 = to_global(CONTACT_OFFSET)
-	var player_center: Vector2 = _target.to_global(PLAYER_BODY_OFFSET)
-	var spirit_scale: float = maxf(absf(global_scale.x), absf(global_scale.y))
-	var player_scale: float = maxf(
-		absf(_target.global_scale.x), absf(_target.global_scale.y))
-	var reach: float = CONTACT_RADIUS * spirit_scale + PLAYER_BODY_RADIUS * player_scale
-	if spirit_center.distance_squared_to(player_center) > reach * reach:
+	# Both stand on the floor: what counts is how near their feet are, with the width of what is drawn.
+	if not Flight.inside(global_position, _target.global_position, touch_reach()):
 		return
 	_cooldown = HIT_COOLDOWN
 	touched_player.emit(global_position)

@@ -38,6 +38,10 @@ const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
 ## A pointer needs room below it for its word as well.
 const BOTTOM_HUD_SAFE_Y: float = 80.0
 const DASH_SAFE := Vector2(112.0, 102.0)
+## The small map hangs under the panel on the right.
+const MAP_SAFE := Vector2(156.0, 170.0)
+## One step of the hero, in map pixels: the word below counts them down.
+const STEP: float = 16.0
 ## Two pointers closer than this would write their words over each other.
 const APART: float = 46.0
 
@@ -94,8 +98,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.custom_minimum_size = Vector2(84, 16)
-	_label.size = Vector2(84, 16)
+	_label.custom_minimum_size = Vector2(120, 16)
+	_label.size = Vector2(120, 16)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_font_override("font", LABEL_FONT)
 	_label.add_theme_font_size_override("font_size", 11)
@@ -171,6 +175,9 @@ func point_to(
 		_:
 			_tint = BEACON_COLOR
 			_label.text = tr("COMPASS_BEACON")
+	# The one that leads somewhere counts the steps. A find by the way says only what it is.
+	if mark != Mark.FIND:
+		_label.text = tr("COMPASS_STEPS") % [_label.text, maxi(roundi(offset.length() / STEP), 1)]
 	_label.add_theme_color_override("font_color", _tint)
 	# One screen of distance is 1. Farther than that does not grow more.
 	_urgency = clampf(offset.length() / 900.0, 0.0, 1.0)
@@ -181,7 +188,10 @@ func point_to(
 	rotation = direction.angle()
 	# The parent arrow rotates toward the target; the text always stands upright on screen.
 	_label.rotation = -rotation
-	_label.position = Vector2(-42, 17).rotated(-rotation)
+	# The word stays on the screen when the pointer lies at its edge.
+	var half: float = _label.get_minimum_size().x * 0.5 + 6.0
+	var middle: float = clampf(position.x, safe_rect.position.x + half, safe_rect.end.x - half)
+	_label.position = Vector2(middle - position.x - _label.size.x * 0.5, 20.0).rotated(-rotation)
 
 
 ## Where a ray from screen center along `direction` meets the screen edge.
@@ -203,8 +213,11 @@ func _edge_point(direction: Vector2, safe_rect: Rect2) -> Vector2:
 	var edge: Vector2 = safe_rect.get_center() + direction * minf(tx, ty)
 	# Drop it to the first empty row under the top HUD, or lift it over what lies below. Rotation
 	# still aims at the real target, so a slight shift does not change which way to go.
-	var top: float = LEFT_HUD_SAFE.y if edge.x < safe_rect.position.x + LEFT_HUD_SAFE.x \
-		else TOP_HUD_SAFE_Y
+	var top: float = TOP_HUD_SAFE_Y
+	if edge.x < safe_rect.position.x + LEFT_HUD_SAFE.x:
+		top = LEFT_HUD_SAFE.y
+	elif edge.x > safe_rect.end.x - MAP_SAFE.x:
+		top = MAP_SAFE.y
 	edge.y = clampf(edge.y, safe_rect.position.y + top, _lowest(edge.x, safe_rect))
 	return edge
 
@@ -265,12 +278,17 @@ static func draw_pointer(
 ) -> void:
 	var way: Vector2 = Vector2.from_angle(angle)
 	var middle: Vector2 = at + way * 3.0 * beat
-	MoonLight.glow(canvas, middle, 25.0 + 2.0 * beat, Color(tint, 0.5))
+	MoonLight.glow(canvas, middle, 32.0 + 3.0 * beat, Color(tint, 0.55))
 	for step in 3:
 		MoonLight.glow(canvas, at + way * (1.5 * beat - 17.0 - 6.0 * float(step)),
 			4.6 - 1.1 * float(step), Color(tint.lightened(0.3), 0.8 - 0.22 * float(step)))
-	_stamp(canvas, 0, middle, 32.0, angle, tint.lightened(0.12))
-	_stamp(canvas, int(SIGNS.get(mark, 1)), middle - way * 1.9, 13.0, upright, Color.WHITE)
+	_stamp(canvas, 0, middle, 40.0, angle, tint.lightened(0.12))
+	_stamp(canvas, int(SIGNS.get(mark, 1)), middle - way * 2.4, 16.5, upright, Color.WHITE)
+
+
+## Only the sign of a mark, for the small map.
+static func stamp_sign(canvas: CanvasItem, mark: Mark, at: Vector2, wide: float) -> void:
+	_stamp(canvas, int(SIGNS.get(mark, 1)), at, wide, 0.0, Color.WHITE)
 
 
 static func _stamp(

@@ -19,8 +19,12 @@ extends RefCounted
 const DANGER: Color = Color(1.0, 0.5, 0.4, 1.0)
 const HOT: Color = Color(1.0, 0.88, 0.74, 1.0)
 const SAFE: Color = Color(0.6, 1.0, 0.8, 1.0)
-## Half the width of the path of a bolt that hurts: the bolt's own radius and the body it would meet.
-const BOLT_DANGER_HALF_WIDTH: float = 13.0
+
+
+## Half the width of the path of a bolt that hurts: the bolt's own radius and the body it would meet. A hero is
+## taller than wide, so a path across the screen is wider than one down it.
+static func bolt_half_width(direction: Vector2) -> float:
+	return Flight.lane(direction, 3.0) + 1.0
 
 
 ## Seconds for animation. One clock for every decal so they pulse together.
@@ -181,7 +185,7 @@ static func nova(
 	var pulse: float = 0.5 + 0.5 * sin(clock() * 6.0)
 	for angle in spokes:
 		beam(canvas, origin + Vector2.RIGHT.rotated(float(angle)) * 16.0,
-			Vector2.RIGHT.rotated(float(angle)), reach, 2.0, BOLT_DANGER_HALF_WIDTH * unit * (0.85 + 0.15 * ratio),
+			Vector2.RIGHT.rotated(float(angle)), reach, 2.0, bolt_half_width(Vector2.from_angle(float(angle))) * unit * (0.85 + 0.15 * ratio),
 			DANGER, (0.26 + 0.34 * ratio) * strength, 0.06 * strength)
 	# The gap: a calm wedge, edged with two soft beams.
 	wedge(canvas, origin, base, gap, reach * 0.9, SAFE, 0.05 * strength, (0.16 + 0.14 * pulse) * strength, 6)
@@ -220,7 +224,7 @@ static func aim_fan(
 	middle /= float(maxi(angles.size(), 1))
 	for angle in angles:
 		var direction: Vector2 = Vector2.RIGHT.rotated(float(angle))
-		lane(canvas, origin + direction * 14.0, origin + direction * length, BOLT_DANGER_HALF_WIDTH * 0.75 * unit,
+		lane(canvas, origin + direction * 14.0, origin + direction * length, bolt_half_width(direction) * 0.75 * unit,
 			DANGER, 0.1 + 0.18 * ratio, 0.75)
 	aim(canvas, origin, Vector2.RIGHT.rotated(middle), length, ratio, accent, unit)
 
@@ -231,7 +235,7 @@ static func aim(
 		ratio: float, accent: Color, unit: float = 1.0) -> void:
 	var tint: Color = accent.lerp(DANGER, 0.5)
 	# The path of the bolt as a soft band, as wide as the bolt is dangerous, with the dots streaming down it.
-	lane(canvas, origin + direction * 14.0, origin + direction * length, BOLT_DANGER_HALF_WIDTH * 0.75 * unit,
+	lane(canvas, origin + direction * 14.0, origin + direction * length, bolt_half_width(direction) * 0.75 * unit,
 		DANGER, 0.12 + 0.2 * ratio, 0.75)
 	dots(canvas, origin + direction * 14.0, direction, length - 14.0, tint, 0.65 + 0.35 * ratio,
 		maxi(6, roundi(length / 20.0)))

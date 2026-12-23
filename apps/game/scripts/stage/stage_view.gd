@@ -4,8 +4,8 @@ extends Node3D
 ##
 ## Godot draws the 3D world of a viewport first and its canvas on top. So the arena stays as it
 ## is and this node stands inside it: it shows the place and everyone in it, and puts their
-## painted pictures away. Rings, bullets, slashes, numbers and the HUD are still canvas, drawn
-## over it at the same spots (`StageSpace`).
+## painted pictures away. What flies is shown by `StageShots`. Rings, slashes, numbers and the HUD
+## are still canvas, drawn over it at the same spots (`StageSpace`).
 
 const BLOB_SHADER: Shader = preload("res://shaders/stage/blob.gdshader")
 const POOL_SHADER: Shader = preload("res://shaders/stage/pool.gdshader")
@@ -30,6 +30,7 @@ var _sun: DirectionalLight3D = null
 var _place: StageRoom = null
 var _cast: StageCast = null
 var _props: StageProps = null
+var _shots: StageShots = null
 var _floor: StageFloor = null
 var _shadows: StageSpots = null
 var _glows: StageSpots = null
@@ -66,11 +67,21 @@ func open(player: Player, hero_id: String, hero: Hero, field: DefeatField, tone_
 	_cast.glows = _glows
 	add_child(_cast)
 	_cast.open(player, hero_id, hero, field)
+	_shots = StageShots.new()
+	_shots.shadows = _shadows
+	add_child(_shots)
+	_shots.prepare(StageShots.OWN[hero.attack_profile])
+	_shots.prepare("firework")
+	_shots.guard = StageShots.GUARDS[hero.attack_profile]
+	_shots.guard_tone = StageShots.GUARD_TONES.get(_shots.guard, hero.projectile_primary)
+	_shots.prepare(_shots.guard)
+	Flight.staged = true
 	get_viewport().canvas_cull_mask &= ~StageFloor.LAYER
 	get_viewport().size_changed.connect(_reshape, CONNECT_DEFERRED)
 
 
 func _exit_tree() -> void:
+	Flight.staged = false
 	get_viewport().canvas_cull_mask |= StageFloor.LAYER
 
 
@@ -151,10 +162,14 @@ func _process(delta: float) -> void:
 	_glows.begin()
 	_cast.warming = _warm > 0
 	_props.warm_up(_warm, view.get_center())
+	_shots.begin(delta)
+	if _warm > 0:
+		_shots.warm_up(view.get_center())
 	_warm = maxi(_warm - 1, 0)
 	_cast.follow(delta)
 	_props.hero_at = _cast.people[0]
 	_props.follow(delta)
+	_follow_shots(delta)
 	_shadows.finish()
 	_glows.finish()
 	if _place != null:
@@ -162,6 +177,27 @@ func _process(delta: float) -> void:
 	var tone: Color = _tone_of.modulate * _light
 	_air.ambient_light_color = AMBIENT * tone
 	_sun.light_color = SUN * tone
+
+
+func _follow_shots(delta: float) -> void:
+	var hero: Vector2 = _cast.people[0]
+	for field: Node in get_tree().get_nodes_in_group(BulletField.GROUP):
+		_shots.follow_bullets(field as BulletField, hero)
+	for bolt: Node in get_tree().get_nodes_in_group("hostile_projectiles"):
+		if bolt is StageShots.MoonBolt:
+			_shots.follow_bolt(bolt, hero)
+	for shot: Node in get_tree().get_nodes_in_group("friendly_projectiles"):
+		if shot is StageShots.MoonArrow:
+			_shots.follow_arrow(shot)
+		elif shot is StageShots.MoonMissile:
+			_shots.follow_volley(shot)
+	for guards: Node in get_tree().get_nodes_in_group(MoonRing.GROUP):
+		_shots.follow_guards(guards as MoonRing, hero)
+	for one: Vector4 in _cast.charging:
+		_shots.charge(Vector2(one.x, one.y), Vector2.from_angle(one.z), one.w)
+	_shots.finish(delta)
+	if _place != null:
+		_place.hush(_shots.pressure)
 
 
 ## Stand the camera where the flat one looks. Returns the part of the map on the screen.

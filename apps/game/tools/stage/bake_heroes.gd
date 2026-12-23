@@ -176,7 +176,7 @@ func _shot(hero: StageHero, turn: float) -> Image:
 	hero.rotation.y = turn
 	hero.settle_lean()
 	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var picture: Image = _view.get_texture().get_image()
 	picture.convert(Image.FORMAT_RGBA8)
 	picture.fix_alpha_edges()

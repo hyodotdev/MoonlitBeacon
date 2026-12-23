@@ -66,12 +66,13 @@ enum Barrage {
 ## Mobs gain pressure naturally from count and HP, but burst budget is a
 ## **fraction of HP**, so minimum TTK stayed the same across cycles — a
 ## completed-power run ended the boss in 6–7 seconds on every cycle, and
-## "the boss keeps dying too easily" actually came up. Cycles 1–3 tighten 22%
-## each to keep the existing climax, cycle 4 holds that line (1.84), and from
-## cycle 5 the squeeze is one step steeper than relic growth so late game is
-## a real wall.
+## "the boss keeps dying too easily" actually came up. Since the bullets are something to weave through, the
+## first guardian is a fight and not a flourish: half the budget on the first cycle and a tenth less each
+## cycle after, and from cycle 6 the squeeze is a step steeper than relic growth so late game is a real wall.
 ## Changing the value also changes the test_guardian_balance contract.
-const CYCLE_PRESSURE_STEP: float = 0.22
+const FIRST_PRESSURE: float = 2.0
+const CYCLE_PRESSURE_STEP: float = 0.2
+const MIDDLE_PRESSURE_GROWTH: float = 1.18
 const LATE_PRESSURE_AT_FOUR: float = 1.84
 const LATE_PRESSURE_GROWTH: float = 1.48
 const BUDGET_FLOOR: float = 0.05
@@ -82,10 +83,11 @@ const LATE_TOUGHNESS_GROWTH: float = 1.22
 
 static func cycle_pressure(cycle: int) -> float:
 	var safe_cycle: int = maxi(cycle, 1)
+	var early: float = FIRST_PRESSURE + CYCLE_PRESSURE_STEP * float(mini(safe_cycle, 3) - 1)
 	if safe_cycle <= 3:
-		return 1.0 + CYCLE_PRESSURE_STEP * float(safe_cycle - 1)
-	return LATE_PRESSURE_AT_FOUR * pow(
-		LATE_PRESSURE_GROWTH, float(safe_cycle - 4))
+		return early
+	return maxf(early * pow(MIDDLE_PRESSURE_GROWTH, float(safe_cycle - 3)),
+		LATE_PRESSURE_AT_FOUR * pow(LATE_PRESSURE_GROWTH, float(safe_cycle - 4)))
 
 
 ## Floor the burst and sustain budgets can drop to. Cycles 1–3 keep 0.05 to

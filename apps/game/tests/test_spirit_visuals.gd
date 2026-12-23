@@ -217,10 +217,12 @@ func _test_guardian_runtime(id: String, kind: SpiritKind, sheet: String) -> void
 		looks[(frames.get_frame_texture(animation, 0 if animation == &"guardian_charge" else last)
 			as AtlasTexture).region] = true
 	_expect_equal(looks.size(), 5, "%s five states look different" % id)
-	# Shots go for its middle and stop at its bulk; an ordinary spirit keeps its small target.
-	_expect_true(Impact.body_centre(spirit).y < spirit.global_position.y - 15.0,
-		"%s is met at its middle" % id)
-	_expect_true(Impact.body_radius(spirit) > 12.0, "%s is as wide as it looks" % id)
+	# Shots go for its middle, where it is seen, and stop at its bulk; an ordinary spirit keeps its small target.
+	var seen: Vector2 = Impact.body_centre(spirit) - Vector2(0.0, Flight.HEIGHT) - spirit.global_position
+	var reach: Vector2 = Impact.body_reach(spirit)
+	_expect_true(seen.y < -20.0 and absf(seen.y + reach.y) < reach.y * 0.3,
+		"%s is met at its middle (%s, %s)" % [id, seen, reach])
+	_expect_true(reach.x > 18.0, "%s is as wide as it looks" % id)
 	spirit.free()
 
 

@@ -7,7 +7,9 @@ extends Node
 ##
 ## `place` is one of the six, `crowd` how many spirits walk in, `guardian=1` calls its guardian,
 ## `walk=1` lets the hero stroll, `near=<piece>` starts beside a piece of the room, `beacon=1` or
-## `gate=1` beside a lit beacon or an open gate. Lives in `tools/`, so it is never exported.
+## `gate=1` beside a lit beacon or an open gate. `hits=1` draws what a shot can hit over the picture,
+## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
+## sends the bullets back at that frame. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -17,6 +19,7 @@ var _args: Dictionary = {
 	"hero": "warden", "place": "forest", "crowd": "12", "out": "", "tag": "stage", "at": "100",
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
+	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -43,6 +46,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	TranslationServer.set_locale(_args["lang"])
 	_arena = ARENA.instantiate() as Node2D
 	add_child(_arena)
 	await _frames(4)
@@ -77,6 +81,10 @@ func _run() -> void:
 		guardian.reset_physics_interpolation()
 		if _args["fall"] == "1":
 			guardian.call("debug_slay")
+	for more in int(_args["guards"]):
+		_arena.call("debug_upgrade_moon_dance")
+	if _args["hits"] == "1":
+		_outline_bodies()
 	var at: int = int(_args["at"])
 	var every: int = int(_args["every"])
 	var stroll: float = 0.0
@@ -84,12 +92,57 @@ func _run() -> void:
 		if _args["walk"] == "1":
 			stroll += 1.0 / 60.0
 			_player.call("set_move_input", Vector2.from_angle(stroll * 0.8) * 0.8)
+		if _args["rain"] == "1" and frame % 50 == 20:
+			_throw(frame / 50)
+		if _args["solo"] != "" and frame > 10:
+			for spirit: Node2D in _arena.get("_spirits"):
+				if spirit.call("can_play"):
+					spirit.position = _player.position + Vector2(130, -20)
+					spirit.call("play_solo", int(_args["solo"]))
+					_args["solo"] = ""
+					break
+		if frame == int(_args["answer"]) and frame > 0:
+			_arena.call("_moonlit_return")
 		await get_tree().process_frame
 		if frame >= at and (frame - at) % every == 0:
-			await RenderingServer.frame_post_draw
+			# A window nobody can see is not drawn by itself.
+			RenderingServer.force_draw(false)
 			get_viewport().get_texture().get_image().save_jpg(
 				"%s/%s_%03d.jpg" % [_args["out"], _args["tag"], (frame - at) / every], 0.92)
 	get_tree().quit(0)
+
+
+## The ovals a shot is compared with, where they are seen.
+func _outline_bodies() -> void:
+	var over := Node2D.new()
+	over.z_index = 100
+	_arena.add_child(over)
+	over.draw.connect(func() -> void:
+		var up := Vector2(0.0, -Flight.HEIGHT)
+		_oval(over, _player.global_position + up, Flight.HERO_REACH, Color.RED)
+		_oval(over, _player.global_position + up, Flight.HERO_REACH + Flight.GRAZE, Color.ORANGE)
+		for body: Node2D in _arena.get("_spirits"):
+			if is_instance_valid(body):
+				_oval(over, Impact.body_centre(body) + up, Impact.body_reach(body), Color.CYAN)
+				_oval(over, body.global_position, body.call("touch_reach"), Color(1.0, 1.0, 0.3, 0.5)))
+	get_tree().process_frame.connect(over.queue_redraw)
+
+
+func _oval(on: Node2D, at: Vector2, reach: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for step in 33:
+		points.append(at + Vector2.from_angle(TAU * float(step) / 32.0) * reach)
+	on.draw_polyline(points, color, 1.0)
+
+
+func _throw(turn: int) -> void:
+	var field := _arena.get("_bullets") as BulletField
+	for tint in BulletField.TINTS.size():
+		var from: Vector2 = _player.position + Vector2(-150.0 + 75.0 * tint, -110.0)
+		field.fan(from, PI * 0.5, 4, 0.9, 70.0, tint, 400.0)
+	field.ring(_player.position + Vector2(130.0, 60.0), 14, float(turn), 60.0, 3, 300.0)
+	field.send_missile(_player.position + Vector2(-170.0, 40.0), -0.4)
+	field.send_missile(_player.position + Vector2(170.0, -30.0), PI + 0.4)
 
 
 func _stand() -> void:
@@ -97,6 +150,10 @@ func _stand() -> void:
 	var spot: Vector2 = _player.position
 	if _args["beacon"] == "1":
 		spot = (_arena.get("_beacons") as Array)[0].position + Vector2(44, 34)
+	elif _args["beacon"] == "2":
+		# Some way off, as it is first seen.
+		var fire: Vector2 = (_arena.get("_beacons") as Array)[0].position
+		spot = fire + Vector2(-230 if fire.x > Room.MAP.x * 0.5 else 230, 70)
 	elif _args["gate"] == "1":
 		_arena.call("_open_escape")
 		spot = (_arena.get("_gate") as Node2D).position + Vector2(-70, 30)

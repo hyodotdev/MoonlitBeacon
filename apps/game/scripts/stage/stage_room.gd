@@ -78,6 +78,7 @@ const HEAD: float = 52.0
 static var _meshes: Dictionary = {}
 static var _leaves: Texture2D = null
 
+var _ground_paint: ShaderMaterial = null
 var _room: Room = null
 var _shade: StageShade = null
 var _groups: Dictionary = {}
@@ -100,10 +101,17 @@ func build(room: Room, marks: Texture2D, sun: Vector3) -> void:
 	_shade.shoot()
 
 
+## The busier the air, the quieter the floor, so that bullets stand out.
+func hush(much: float) -> void:
+	if _ground_paint != null:
+		_ground_paint.set_shader_parameter("hush", much)
+
+
 func _lay_ground(marks: Texture2D, sun: Vector3) -> void:
 	var paint: ShaderMaterial = _room.floor_paint()
 	var material := ShaderMaterial.new()
 	material.shader = GROUND_SHADER
+	_ground_paint = material
 	for key: String in ["ground_tex", "road_tex", "water_tex", "road_mask", "water_mask", "grain",
 			"map_origin", "map_size", "flow", "foam"]:
 		material.set_shader_parameter(key, paint.get_shader_parameter(key))

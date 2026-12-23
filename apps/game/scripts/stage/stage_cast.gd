@@ -79,6 +79,8 @@ var shadows: StageSpots = null
 var glows: StageSpots = null
 ## Feet of everyone who must not be hidden by a tree.
 var people: PackedVector2Array = PackedVector2Array()
+## Who is about to shoot: where, which way (angle) and how far it has come.
+var charging: PackedVector4Array = PackedVector4Array()
 
 ## Draw one of everything, unseen (see `StageView`).
 var warming: bool = false
@@ -144,6 +146,7 @@ func hero_spot() -> Vector2:
 
 func follow(delta: float) -> void:
 	people.clear()
+	charging.clear()
 	for sheet: String in _crowds:
 		(_crowds[sheet] as StageCrowd).begin(delta)
 		if warming:
@@ -223,6 +226,7 @@ func _follow_hero(delta: float) -> void:
 	if hero.gun and rig != null:
 		_player.show_muzzle(StageSpace.seen(hero.muzzle()))
 	hero.set_shown(_player.modulate.a * sprite.self_modulate.a if _player.visible else 0.0)
+	hero.set_ring(_player.weave_filled, _player.weave_heat)
 	hero.cast_shade(shadows, 0.55)
 	glows.put(hero.position, Vector2(6.4, 6.4), Color(_hero_glow, _hero_glow.a * hero._shown))
 
@@ -336,6 +340,17 @@ func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 			"fly":
 				up += 3.5 * sin(one.clock * 3.3)
 				roll = 0.07 * sin(one.clock * 2.1)
+	var charge: float = spirit.charge()
+	if charge > 0.05 and not one.guardian:
+		charging.append(Vector4(at.x, at.y, (people[0] - at).angle(), charge))
+	var solo: SpiritSolo = spirit.solo()
+	if solo != null:
+		# Whoever plays rises off the floor and swells with the beat.
+		var breath: float = solo.breath()
+		up += 9.0 * breath
+		shape *= 1.0 + breath * (0.24 + 0.08 * sin(one.clock * 14.0))
+		glows.put(StageSpace.place(at), Vector2(3.4, 3.4) * breath,
+			Color(StageShots.TINTS[solo.tint()], 0.55 * breath))
 	figure.scale = Vector3(large * shape.x, tall * shape.y, large * shape.x)
 	figure.position = StageSpace.place(at + Vector2(sprite.position.x if one.guardian else 0.0, 0.0), up)
 	figure.settle_lean(roll)

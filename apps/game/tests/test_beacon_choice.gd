@@ -230,25 +230,25 @@ func _test_defense_ring_and_copy() -> void:
 	# Exact choice copy in every locale, pinned as a shipping contract.
 	var locales: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
 	var left: Array[String] = [
-		"바로 점화 · 탈출 카운트 +1 · 싸움 없음",
-		"Kindle now · escape counts up · no fight",
-		"すぐ点火 · 脱出カウント+1 · 戦闘なし",
-		"立即点燃 · 逃脱计数+1 · 无需战斗",
-		"立即點燃 · 逃脫計數+1 · 無需戰鬥",
+		"바로 불이 붙는다. 싸움은 없다",
+		"It lights right away. No fight",
+		"すぐに火がつく。戦いはなし",
+		"立刻点着，不用打",
+		"立刻點著，不用打",
 	]
 	var right: Array[String] = [
-		"고리 안에서 6.5초 방어 · 코어와 성장 획득",
-		"Hold the ring 6.5s · earn a core and growth",
-		"輪の中で6.5秒防衛 · コアと成長を得る",
-		"在光环内坚守6.5秒 · 获得核心和成长",
-		"在光環內堅守6.5秒 · 獲得核心和成長",
+		"몰려오는 정령을 6.5초 막으면 폭죽과 유물을 준다",
+		"Hold off the spirits for 6.5s to win fireworks and a relic",
+		"6.5秒守りきれば花火と遺物がもらえる",
+		"挡住精灵6.5秒，就能得到烟花和遗物",
+		"擋住精靈6.5秒，就能得到煙花和遺物",
 	]
 	var right_max: Array[String] = [
-		"고리 안에서 6.5초 방어 · 추가 성장 획득",
-		"Hold the ring 6.5s · earn extra growth",
-		"輪の中で6.5秒防衛 · 追加の成長を得る",
-		"在光环内坚守6.5秒 · 获得额外成长",
-		"在光環內堅守6.5秒 · 獲得額外成長",
+		"몰려오는 정령을 6.5초 막으면 유물을 더 준다",
+		"Hold off the spirits for 6.5s to win an extra relic",
+		"6.5秒守りきれば遺物がもう一つもらえる",
+		"挡住精灵6.5秒，就能多得一件遗物",
+		"擋住精靈6.5秒，就能多得一件遺物",
 	]
 	var previous_locale: String = TranslationServer.get_locale()
 	for index in locales.size():
@@ -256,9 +256,9 @@ func _test_defense_ring_and_copy() -> void:
 		_expect_equal(tr("BEACON_CHOICE_LEFT_DESC"), left[index],
 			locales[index] + " safe kindle says what it does")
 		_expect_equal(tr("BEACON_CHOICE_RIGHT_DESC"), right[index],
-			locales[index] + " overcharge names the ring, not pixels")
+			locales[index] + " overcharge says what is won, not pixels")
 		_expect_equal(tr("BEACON_CHOICE_RIGHT_DESC_MAX"), right_max[index],
-			locales[index] + " maxed overcharge names the ring, not pixels")
+			locales[index] + " maxed overcharge says what is won, not pixels")
 		_expect_false("px" in tr("BEACON_CHOICE_RIGHT_DESC"),
 			locales[index] + " overcharge copy hides engine units")
 	TranslationServer.set_locale(previous_locale)

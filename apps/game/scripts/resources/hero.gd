@@ -26,7 +26,7 @@ extends Resource
 ## live in `HeroWeapons`, not here.
 enum AttackProfile {
 	WARDEN,  ## A blue round moon wheel turns wide and rewinds.
-	DANCER,  ## Twin violet arcs coil into each other as they go.
+	DANCER,  ## Twin periwinkle arcs coil into each other as they go.
 	KEEPER,  ## A green-gold lantern core travels heavy and leaves a hit ripple.
 	KNIGHT,  ## Silver-white crescent fans and star shards.
 	ECLIPSE, ## Red-black eclipse ring and embers.

@@ -54,7 +54,7 @@ func _check_win_past_eight(locale: String) -> void:
 	var panel: Control = await _show_panel(true, 9)
 	var epitaph: Label = panel.get_node("Epitaph") as Label
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_WIN") + " · " + tr("HUD_DEPTH") % 1,
+		epitaph.text == tr("STORY_EPITAPH_WIN") + ", " + tr("HUD_DEPTH") % 1,
 		"%s cycle-9 win shows Depth 1 next to the story line" % locale)
 	_expect_fits(epitaph, "%s cycle-9 win story line with depth" % locale)
 	await _free_panel(panel)
@@ -64,7 +64,7 @@ func _check_lose_past_eight(locale: String) -> void:
 	var panel: Control = await _show_panel(false, 12)
 	var epitaph: Label = panel.get_node("Epitaph") as Label
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_LOSE") + " · " + tr("HUD_DEPTH") % 4,
+		epitaph.text == tr("STORY_EPITAPH_LOSE") + ", " + tr("HUD_DEPTH") % 4,
 		"%s cycle-12 loss shows Depth 4 next to the story line" % locale)
 	_expect_fits(epitaph, "%s cycle-12 loss story line with depth" % locale)
 	await _free_panel(panel)

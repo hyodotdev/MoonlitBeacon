@@ -40,7 +40,7 @@ PEOPLE = HERO_IDS + (
     "lumi", "lumi_moon", "nari", "geumeum", "sol", "duri", "oki", "child", "boatman", "ricecake",
     "postman", "guardians")
 # How far a colour may be from the paper and still be paper.
-PAPER = 9
+PAPER = 18
 
 
 def cutout(sheet: Image.Image) -> tuple[Image.Image, Image.Image, list[tuple[int, ...]], array]:

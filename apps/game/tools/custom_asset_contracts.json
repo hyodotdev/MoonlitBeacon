@@ -235,7 +235,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62811,
+      "max_visible_rgb_colors": 62064,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -253,8 +253,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 9063,
-      "max_alpha_levels": 249
+      "max_visible_rgb_colors": 9895,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.dancer.walk",
@@ -264,7 +264,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 66618,
+      "max_visible_rgb_colors": 65775,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -282,7 +282,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 60707,
+      "max_visible_rgb_colors": 52383,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -300,7 +300,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 11605,
+      "max_visible_rgb_colors": 11347,
       "max_alpha_levels": 256
     },
     {
@@ -311,7 +311,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 61797,
+      "max_visible_rgb_colors": 53626,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -329,7 +329,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 90532,
+      "max_visible_rgb_colors": 78820,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -347,8 +347,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 12055,
-      "max_alpha_levels": 237
+      "max_visible_rgb_colors": 11757,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.keeper.walk",
@@ -358,7 +358,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 87771,
+      "max_visible_rgb_colors": 76301,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -376,7 +376,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 74665,
+      "max_visible_rgb_colors": 58285,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -394,8 +394,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 9329,
-      "max_alpha_levels": 247
+      "max_visible_rgb_colors": 9219,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.knight.walk",
@@ -405,7 +405,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 71515,
+      "max_visible_rgb_colors": 57092,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -423,7 +423,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 56550,
+      "max_visible_rgb_colors": 54840,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -441,7 +441,7 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 8737,
+      "max_visible_rgb_colors": 8217,
       "max_alpha_levels": 256
     },
     {
@@ -452,7 +452,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54083,
+      "max_visible_rgb_colors": 53322,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -470,7 +470,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62860,
+      "max_visible_rgb_colors": 59995,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -488,8 +488,8 @@
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 11318,
-      "max_alpha_levels": 231
+      "max_visible_rgb_colors": 12500,
+      "max_alpha_levels": 256
     },
     {
       "id": "hero.warden.walk",
@@ -499,7 +499,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62821,
+      "max_visible_rgb_colors": 62403,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -1610,7 +1610,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18699,
+      "max_visible_rgb_colors": 17875,
       "max_alpha_levels": 256
     },
     {
@@ -1621,7 +1621,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26176,
+      "max_visible_rgb_colors": 25736,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
@@ -1639,7 +1639,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17398,
+      "max_visible_rgb_colors": 14077,
       "max_alpha_levels": 256
     },
     {
@@ -1650,7 +1650,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25585,
+      "max_visible_rgb_colors": 21946,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
@@ -1668,7 +1668,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28834,
+      "max_visible_rgb_colors": 23230,
       "max_alpha_levels": 256
     },
     {
@@ -1679,7 +1679,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 37356,
+      "max_visible_rgb_colors": 31789,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
@@ -1697,7 +1697,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 24838,
+      "max_visible_rgb_colors": 15744,
       "max_alpha_levels": 256
     },
     {
@@ -1708,7 +1708,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32229,
+      "max_visible_rgb_colors": 24064,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
@@ -1726,7 +1726,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18771,
+      "max_visible_rgb_colors": 18546,
       "max_alpha_levels": 256
     },
     {
@@ -1737,7 +1737,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23237,
+      "max_visible_rgb_colors": 22933,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
@@ -1755,7 +1755,7 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18888,
+      "max_visible_rgb_colors": 17803,
       "max_alpha_levels": 256
     },
     {
@@ -1766,7 +1766,7 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26208,
+      "max_visible_rgb_colors": 25572,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,

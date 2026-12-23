@@ -47,6 +47,13 @@ static func body_radius(body: Node2D) -> float:
 	return 4.0 * maxf(absf(body.global_scale.x), absf(body.global_scale.y))
 
 
+## How far a body reaches sideways and up and down round that point, for whatever flies (`Flight`).
+static func body_reach(body: Node2D) -> Vector2:
+	if body.has_method(&"hit_reach"):
+		return body.call(&"hit_reach")
+	return Vector2.ONE * body_radius(body)
+
+
 static func strike(
 		target: Node, damage: int, from: Vector2, weight: Weight = Weight.SOLID) -> void:
 	# A blow may set off another before it is done (a chain, a burst): each gets its own weight

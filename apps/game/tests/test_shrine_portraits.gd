@@ -21,32 +21,32 @@ const KEEPER_EXPECTED_COPY: Dictionary = {
 	"ko": {
 		"name": "봉화지기",
 		"state": "선택 중",
-		"locked_state": "잠김 · 기기 스토어에서 구매",
-		"description": "랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨",
+		"locked_state": "기기 스토어에서 살 수 있어요",
+		"description": "랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨",
 	},
 	"en": {
 		"name": "Beacon Keeper",
 		"state": "Selected",
-		"locked_state": "Locked · purchase in device store",
-		"description": "Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life",
+		"locked_state": "Available in your device's store",
+		"description": "Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life",
 	},
 	"ja": {
 		"name": "烽火の守り人",
 		"state": "選択中",
-		"locked_state": "未購入 · 端末ストアで購入",
-		"description": "ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命",
+		"locked_state": "端末のストアで購入できます",
+		"description": "ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命",
 	},
 	"zh_CN": {
 		"name": "烽火守护者",
 		"state": "已选择",
-		"locked_state": "未购买 · 在设备商店购买",
-		"description": "灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命",
+		"locked_state": "可在设备商店购买",
+		"description": "灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命",
 	},
 	"zh_TW": {
 		"name": "烽火守護者",
 		"state": "已選擇",
-		"locked_state": "未購買 · 在裝置商店購買",
-		"description": "燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命",
+		"locked_state": "可在裝置商店購買",
+		"description": "燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命",
 	},
 }
 
@@ -89,12 +89,12 @@ func _ready() -> void:
 ## stay pinned in `KEEPER_EXPECTED_COPY`; the other five pin their weapon head.
 func _test_hero_descs_lead_with_weapons() -> void:
 	var heads: Dictionary = {
-		"HERO_WARDEN_DESC": ["넓은 검 베기", "Wide sword cuts", "広い剣の斬撃", "宽阔剑斩", "寬闊劍斬"],
-		"HERO_DANCER_DESC": ["쌍검 연타", "Twin-blade flurry", "双剣の連撃", "双刃连击", "雙刃連擊"],
-		"HERO_KEEPER_DESC": ["랜턴 산탄", "Lantern shotgun", "ランタンの散弾", "灯笼霰弹", "燈籠霰彈"],
-		"HERO_KNIGHT_DESC": ["중형 캐넌", "Heavy cannon blast", "重カノン", "重型火炮", "重型火炮"],
-		"HERO_ECLIPSE_DESC": ["궤도 낫 고리", "Orbiting scythe ring", "周回する鎌の輪", "环绕镰刀", "環繞鐮刀"],
-		"HERO_SAGE_DESC": ["관통 라이플", "Piercing rifle", "貫通ライフル", "穿透步枪", "穿透步槍"],
+		"HERO_WARDEN_DESC": ["긴 칼을 넓게 휘두른다", "Swings a sword wide", "剣を大きく振る", "大剑一挥一大片", "大劍一揮一大片"],
+		"HERO_DANCER_DESC": ["쌍검으로 작은 탄까지 벤다", "Twin blades cut shots", "双剣で小さな弾も斬る", "双剑连子弹也能砍", "雙劍連子彈也能砍"],
+		"HERO_KEEPER_DESC": ["랜턴 산탄을 뿌린다", "Lantern shotgun", "ランタンで散弾をまく", "灯笼一开就是霰弹", "燈籠一開就是霰彈"],
+		"HERO_KNIGHT_DESC": ["대포 한 방이 묵직하다", "Heavy cannon", "大砲の一発が重い", "大炮一发顶几发", "大砲一發頂幾發"],
+		"HERO_ECLIPSE_DESC": ["낫을 빙글빙글 돌린다", "Whirling scythe", "鎌をぐるぐる回す", "镰刀转个不停", "鐮刀轉個不停"],
+		"HERO_SAGE_DESC": ["라이플 한 발로 줄줄이 꿰뚫는다", "Piercing rifle", "ライフル一発でまとめて貫く", "步枪一发穿一排", "步槍一發穿一排"],
 	}
 	var order: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
 	var original_locale: String = TranslationServer.get_locale()

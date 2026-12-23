@@ -37,7 +37,7 @@ static var _shared_geometry_key: int = 0
 static var _shared_geometry_frame: int = -1
 static var _shared_bodies: Array[Node2D] = []
 static var _shared_centers: PackedVector2Array = PackedVector2Array()
-static var _shared_body_radii: PackedFloat32Array = PackedFloat32Array()
+static var _shared_body_reaches: PackedVector2Array = PackedVector2Array()
 static var _shared_body_cells: Dictionary = {}
 static var _shared_max_body_radius: float = 0.0
 ## Late-game perf regression must not pass by "deleting enemies and shots."
@@ -93,7 +93,7 @@ var _flash_lefts: Array[float] = []
 ## sweep/splash shares it.
 var _frame_bodies: Array[Node2D] = []
 var _frame_centers: PackedVector2Array = PackedVector2Array()
-var _frame_body_radii: PackedFloat32Array = PackedFloat32Array()
+var _frame_body_reaches: PackedVector2Array = PackedVector2Array()
 var _frame_body_cells: Dictionary = {}
 var _frame_max_body_radius: float = 0.0
 var _trail_left: float = 0.0
@@ -379,6 +379,15 @@ func launch_volley(
 	queue_redraw()
 
 
+## Bullets that a hero turned round: one shot from each of `places`, whatever is nearest to each.
+func launch_from(places: PackedVector2Array, targets: Array[Node2D], lane_damage: int) -> void:
+	for index in places.size():
+		_append_missile(targets[index % targets.size()] if not targets.is_empty() else null,
+			index, places.size(), lane_damage)
+		_positions[-1] = places[index]
+	queue_redraw()
+
+
 ## One-shot compat path for independent tests and old callers.
 func launch(target: Node2D, index: int, total: int) -> void:
 	if OS.is_debug_build():
@@ -502,7 +511,7 @@ func _cache_body_geometry() -> void:
 			and _shared_geometry_frame == frame:
 		_frame_bodies = _shared_bodies
 		_frame_centers = _shared_centers
-		_frame_body_radii = _shared_body_radii
+		_frame_body_reaches = _shared_body_reaches
 		_frame_body_cells = _shared_body_cells
 		_frame_max_body_radius = _shared_max_body_radius
 		return
@@ -511,7 +520,7 @@ func _cache_body_geometry() -> void:
 	# point at. Snapshot this tick into a new container, then share read-only.
 	_frame_bodies = []
 	_frame_centers = PackedVector2Array()
-	_frame_body_radii = PackedFloat32Array()
+	_frame_body_reaches = PackedVector2Array()
 	_frame_body_cells = {}
 	_frame_max_body_radius = 0.0
 	for body in _candidates:
@@ -520,9 +529,9 @@ func _cache_body_geometry() -> void:
 			continue
 		_frame_bodies.append(body)
 		_frame_centers.append(Impact.body_centre(body))
-		var body_radius: float = Impact.body_radius(body)
-		_frame_body_radii.append(body_radius)
-		_frame_max_body_radius = maxf(_frame_max_body_radius, body_radius)
+		var body_reach: Vector2 = Impact.body_reach(body)
+		_frame_body_reaches.append(body_reach)
+		_frame_max_body_radius = maxf(_frame_max_body_radius, maxf(body_reach.x, body_reach.y))
 		var cell := Vector2i(
 			floori(_frame_centers[-1].x / BODY_CELL),
 			floori(_frame_centers[-1].y / BODY_CELL))
@@ -537,7 +546,7 @@ func _cache_body_geometry() -> void:
 		_shared_geometry_frame = frame
 		_shared_bodies = _frame_bodies
 		_shared_centers = _frame_centers
-		_shared_body_radii = _frame_body_radii
+		_shared_body_reaches = _frame_body_reaches
 		_shared_body_cells = _frame_body_cells
 		_shared_max_body_radius = _frame_max_body_radius
 
@@ -648,14 +657,16 @@ func _sweep(index: int, from: Vector2, destination: Vector2) -> void:
 							or not spirit.is_attackable():
 						continue
 					var center: Vector2 = _frame_centers[candidate_index]
-					var reach: float = MISSILE_RADIUS \
-						+ _frame_body_radii[candidate_index]
-					if center.x < low_x - reach or center.x > high_x + reach \
-							or center.y < low_y - reach \
-							or center.y > high_y + reach:
+					var oval: Vector2 = _frame_body_reaches[candidate_index] \
+						+ Vector2.ONE * MISSILE_RADIUS
+					if center.x < low_x - oval.x or center.x > high_x + oval.x \
+							or center.y < low_y - oval.y \
+							or center.y > high_y + oval.y:
 						continue
+					# A tall body is an oval on the floor. Pressed flat it is a circle.
+					var press: Vector2 = Vector2(1.0, oval.x / oval.y)
 					var entry_t: float = _circle_entry_t(
-						from, destination, center, reach)
+						from * press, destination * press, center * press, oval.x)
 					if entry_t < 0.0 or entry_t >= best_t:
 						continue
 					best = spirit
@@ -705,7 +716,7 @@ func _steer(index: int, delta: float) -> void:
 		return
 	var target = _targets[index]
 	if target != null and is_instance_valid(target) and target.is_attackable():
-		var want: Vector2 = (target.global_position - _positions[index]).normalized()
+		var want: Vector2 = (Impact.body_centre(target) - _positions[index]).normalized()
 		var heading: Vector2 = _headings[index]
 		var profile_turn: float = 0.76 if attack_profile == Hero.AttackProfile.KEEPER \
 			else (1.08 if attack_profile == Hero.AttackProfile.SAGE else 1.0)
@@ -790,8 +801,8 @@ func _splash(index: int, center: Node2D) -> int:
 						or not is_instance_valid(body) or not body.is_attackable():
 					continue
 				var body_center: Vector2 = _frame_centers[candidate_index]
-				var reach: float = BLAST + _frame_body_radii[candidate_index]
-				if at.distance_squared_to(body_center) > reach * reach:
+				if not Flight.inside(at, body_center,
+						_frame_body_reaches[candidate_index] + Vector2.ONE * BLAST):
 					continue
 				hit_list.append(body)
 				Impact.strike(body, maxi(_damages[index] / 2, 1), at, Impact.Weight.LIGHT)
@@ -818,6 +829,8 @@ func _draw() -> void:
 	var capture_diagnostics: bool = OS.is_debug_build()
 	if capture_diagnostics:
 		_capture_draw_serial += 1
+	# Flat, it is drawn as high as it flies. In the 3D view `StageShots` shows it and only its burst is left here.
+	draw_set_transform(Vector2(0.0, -Flight.HEIGHT))
 	var drawn_live_lanes: int = 0
 	var drawn_head_geometry_lanes: int = 0
 	var drawn_trail_geometry_lanes: int = 0
@@ -858,6 +871,15 @@ func _draw() -> void:
 
 
 ## The head from its back to its front. Nothing is drawn of a head that points nowhere.
+## What `StageShots` shows of a volley: `[place, heading, age, trail]` for each one still flying.
+func flying() -> Array:
+	var lanes: Array = []
+	for index in _positions.size():
+		if not _dead[index] and _headings[index].length_squared() > 0.000001:
+			lanes.append([_positions[index], _headings[index], _ages[index], _trails[index]])
+	return lanes
+
+
 func _head_span(head: Vector2, heading: Vector2) -> PackedVector2Array:
 	var reach: Vector2 = heading * _seed_radius()
 	return PackedVector2Array([head - reach, head + reach])
@@ -869,7 +891,7 @@ func _seed_radius() -> float:
 
 func _draw_head(index: int, head: Vector2, outer: Color, core: Color) -> void:
 	var heading: Vector2 = _headings[index]
-	if heading.length_squared() <= 0.000001:
+	if heading.length_squared() <= 0.000001 or Flight.staged:
 		return
 	var radius: float = _seed_radius()
 	MoonLight.glow(self, head, radius * 1.9, Color(outer, 0.55))
@@ -887,7 +909,7 @@ func _draw_head(index: int, head: Vector2, outer: Color, core: Color) -> void:
 
 ## Soft light, thinner and fainter the older it is. `trail` starts at the newest point.
 func _draw_trail(trail: Array, outer: Color, core: Color, width: float) -> void:
-	var steps: int = trail.size()
+	var steps: int = 0 if Flight.staged else trail.size()
 	for j in steps:
 		var left: float = 1.0 - float(j) / float(steps)
 		var at: Vector2 = to_local(trail[j])

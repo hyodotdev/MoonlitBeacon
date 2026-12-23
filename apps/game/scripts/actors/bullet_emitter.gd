@@ -9,7 +9,7 @@ extends RefCounted
 ## apart in angle and close along the arm, a ring's bullets are spread wide and slow, and a ring that fires again
 ## has turned by `ring_step`, so its gaps are somewhere new each time and never in the same place twice running.
 
-enum Pattern { SPIRAL, AIMED, RING, WAVE }
+enum Pattern { SPIRAL, AIMED, RING, WAVE, MISSILES }
 
 var pattern: int = Pattern.AIMED
 ## Seconds between one shot and the next. A shot is one bullet per arm, one whole fan or one whole ring.
@@ -33,6 +33,8 @@ var ring_step: float = 0.0
 var muzzle: float = 6.0
 ## `BulletField.Source` of what this emitter shoots.
 var source: int = BulletField.Source.NONE
+## Who shoots, for `BulletField.dissolve_from`.
+var owner_id: int = 0
 
 var _timer: float = 0.0
 var _angle: float = 0.0
@@ -86,11 +88,26 @@ static func wave(sway: float, sway_speed: float, every: float, bullet_speed: flo
 	return emitter
 
 
+## One missile after another, thrown out sideways so each comes round from somewhere else.
+static func missiles(every: float, haste: float = 1.0) -> BulletEmitter:
+	var emitter: BulletEmitter = BulletEmitter.new()
+	emitter.pattern = Pattern.MISSILES
+	emitter.interval = every
+	emitter.speed = haste
+	emitter.spread = 1.0
+	return emitter
+
+
 ## Start again from a known state: the next shot comes after `delay` seconds, and a spiral begins at `start_angle`.
 func restart(delay: float = 0.0, start_angle: float = 0.0) -> void:
 	_timer = interval - maxf(delay, 0.0)
 	_angle = start_angle
 	_time = 0.0
+
+
+## Seconds until the next shot at this `rate`.
+func due_in(rate: float = 1.0) -> float:
+	return maxf(interval - _timer, 0.0) / maxf(rate, 0.001)
 
 
 ## Advance the clock by `delta`. `rate` speeds it up or slows it (a guardian's tempo). Shots that fall due are
@@ -136,12 +153,17 @@ func _fire(origin: Vector2, target: Vector2, field: BulletField, advance: float)
 			if _spawn(field, origin, aim + spread * sin(_time * spin) + _scatter(), advance):
 				placed += 1
 			_time += interval
+		Pattern.MISSILES:
+			_time += 1.0
+			var side: float = 1.0 if int(_time) % 2 == 0 else -1.0
+			if field.send_missile(origin, aim + spread * side, speed, owner_id):
+				placed += 1
 	return placed
 
 
 func _spawn(field: BulletField, origin: Vector2, angle: float, advance: float) -> bool:
 	var start: Vector2 = origin + Vector2.RIGHT.rotated(angle) * muzzle
-	return field.spawn(start, angle, speed, tint, range_px, accel, turn, advance, source)
+	return field.spawn(start, angle, speed, tint, range_px, accel, turn, advance, source, owner_id)
 
 
 func _scatter() -> float:

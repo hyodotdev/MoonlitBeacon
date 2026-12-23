@@ -87,14 +87,14 @@ func burst(at: Vector2, color: Color, big: bool = false) -> void:
 	set_process(true)
 
 
-## The mark where a blow met a body: a flash and a few shards thrown on past it.
+## The mark where a blow met a body, `at` the point it is seen: a flash and a few shards thrown on past it.
 func contact(at: Vector2, away: Vector2, color: Color, weight: Impact.Weight) -> void:
 	if _contacts.size() >= MAX_CONTACTS:
 		if weight == Impact.Weight.LIGHT:
 			return
 		_contacts.remove_at(0)
 	_contacts.append({
-		"at": at + BODY_LIFT,
+		"at": at,
 		"angle": away.angle(),
 		"color": color,
 		"age": 0.0,

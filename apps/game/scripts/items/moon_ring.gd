@@ -1,7 +1,11 @@
 class_name MoonRing
 extends Node2D
 
-## Moonlight orbs that orbit the player.
+## What circles the hero and strikes whoever comes near.
+##
+## Every hero has something else going round: swords, fans, lanterns, shields, small black moons,
+## stars. White orbs for all six said nothing about who was playing. The rules are here and the same
+## for everybody; the 3D view (`StageShots.follow_guards`) shows them.
 ##
 ## **If a relic only changes a number, the screen looks the same no matter how
 ## strong you get.** People actually said "the attack always looks the same,
@@ -15,6 +19,8 @@ extends Node2D
 ##
 ## Stack them and more orbs spin faster. Around four, they become a wall.
 
+const GROUP: StringName = &"hero_guards"
+
 ## Time before one orb can hit the same spirit again.
 ## Without it, contact would hit every frame and instakill.
 ##
@@ -24,13 +30,16 @@ extends Node2D
 ## pick where nothing happened.
 const REHIT_DELAY: float = 0.45
 
-const RADIUS: float = 34.0
+## They go round on a circle that lies on the floor, so it is seen from above at a slant. A round one
+## stood upright round the hero like a hoop.
+const SLANT: float = 0.62
+const RADIUS: float = 38.0
 const ORB_SIZE: float = 5.0
 ## Past six the circles overlap, so extras do not look like more — they only
 ## add distance checks and draws. `count` itself is not reduced. Arena must
 ## be able to turn overflow stacks into damage.
 const MAX_VISIBLE_ORBS: int = 6
-const EVOLVED_RADIUS: float = 42.0
+const EVOLVED_RADIUS: float = 47.0
 const EVOLVED_ORB_SIZE: float = 6.0
 const EVOLVED_SPIN: float = 1.22
 ## The 1px orb padding and spirit body-circle radius the old physics query used.
@@ -57,7 +66,6 @@ var evolved: bool = false:
 		evolved = value
 		if is_inside_tree():
 			_rebuild()
-			queue_redraw()
 
 var _spin: float = 0.0
 ## Each orb has its own cooldown. See the `REHIT_DELAY` comment above.
@@ -67,11 +75,20 @@ var _candidates: Array[Node2D] = []
 
 
 func _ready() -> void:
-	z_index = 3
-	texture_filter = TEXTURE_FILTER_LINEAR
-	# The hero carries the night's tint; light does not.
-	self_modulate = WeaponRig.PAINT_TINT
+	add_to_group(GROUP)
 	_rebuild()
+
+
+## Where one of them is, from the middle of the hero. `turned` looks a little ahead of the last tick.
+func spot(index: int, turned: float = 0.0) -> Vector2:
+	var angle: float = _spin + turned + TAU / float(visible_count()) * float(index)
+	return Vector2(cos(angle), sin(angle) * SLANT) * orbit_radius()
+
+
+## How fast they go round.
+func pace() -> float:
+	# More of them turn faster. Four is already too fast for the eye to follow.
+	return (1.9 + 0.22 * float(visible_count())) * (EVOLVED_SPIN if evolved else 1.0)
 
 
 func set_candidates(candidates: Array[Node2D]) -> void:
@@ -108,15 +125,11 @@ func orb_size() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	# More orbs spin faster. Four is already too fast for the eye to follow.
-	var shown: int = visible_count()
-	var evolution_speed: float = EVOLVED_SPIN if evolved else 1.0
-	_spin += delta * (1.9 + 0.22 * float(shown)) * evolution_speed
+	_spin += delta * pace()
 	# Skip a 30Hz physics tick and a 300px/s charging spirit tunnels between
 	# two samples. This is at most 40×6 distance checks instead of a physics
 	# server query, so check every tick.
 	_probe_hits()
-	queue_redraw()
 
 
 ## Sweep once around the player and hit only spirits near a real orb.
@@ -125,12 +138,10 @@ func _physics_process(delta: float) -> void:
 func _probe_hits() -> void:
 	var shown: int = visible_count()
 	var radius: float = orbit_radius()
-	var step: float = TAU / float(shown)
 	var now: float = float(Time.get_ticks_msec()) * 0.001
 	var orbs: PackedVector2Array = PackedVector2Array()
 	for i in shown:
-		orbs.append(global_position \
-			+ Vector2.RIGHT.rotated(_spin + step * float(i)) * radius)
+		orbs.append(global_position + spot(i))
 
 	for body in _candidates:
 		if not is_instance_valid(body) or not body.is_attackable():
@@ -138,10 +149,10 @@ func _probe_hits() -> void:
 		var center: Vector2 = Impact.body_centre(body)
 		var contact: float = orb_size() + PROBE_PADDING \
 			+ Impact.body_radius(body)
-		# Orbs live only on radius `radius`. A spirit outside that band cannot
-		# touch any orb, so skip up to six fine comparisons.
+		# They stay between the short and the long side of the slanted circle. A spirit outside that
+		# band cannot touch any, so skip up to six fine comparisons.
 		var center_distance_sq: float = global_position.distance_squared_to(center)
-		var inner: float = maxf(radius - contact, 0.0)
+		var inner: float = maxf(radius * SLANT - contact, 0.0)
 		var outer: float = radius + contact
 		if center_distance_sq < inner * inner or center_distance_sq > outer * outer:
 			continue
@@ -164,21 +175,3 @@ func _strike(orb: int, spirit: Object, at: Vector2, now: float) -> void:
 		return
 	cooldown[id] = now + REHIT_DELAY
 	Impact.strike(spirit, damage, at, Impact.Weight.LIGHT)
-
-
-## The orbs and the light they pull behind them.
-##
-## **The trail must remain or "orbiting" does not read** — dots alone look like blinking.
-func _draw() -> void:
-	var shown: int = visible_count()
-	var radius: float = orbit_radius()
-	var step: float = TAU / float(shown)
-	var trail: Color = Color(0.86, 0.72, 1.0, 0.62) if evolved else Color(0.62, 0.82, 1.0, 0.5)
-	# Two tails are enough to say which way it turns; six would close into a hoop.
-	for i in mini(shown, 2):
-		MoonLight.curl(self, Vector2.ZERO, radius,
-			_spin + step * float(i * maxi(shown / 2, 1)), trail)
-	var body: Color = Color(1.0, 0.9, 1.0) if evolved else Color.WHITE
-	for i in shown:
-		MoonLight.orb(self, Vector2.RIGHT.rotated(_spin + step * float(i)) * radius,
-			orb_size() * 1.1, body)

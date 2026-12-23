@@ -191,47 +191,47 @@ test('launcher wait output accepts only when the exact app Activity actually sta
 const HERO_PREVIEW_COPY = Object.freeze({
   ko: Object.freeze({
     name: '봉화지기',
-    description: '랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨',
+    description: '랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨',
     states: Object.freeze({
       SHRINE_SELECTED: '선택 중',
       SHRINE_OWNED: '해금됨',
-      HERO_PREVIEW_IAP_LOCKED: '잠김 · 기기 스토어에서 구매',
+      HERO_PREVIEW_IAP_LOCKED: '기기 스토어에서 살 수 있어요',
     }),
   }),
   en: Object.freeze({
     name: 'Beacon Keeper',
-    description: 'Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life',
+    description: 'Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life',
     states: Object.freeze({
       SHRINE_SELECTED: 'Selected',
       SHRINE_OWNED: 'Unlocked',
-      HERO_PREVIEW_IAP_LOCKED: 'Locked · purchase in device store',
+      HERO_PREVIEW_IAP_LOCKED: "Available in your device's store",
     }),
   }),
   ja: Object.freeze({
     name: '烽火の守り人',
-    description: 'ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命',
+    description: 'ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命',
     states: Object.freeze({
       SHRINE_SELECTED: '選択中',
       SHRINE_OWNED: '解放済み',
-      HERO_PREVIEW_IAP_LOCKED: '未購入 · 端末ストアで購入',
+      HERO_PREVIEW_IAP_LOCKED: '端末のストアで購入できます',
     }),
   }),
   zh_CN: Object.freeze({
     name: '烽火守护者',
-    description: '灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命',
+    description: '灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命',
     states: Object.freeze({
       SHRINE_SELECTED: '已选择',
       SHRINE_OWNED: '已解锁',
-      HERO_PREVIEW_IAP_LOCKED: '未购买 · 在设备商店购买',
+      HERO_PREVIEW_IAP_LOCKED: '可在设备商店购买',
     }),
   }),
   zh_TW: Object.freeze({
     name: '烽火守護者',
-    description: '燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命',
+    description: '燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命',
     states: Object.freeze({
       SHRINE_SELECTED: '已選擇',
       SHRINE_OWNED: '已解鎖',
-      HERO_PREVIEW_IAP_LOCKED: '未購買 · 在裝置商店購買',
+      HERO_PREVIEW_IAP_LOCKED: '可在裝置商店購買',
     }),
   }),
 });
@@ -273,7 +273,7 @@ const IAP_REVIEW_TITLE_BY_SUFFIX = Object.freeze({
 });
 const IAP_REVIEW_FALLBACK_PRICE_TEXT = '기기 스토어 전용';
 const IAP_REVIEW_FALLBACK_STATUS_TEXT =
-  '실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다';
+  '가격과 구매는 App Store나 Google Play에서 볼 수 있어요';
 const CAPTURE_BUILD_INPUTS = [
   'package.json',
   'scripts/android-build.mjs',

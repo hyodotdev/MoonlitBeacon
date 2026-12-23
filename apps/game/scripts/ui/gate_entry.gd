@@ -703,7 +703,7 @@ func _refresh_auth() -> void:
 		if _busy_provider_label.is_empty():
 			_working_label.text = "gate.auth.working"
 		else:
-			_working_label.text = "%s · %s" % [
+			_working_label.text = "%s, %s" % [
 				GateEntryStrings.text("gate.auth.working"),
 				_busy_provider_label]
 	_resume_button.visible = _has_save
@@ -1172,10 +1172,10 @@ func _rebuild_provider_buttons() -> void:
 		button.pressed.connect(_on_provider_pressed.bind(provider_id))
 		_provider_row.add_child(button)
 		if draining:
-			notes.append("%s · %s" % [label, GateEntryStrings.text(
+			notes.append("%s, %s" % [label, GateEntryStrings.text(
 				"gate.auth.draining")])
 		elif not ready:
-			notes.append("%s · %s" % [label, GateEntryStrings.text(
+			notes.append("%s, %s" % [label, GateEntryStrings.text(
 				"gate.auth.not_ready")])
 	_provider_note.text = "\n".join(notes)
 	_provider_note.visible = not notes.is_empty()

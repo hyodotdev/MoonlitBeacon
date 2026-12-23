@@ -31,7 +31,7 @@ const MAP: Vector2 = Vector2(1900, 1180)
 ## Base internal viewport size and world-camera zoom. Real world visible area is
 ## `VIEW / WORLD_CAMERA_ZOOM`; Arena and density tests share this single value.
 const VIEW: Vector2 = Vector2(808, 360)
-const WORLD_CAMERA_ZOOM: float = 4.0 / 3.0
+const WORLD_CAMERA_ZOOM: float = 1.125
 
 ## Walkable interior. Outside this is the tree belt.
 ##

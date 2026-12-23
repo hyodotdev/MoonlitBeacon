@@ -149,7 +149,7 @@ func _make_row(section: Dictionary, entry: Dictionary) -> Control:
 
 
 func _night_title(night: int) -> String:
-	return "%s · %s" % [tr("NIGHT_COUNT") % night, StoryNights.title(night)]
+	return "%s, %s" % [tr("NIGHT_COUNT") % night, StoryNights.title(night)]
 
 
 ## The question a night left, and the night that answered it once that one is behind you.
@@ -157,7 +157,7 @@ func _question_line(night: int) -> String:
 	var done: int = Chronicle.nights_done()
 	var stamp: String = tr("CLOSED_QUESTION") % int(StoryNights.ANSWERS[night]) \
 		if StoryNights.is_answered(night, done) else tr("OPEN_QUESTION")
-	return "%s · %s" % [stamp, StoryNights.faded(StoryNights.question(night), done)]
+	return "%s: %s" % [stamp, StoryNights.faded(StoryNights.question(night), done)]
 
 
 func _on_row_input(
@@ -215,7 +215,7 @@ func _show_page(section: Dictionary, entry: Dictionary) -> void:
 	var label_key: String = str(section.get("label", ""))
 	_page_section.text = tr(str(section["title"])) \
 		if label_key.is_empty() \
-		else "%s · %s" % [tr(label_key), tr(str(section["title"]))]
+		else "%s  %s" % [tr(label_key), tr(str(section["title"]))]
 	for child in _page_body.get_children():
 		_page_body.remove_child(child)
 		child.queue_free()

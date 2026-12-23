@@ -249,7 +249,7 @@ func _saved_gate_title(summary: Dictionary) -> String:
 	var wave: String = tr("HUD_WAVE") % int(summary.get("cycle", 1))
 	if hero_name.is_empty():
 		return wave
-	return "%s · %s" % [wave, hero_name]
+	return "%s, %s" % [wave, hero_name]
 
 
 func _on_provider_login(provider_id: String) -> void:
@@ -698,7 +698,7 @@ func _on_production_error(error: Dictionary) -> void:
 	# outcome retires it.
 	if str(error.get("code", "")) == "already_linked_elsewhere" \
 			and bool(error.get("can_switch", false)):
-		_error_hold = "%s · %s" % [
+		_error_hold = "%s, %s" % [
 			GateEntryStrings.text("gate.auth.error_title"),
 			str(error.get("provider", ""))]
 	else:

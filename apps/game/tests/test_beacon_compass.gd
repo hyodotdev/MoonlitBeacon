@@ -15,7 +15,7 @@ const COMPASS_SCRIPT: Script = preload("res://scripts/ui/beacon_compass.gd")
 const SAFE_RECT: Rect2 = Rect2(0, 0, 808, 360)
 ## Half a guardian sheet (64×64) × body_scale 0.94, approximated.
 const GUARDIAN_EXTENT: float = 30.0
-const WORLD_CAMERA_ZOOM: float = 4.0 / 3.0
+const WORLD_CAMERA_ZOOM: float = 1.125
 ## One 60fps frame.
 const FRAME: float = 1.0 / 60.0
 
@@ -89,8 +89,8 @@ func _run() -> void:
 		float(compass.get("_show_wait_seconds")), -1.0,
 		"stray wait resets when there is no target")
 
-	# With a zoomed camera, a 30px world radius becomes a 40px screen radius. If the center is
-	# even if the center is 35px above the screen, 5px of body still shows, so an already-visible arrow must
+	# With a zoomed camera, a 30px world radius becomes a 34px screen radius:
+	# even if the center is 30px above the screen, some of the body still shows, so an already-visible arrow must
 	# Using the radius in world coords as-is keeps this case visible.
 	var camera := Camera2D.new()
 	camera.position = from
@@ -101,7 +101,7 @@ func _run() -> void:
 	for _i in 30:
 		_point_at_screen(compass, Vector2(404, -240), from, FRAME)
 	_expect_true(_showing(compass), "still points at a distant guardian with a zoomed camera")
-	_point_at_screen(compass, Vector2(404, -35), from)
+	_point_at_screen(compass, Vector2(404, -30), from)
 	_expect_false(
 		_showing(compass),
 		"arrow hides when a zoomed guardian body still overlaps the screen")

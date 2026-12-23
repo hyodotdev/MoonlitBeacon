@@ -29,6 +29,9 @@ uniform vec3 bank = vec3(0.5, 0.38, 0.38);
 uniform vec4 foam : source_color = vec4(0.72, 0.95, 0.96, 1.0);
 uniform vec3 verge = vec3(0.26, 0.36, 0.33);
 
+// 0 to 1: how many bullets are in the air (`StageShots.pressure`).
+uniform float hush = 0.0;
+
 void fragment() {
 	vec2 world = map_origin + UV * map_size;
 	vec2 soft = vec2(texture(grain, world / 420.0).r, texture(grain, world.yx / 510.0 + 0.4).r) - 0.5;
@@ -70,6 +73,9 @@ void fragment() {
 		+ texture(shade, UV + vec2(step_to.x, -step_to.y)).r
 		+ texture(shade, UV + vec2(-step_to.x, step_to.y)).r);
 	color *= mix(shaded, vec3(1.0), sunny);
+
+	color = mix(color, vec3(dot(color, vec3(0.3, 0.55, 0.15))) * vec3(0.72, 0.8, 1.08), 0.4 * hush);
+	color *= 1.0 - 0.42 * hush;
 
 	vec4 mark = texture(marks, SCREEN_UV);
 	// The renderer adds colours up as light, so the shares of a mix need the curve of the screen.

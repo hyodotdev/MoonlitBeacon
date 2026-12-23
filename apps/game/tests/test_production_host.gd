@@ -3044,7 +3044,7 @@ func _test_hall_named_rows_reach_panel() -> void:
 	_expect_equal(panel.row_count(), 3, "panel: three real rows render")
 	var first: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0/Line/Middle/Headline") as Label
-	_expect_equal(first.text, "#1 · 9000 · " + korean12,
+	_expect_equal(first.text, "#1  9000  " + korean12,
 		"panel: the Korean handle reads on the headline")
 	var first_id: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0/Line/Middle/IdLine") as Label
@@ -3052,11 +3052,11 @@ func _test_hall_named_rows_reach_panel() -> void:
 		"panel: the stable ID keeps its own line")
 	var second: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow1/Line/Middle/Headline") as Label
-	_expect_equal(second.text, "#2 · 8000 · " + japanese12,
+	_expect_equal(second.text, "#2  8000  " + japanese12,
 		"panel: the Japanese handle reads on the headline")
 	var third: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow2/Line/Middle/Headline") as Label
-	_expect_equal(third.text, "#3 · 7000",
+	_expect_equal(third.text, "#3  7000",
 		"panel: the unnamed row keeps its honest fallback")
 	var row_box: Control = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0") as Control
@@ -6027,7 +6027,7 @@ func _test_title_rank_opens_real_hall() -> void:
 	var first: PanelContainer = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0") as PanelContainer
 	_expect_true((first.get_node("Line/Middle/Headline") as Label).text \
-		== "#1 · 9000", "rank: rank and score shown")
+		== "#1  9000", "rank: rank and score shown")
 	_expect_true((first.get_node("Line/Middle/IdLine") as Label).text \
 		== CANON_C, "rank: full unique id shown")
 	_expect_true((first.get_node("Line/Portrait") as TextureRect).texture \

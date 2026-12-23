@@ -2,6 +2,7 @@ extends SceneTree
 
 ## Confirm terrain-structure determinism, safe zones, and real movement blocking.
 
+const ACTOR_RADIUS: float = 4.0
 const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const KINDS: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
 ## More seeds than one, for the rules a single lucky map could keep by chance.
@@ -63,7 +64,14 @@ func _run() -> void:
 		var snapshot: Array[Dictionary] = room.terrain_obstacle_snapshot()
 		if not snapshot.is_empty():
 			_test_swept_collision(room, snapshot[0], id)
-			_test_collision(room, snapshot[0], id)
+			# The walk needs room to start from: a neighbour there would push it off its line first.
+			var walked: bool = false
+			for obstacle in snapshot:
+				if room.is_clear(_run_up(obstacle), ACTOR_RADIUS):
+					_test_collision(room, obstacle, id)
+					walked = true
+					break
+			_expect_true(walked, "%s has a structure to walk at" % id)
 			var chase_obstacle: Dictionary = _find_chase_obstacle(room, snapshot)
 			_expect_false(chase_obstacle.is_empty(), "%s repeated-chase test structure" % id)
 			if not chase_obstacle.is_empty():
@@ -198,12 +206,16 @@ func _test_swept_collision(
 		"%s resting circle inside structure detected immediately" % display_name)
 
 
+func _run_up(obstacle: Dictionary) -> Vector2:
+	return (obstacle["at"] as Vector2) - Vector2(float(obstacle["radius"]) + ACTOR_RADIUS + 42.0, 0.0)
+
+
 func _test_collision(room: Room, obstacle: Dictionary, display_name: String) -> void:
 	var center: Vector2 = obstacle["at"]
 	var obstacle_radius: float = float(obstacle["radius"])
-	var actor_radius: float = 4.0
-	var approach: float = obstacle_radius + actor_radius + 42.0
-	var start: Vector2 = center - Vector2(approach, 0.0)
+	var actor_radius: float = ACTOR_RADIUS
+	var start: Vector2 = _run_up(obstacle)
+	var approach: float = center.x - start.x
 	var motion: Vector2 = Vector2(approach * 2.0, 0.0)
 	var resolved: Vector2 = room.resolve_terrain_motion(start, motion, actor_radius)
 

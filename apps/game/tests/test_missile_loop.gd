@@ -31,11 +31,19 @@ var _failed: int = 0
 var _checked: int = 0
 
 
+## A shot is kept on the floor below it and seen this far above.
+const LIFT: Vector2 = Vector2(0.0, Flight.HEIGHT)
+
+
 class CaptureSpirit:
 	extends Node2D
 
 	func is_attackable() -> bool:
 		return true
+
+	## Its middle is seen where the node stands, so what flies at it aims at the node.
+	func hit_offset() -> Vector2:
+		return Vector2(0.0, Flight.HEIGHT)
 
 
 func _ready() -> void:
@@ -98,14 +106,13 @@ func _run() -> void:
 		int(arena.call("_missile_threshold_power")),
 		0,
 		"first power threshold is kept even after the first core expires")
-	var missile_hud_label: Label = arena.get_node(
-		"Ui/Hud/LeftPanel/Stack/MissilePower") as Label
-	_expect_true(
-		missile_hud_label.text.contains("0/2"),
+	var counter: Node = arena.get_node("Ui/Hud")
+	_expect_equal(
+		[counter.get("_missile_progress"), counter.get("_missile_needed")], [0, 2],
 		"after the first core expires HUD also shows the lower retry threshold")
 	arena.call("_gain_missile_progress", Vector2(500, 300), false, false)
 	_expect_equal(_cores().size(), 0, "first-core retry also does not drop at 1/2")
-	_expect_true(missile_hud_label.text.contains("1/2"), "first-core retry HUD is 1/2")
+	_expect_equal([counter.get("_missile_progress"), counter.get("_missile_needed")], [1, 2], "first-core retry HUD is 1/2")
 	arena.call("_gain_missile_progress", Vector2(500, 300), false, false)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -713,13 +720,15 @@ func _test_moonlight_projectile_origin(
 	# Independent two-pass aim from the contract above: anchor, then the
 	# painted hand for guns. Nothing here is read from the player's own helpers.
 	var gun: bool = RANGED_HEROES.has(label)
+	# The middle of the body, as far below as a shot is drawn above.
+	var mark: Vector2 = Impact.body_centre(target) - LIFT
 	var candle: Vector2 = player.call("moonlight_origin")
 	var anchor: Vector2 = player.to_global(_independent_seat(
 		player.call("facing_vector"))) if gun else candle
-	var first: Vector2 = (target.global_position - anchor).normalized()
+	var first: Vector2 = (mark - anchor).normalized()
 	var want_hand: Vector2 = player.to_global(
 		_independent_seat(first)) if gun else candle
-	var base: Vector2 = (target.global_position - want_hand).normalized()
+	var base: Vector2 = (mark - want_hand).normalized()
 	var origin_name: String = "gun muzzle" if gun else "beacon candle"
 	# The player's helpers agree with the independent contract.
 	_expect_true(player.call("shot_anchor").distance_to(anchor) < 0.01,
@@ -751,7 +760,7 @@ func _test_moonlight_projectile_origin(
 			player.call("muzzle_origin", lane).distance_to(want) < 0.01,
 			label + " muzzle helper matches the contract")
 		_expect_true(
-			(projectile as Node2D).global_position.distance_to(want) < 0.01,
+			((projectile as Node2D).global_position - LIFT).distance_to(want) < 0.01,
 			label + " straight moon disc is created at the " + origin_name)
 		if (projectile.get("_direction") as Vector2).distance_to(base) < 0.0001:
 			center_found = true
@@ -776,11 +785,11 @@ func _test_moonlight_projectile_origin(
 	var guided_anchor: Vector2 = player.to_global(_independent_seat(
 		player.call("facing_vector"))) if gun else candle
 	var guided_first: Vector2 = (
-		target.global_position - guided_anchor).normalized()
+		mark - guided_anchor).normalized()
 	var guided_hand: Vector2 = player.to_global(
 		_independent_seat(guided_first)) if gun else candle
 	var guided_dir: Vector2 = (
-		target.global_position - guided_hand).normalized()
+		mark - guided_hand).normalized()
 	var guided_expected: Vector2 = candle
 	if gun:
 		guided_expected = player.to_global(
@@ -793,14 +802,14 @@ func _test_moonlight_projectile_origin(
 			int(player.call("attack_profile_id")),
 			label + " selected-hero combat profile is passed to the guided volley")
 		_expect_true(
-			missile.global_position.distance_to(guided_expected) < 0.01,
+			(missile.global_position - LIFT).distance_to(guided_expected) < 0.01,
 			label + " guided-volley node is created at the " + origin_name)
 		var positions: Array = missile.get("_positions") as Array
 		_expect_true(not positions.is_empty(),
 			label + " guided-volley inner-shot positions created")
 		if not positions.is_empty():
 			_expect_true(
-				(positions[0] as Vector2).distance_to(guided_expected) < 0.01,
+				(positions[0] as Vector2 - LIFT).distance_to(guided_expected) < 0.01,
 				label + " guided-volley inner shots also start at the " + origin_name)
 	_expect_equal(
 		cast.cast_count(),

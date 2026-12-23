@@ -354,7 +354,7 @@ func _run() -> void:
 	# Shake happens only in the camera world transform; structure local coords do not move.
 	var camera: Camera2D = player.get_node("Cam") as Camera2D
 	_expect_true(
-		camera.zoom.is_equal_approx(Vector2.ONE * (4.0 / 3.0)),
+		camera.zoom.is_equal_approx(Vector2.ONE * Room.WORLD_CAMERA_ZOOM),
 		"world-camera zoom stays independent of HUD scale")
 	arena.call("_shake", 4.0)
 	arena.call("_tick_shake", 0.04)

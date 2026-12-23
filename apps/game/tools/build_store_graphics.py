@@ -198,7 +198,7 @@ IAP_REVIEW_TITLE_BY_PRODUCT = {
 }
 IAP_REVIEW_FALLBACK_PRICE_TEXT = "기기 스토어 전용"
 IAP_REVIEW_FALLBACK_STATUS_TEXT = (
-    "실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다"
+    "가격과 구매는 App Store나 Google Play에서 볼 수 있어요"
 )
 IAP_REVIEW_BUY_TEXT = "구매"
 IAP_REVIEW_RESTORE_TEXT = "구매 복원"
@@ -284,63 +284,58 @@ STORE_CAPTURE_HERO_COPY = {
     "ko": {
         "name": "봉화지기",
         "description": (
-            "랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · "
-            "달빛 파문·질긴 목숨"
+            "랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨"
         ),
         "states": {
             "SHRINE_SELECTED": "선택 중",
             "SHRINE_OWNED": "해금됨",
-            "HERO_PREVIEW_IAP_LOCKED": "잠김 · 기기 스토어에서 구매",
+            "HERO_PREVIEW_IAP_LOCKED": "기기 스토어에서 살 수 있어요",
         },
     },
     "en": {
         "name": "Beacon Keeper",
         "description": (
-            "Lantern shotgun · 6 hearts · move -15% · "
-            "dash CD +30% · Moonlit Ripple/Tenacious Life"
+            "Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life"
         ),
         "states": {
             "SHRINE_SELECTED": "Selected",
             "SHRINE_OWNED": "Unlocked",
             "HERO_PREVIEW_IAP_LOCKED": (
-                "Locked · purchase in device store"
+                "Available in your device's store"
             ),
         },
     },
     "ja": {
         "name": "烽火の守り人",
         "description": (
-            "ランタンの散弾 · ハート6 · 移速 -15% · "
-            "ダッシュCD +30% · 月光の波紋・不屈の命"
+            "ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命"
         ),
         "states": {
             "SHRINE_SELECTED": "選択中",
             "SHRINE_OWNED": "解放済み",
-            "HERO_PREVIEW_IAP_LOCKED": "未購入 · 端末ストアで購入",
+            "HERO_PREVIEW_IAP_LOCKED": "端末のストアで購入できます",
         },
     },
     "zh_CN": {
         "name": "烽火守护者",
         "description": (
-            "灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · "
-            "月光波纹·坚韧生命"
+            "灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命"
         ),
         "states": {
             "SHRINE_SELECTED": "已选择",
             "SHRINE_OWNED": "已解锁",
-            "HERO_PREVIEW_IAP_LOCKED": "未购买 · 在设备商店购买",
+            "HERO_PREVIEW_IAP_LOCKED": "可在设备商店购买",
         },
     },
     "zh_TW": {
         "name": "烽火守護者",
         "description": (
-            "燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · "
-            "月光波紋·堅韌生命"
+            "燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命"
         ),
         "states": {
             "SHRINE_SELECTED": "已選擇",
             "SHRINE_OWNED": "已解鎖",
-            "HERO_PREVIEW_IAP_LOCKED": "未購買 · 在裝置商店購買",
+            "HERO_PREVIEW_IAP_LOCKED": "可在裝置商店購買",
         },
     },
 }

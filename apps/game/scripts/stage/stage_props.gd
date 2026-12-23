@@ -4,6 +4,8 @@ extends Node3D
 
 const FLAME_SHADER: Shader = preload("res://shaders/stage/flame.gdshader")
 const PORTAL_SHADER: Shader = preload("res://shaders/stage/portal.gdshader")
+const BEAM_SHADER: Shader = preload("res://shaders/stage/beam.gdshader")
+const BEAM := Vector2(2.2, 15.0)
 const LINE: float = 0.016
 ## How much is left of a thing the hero stands in.
 const THIN: float = 0.42
@@ -52,7 +54,9 @@ func add_beacon(beacon: Node2D) -> void:
 		StageCast.put_away(beacon.get_node(child) as CanvasItem)
 	(beacon.get_node("Light") as PointLight2D).enabled = false
 	StageFloor.lay(beacon.get_node("Ground") as CanvasItem)
-	_hearths.append({"node": beacon, "figure": figure, "flame": flame, "size": 0.0})
+	var beam: MeshInstance3D = _beam()
+	add_child(beam)
+	_hearths.append({"node": beacon, "figure": figure, "flame": flame, "beam": beam, "size": 0.0, "call": 0.0})
 
 
 func add_gate(gate: Node2D) -> void:
@@ -124,6 +128,21 @@ func _portal(size: float) -> MeshInstance3D:
 	paint.shader = PORTAL_SHADER
 	portal.material_override = paint
 	return portal
+
+
+func _beam() -> MeshInstance3D:
+	var beam := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = BEAM
+	quad.center_offset = Vector3(0.0, BEAM.y * 0.5, 0.0)
+	beam.mesh = quad
+	var paint := ShaderMaterial.new()
+	paint.shader = BEAM_SHADER
+	beam.material_override = paint
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The card is turned to the camera in the shader.
+	beam.extra_cull_margin = BEAM.y
+	return beam
 
 
 func _flame(size: float) -> MeshInstance3D:
@@ -206,6 +225,14 @@ func _follow_beacon(one: Dictionary, delta: float) -> void:
 	paint.set_shader_parameter("size", size * large)
 	paint.set_shader_parameter("warm", GOLD if golden else Color(color.r, color.g, color.b).lerp(Color(1.0, 0.42, 0.14), 0.45))
 	paint.set_shader_parameter("shown", lerpf(1.0, 0.55, (1.0 - thin) / (1.0 - THIN)))
+	# A light stands over it until it burns, softer once the hero is beside it.
+	var near: bool = hero_at.distance_to(beacon.global_position) < 110.0
+	var calls: float = 0.0 if lit or not beacon.is_visible_in_tree() else (0.35 if near else 1.0)
+	one["call"] = move_toward(float(one["call"]), calls, delta * 1.6)
+	var beam: MeshInstance3D = one["beam"]
+	beam.visible = float(one["call"]) > 0.01
+	beam.position = figure.position + Vector3(0.0, 0.6 * large, 0.0)
+	(beam.material_override as ShaderMaterial).set_shader_parameter("shown", one["call"])
 	figure.cast_shade(shadows)
 	if flame.visible:
 		glows.put(figure.position, Vector2(13.0, 13.0), Color(color, 0.8 * size))

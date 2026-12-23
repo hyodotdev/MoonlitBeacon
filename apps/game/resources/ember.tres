@@ -7,9 +7,9 @@
 script = ExtResource("script")
 display_name = "불티 정령"
 barrage = 1
-barrage_share = 0.2
-barrage_interval = 6.5
-barrage_speed = 40.0
+barrage_share = 0.32
+barrage_interval = 4.2
+barrage_speed = 82.0
 barrage_count = 1
 barrage_spread = 0.0
 barrage_tint = 0

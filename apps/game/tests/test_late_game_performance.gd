@@ -463,7 +463,8 @@ func _sample(level: int, cycle: int, hero_path: String = WARDEN_PATH) -> Diction
 		"shell_cache_scanned": int(arrow_checks["cache_scanned"]),
 		"shell_cache_hits": int(arrow_checks["cache_hits"]),
 		"shell_detonations": int(arrow_checks["detonations"]),
-		"arrow_cooldown": float(arena.get("_arrow_cooldown")),
+		# Bullets that brush past quicken the hands for a moment. The build is what counts here.
+		"arrow_cooldown": float(arena.get("_arrow_cooldown")) / float(arena.get("_weave").haste()),
 	}
 	arena.queue_free()
 	await get_tree().process_frame

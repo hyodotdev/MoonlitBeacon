@@ -139,14 +139,14 @@ func show_result(
 	_epitaph.text = tr("STORY_EPITAPH_" + ending.to_upper())
 	# Falling is not empty-handed: Nari speaks in a dream, and she always knows a little more.
 	if not won and night > 0 and not StoryNights.dream(night).is_empty():
-		_epitaph.text = tr("NARI_DREAM") + " · " + StoryNights.dream(night)
+		_epitaph.text = tr("NARI_DREAM") + ": " + StoryNights.dream(night)
 	# Past the win the HUD counts Depth, so the result says it too: the same
 	# `Expedition.depth()` the HUD reads, next to the closing story line. A
 	# second line does not fit between title and score table, so it shares the
 	# epitaph's full-width line. The Waves row keeps its points; this scores nothing.
 	var deep: int = Expedition.depth(score.cycles)
 	if deep > 0:
-		_epitaph.text += " · " + tr("HUD_DEPTH") % deep
+		_epitaph.text += ", " + tr("HUD_DEPTH") % deep
 	# The ending you reach is written into the chronicle.
 	Chronicle.mark("epitaph_" + ending)
 	_refresh_road(ending, score, places_restored)
@@ -262,7 +262,7 @@ func _story_line() -> String:
 		return tr("NIGHT_NEXT") % 1
 	var where: String = tr("NIGHT_COUNT_OF") % done if done <= StoryNights.MAIN_NIGHTS \
 		else tr("TALE_COUNT") % StoryNights.tale_of(done + 1)
-	return "%s · %s" % [where, StoryNights.open_question(done)]
+	return "%s: %s" % [where, StoryNights.open_question(done)]
 
 
 ## The journey record's hero plate: the actual completed run's full body on

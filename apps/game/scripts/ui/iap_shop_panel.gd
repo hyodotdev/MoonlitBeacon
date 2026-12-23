@@ -83,7 +83,7 @@ const CAPTURE_REVIEW_TITLE_BY_PRODUCT: Dictionary = {
 }
 const CAPTURE_FALLBACK_PRICE_TEXT: String = "기기 스토어 전용"
 const CAPTURE_FALLBACK_STATUS_TEXT: String = \
-	"실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다"
+	"가격과 구매는 App Store나 Google Play에서 볼 수 있어요"
 const CAPTURE_FALLBACK_BUY_TEXT: String = "구매"
 const CAPTURE_FALLBACK_RESTORE_TEXT: String = "구매 복원"
 

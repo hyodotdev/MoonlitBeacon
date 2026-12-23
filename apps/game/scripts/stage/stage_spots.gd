@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## Many soft round spots on the ground in one drawing: the shadows under everyone who moves, or
 ## the light round a flame. Filled anew for every picture: `begin`, `put` …, `finish`.
 
-const MOST: int = 192
+const MOST: int = 480
 
 var _used: int = 0
 var _high: float = 0.04

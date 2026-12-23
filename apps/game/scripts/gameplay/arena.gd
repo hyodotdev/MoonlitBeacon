@@ -38,6 +38,8 @@ const CYCLE_HEAL: int = 1
 ## Each spirit has its own cooldown (`Spirit.HIT_COOLDOWN`), and up to three can stick at once.
 ## Without i-frames, three overlapping contacts **drain three hearts in one frame.**
 const HIT_INVULNERABLE: float = 0.8
+## Bullets this near a hero who has been hit go out.
+const HIT_CLEARS: float = 100.0
 
 ## Spirit spawn points. They ring the inside of the large map's rim.
 ## They walk in from off-screen, so "coming out of the dark" is literal.
@@ -705,6 +707,12 @@ var _room: Room = null
 const BULLET_QUIET_ON_ARRIVAL: float = 4.0
 ## Every small enemy bullet, in one node. Built in `_ready`.
 var _bullets: BulletField = null
+## Near misses and what they earn.
+var _weave: Weave = Weave.new()
+var _graze_sfx_left: float = 0.0
+## Seconds until the next spirit plays its solo.
+var _solo_left: float = SpiritSolo.FIRST_AT
+var _solos_silenced: int = 0
 
 ## Time survived. **Counts up, never down.**
 ##
@@ -831,6 +839,8 @@ const ONBOARD_JOURNEY_KEYS: Dictionary = {
 	"TUTORIAL_MOONSTEP": "moonstep",
 	"TUTORIAL_NOVA": "nova",
 	"TUTORIAL_BREAK": "break",
+	"TUTORIAL_GRAZE": "graze",
+	"TUTORIAL_SOLO": "solo",
 }
 var _onboarding: bool = false
 var _onboarded: Dictionary = {}
@@ -946,6 +956,9 @@ func _ready() -> void:
 	add_child(_bullets)
 	_bullets.set_target(_player)
 	_bullets.struck.connect(_on_player_hit)
+	_bullets.grazed.connect(_on_graze)
+	_bullets.went_off.connect(_on_missile_went_off)
+	_bullets.set_crowd(_spirits)
 	_forks_enabled = RunEntry.from_title
 	_rooms_root.modulate = Color.WHITE
 	_change_world(false)
@@ -1046,6 +1059,7 @@ func _open_stage() -> void:
 	var hero: Hero = _hero_for_run()
 	_stage.open(_player, hero.id, hero, get_node_or_null("Defeats") as DefeatField, _rooms_root)
 	_stage.set_room(_room)
+	_hud.minimap.show_room(_room)
 	for beacon in _beacons:
 		_stage.props().add_beacon(beacon)
 	_stage.props().add_gate(_gate)
@@ -3736,6 +3750,7 @@ func _process(delta: float) -> void:
 	_tick_tutorial()
 	_tick_shake(delta)
 	_tick_moment(delta)
+	_tick_weave(delta)
 	_tick_combat_sfx(delta)
 	_tick_music_rotation()
 	_tick_overcharge(delta)
@@ -3779,6 +3794,9 @@ func _process(delta: float) -> void:
 	_tick_moonfire(delta)
 	_tick_raid_queue(delta)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
+
+	if not boss_alive and _fall_left <= 0.0:
+		_tick_solo(delta)
 
 	# A guardian fight is a promised one-on-one. Merely delaying the timer by 12s lets trash return
 	# in a long fight, so freeze the clock itself while the guardian lives.
@@ -4202,6 +4220,7 @@ func _change_world(animated: bool = true, relocate_pickups: bool = true) -> void
 	_room = _make_room()
 	if old != null and is_instance_valid(old):
 		old.queue_free()
+	_hud.minimap.show_room(_room)
 	if _stage != null:
 		_stage.set_room(_room)
 	_room.watched = _player
@@ -4655,6 +4674,7 @@ func _register_spirit(spirit: Node2D) -> void:
 	spirit.set_projectile_hit_handler(_on_player_hit)
 	spirit.touched_player.connect(_on_player_hit)
 	spirit.perished.connect(_on_spirit_perished)
+	spirit.silenced.connect(_on_solo_silenced)
 	_spirits.append(spirit)
 
 
@@ -4786,6 +4806,13 @@ func _swing_at(target: Node2D) -> void:
 	_show_cut(direction, half_arc, reach, heavy, primary)
 	var wave: BladeWave = _throw_wave(melee, direction, reach, full_circle, damage, heavy)
 	var connected: int = 0
+	if _bullets != null and is_instance_valid(_bullets) and _bullets.missile_count() > 0:
+		var stand: Vector2 = _player.global_position
+		connected += _bullets.burst_missiles(func(at: Vector2) -> bool:
+			return at.distance_to(stand) <= reach + 8.0 \
+				and _swing_arc_hits(direction.angle_to(at - stand), half_arc, full_circle))
+	if melee.has("parry"):
+		_parry(int(melee["parry"]), direction, half_arc, reach, full_circle)
 	for spirit in _spirits:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
@@ -4804,6 +4831,23 @@ func _swing_at(target: Node2D) -> void:
 		combat_impact(_player.global_position, heavy)
 		if not heavy:
 			_shake(0.7 + 0.25 * float(mini(connected, 4)), direction)
+
+
+## Small bullets the blade passes through are knocked out of the air.
+func _parry(
+		most: int, direction: Vector2, half_arc: float, reach: float, full_circle: bool) -> void:
+	if _bullets == null or not is_instance_valid(_bullets):
+		return
+	var stand: Vector2 = _player.global_position
+	var cut: PackedVector2Array = _bullets.cut_down(func(at: Vector2) -> bool:
+		return at.distance_to(stand) <= reach + 8.0 \
+			and _swing_arc_hits(direction.angle_to(at - stand), half_arc, full_circle), most)
+	for at: Vector2 in cut:
+		_sparks.contact(at - Vector2(0.0, Flight.HEIGHT), at - stand,
+			_hero_for_run().projectile_primary, Impact.Weight.SOLID)
+	if not cut.is_empty() and _graze_sfx_left <= 0.0:
+		_graze_sfx_left = 0.05
+		_play_world_sfx(SFX_CORE, 9.0, 1.9)
 
 
 ## Send the crescent on from the tip of a primary blade. Null for a sidearm.
@@ -5571,7 +5615,7 @@ func _grant_ring() -> void:
 		_ring = MoonRing.new()
 		_ring.damage = AUX_BASE_HIT
 		_ring.set_candidates(_spirits)
-		_ring.position = Player.BODY_CENTER
+		_ring.position = Vector2.ZERO
 		_player.add_child(_ring)
 	else:
 		_ring.count += 1
@@ -5582,7 +5626,7 @@ func _grant_ripple() -> void:
 	if _ripple == null or not is_instance_valid(_ripple):
 		_ripple = RIPPLE_SCENE.instantiate() as MoonRipple
 		_ripple.set_candidates(_spirits)
-		_ripple.position = Player.BODY_CENTER
+		_ripple.tone = _hero_for_run().projectile_primary
 		_player.add_child(_ripple)
 		return
 	_ripple.rank += 1
@@ -5894,8 +5938,10 @@ func _fire_arrows(delta: float) -> void:
 	# and shot read as one motion; melee heroes keep the small candle backup.
 	# The second pass re-aims through the side hand on vertical aims, or the
 	# muzzle would sit 10px off the aim line and fly parallel past its mark.
-	var base: Vector2 = (target.global_position - _player.shot_anchor()).normalized()
-	base = (target.global_position - _player.hand_for_aim(base)).normalized()
+	# A shot flies at a height of its own and its way on the floor starts under the gun's mouth.
+	var mark: Vector2 = Impact.body_centre(target) - Vector2(0.0, Flight.HEIGHT)
+	var base: Vector2 = (mark - _player.shot_anchor()).normalized()
+	base = (mark - _player.hand_for_aim(base)).normalized()
 	var profile: Hero.AttackProfile = _hero_for_run().attack_profile
 
 	# The first shot always goes to the target's exact center.
@@ -5952,7 +5998,7 @@ func _fire_arrows(delta: float) -> void:
 		arrow.set_candidates(_spirits, get_instance_id())
 		add_child(arrow)
 		var lane_dir: Vector2 = base.rotated(angle)
-		arrow.global_position = _player.muzzle_origin(lane_dir)
+		arrow.global_position = _player.muzzle_origin(lane_dir) + Vector2(0.0, Flight.HEIGHT)
 		arrow.launch(lane_dir)
 		arrow.reach_back = _player.global_position.distance_to(arrow.global_position) * 0.7
 		arrow.reset_physics_interpolation()
@@ -6043,8 +6089,9 @@ func _fire_missiles(first: Node2D) -> void:
 	if marks.is_empty():
 		marks.append(first)
 
-	var cast_direction: Vector2 = (first.global_position - _player.shot_anchor()).normalized()
-	cast_direction = (first.global_position - _player.hand_for_aim(cast_direction)).normalized()
+	var mark: Vector2 = Impact.body_centre(first) - Vector2(0.0, Flight.HEIGHT)
+	var cast_direction: Vector2 = (mark - _player.shot_anchor()).normalized()
+	cast_direction = (mark - _player.hand_for_aim(cast_direction)).normalized()
 	_player.play_moonlight_cast(cast_direction, volley)
 	_play_weapon_sfx(
 		_hero_for_run().attack_profile,
@@ -6060,7 +6107,7 @@ func _fire_missiles(first: Node2D) -> void:
 	# Every live volley shares one computation of spirit positions for this physics tick.
 	missile.set_candidates(_spirits, get_instance_id())
 	add_child(missile)
-	missile.global_position = _player.muzzle_origin(cast_direction)
+	missile.global_position = _player.muzzle_origin(cast_direction) + Vector2(0.0, Flight.HEIGHT)
 	missile.launch_volley(marks, volley, lane_damages)
 	missile.reset_physics_interpolation()
 
@@ -6258,12 +6305,147 @@ func _moonstep(from: Vector2) -> void:
 	_slow_left = MOONSTEP_SLOW_SECONDS
 	HostilePace.value = MOONSTEP_PACE
 	var at: Vector2 = _player.global_position
+	if _bullets != null and is_instance_valid(_bullets):
+		_send_back(_bullets.take_near(at, Weave.STEP_RADIUS, Weave.MOST_SHOTS))
 	_sparks.ring(at, 74.0, TelegraphArt.SAFE, 0.5, 5.0)
-	_sparks.contact(from, at - from, TelegraphArt.SAFE, Impact.Weight.HEAVY)
+	_sparks.contact(from - Vector2(0.0, Flight.HEIGHT), at - from, TelegraphArt.SAFE, Impact.Weight.HEAVY)
 	_numbers.shout(tr("MOONSTEP"), at, TelegraphArt.SAFE, _player)
 	_play_hero_sfx(SFX_MOONSTEP)
 	Haptics.play(Haptics.THUMP, 0.7)
 	_onboard("TUTORIAL_MOONSTEP")
+
+
+## A bullet has brushed past. The hands quicken, the ring fills, and a full ring answers.
+func _on_graze(at: Vector2, missile: bool) -> void:
+	if _over or _transitioning or _invulnerable > 0.0:
+		return
+	var full: bool = _weave.graze(Weave.MISSILE_WORTH if missile else 1.0)
+	_settle_rates()
+	var seen: Vector2 = Vector2(0.0, -Flight.HEIGHT)
+	_sparks.contact(at + seen, at - _player.global_position, Color(1.0, 0.9, 0.55), Impact.Weight.LIGHT)
+	if _graze_sfx_left <= 0.0:
+		_graze_sfx_left = 0.05
+		# Every near miss a step higher, until the ring is full.
+		_play_world_sfx(SFX_CORE, 9.0, 1.25 + 0.75 * _weave.filled)
+	if full:
+		_moonlit_return()
+	else:
+		_onboard("TUTORIAL_GRAZE")
+
+
+func _tick_weave(delta: float) -> void:
+	_graze_sfx_left = maxf(_graze_sfx_left - delta, 0.0)
+	if _weave.tick(delta):
+		_settle_rates()
+	_player.weave_filled = _weave.filled
+	_player.weave_heat = float(_weave.heat) / float(Weave.MOST_HEAT)
+	_shoot_down_missiles()
+
+
+## The ring is full: everything in the air near the hero turns round and goes for the spirits.
+func _moonlit_return() -> void:
+	_weave.spend()
+	var at: Vector2 = _player.global_position
+	var places: PackedVector2Array = _bullets.take_near(at, Weave.RADIUS, Weave.MOST_SHOTS)
+	var index: int = 0
+	while places.size() < Weave.LEAST_SHOTS:
+		places.append(at + Vector2.from_angle(TAU * float(index) / float(Weave.LEAST_SHOTS)) * 26.0)
+		index += 1
+	_send_back(places)
+	var gold := Color(1.0, 0.84, 0.36)
+	_sparks.ring(at, Weave.RADIUS, gold, 0.45, 7.0)
+	_sparks.ring(at, Weave.RADIUS * 0.6, Color.WHITE, 0.3, 4.0)
+	_numbers.shout(tr("MOONLIT_RETURN"), at, gold, _player)
+	_invulnerable = maxf(_invulnerable, 0.35)
+	# Whoever is nearly out and still goes in close gets a heart back for it.
+	if _health * 2 <= _max_health:
+		_set_health(_health + 1)
+	_hold(0.05)
+	_shake(3.0)
+	_play_reward_sfx(SFX_OVERCHARGE, 1.35)
+	Haptics.play(Haptics.THUMP, 0.9)
+
+
+## Bullets taken out of the air at `places` fly on as the hero's own.
+func _send_back(places: PackedVector2Array) -> void:
+	if places.is_empty():
+		return
+	var volley: Node2D = MISSILE_SCENE.instantiate()
+	volley.damage = skill_damage(Weave.DAMAGE)
+	volley.awakened = true
+	volley.weight = Impact.Weight.SOLID
+	_configure_hero_projectile(volley)
+	volley.set_candidates(_spirits, get_instance_id())
+	add_child(volley)
+	volley.global_position = _player.global_position
+	volley.launch_from(places, _nearest_many(420.0, places.size()), volley.damage)
+	volley.reset_physics_interpolation()
+
+
+## The hero's own shots and blades reach a missile that comes too near.
+func _shoot_down_missiles() -> void:
+	if _bullets == null or not is_instance_valid(_bullets) or _bullets.missile_count() <= 0:
+		return
+	var shots: PackedVector2Array = PackedVector2Array()
+	for shot: Node in get_tree().get_nodes_in_group("friendly_projectiles"):
+		if shot.has_method(&"flying"):
+			for lane: Array in shot.call(&"flying"):
+				shots.append(lane[0])
+		elif shot is Node2D:
+			shots.append((shot as Node2D).global_position)
+	_bullets.burst_missiles(func(at: Vector2) -> bool:
+		for shot: Vector2 in shots:
+			if shot.distance_squared_to(at) < 196.0:
+				return true
+		return false)
+
+
+## A missile goes off: whoever stands there is hurt by it, and that is never the hero.
+func _on_missile_went_off(at: Vector2) -> void:
+	var rose := Color(1.0, 0.55, 0.5)
+	_sparks.burst(at - Vector2(0.0, Flight.HEIGHT) - KillSparks.BODY_LIFT, rose, false)
+	_sparks.ring(at, BulletField.MISSILE_BLAST, rose, 0.3, 4.0)
+	combat_impact(at, false)
+	for spirit in _spirits.duplicate():
+		if is_instance_valid(spirit) and spirit.is_attackable() and Flight.inside(at,
+				Impact.body_centre(spirit), Impact.body_reach(spirit) + Vector2.ONE * BulletField.MISSILE_BLAST):
+			Impact.strike(spirit, skill_damage(3.0), at, Impact.Weight.SOLID)
+
+
+## Choose who plays next: near enough to be seen, not so near that nobody could get out of the way.
+func _tick_solo(delta: float) -> void:
+	if _capture_progress_frozen or _over or _escape_active:
+		return
+	_solo_left -= delta
+	if _solo_left > 0.0:
+		return
+	_solo_left = 0.4
+	var best: Node2D = null
+	var best_worth: float = -INF
+	for spirit in _spirits:
+		if not is_instance_valid(spirit) or not spirit.can_play():
+			continue
+		var far: float = spirit.global_position.distance_to(_player.global_position)
+		if far < 85.0 or far > 230.0:
+			continue
+		var worth: float = (60.0 if spirit.elite else 0.0) - absf(far - 140.0) + randf() * 40.0
+		if worth > best_worth:
+			best = spirit
+			best_worth = worth
+	if best == null:
+		return
+	best.play_solo(SpiritSolo.pick(_cycle))
+	_solo_left = SpiritSolo.gap(_cycle) * randf_range(0.85, 1.2)
+	_play_world_sfx(SFX_BREATH, 9.0, 1.5)
+	_onboard("TUTORIAL_SOLO")
+
+
+func _on_solo_silenced(at: Vector2, bullets: int) -> void:
+	_solos_silenced += 1
+	_sparks.ring(at, 60.0, Color(1.0, 0.9, 0.6), 0.4, 5.0)
+	if bullets > 0:
+		_numbers.shout(tr("SOLO_SILENCED"), at, Color(1.0, 0.9, 0.6))
+		_play_reward_sfx(SFX_CORE, 0.8)
 
 
 ## The count the next nova goes off at.
@@ -6306,7 +6488,7 @@ func _burst_nova() -> void:
 	# A guardian's volley flies as nodes of its own.
 	for bolt in get_tree().get_nodes_in_group("hostile_projectiles"):
 		if bolt is Node2D and bolt.global_position.distance_to(at) <= NOVA_RADIUS:
-			_sparks.contact(bolt.global_position, bolt.global_position - at,
+			_sparks.contact(bolt.global_position - Vector2(0.0, Flight.HEIGHT), bolt.global_position - at,
 				Color(1.0, 0.86, 0.5), Impact.Weight.LIGHT)
 			bolt.set_physics_process(false)
 			bolt.queue_free()
@@ -6603,7 +6785,7 @@ const MELEE_CD_FLOOR: float = 0.11
 
 func _settle_rates() -> void:
 	var moonfire_rate: float = MOONFIRE_HASTE if _moonfire_on else 1.0
-	var raw: float = _ranged_base_cd * _arrow_haste * moonfire_rate
+	var raw: float = _ranged_base_cd * _arrow_haste * moonfire_rate * _weave.haste()
 	var over: float = 1.0
 	if raw < ARROW_CD_FLOOR:
 		over = ARROW_CD_FLOOR / raw
@@ -6765,7 +6947,7 @@ func _end_moonfire() -> void:
 ## Relics may already have multiplied `attack_cooldown_time`, so **do not overwrite.**
 ## Keep the relic share in `_relic_haste` and multiply together here.
 func _apply_haste() -> void:
-	var heat: float = 1.0 - COMBO_HASTE * float(_combo_tier)
+	var heat: float = (1.0 - COMBO_HASTE * float(_combo_tier)) * _weave.haste()
 	var moonfire_rate: float = MOONFIRE_HASTE if _moonfire_on else 1.0
 	# Lower power lengthens the interval. Divide because `_frailty()` is ≤ 1.
 	var raw: float = _melee_base_cd * _relic_haste * heat \
@@ -7400,6 +7582,7 @@ func _refresh_beacon_visibility() -> void:
 ##
 ## Order is the goal. Guardian if one exists; otherwise the nearest unlit beacon.
 func _point_compass(delta: float) -> void:
+	_draw_up_map()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
 	_point_detour(safe_rect, delta)
 
@@ -7427,6 +7610,48 @@ func _point_compass(delta: float) -> void:
 			safe_rect, 0.0, delta)
 		return
 
+	var best: Node2D = _nearest_dark_beacon()
+	if best == null:
+		_compass.point_to(
+			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
+		return
+	_compass.point_to(
+		BeaconCompass.Mark.BEACON, best.position, _player.position,
+		safe_rect, 0.0, delta)
+
+
+## What the small map shows. The next thing to do calls from it.
+func _draw_up_map() -> void:
+	var map: Minimap = _hud.minimap
+	var fight: bool = _guardian != null and is_instance_valid(_guardian)
+	var next: Node2D = null if fight or _escape_active else _nearest_dark_beacon()
+	var marks: Array[Dictionary] = []
+	for beacon in _beacons:
+		if beacon.visible:
+			marks.append({"at": beacon.position, "sign": BeaconCompass.Mark.BEACON, "done": beacon.lit,
+				"tint": BeaconCompass.BEACON_COLOR, "wanted": beacon == next})
+	if _detour != null and _detour.beckons():
+		marks.append({"at": _detour.position, "sign": BeaconCompass.Mark.FIND, "tint": _detour.tint()})
+	if _escape_active and not fight:
+		var fork: bool = _fork_options.size() == 2 and _gate_b != null and is_instance_valid(_gate_b)
+		for gate: Node2D in ([_gate, _gate_b] if fork else [_gate]):
+			marks.append({"at": gate.position, "sign": BeaconCompass.Mark.EXIT, "wanted": true,
+				"tint": WORLD_STEPS[_fork_options[0 if gate == _gate else 1]]["emblem"] if fork
+					else BeaconCompass.EXIT_COLOR})
+	if fight:
+		marks.append({"at": _guardian.position, "sign": BeaconCompass.Mark.GUARDIAN, "wanted": true,
+			"tint": BeaconCompass.GUARDIAN_COLOR})
+	var foes := PackedVector2Array()
+	for spirit in _spirits:
+		if is_instance_valid(spirit):
+			foes.append(spirit.position)
+	map.marks = marks
+	map.foes = foes
+	var shown: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
+	map.follow(_player.position, shown * get_viewport().get_visible_rect())
+
+
+func _nearest_dark_beacon() -> Node2D:
 	var best: Node2D = null
 	var best_distance: float = INF
 	for beacon in _beacons:
@@ -7436,14 +7661,7 @@ func _point_compass(delta: float) -> void:
 		if distance < best_distance:
 			best = beacon
 			best_distance = distance
-
-	if best == null:
-		_compass.point_to(
-			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
-		return
-	_compass.point_to(
-		BeaconCompass.Mark.BEACON, best.position, _player.position,
-		safe_rect, 0.0, delta)
+	return best
 
 
 ## A second, quieter arrow to the detour: only from nearby, and never while something else
@@ -7989,6 +8207,10 @@ func _on_player_hit(from_position: Vector2) -> void:
 	_set_health(_health - Expedition.hit_weight(_cycle))
 	_onboard("TUTORIAL_HEART")
 	_eject_missile_power()
+	_weave.spill()
+	# One mistake is one heart: what flies near goes out with it, and the hero steps on in clear air.
+	if _bullets != null and is_instance_valid(_bullets):
+		_bullets.take_near(_player.global_position, HIT_CLEARS, 0)
 	if _skills != null:
 		_skills.on_player_hit(_player.global_position)
 	if _health <= 0 and not _stand_again():

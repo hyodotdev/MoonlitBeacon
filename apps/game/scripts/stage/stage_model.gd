@@ -147,9 +147,14 @@ func cast_shade(on: StageSpots, dark: float = 0.5) -> void:
 
 
 ## Draw `pass_material` after everything else of this figure.
-func add_pass(pass_material: Material) -> void:
+func add_pass(pass_material: ShaderMaterial) -> void:
 	for index in _paints.size():
+		# Each part keeps its own picture.
+		var own: ShaderMaterial = null
+		if pass_material != null:
+			own = pass_material.duplicate()
+			own.set_shader_parameter("paint", _paints[index].get_shader_parameter("paint"))
 		if index < _edges.size():
-			_edges[index].next_pass = pass_material
+			_edges[index].next_pass = own
 		else:
-			_paints[index].next_pass = pass_material
+			_paints[index].next_pass = own
