@@ -164,7 +164,6 @@ var _active_touches: Dictionary = {}
 var _mouse_left_down: bool = false
 var _choice_armed: bool = false
 var _offer_generation: int = 0
-var _beads_hung: bool = false
 
 
 func _ready() -> void:
@@ -173,19 +172,6 @@ func _ready() -> void:
 	visible = false
 	for i in _cards.size():
 		_cards[i].pressed.connect(_on_card_pressed.bind(i))
-
-
-func _flank_bead(anchor: float, from: float, to: float) -> void:
-	var bead: TextureRect = WorldChrome.bead()
-	bead.anchor_left = anchor
-	bead.anchor_top = 0.5
-	bead.anchor_right = anchor
-	bead.anchor_bottom = 0.5
-	bead.offset_left = from
-	bead.offset_top = -6.0
-	bead.offset_right = to
-	bead.offset_bottom = 6.0
-	_title.add_child(bead)
 
 
 func _input(event: InputEvent) -> void:
@@ -226,13 +212,6 @@ func _open_offer(offer: Array[Relic], title: String) -> void:
 		return
 
 	_title.text = title
-	# Moon beads flanking the threshold title; the label hugs its own text,
-	# so they float in the margin and never touch a glyph. Hung on first
-	# offer, never in `_ready` (arena node budget).
-	if not _beads_hung:
-		_beads_hung = true
-		_flank_bead(0.0, -20.0, -8.0)
-		_flank_bead(1.0, 8.0, 20.0)
 	for i in _cards.size():
 		var has: bool = i < _offer.size()
 		_cards[i].visible = has
@@ -243,7 +222,7 @@ func _open_offer(offer: Array[Relic], title: String) -> void:
 		_names[i].text = display_name if stack <= 1 \
 			else "%s  Lv %d" % [display_name, stack]
 		_fit_name(_names[i])
-		_names[i].add_theme_color_override("font_color", _offer[i].accent)
+		_names[i].add_theme_color_override("font_color", Paper.ink_of(_offer[i].accent))
 		_descs[i].text = Words.kept(tr(_offer[i].description))
 		# The card draws its own emblem: `Button.icon` needs no node, and the
 		# arena keeps every standing node under the late-game budget.
@@ -481,7 +460,7 @@ func _set_route_label(index: int, relic: Relic) -> void:
 		# A skill met for the first time says so; every other free card has nothing to add.
 		if bool(relic.get_meta("new_skill", false)):
 			_routes[index].text = tr("CARD_NEW_SKILL")
-			_routes[index].add_theme_color_override("font_color", relic.accent)
+			_routes[index].add_theme_color_override("font_color", Paper.ink_of(relic.accent))
 			_routes[index].visible = true
 			return
 		_routes[index].visible = false
@@ -520,7 +499,7 @@ func _set_route_label(index: int, relic: Relic) -> void:
 		_routes[index].text += tr("CARD_DOUBLE_SUFFIX")
 	_fit_route(_routes[index])
 	_routes[index].visible = true
-	_routes[index].add_theme_color_override("font_color", Relic.family_accent(family))
+	_routes[index].add_theme_color_override("font_color", Paper.ink_of(Relic.family_accent(family)))
 
 
 ## Grant any one without showing cards. **Tests only.**

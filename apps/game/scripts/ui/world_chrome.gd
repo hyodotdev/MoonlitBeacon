@@ -1,101 +1,42 @@
 class_name WorldChrome
 extends RefCounted
 
-## One storybook look for every screen, drawn at true scale.
+## What every screen is made of: sheets of dyed mulberry paper, laid on each other by hand.
 ##
-## Carved wooden frames round night-blue cloth, plump buttons on a darker lip, and painted
-## icons, all with the warm dark outline of the characters. The frames are SVG drawn by
-## `tools/build_storybook_ui.py` at 4 source texels per logical unit (a 36-unit frame is 144px
-## of vector art) and sampled with an explicit Linear filter. The locked global Nearest never
-## touches this kit.
+## `Paper` cuts and dyes them. This says which kind of sheet a control wears, what colour its
+## letters are, and what room it leaves inside. Containers and native text, icons, focus and
+## hitboxes stay Godot's own; only the paint is ours, on `WorldPanel`, `WorldFrame`, `WorldButton`
+## and `WorldLabel`.
 ##
-## Why custom drawing: Godot 4.7 `StyleBoxTexture` passes its margins through
-## as destination fixed edges with no source-to-destination scale, so a 48px
-## margin corner draws 48 logical pixels wide. `WorldNine` below maps source
-## texels to logical units explicitly (48 -> 12, 32 -> 8, 56 -> 14, 16 -> 4),
-## and `WorldPanel`, `WorldFrame`, `WorldButton` and `WorldLabel` draw it in
-## `_draw`, underneath the native text, icons and focus that those controls
-## keep. Layout never moves: invisible margin styles preserve the content
-## margins the old kit resolved to.
-##
-## Three button roads: `ember` is the primary road (buy, retry, continue),
-## `steel` the quiet moon road (close, cancel, ghost actions), `coral` the
-## painful road (quit, danger). `card` frames relic picks. Chips are HUD pills
-## and list rows; `chip_lit` marks owned or highlighted rows.
+## Buttons are slips of paper: `ember` is vermilion and the one to press (buy, retry, continue),
+## `steel` is jade and the quiet one (close, cancel), `coral` is bare paper with red letters and
+## takes something away, `mint` is ochre. `card` is a talisman you may pick. Chips are list rows;
+## `chip_lit` marks what is owned or chosen.
 ##
 ## All decor this helper adds is `MOUSE_FILTER_IGNORE` and either absolutely
 ## positioned or a fixed small row, so it can never eat taps or move the
 ## layouts the focused suites measure.
 
-## Source texels and logical units per art family, with the content margins
-## the old kit resolved to. Buttons and labels keep native text, icons, focus
-## and hitboxes; only the painted background moves into `_draw`.
+## Content margins of the sheets, in the order left, top, right, bottom.
 const ART: Dictionary = {
-	"panel": {
-		"tex": preload("res://assets/custom/ui/world/frame_panel.svg"),
-		"src": 48.0, "dst": 12.0, "margins": [10.0, 9.0, 10.0, 9.0],
-	},
-	"panel_tight": {
-		"tex": preload("res://assets/custom/ui/world/frame_panel.svg"),
-		"src": 48.0, "dst": 12.0, "margins": [8.0, 6.0, 8.0, 6.0],
-	},
-	"chip": {
-		"tex": preload("res://assets/custom/ui/world/frame_chip.svg"),
-		"src": 32.0, "dst": 8.0, "margins": [5.0, 3.0, 5.0, 3.0],
-	},
-	"chip_lit": {
-		"tex": preload("res://assets/custom/ui/world/frame_chip_lit.svg"),
-		"src": 32.0, "dst": 8.0, "margins": [5.0, 3.0, 5.0, 3.0],
-	},
-	"card": {
-		"tex": preload("res://assets/custom/ui/world/frame_card.svg"),
-		"src": 56.0, "dst": 14.0, "margins": [12.0, 12.0, 12.0, 12.0],
-	},
-	"bar_back": {
-		"tex": preload("res://assets/custom/ui/world/bar_back.svg"),
-		"src": 16.0, "dst": 4.0, "margins": [4.0, 3.0, 4.0, 3.0],
-	},
-	"bar_fill": {
-		"tex": preload("res://assets/custom/ui/world/bar_fill.svg"),
-		"src": 16.0, "dst": 4.0, "margins": [4.0, 3.0, 4.0, 3.0],
-	},
+	"panel": {"margins": [10.0, 9.0, 10.0, 9.0]},
+	"panel_tight": {"margins": [8.0, 6.0, 8.0, 6.0]},
+	"chip": {"margins": [5.0, 3.0, 5.0, 3.0]},
+	"chip_lit": {"margins": [5.0, 3.0, 5.0, 3.0]},
+	"title": {"margins": [16.0, 8.0, 16.0, 8.0]},
+	"card": {"margins": [12.0, 12.0, 12.0, 12.0]},
+	"bar_back": {"margins": [4.0, 3.0, 4.0, 3.0]},
+	"bar_fill": {"margins": [4.0, 3.0, 4.0, 3.0]},
 	# Nothing behind it: letters and icons that stand on the world by their own outline.
-	"bare": {"tex": null, "src": 0.0, "dst": 0.0, "margins": [0.0, 0.0, 0.0, 0.0]},
+	"bare": {"margins": [0.0, 0.0, 0.0, 0.0]},
 }
 
 const BUTTONS: Dictionary = {
-	"ember": {
-		"src": 32.0, "dst": 8.0, "margins": [5.0, 5.0, 5.0, 5.0],
-		"normal": preload("res://assets/custom/ui/world/btn_ember_normal.svg"),
-		"hover": preload("res://assets/custom/ui/world/btn_ember_hover.svg"),
-		"pressed": preload("res://assets/custom/ui/world/btn_ember_pressed.svg"),
-		"disabled": preload("res://assets/custom/ui/world/btn_ember_disabled.svg"),
-		"focus": preload("res://assets/custom/ui/world/btn_ember_focus.svg"),
-	},
-	"steel": {
-		"src": 32.0, "dst": 8.0, "margins": [5.0, 5.0, 5.0, 5.0],
-		"normal": preload("res://assets/custom/ui/world/btn_steel_normal.svg"),
-		"hover": preload("res://assets/custom/ui/world/btn_steel_hover.svg"),
-		"pressed": preload("res://assets/custom/ui/world/btn_steel_pressed.svg"),
-		"disabled": preload("res://assets/custom/ui/world/btn_steel_disabled.svg"),
-		"focus": preload("res://assets/custom/ui/world/btn_steel_focus.svg"),
-	},
-	"coral": {
-		"src": 32.0, "dst": 8.0, "margins": [5.0, 5.0, 5.0, 5.0],
-		"normal": preload("res://assets/custom/ui/world/btn_coral_normal.svg"),
-		"hover": preload("res://assets/custom/ui/world/btn_coral_hover.svg"),
-		"pressed": preload("res://assets/custom/ui/world/btn_coral_pressed.svg"),
-		"disabled": preload("res://assets/custom/ui/world/btn_coral_disabled.svg"),
-		"focus": preload("res://assets/custom/ui/world/btn_coral_focus.svg"),
-	},
-	"card": {
-		"src": 56.0, "dst": 14.0, "margins": [12.0, 12.0, 12.0, 12.0],
-		"normal": preload("res://assets/custom/ui/world/frame_card.svg"),
-		"hover": preload("res://assets/custom/ui/world/frame_card.svg"),
-		"pressed": preload("res://assets/custom/ui/world/frame_card.svg"),
-		"disabled": preload("res://assets/custom/ui/world/frame_card.svg"),
-		"focus": preload("res://assets/custom/ui/world/card_focus.svg"),
-	},
+	"ember": {"margins": [5.0, 5.0, 5.0, 5.0], "dye": Paper.VERMILION, "letter": Paper.PULP},
+	"steel": {"margins": [5.0, 5.0, 5.0, 5.0], "dye": Paper.JADE, "letter": Paper.PULP},
+	"coral": {"margins": [5.0, 5.0, 5.0, 5.0], "dye": Paper.HANJI, "letter": Color(0.71, 0.16, 0.11)},
+	"mint": {"margins": [5.0, 5.0, 5.0, 5.0], "dye": Paper.OCHRE, "letter": Paper.INK},
+	"card": {"margins": [12.0, 12.0, 12.0, 12.0], "dye": Paper.HANJI, "letter": Paper.INK},
 }
 
 const CRESTS: Dictionary = {
@@ -114,17 +55,11 @@ const CRESTS: Dictionary = {
 	"map": preload("res://assets/custom/ui/menu/map.png"),
 	"swords": preload("res://assets/custom/ui/menu/swords.png"),
 }
-const BEAD: Texture2D = preload("res://assets/custom/ui/world/bead_moon.svg")
-const SEAL_WIN: Texture2D = preload("res://assets/custom/ui/world/seal_win.svg")
-const SEAL_LOSE: Texture2D = preload("res://assets/custom/ui/world/seal_lose.svg")
-const DAIS: Texture2D = preload("res://assets/custom/ui/world/dais.svg")
+const SEAL_WIN: Texture2D = preload("res://assets/custom/ui/paper/seal_win.svg")
+const SEAL_LOSE: Texture2D = preload("res://assets/custom/ui/paper/seal_lose.svg")
+const DAIS: Texture2D = preload("res://assets/custom/ui/paper/dais.svg")
 
-const LINE_METAL: Color = Color(0.94, 0.74, 0.46, 0.8)
-## Letters on a plump button: cream with the outline of the painting.
-const LETTER: Color = Color(1.0, 0.98, 0.92)
-const LETTER_ASLEEP: Color = Color(0.88, 0.9, 0.98, 0.92)
-const LETTER_EDGE: Color = Color(0.227, 0.137, 0.125)
-const LETTER_EDGE_SIZE: int = 4
+const LETTER_ASLEEP: Color = Color(0.165, 0.118, 0.149, 0.5)
 ## Icon in a header row, and the one that sits on a frame's top edge.
 const CREST_SIZE: float = 24.0
 const TAB_SIZE: float = 34.0
@@ -134,70 +69,84 @@ const TAB_NAME: String = "WorldTab"
 static var _margin_styles: Dictionary = {}
 
 
-## Nine source/destination rect pairs mapping `src` source texels of fixed
-## edge to `dst` logical units over `rect_size`. Pure math, so the draw-scale
-## regression can prove 48 -> 12 and 32 -> 8 without rendering a pixel.
-##
-## A control narrower than two fixed edges clamps the destination edge instead
-## of inverting the middle band; the source corners squash slightly, the same
-## way an undersized nine-patch always has.
-static func slices(
-		tex_size: Vector2i, rect_size: Vector2, src: float, dst: float
-) -> Array:
-	var dw: float = minf(dst, rect_size.x * 0.5)
-	var dh: float = minf(dst, rect_size.y * 0.5)
-	var sx: Array[float] = [0.0, src, float(tex_size.x) - src, float(tex_size.x)]
-	var sy: Array[float] = [0.0, src, float(tex_size.y) - src, float(tex_size.y)]
-	var dx: Array[float] = [0.0, dw, rect_size.x - dw, rect_size.x]
-	var dy: Array[float] = [0.0, dh, rect_size.y - dh, rect_size.y]
-	var out: Array = []
-	for iy in 3:
-		for ix in 3:
-			out.append([
-				Rect2(sx[ix], sy[iy], sx[ix + 1] - sx[ix], sy[iy + 1] - sy[iy]),
-				Rect2(dx[ix], dy[iy], dx[ix + 1] - dx[ix], dy[iy + 1] - dy[iy]),
-			])
-	return out
-
-
-## Paint one nine-patch with the explicit source-to-destination mapping.
-static func draw_nine(
-		item: CanvasItem, tex: Texture2D, rect_size: Vector2, src: float,
-		dst: float, tint: Color = Color.WHITE) -> void:
-	if rect_size.x <= 0.0 or rect_size.y <= 0.0:
-		return
-	var size := Vector2i(int(tex.get_width()), int(tex.get_height()))
-	for pair in slices(size, rect_size, src, dst):
-		var from: Rect2 = pair[0]
-		var to: Rect2 = pair[1]
-		if to.size.x > 0.0 and to.size.y > 0.0:
-			item.draw_texture_rect_region(tex, to, from, tint)
-
-
-## Paint a frame, chip, card or bar kind over the item's full rect.
+## Lay the sheet of a kind over the item's full rect.
 static func draw_kind(
 		item: CanvasItem, kind: String, tint: Color = Color.WHITE) -> void:
-	var spec: Dictionary = ART.get(kind, ART["chip"])
-	var tex: Texture2D = spec["tex"]
-	if tex == null:
-		return
-	draw_nine(item, tex, item.get("size"), float(spec["src"]),
-		float(spec["dst"]), tint)
+	paint(item.get_canvas_item(), Rect2(Vector2.ZERO, item.get("size")), kind, tint)
 
 
-## Paint a button kind in its current state on any item, plus the focus ring
-## when held. The item is the WorldFace backing layer, never the button
-## itself: button `_draw` runs after native paint and would bury the label.
+## The same on any canvas item, for a style box.
+static func paint(to: RID, rect: Rect2, kind: String, tint: Color = Color.WHITE) -> void:
+	match kind:
+		"panel", "panel_tight":
+			# A dyed sheet looks out from under the one that is written on.
+			var turn: float = 0.011 if int(rect.size.x) % 2 == 0 else -0.009
+			var under := Rect2(rect.position + Vector2(rect.size.y, -rect.size.x) * turn * 0.5
+				+ Vector2(-1.5, 2.0), rect.size + Vector2(3.0, 1.0))
+			RenderingServer.canvas_item_add_set_transform(to, Transform2D(turn, Vector2.ZERO))
+			Paper.lay(to, under, Paper.OCHRE, Paper.Edge.CUT, 3, 3.0)
+			RenderingServer.canvas_item_add_set_transform(to, Transform2D.IDENTITY)
+			Paper.lay(to, rect, Paper.HANJI * tint, Paper.Edge.TORN, 1, 1.6)
+		"chip":
+			Paper.lay(to, rect, Color(Paper.PULP, 0.96) * tint, Paper.Edge.CUT, 5, 1.0)
+		"chip_lit":
+			Paper.lay(to, rect, Paper.OCHRE.lerp(Paper.PULP, 0.5) * tint, Paper.Edge.CUT, 6, 1.4)
+		"title":
+			Paper.lay(to, rect, Paper.VERMILION * tint, Paper.Edge.CUT, 8, 2.0)
+		"card":
+			_paint_card(to, rect, Paper.HANJI * tint)
+		"bar_back":
+			Paper.lay(to, rect, Paper.NIGHT, Paper.Edge.CUT, 4, 1.0)
+		"bar_fill":
+			Paper.stroke(to, rect.position + Vector2(2.0, rect.size.y * 0.5),
+				rect.position + Vector2(maxf(rect.size.x - rect.size.y * 0.6, 3.0), rect.size.y * 0.5),
+				rect.size.y * 0.72, tint, 2)
+
+
+## A talisman: a tall slip with a frame brushed round it.
+static func _paint_card(to: RID, rect: Rect2, dye: Color) -> void:
+	Paper.lay(to, rect, dye, Paper.Edge.TORN, 2, 2.6)
+	Paper.brushed_frame(to, rect.grow(-6.0), Color(Paper.VERMILION, 0.75), 1.5, 2)
+
+
+## Paint a button kind in its current state on any item, with the brush line round it when it is
+## held. The item is the WorldFace backing layer, never the button itself: button `_draw` runs
+## after native paint and would bury the label.
 static func draw_button_on(
 		item: CanvasItem, kind: String, button: Button) -> void:
+	paint_button(item.get_canvas_item(), Rect2(Vector2.ZERO, button.size), kind,
+		button_face_state(button), button.has_focus(), button.get_index())
+
+
+## The same on any canvas item. `seed_value` keeps the slips of one row from being cut alike.
+static func paint_button(to: RID, rect: Rect2, kind: String, state: String, held: bool,
+		seed_value: int = 0) -> void:
 	var spec: Dictionary = BUTTONS.get(kind, BUTTONS["steel"])
-	var state: String = button_face_state(button)
-	var tex: Texture2D = spec[state]
-	draw_nine(item, tex, button.size, float(spec["src"]), float(spec["dst"]))
-	if button.has_focus():
-		var ring: Texture2D = spec["focus"]
-		draw_nine(item, ring, button.size, float(spec["src"]),
-			float(spec["dst"]))
+	var dye: Color = spec["dye"]
+	var lift: float = 2.2
+	match state:
+		"hover":
+			dye = dye.lightened(0.12)
+		"pressed":
+			# Pushed flat against what is under it.
+			dye = dye.darkened(0.12)
+			rect.position.y += 1.6
+			lift = 0.4
+		"disabled":
+			# A slip nobody wrote yet: bare paper with a faint line round it.
+			Paper.lay(to, rect, Color(Paper.HANJI.darkened(0.04), 0.55), Paper.Edge.CUT, seed_value, 0.0)
+			Paper.brushed_frame(to, rect.grow(-1.6), Color(Paper.INK, 0.22), 0.8, seed_value)
+			return
+	if kind == "card":
+		if held or state == "hover":
+			Paper.lay(to, rect.grow(2.5), Paper.OCHRE, Paper.Edge.CUT, seed_value + 11, 3.0)
+			lift = 0.0
+		_paint_card(to, rect, dye)
+		return
+	Paper.lay(to, rect, dye, Paper.Edge.CUT, seed_value, lift)
+	if held:
+		var letter: Color = spec["letter"]
+		Paper.brushed_frame(to, rect.grow(-2.6), Color(letter, 0.8), 1.2, seed_value)
 
 
 ## The face a button wears right now: disabled, pressed, hover or normal.
@@ -244,12 +193,23 @@ static func neutralize(button: Control, kind: String) -> void:
 		if kind != "card":
 			for state in ["font_color", "font_hover_color", "font_pressed_color",
 					"font_focus_color", "font_hover_pressed_color"]:
-				button.add_theme_color_override(state, LETTER)
+				button.add_theme_color_override(state, spec["letter"])
 			button.add_theme_color_override("font_disabled_color", LETTER_ASLEEP)
-			button.add_theme_color_override("font_outline_color", LETTER_EDGE)
-			button.add_theme_constant_override("outline_size", LETTER_EDGE_SIZE)
+			button.add_theme_constant_override("outline_size", 0)
 	elif button is Label:
 		button.add_theme_stylebox_override("normal", box)
+
+
+## The bars beside a long list, as a line of thin ink instead of the engine's grey slab. Their size
+## stays as it was, so no list is measured anew.
+static func ink_scrollbars() -> void:
+	var theme: Theme = ThemeDB.get_default_theme()
+	for bar: String in ["HScrollBar", "VScrollBar"]:
+		for part: Array in [["scroll", 0.1], ["scroll_focus", 0.1], ["grabber", 0.45],
+				["grabber_highlight", 0.6], ["grabber_pressed", 0.75]]:
+			var box: StyleBoxFlat = theme.get_stylebox(part[0], bar) as StyleBoxFlat
+			if box != null:
+				box.bg_color = Color(Paper.INK, part[1])
 
 
 ## A painted header icon. `motif` is a key of `CRESTS`.
@@ -265,7 +225,7 @@ static func crest(motif: String) -> TextureRect:
 	return rect
 
 
-## A 64px journey stamp: unbroken gold on a cleared gate, broken ash on defeat.
+## The seal at the end of a night: red when it was held, pale and dry when it was not.
 static func seal(won: bool) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.name = &"WorldSeal"
@@ -278,7 +238,7 @@ static func seal(won: bool) -> TextureRect:
 	return rect
 
 
-## The 96x24 hero stage, hung under a full-body portrait.
+## The 96x24 straw mat under a full-body portrait.
 static func dais() -> TextureRect:
 	var rect := TextureRect.new()
 	rect.name = &"WorldDais"
@@ -291,43 +251,17 @@ static func dais() -> TextureRect:
 	return rect
 
 
-## A 12px moon bead for in-flow rows that cannot take a full divider.
-static func bead() -> TextureRect:
-	var rect := TextureRect.new()
-	rect.name = &"WorldBead"
-	rect.texture = BEAD
-	rect.custom_minimum_size = Vector2(12, 12)
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
-
-
-## A moon-bead divider row for in-flow lists: line, bead, line.
-static func divider() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.name = &"WorldDivider"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 4)
-	var left := ColorRect.new()
-	left.color = LINE_METAL
-	left.custom_minimum_size = Vector2(24, 2)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bead_rect := bead()
-	var right := ColorRect.new()
-	right.color = LINE_METAL
-	right.custom_minimum_size = Vector2(24, 2)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(left)
-	row.add_child(bead_rect)
-	row.add_child(right)
-	return row
+## A line across an in-flow list, drawn in one pull of the brush.
+static func divider() -> Control:
+	var line := Control.new()
+	line.name = &"WorldDivider"
+	line.custom_minimum_size = Vector2(60.0, 7.0)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.resized.connect(line.queue_redraw)
+	line.draw.connect(func() -> void:
+		Paper.stroke(line.get_canvas_item(), Vector2(line.size.x * 0.06, 3.6),
+			Vector2(line.size.x * 0.92, 3.2), 2.6, Paper.INK_SOFT, int(line.size.x)))
+	return line
 
 
 ## A crest tab straddling the frame's top edge: each screen's role glyph.

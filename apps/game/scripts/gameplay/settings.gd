@@ -83,6 +83,7 @@ var reminder_sched_base_slot: int = -1
 
 
 func _ready() -> void:
+	WorldChrome.ink_scrollbars()
 	locale = _default_locale()
 	load_settings()
 	apply()

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <!-- Bead of a divider. -->
-  <defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#fff0b0"/><stop offset="0.5" stop-color="#ffcb52"/><stop offset="1.0" stop-color="#d98a22"/></linearGradient></defs>
-  <circle cx="24" cy="24" r="22" fill="#3a2320"/>
-  <circle cx="24" cy="24" r="18.5" fill="url(#rim)"/>
-  <path transform="translate(24 24) scale(0.42) translate(-40 -40)" d="M 40 17 A 23 23 0 1 0 40 63 A 23 23 0 0 0 61 49 A 19 19 0 0 1 40 17 Z" fill="#fff6df" stroke="#3a2320" stroke-width="4" stroke-linejoin="round"/>
-</svg>

@@ -98,13 +98,13 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 
 | Item | Detail |
 | --- | --- |
-| Name | Nexon MapleStory Font (Light/Bold) + Noto Sans CJK SC |
-| Author | Nexon Korea / Google, Adobe and Noto CJK contributors |
-| License | MapleStory: free use (commercial and embedding allowed; sale and modification forbidden) · Noto: SIL Open Font License 1.1 |
-| Credit required | yes (Nexon attribution + OFL notice) |
-| Source | https://maplestory.nexon.com/Media/Font / https://github.com/notofonts/noto-cjk |
-| Scope | All UI text. Noto is the CJK glyph and player-name fallback MapleStory lacks |
-| Status | ✅ in use (MapleStory in shipping UI; `.tres` files keep the old Galmuri filenames) |
+| Name | Hakgyoansim Chilpanjiugae (학교안심 칠판지우개) Bold + Noto Sans CJK SC |
+| Author | KERIS and Heumm Design / Google, Adobe and Noto CJK contributors |
+| License | SIL Open Font License 1.1, both |
+| Credit required | yes (OFL notice) |
+| Source | https://copyright.keris.or.kr/ / https://github.com/notofonts/noto-cjk |
+| Scope | All UI text. Noto is the CJK glyph and player-name fallback the hand lacks |
+| Status | ✅ in use (as `MoonlitBeaconHand.ttf`, set 16% larger; `.tres` files keep the old Galmuri filenames) |
 
 ## Credits-screen copy
 
@@ -126,7 +126,7 @@ Music and sound
   CC0
 
 Font
-  Maplestory · ⓒ NEXON Korea
+  학교안심 칠판지우개 · KERIS
   Noto Sans CJK SC · Google
   SIL Open Font License 1.1
 

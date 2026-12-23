@@ -66,7 +66,7 @@ const APPLE_FOCUS_RING: Color = Color(1, 1, 1)
 const BUTTON_HEIGHT: float = 44.0
 const CORNER_RADIUS: int = 8
 const GOOGLE_FONT_SIZE: int = 14
-## Apple custom typography is permitted by the sign-in guide; 14 matches
+## Both doors are written in the plain face, never in the game's hand; 14 matches
 ## Google's explicit brand type, so both titles share one visual size and
 ## one baseline family with neither door outsized — equal prominence.
 const APPLE_FONT_SIZE: int = 14
@@ -275,7 +275,7 @@ static func _style_apple(button: Button, _group: Control,
 		BUTTON_HEIGHT)
 	logo.custom_minimum_size = mark
 	_anchor_logo(logo, mark)
-	title.add_theme_font_override("font", GateEntryStyle.body_font())
+	title.add_theme_font_override("font", google_font())
 	title.add_theme_font_size_override("font_size", APPLE_FONT_SIZE)
 	# One opaque ink for every state: the label has no per-state colors,
 	# and a dimmed title reads as broken gray, never as honest state.

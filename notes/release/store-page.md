@@ -595,7 +595,7 @@ Art and UI     Moonlit Beacon — Original assets
 3D models      Created with Meshy (https://www.meshy.ai/) from our own paintings
 Music, sound   Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
                 Kenney UI Audio — Kenney — CC0
-Font           Maplestory — ⓒ NEXON Korea; Noto Sans CJK SC — Google — SIL Open Font License 1.1
+Font           Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1; Noto Sans CJK SC — Google — SIL Open Font License 1.1
 Store SDK      godot-iap 3.6.1 — OpenIAP contributors — MIT License
 Made by        Hyo Dev
 

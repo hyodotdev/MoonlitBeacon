@@ -55,7 +55,7 @@ function writeFixture(name, sources) {
   ]) {
     write(`assets/third_party/fonts/${resource}`, '[resource]\npath="NotoSansCJKsc-Regular.otf"\n');
   }
-  for (const name of ['MaplestoryLight.ttf.import', 'MaplestoryBold.ttf.import']) {
+  for (const name of ['MoonlitBeaconHand.ttf.import']) {
     write(`assets/third_party/fonts/${name}`, 'allow_system_fallback=false\n');
   }
   write(

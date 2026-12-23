@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 176 176">
-  <!-- Card in focus. -->
-  <defs></defs>
-  <rect x="3" y="3" width="170" height="170" rx="44" fill="none" stroke="#ffcb52" stroke-width="6"/>
-  <rect x="5" y="5" width="166" height="166" rx="42" fill="none" stroke="#fff6df" stroke-width="2.5"/>
-</svg>

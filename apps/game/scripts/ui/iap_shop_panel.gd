@@ -23,10 +23,10 @@ const SUPPORTER_ICON: Texture2D = preload(
 const BEACON_FLAME: Texture2D = preload(
 	"res://assets/custom/world/beacon/flame.png")
 
-const TEXT: Color = Color(0.90, 0.93, 1.0, 1.0)
-const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
-const SUCCESS: Color = Color(0.55, 1.0, 0.70, 1.0)
-const ERROR: Color = Color(1.0, 0.55, 0.52, 1.0)
+const TEXT: Color = Paper.INK
+const MUTED: Color = Paper.INK_SOFT
+const SUCCESS: Color = Color(0.13, 0.4, 0.28)
+const ERROR: Color = Color(0.71, 0.16, 0.11)
 const SUPPORTER_ARTWORK_KIND: String = "supporter_app_icon"
 const LANTERN_ARTWORK_KIND: String = "lantern_palette_flames"
 const COIN_ARTWORK_KIND: String = "coin_mint"
@@ -241,7 +241,7 @@ func _make_product_card(product_id: String) -> PanelContainer:
 		"displayName", details.get("title", ""))).strip_edges()
 	if title.is_empty():
 		title = tr(str(catalog.get("title", "")))
-	var title_label: Label = _label(title, 12 if coin else 13, accent, true)
+	var title_label: Label = _label(title, 12 if coin else 13, Paper.ink_of(accent), true)
 	title_label.name = &"Title"
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	rows.add_child(title_label)
@@ -308,7 +308,7 @@ func _make_product_card(product_id: String) -> PanelContainer:
 		var localized_price: String = Shop.display_price(product_id)
 		price = _label(
 			localized_price if not localized_price.is_empty() else _unavailable_price_text(),
-			price_size, accent if not localized_price.is_empty() else MUTED, true)
+			price_size, Paper.ink_of(accent) if not localized_price.is_empty() else MUTED, true)
 	price.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	price.name = &"Price"
 	footer.add_child(price)
@@ -1030,7 +1030,7 @@ func _on_purchase_succeeded(product_id: String) -> void:
 
 func _on_purchase_pending(_product_id: String) -> void:
 	_status.text = tr("IAP_PENDING")
-	_status.add_theme_color_override("font_color", Color(1.0, 0.82, 0.46, 1.0))
+	_status.add_theme_color_override("font_color", Color(0.56, 0.27, 0.05))
 	_rebuild()
 
 
@@ -1053,7 +1053,7 @@ func _on_purchase_failed(product_id: String, code: String) -> void:
 	elif code == "verification-unavailable":
 		_status.text = tr("IAP_VERIFY_RETRY")
 		_status.add_theme_color_override(
-			"font_color", Color(1.0, 0.82, 0.46, 1.0))
+			"font_color", Color(0.56, 0.27, 0.05))
 	elif code in ["verification-configuration-error", "verification-rejected"]:
 		_status.text = tr("IAP_VERIFY_SUPPORT")
 		_status.add_theme_color_override("font_color", ERROR)
@@ -1097,7 +1097,7 @@ func _set_store_status() -> void:
 		Shop.StoreState.PENDING:
 			_status.text = tr("IAP_PENDING")
 			_status.add_theme_color_override(
-				"font_color", Color(1.0, 0.82, 0.46, 1.0))
+				"font_color", Color(0.56, 0.27, 0.05))
 		Shop.StoreState.RESTORING:
 			_status.text = tr("IAP_RESTORING")
 			_status.add_theme_color_override("font_color", TEXT)
@@ -1122,7 +1122,7 @@ func _label(text: String, size: int, color: Color, bold: bool = false) -> Label:
 	return label
 
 
-func _button(text: String, accent: Color, compact: bool = false) -> Button:
+func _button(text: String, _accent: Color, compact: bool = false) -> Button:
 	var button := WorldButton.new()
 	button.kind = "ember"
 	button.text = text
@@ -1130,9 +1130,6 @@ func _button(text: String, accent: Color, compact: bool = false) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override("font", FONT_BOLD)
 	button.add_theme_font_size_override("font_size", 10 if compact else 11)
-	button.add_theme_color_override("font_color", accent)
-	button.add_theme_color_override(
-		"font_disabled_color", Color(accent.r, accent.g, accent.b, 0.42))
 	return button
 
 

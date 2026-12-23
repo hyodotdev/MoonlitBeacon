@@ -51,7 +51,7 @@ func play(act: Dictionary, hold_pause: bool = false) -> void:
 	# A moon-bead rule between the chapter title and its epigraph, hung on
 	# first card, never in `_ready` (arena node budget).
 	if _column.get_node_or_null("WorldDivider") == null:
-		var rule: HBoxContainer = WorldChrome.divider()
+		var rule: Control = WorldChrome.divider()
 		_column.add_child(rule)
 		_column.move_child(rule, 3)
 	_label.text = tr(str(act["label"]))

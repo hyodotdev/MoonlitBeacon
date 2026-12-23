@@ -48,6 +48,12 @@ mark on the floor is what you dodge.
 Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
 the way somebody would call it across a room.
 
+Night-blue boxes with gold rims, a row of hearts, pills for gauges and a rounded game font: the user liked the figures
+and said the interface looked made by a machine. Same radius, same rim, same gradient on every box is what gives it away.
+Now nothing is a box: sheets of dyed paper cut from their own size, one handwriting for all words, and a thing for each
+number (a lantern for a life, a knot on a fuse for a firework, a moon that wanes for the dash). Before adding a bar or a
+label, ask what object of this village would show it.
+
 **What worked.** One finished sheet as the style reference and one portrait of the person as the identity reference gave
 nineteen sheets that look like one hand. Cutting faces: a loose drop or star belongs to the head with the smallest gap,
 not to the nearest middle.

@@ -80,7 +80,7 @@ func _ready() -> void:
 	_text.name = &"Text"
 	_text.add_theme_font_override("font", FONT)
 	_text.add_theme_font_size_override("font_size", FONT_SIZE)
-	_text.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 1.0))
+	_text.add_theme_color_override("font_color", Paper.INK)
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

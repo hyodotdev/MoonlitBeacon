@@ -8,24 +8,27 @@ extends RefCounted
 ## what cannot be taken back, steel everything else. Buttons share five states so pressed,
 ## hover, disabled and keyboard focus read the same everywhere.
 ##
-## Type is the smooth MapleStory + Noto Sans CJK pair the rest of the game
+## Type is the smooth hand and Noto Sans CJK pair the rest of the game
 ## uses since the 2026-08 refresh, built here in code so these modules never
 ## touch the old pixel-font resource names. Every factory applies the font
 ## overrides, so no label can fall back to the engine default face.
 
-const BODY_FONT_PATH: String = "res://assets/third_party/fonts/MaplestoryLight.ttf"
-const BOLD_FONT_PATH: String = "res://assets/third_party/fonts/MaplestoryBold.ttf"
+const BODY_FONT_PATH: String = "res://assets/third_party/fonts/MoonlitBeaconHand.ttf"
+const BOLD_FONT_PATH: String = BODY_FONT_PATH
 const CJK_FONT_PATH: String = "res://assets/third_party/fonts/NotoSansCJKsc-Regular.otf"
 const CJK_BOLD_PATH: String = "res://assets/third_party/fonts/NotoSansCJKsc-SyntheticBold.tres"
 
-const TEXT_MAIN: Color = Color(0.94, 0.96, 0.99)
-const TEXT_DIM: Color = Color(0.78, 0.83, 0.95)
-const TEXT_FAINT: Color = Color(0.88, 0.9, 0.98, 0.92)
-const ACCENT_AMBER: Color = Color(0.96, 0.76, 0.40)
-const ACCENT_TEAL: Color = Color(0.45, 0.85, 0.82)
-const CORAL: Color = Color(1.0, 0.47, 0.44)
-const MINT: Color = Color(0.48, 0.94, 0.74)
+const TEXT_MAIN: Color = Paper.INK
+const TEXT_DIM: Color = Paper.INK_SOFT
+const TEXT_FAINT: Color = Color(0.165, 0.118, 0.149, 0.66)
+const ACCENT_AMBER: Color = Color(0.56, 0.27, 0.05)
+const ACCENT_TEAL: Color = Color(0.08, 0.36, 0.38)
+const CORAL: Color = Color(0.71, 0.16, 0.11)
+const MINT: Color = Color(0.1, 0.4, 0.27)
 const DIM_BG: Color = Color(0.02, 0.03, 0.07, 0.72)
+
+## Which slip of paper a kind of button is.
+const ROADS: Dictionary = {"normal": "steel", "primary": "ember", "danger": "coral", "portal": "mint"}
 
 const FONT_KICKER: int = 13
 const FONT_TITLE: int = 32
@@ -85,12 +88,7 @@ static func make_button(key: String, kind: String = "normal") -> Button:
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	button.add_theme_font_override(&"font", bold_font())
 	button.add_theme_font_size_override(&"font_size", FONT_BUTTON)
-	for state: StringName in [&"font_color", &"font_hover_color",
-			&"font_pressed_color", &"font_focus_color"]:
-		button.add_theme_color_override(state, WorldChrome.LETTER)
 	button.add_theme_color_override(&"font_disabled_color", TEXT_FAINT)
-	button.add_theme_color_override(&"font_outline_color", WorldChrome.LETTER_EDGE)
-	button.add_theme_constant_override(&"outline_size", WorldChrome.LETTER_EDGE_SIZE)
 	apply_kind(button, kind)
 	button.custom_minimum_size = Vector2(TOUCH_WIDTH, TOUCH_HEIGHT)
 	return button
@@ -102,6 +100,10 @@ static func apply_kind(button: Button, kind: String) -> void:
 	_ensure_button_styles()
 	var styles: Dictionary = _buttons[kind] \
 		if _buttons.has(kind) else _buttons["normal"]
+	var letter: Color = WorldChrome.BUTTONS[ROADS.get(kind, "steel")]["letter"]
+	for state: StringName in [&"font_color", &"font_hover_color",
+			&"font_pressed_color", &"font_focus_color"]:
+		button.add_theme_color_override(state, letter)
 	button.add_theme_stylebox_override(&"normal", styles["normal"])
 	button.add_theme_stylebox_override(&"hover", styles["hover"])
 	button.add_theme_stylebox_override(&"pressed", styles["pressed"])
@@ -132,6 +134,7 @@ static func apply_id_field(field: LineEdit) -> void:
 	field.add_theme_font_override(&"font", body_font())
 	field.add_theme_font_size_override(&"font_size", FONT_SMALL)
 	field.add_theme_color_override(&"font_color", TEXT_MAIN)
+	field.add_theme_color_override(&"font_uneditable_color", TEXT_MAIN)
 	field.editable = false
 	field.selecting_enabled = true
 	field.expand_to_text_length = false

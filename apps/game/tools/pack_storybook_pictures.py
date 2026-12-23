@@ -127,7 +127,7 @@ def draw_letters() -> Image.Image:
 
     Kept as a picture, because each build of the font library draws an edge its own way.
     """
-    font = ImageFont.truetype(str(GAME / "assets/third_party/fonts/MaplestoryBold.ttf"), 168)
+    font = ImageFont.truetype(str(GAME / "assets/third_party/fonts/MoonlitBeaconHand.ttf"), 168)
     inks, letters = [], Image.new("L", (2048, 1000))
     for word, y, _ in WORDS:
         ink = Image.new("L", letters.size)

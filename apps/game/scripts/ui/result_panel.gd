@@ -16,21 +16,12 @@ signal record_requested
 ## Score total and rank stamp are both revealed. Follow-up copy opens only after this.
 signal reveal_finished
 
-const WIN_COLOR: Color = Color(1, 0.95, 0.82, 1)
-const LOSE_COLOR: Color = Color(1, 0.78, 0.74, 1)
+const WIN_COLOR: Color = Paper.INK
+const LOSE_COLOR: Color = Color(0.71, 0.16, 0.11)
 ## Return before cycle eight is a safe settlement; from cycle eight it is a kept-promise win.
 const LEGEND_CYCLE: int = 8
 ## Her cottage with nobody home yet: the same picture, gone to sleep.
 const HOME_ASLEEP: Color = Color(0.42, 0.48, 0.72)
-
-## Color differs per rank. S is gold, D is ash.
-const RANK_COLORS: Dictionary = {
-	"S": Color(1, 0.86, 0.5, 1),
-	"A": Color(0.86, 0.93, 1, 1),
-	"B": Color(0.76, 0.86, 0.78, 1),
-	"C": Color(0.8, 0.78, 0.72, 1),
-	"D": Color(0.62, 0.62, 0.66, 1),
-}
 
 ## Time for one line to count from 0 to its value.
 const ROW_SECONDS: float = 0.28
@@ -166,10 +157,10 @@ func show_result(
 	_redraw()
 
 	_stamp.text = score.rank()
-	_stamp.add_theme_color_override("font_color", RANK_COLORS.get(score.rank(), LOSE_COLOR))
+	_stamp.add_theme_color_override("font_color", Paper.PULP)
 	_stamp.visible = false
-	# The journey stamp behind the rank and the wash over the room: gold for a
-	# cleared gate, cold ink for a defeat. Same layout either way.
+	# The journey stamp behind the rank and the wash over the room: red for a
+	# cleared gate, pale for a defeat. Same layout either way.
 	_seal.texture = WorldChrome.SEAL_WIN if won else WorldChrome.SEAL_LOSE
 	_dim.color = DIM_WIN if won else DIM_LOSE
 	_refresh_hero(hero_path)
@@ -279,7 +270,7 @@ func _refresh_hero(hero_path: String) -> void:
 	_hero_body.texture = hero.figure
 	_hero_body.visible = true
 	_hero_name.text = tr(hero.display_name)
-	_hero_name.add_theme_color_override("font_color", hero.accent)
+	_hero_name.add_theme_color_override("font_color", Paper.ink_of(hero.accent))
 	_hero_name.visible = true
 	if _hero_body.get_node_or_null("Dais") == null:
 		var dais: TextureRect = WorldChrome.dais()
@@ -300,12 +291,12 @@ func _refresh_purchase_goal() -> void:
 	var next: Dictionary = Vault.next_purchase()
 	if next.is_empty():
 		_goal.text = tr("RESULT_GOAL_COMPLETE")
-		_goal.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0, 1))
+		_goal.add_theme_color_override("font_color", Color(0.15, 0.3, 0.46))
 		return
 	var cost: int = int(next.get("cost", 0))
 	var name: String = str(next.get("name", ""))
 	var accent: Color = next.get("accent", Color(0.96, 0.82, 0.5, 1))
-	_goal.add_theme_color_override("font_color", accent)
+	_goal.add_theme_color_override("font_color", Paper.ink_of(accent))
 	if Vault.shards >= cost:
 		_goal.text = tr("RESULT_GOAL_READY") % name
 	else:

@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/virtual_stick.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/world/stick_base.svg" id="base"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/world/stick_knob.svg" id="knob"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/stick_base.svg" id="base"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/stick_knob.svg" id="knob"]
 
 [node name="VirtualStick" type="Control"]
 layout_mode = 3

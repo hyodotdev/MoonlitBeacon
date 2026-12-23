@@ -89,29 +89,28 @@ safe circle together.
 ## Fonts (UI body / titles)
 
 ```text
-Source:         Nexon MapleStory Font
-Creator:        Nexon Korea Co., Ltd.
-License:        free use (commercial use allowed, embedding allowed, sale and modification forbidden)
-Original path:  Maplestory Light.ttf, Maplestory Bold.ttf
-Project path:   res://assets/third_party/fonts/MaplestoryLight.ttf
-                res://assets/third_party/fonts/MaplestoryBold.ttf
-Used:           Light = body, Bold = titles/buttons
-Modification:   none. distribution as-is (spaces stripped from filenames only)
-Download:       https://maplestory.nexon.com/Media/Font
+Source:         Hakgyoansim Chilpanjiugae (학교안심 칠판지우개), Bold
+Creator:        KERIS (Korea Education and Research Information Service), drawn by Heumm Design
+License:        SIL Open Font License 1.1
+Original path:  Hakgyoansim Chilpanjiugae TTF B.ttf
+Project path:   res://assets/third_party/fonts/MoonlitBeaconHand.ttf
+Used:           every word on the screen, Korean and English
+Modification:   tools/build_hand_font.py makes the em smaller, so the letters are 16%
+                larger at the same size, and gives the changed file a name of its own
+Download:       https://copyright.keris.or.kr/wft/fntDwnldView?fntGrpId=GFT202408200000000000009
 ```
 
-The license **forbids modifying or editing**, so we do not touch the font
-files themselves. We no longer use the old synthetic bold that thickened
-Noto with `variation_embolden` — MapleStory ships Bold separately, so we
-layer the real Bold.
+The whole game is written in one hand, because everything around the letters is paper. No
+outline of a letter was redrawn. The licence asks that a changed font does not go by the name of
+the original, so the file is called `MoonlitBeaconHand` and still carries the copyright and the
+makers inside.
 
 The two `.tres` files **keep the old filenames** —
 `res://assets/third_party/fonts/Galmuri11-Multilingual.tres` and
 `res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres`.
-The original Galmuri `.ttf` files are no longer used, so they were
-removed from the repo. About 40 scenes reference these paths; renaming
-would mean fixing every reference, and all you gain is a name. Only the
-face they point at inside changed.
+About 40 scenes reference these paths; renaming would mean fixing every
+reference, and all you gain is a name. Only the face they point at inside
+changed: Galmuri, then MapleStory, then this hand.
 
 ### Font file list
 
@@ -126,11 +125,10 @@ Project path:   res://assets/third_party/fonts/
 
 | File | What |
 | --- | --- |
-| `MaplestoryLight.ttf` | body face · (c) NEXON Korea |
-| `MaplestoryBold.ttf` | title and button face · (c) NEXON Korea |
+| `MoonlitBeaconHand.ttf` | the hand: Hakgyoansim Chilpanjiugae Bold, set larger · KERIS · SIL OFL 1.1 |
 | `NotoSansCJKsc-Regular.otf` | Japanese, Chinese, and player-name fallback · SIL OFL 1.1 |
-| `Galmuri11-Multilingual.tres` | body = MapleStory Light + CJK fallback (old name kept) |
-| `Galmuri11-Bold-Multilingual.tres` | titles and buttons = MapleStory Bold + CJK fallback |
+| `Galmuri11-Multilingual.tres` | body = the hand + CJK fallback (old name kept) |
+| `Galmuri11-Bold-Multilingual.tres` | titles and buttons = the hand + CJK bold fallback |
 | `NotoSansCJKsc-SyntheticBold.tres` | CJK bold fallback (Noto synthetic bold) |
 | `GoogleSans[GRAD,opsz,wght].ttf` | Google door title face, used at weight 500 · SIL OFL 1.1 |
 | `OFL.txt` | license text accompanying the Google Sans face |
@@ -161,7 +159,7 @@ Creator:        Google, Adobe and Noto CJK contributors
 License:        SIL Open Font License 1.1
 Original path:  Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf
 Project path:   res://assets/third_party/fonts/NotoSansCJKsc-Regular.otf
-Used:           Japanese, simplified, and traditional glyphs Galmuri lacks, plus ladder player names
+Used:           Japanese, simplified, and traditional glyphs the hand lacks, plus ladder player names
 Modification:   none. original SHA-256 2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
 ```
 
@@ -171,17 +169,16 @@ but it cannot guarantee Korean, Chinese, and Japanese characters a player
 types on the ladder, so we do not use one. Bold UI shows the same original
 with synthetic bold from
 `res://assets/third_party/fonts/NotoSansCJKsc-SyntheticBold.tres`
-(Noto is OFL so synthetic bold is allowed — MapleStory uses the Bold
-original).
-`res://assets/third_party/fonts/MaplestoryBold.ttf` owns Korean and English
-bold faces; this fallback only fills Japanese and Chinese bold glyphs.
+(Noto is OFL, so synthetic bold is allowed).
+`res://assets/third_party/fonts/MoonlitBeaconHand.ttf` owns Korean and
+English; this fallback only fills Japanese and Chinese glyphs.
 The license text is kept as `apps/game/docs/licenses/NOTO-OFL-1.1.txt`.
 
-MapleStory's system fallback is off, so Noto is always hit first. The
+The hand's system fallback is off, so Noto is always hit first. The
 Noto original draws Korean, Chinese, and Japanese UI and player names
 directly; OS fallback after Noto is allowed only for emoji or extra
 characters a player can type. Fixed UI glyph checks do not count system
-fallback; they only check `has_char()` on Galmuri and the Noto original.
+fallback; they only check `has_char()` on the hand and the Noto original.
 
 The original's GSUB/GPOS `hani` script has `JAN`, `ZHS`, and `ZHT`
 language systems. We also confirmed that shaping `骨直返令` with HarfBuzz
@@ -620,48 +617,35 @@ The sheets it reads are kept as `notes/workflow/muse/art/5-0-0/items/*.webp`.
 
 ---
 
-## UI (storybook frames and buttons)
+## UI (cut paper)
 
 ```text
-Source:         original vector drawings
+Source:         original drawings made by a program
 Creator:        Moonlit Beacon
 License:        follows the project license
-Project path:   res://assets/custom/ui/world/
-Used:           nine-patch faces of every panel, card, chip, bar and button, and
-                a few ornaments
-Modification:   tools/build_storybook_ui.py draws all of them (--check compares
-                the committed files with a fresh drawing)
+Project path:   res://assets/custom/ui/paper/
+Used:           the grain of every sheet, the seals of the result, the mat under a
+                hero and the stick under the thumb
+Modification:   tools/build_paper_grain.py and tools/build_paper_pieces.py draw all of
+                them (--check compares the committed files with a fresh drawing)
 ```
 
-Carved wood round night-blue cloth, and plump buttons on a darker lip: ember
-(the thing to do), steel (everything else) and coral (something you lose). The
-outline is the warm dark brown of the characters. Every source keeps **4 texels
-per logical unit** (a 36-unit frame is 144px of vector art) and every control
-samples it with an explicit Linear filter; the locked global Nearest never
-touches this kit.
-
-Godot 4.7 `StyleBoxTexture` passes its margins through as destination fixed
-edges, so a 48px margin corner would draw 48 logical pixels wide. The kit is
-therefore painted by four tiny classes (`WorldPanel`, `WorldFrame`,
-`WorldButton`, `WorldLabel`) whose `_draw` maps source texels to logical units
-through `WorldChrome.slices`: 48 → 12, 32 → 8, 56 → 14, 16 → 4. Native text,
-icons, focus, signals and hitboxes stay native.
+Everything a screen is made of is mulberry paper, dyed in the colours painted under the eaves of a
+pavilion and cut by hand. The sheets are not pictures: `scripts/ui/paper.gd` cuts each one from its
+size and a seed, so no two buttons share a corner and the same button is always crooked the same
+way. `scripts/ui/cutout.gd` cuts the small things: the lanterns, the fire pot, the rocket, the
+rabbit on the moon. `WorldPanel`, `WorldFrame`, `WorldButton` and `WorldLabel` lay the sheets under
+native controls; text, focus, signals and hitboxes stay native.
 
 | File | Size | Use |
 | --- | --- | --- |
-| `frame_panel.svg` | 144×144 | window frame. 48px source → 12 units a corner |
-| `frame_chip.svg` · `frame_chip_lit.svg` | 80×80 ×2 | small plates and list rows; lit marks what is owned or found |
-| `frame_card.svg` · `card_focus.svg` | 176×176 ×2 | relic card and the ring of the chosen one |
-| `btn_<ember·steel·mint·coral>_<state>.svg` | 80×80 ×20 | normal, hover, pressed, disabled, focus |
-| `bar_back.svg` · `bar_fill.svg` | 48×48 ×2 | progress slot and a pale fill the game tints |
-| `stick_base.svg` · `stick_knob.svg` | 192×192, 84×84 | the ring and the moon that appear under the thumb |
-| `bead_moon.svg` | 48×48 | bead of dividers and title flanks |
-| `seal_win.svg` · `seal_lose.svg` | 256×256 ×2 | stamps of the journey record |
-| `dash_base.svg` · `dash_fill.svg` | 208 · 104 | ring and bolt of the dash button |
-| `dais.svg` | 384×96 | the patch of grass a hero stands on |
+| `grain.png` | 512×512 | fibres and clouds of the paper, repeated and multiplied by the dye |
+| `seal_win.svg`, `seal_lose.svg` | 256×256 | the seal pressed on the result |
+| `dais.svg` | 384×96 | the straw mat a hero stands on |
+| `stick_base.svg`, `stick_knob.svg` | 192×192, 84×84 | the ring and the moon that appear under the thumb |
 
-`test_run_choice_panel` proves the 48 → 12 and 32 → 8 mapping and that labels,
-focus and hitboxes are unaffected.
+`test_run_choice_panel` proves that a sheet stays as it was cut, that it fills its control without
+leaving it, and that labels, focus and hitboxes are unaffected.
 
 ---
 
@@ -1126,7 +1110,7 @@ Modification:   none — these scripts are the editable source. No PNG, SVG or
 ```
 
 Author note: the entry screen is the smooth-shaded surface — painting, hero
-sheets and MapleStory type all render linear — so its frames are drawn as
+sheets and the type all render linear — so its frames are drawn as
 smooth vector chamfers at runtime instead of chunky nine-patch pixels. That
 keeps one look per surface: the pixel UI kit stays the in-game voice, these
 frames stay the gate voice. `gate_frame_style.gd` also pins the entry

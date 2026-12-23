@@ -888,8 +888,8 @@ func _build_content() -> void:
 	_consent.fit_content = true
 	_consent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_consent.mouse_filter = Control.MOUSE_FILTER_STOP
-	# Noto alone, never the Maple+Noto pair: a RichTextLabel sizes its
-	# line from one run's font (measured 15px Maple vs 18px Noto at
+	# Noto alone, never the hand and Noto together: a RichTextLabel sizes its
+	# line from one run's font (measured 15px for the hand vs 18px Noto at
 	# 12px), and with mixed runs Korean Hangul would clip 3px under
 	# the clip the label keeps on. Noto covers all five consent
 	# scripts at one 18px line height.

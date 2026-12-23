@@ -9,7 +9,7 @@ uniform sampler2D water_mask : filter_linear;
 // How much of the masks lies outside the map, as a share of their size.
 uniform vec2 margin = vec2(0.05);
 uniform vec2 size = vec2(104.0, 65.0);
-uniform float corner = 7.0;
+uniform float corner = 1.5;
 
 void fragment() {
 	vec2 at = mix(margin, vec2(1.0) - margin, UV);
@@ -26,7 +26,9 @@ void fragment() {
 	vec3 colour = ground * 0.55;
 	colour = mix(colour, mix(road, vec3(0.9, 0.82, 0.7), 0.35), smoothstep(0.35, 0.6, texture(road_mask, at).r));
 	colour = mix(colour, mix(water, vec3(0.2, 0.55, 0.95), 0.4), smoothstep(0.35, 0.6, texture(water_mask, at).r));
+	// Watercolour on paper: paler than the place itself, and the paper comes through.
+	colour = mix(vec3(0.965, 0.918, 0.808), colour * 1.35, 0.58);
 	vec2 from_edge = abs(UV - 0.5) * size - size * 0.5 + corner;
 	float away = length(max(from_edge, 0.0)) - corner;
-	COLOR = vec4(colour, 0.82 * (1.0 - smoothstep(-1.0, 0.0, away)));
+	COLOR = vec4(colour, 1.0 - smoothstep(-1.0, 0.0, away));
 }

@@ -1856,9 +1856,8 @@ func _check_official_door(button: Button, provider_id: String,
 			and variation.get_fallbacks().size() >= 1,
 			where + " keeps its CJK fallback")
 	else:
-		_expect_true(title.get_theme_font("font") \
-			== GateEntryStyle.body_font(),
-			where + " sets the plain bundled reading face")
+		_expect_true(title.get_theme_font("font") != GateEntryStyle.body_font(),
+			where + " is not written in the game's own hand")
 	_expect_true(title.get_theme_color("font_color") == ink,
 		where + " keeps its opaque brand ink")
 	_expect_true(not title.clip_text,

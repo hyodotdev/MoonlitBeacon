@@ -80,7 +80,7 @@ theme_override_constants/separation = 1
 [node name="Name" type="Label" parent="Frame/Margin/Rows/Header/Copy"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.82, 0.9, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 22
 text_overrun_behavior = 3
@@ -89,7 +89,7 @@ vertical_alignment = 1
 [node name="State" type="Label" parent="Frame/Margin/Rows/Header/Copy"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.76, 0.81, 0.94, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 0.78)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 12
 text_overrun_behavior = 3
@@ -99,7 +99,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.56, 0.7, 0.95, 0.28)
+color = Color(0.165, 0.118, 0.149, 0.45)
 
 [node name="Content" type="HBoxContainer" parent="Frame/Margin/Rows"]
 custom_minimum_size = Vector2(0, 126)
@@ -130,7 +130,7 @@ custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9, 0.93, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 3
@@ -150,7 +150,7 @@ theme_override_constants/separation = 1
 [node name="MotionName" type="Label" parent="Frame/Margin/Rows/MotionStage/MotionRows"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.82, 0.88, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 1
@@ -172,7 +172,6 @@ script = ExtResource("world_button")
 kind = "steel"
 custom_minimum_size = Vector2(138, 25)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 12
 text = "SETTINGS_CLOSE"

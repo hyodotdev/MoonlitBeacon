@@ -778,26 +778,32 @@ You can change them in Settings during play without restarting.
 teaching the 2.1.0 build (tag `release-2.1.0`); this page tracks the current
 game.
 
-**One storybook look.** Every window, card, plate, bar and button comes from
-one set of vector drawings in `assets/custom/ui/world/`, drawn by
-`tools/build_storybook_ui.py`: carved wood round night-blue cloth, and plump
-buttons on a darker lip. Scenes do not draw their own boxes; they use the four
-`World…` controls in `scripts/ui/`, so changing the look is a change in the kit and
-not in twenty scenes. The colour of a button says its role: ember is the thing to
-do, steel is everything else, coral is something you lose. Menus and headers carry
-painted icons (`assets/custom/ui/menu/`).
+**Everything is paper.** Every window, card, plate and button is a sheet of mulberry paper, dyed and
+cut by hand. `scripts/ui/paper.gd` cuts each one while the game runs, from its size and a seed, so no
+two share a corner. Scenes do not draw their own boxes; they use the four `World…` controls in
+`scripts/ui/`, so changing the look is a change in the kit and not in twenty scenes. The colour of a
+button says its role: vermilion is the thing to do, jade is everything else, bare paper with red
+letters is something you lose. All of it is written in one hand. Menus and headers carry painted
+icons (`assets/custom/ui/menu/`).
 
-**A combat HUD you can read in a fight.** Hearts, relics and the row of ten
-moonlight lamps stand on the world by their own outline, with no box behind them.
-At the top right is one brazier per beacon of the current wave (a cold brazier
-lights the moment its beacon burns) with the level, the defeated count and the time. The secondary lines (evolution, missile
-power, moonfire, the region caption) rest dim and brighten only when their value
-changes, so what just changed is what you see. Relics are emblem icons with a
-`×N` corner badge instead of a wall of names, and the boss bar wears each
-guardian's accent.
+**A fight without words on the screen.** The things themselves show how they stand.
+
+- In the corner on the left the hero looks out of a round piece of paper (`HeroTag`). The face laughs on
+  a streak, is startled by a hit and gets nervous when one life is left. The lives are paper lanterns
+  on a string, and the one that is lost drops off. The six notches round the face are the pieces of the
+  finisher, and the red seal is the level, which inks itself on the way to the next one.
+- Under it a rocket hangs on a fuse with a knot for every firework (`FuseRow`), and the embers burn in
+  a pot whose fire grows (`MoonfireGauge`).
+- In the corner on the right is the map, on a torn sheet (`MapSheet`): the place and its omens at the
+  head, the night on a red stamp, and along the foot one brazier per beacon, the spirits sent home
+  and the time.
+- The button for the dash is a moon with a rabbit on it. The moon wanes with a dash and is full again
+  when the rabbit can jump.
+
+Words come up only when something changes, and leave again.
 
 **Finding the way.** The map is five screens large, so three things lead through it.
-The small map under the pause button (`Minimap`) shows the whole place: its ground, roads
+The small map in the corner (`Minimap`) shows the whole place: its ground, roads
 and water, the part that is on the screen, the hero, the spirits as red dots, and what is
 left to do. The next thing to do sends out rings: the nearest dark beacon, then the gate,
 or the guardian while it stands. A beacon that burns shrinks to a small flame. A pointer

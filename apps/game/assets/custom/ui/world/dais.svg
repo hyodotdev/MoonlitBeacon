@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384" height="96" viewBox="0 0 384 96">
-  <!-- Stage under a hero: a round of lit grass. -->
-  <defs><linearGradient id="side" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#c98849"/><stop offset="1.0" stop-color="#7a4527"/></linearGradient><linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#9fdc83"/><stop offset="1.0" stop-color="#5fae62"/></linearGradient></defs>
-  <ellipse cx="192" cy="54" rx="188" ry="40" fill="#3a2320"/>
-  <ellipse cx="192" cy="53" rx="183" ry="36" fill="url(#side)"/>
-  <ellipse cx="192" cy="42" rx="186" ry="36" fill="#3a2320"/>
-  <ellipse cx="192" cy="42" rx="181" ry="32" fill="url(#grass)"/>
-  <ellipse cx="192" cy="38" rx="120" ry="18" fill="#ffffff" opacity="0.18"/>
-</svg>

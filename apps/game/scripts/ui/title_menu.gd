@@ -1093,15 +1093,7 @@ func _build_journey_ui() -> void:
 	_journey_panel.offset_top = 2.0
 	_journey_panel.offset_bottom = 110.0
 	_journey_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = Color(0.03, 0.05, 0.11, 0.88)
-	frame.set_corner_radius_all(12)
-	frame.set_border_width_all(2)
-	frame.border_color = Color(0.98, 0.75, 0.41, 0.9)
-	frame.content_margin_left = 14.0
-	frame.content_margin_right = 14.0
-	frame.content_margin_top = 8.0
-	frame.content_margin_bottom = 8.0
+	var frame := GateFrameStyle.new(GateFrameStyle.Kind.CARD)
 	_journey_panel.add_theme_stylebox_override("panel", frame)
 	screen.add_child(_journey_panel)
 
@@ -1111,9 +1103,9 @@ func _build_journey_ui() -> void:
 	_journey_panel.add_child(rows)
 
 	var font: Font = _prompt.get_theme_font("font")
-	_journey_title = _journey_label(rows, font, 15, Color(1, 0.92, 0.78, 1))
-	_journey_detail = _journey_label(rows, font, 12, Color(0.76, 0.88, 1.0, 1))
-	_journey_error = _journey_label(rows, font, 11, Color(1.0, 0.62, 0.55, 1))
+	_journey_title = _journey_label(rows, font, 15, Paper.INK)
+	_journey_detail = _journey_label(rows, font, 12, Paper.INK_SOFT)
+	_journey_error = _journey_label(rows, font, 11, Color(0.71, 0.16, 0.11))
 
 	_journey_buttons = HBoxContainer.new()
 	_journey_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1146,7 +1138,7 @@ func _build_journey_ui() -> void:
 	_journey_confirm_label.add_theme_font_override("font", font)
 	_journey_confirm_label.add_theme_font_size_override("font_size", 12)
 	_journey_confirm_label.add_theme_color_override(
-		"font_color", Color(1, 0.92, 0.78, 1))
+		"font_color", Paper.INK)
 	_journey_confirm.add_child(_journey_confirm_label)
 	var confirm_row := HBoxContainer.new()
 	confirm_row.mouse_filter = Control.MOUSE_FILTER_IGNORE

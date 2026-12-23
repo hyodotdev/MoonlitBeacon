@@ -50,7 +50,12 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _test_safe_ui_capture_guards(arena)
+	# The run stands still for this one: a notice from the fight itself would take the banner over.
+	arena.process_mode = Node.PROCESS_MODE_DISABLED
+	(arena.get_node("Ui") as Node).process_mode = Node.PROCESS_MODE_ALWAYS
 	await _test_pause_banner_suppression(arena)
+	(arena.get_node("Ui") as Node).process_mode = Node.PROCESS_MODE_INHERIT
+	arena.process_mode = Node.PROCESS_MODE_INHERIT
 	await _test_dialogue_and_result_back_input(arena)
 	_freeze_existing(arena)
 
@@ -183,6 +188,9 @@ func _run() -> void:
 	# Even if kills pile up in one physics tick, the battlefield-wide cooldown reserves only one.
 	arena.set("_health", 2)
 	arena.set("_max_health", 5)
+	# A kill earlier in the run may have left its own dew cooling down.
+	arena.set("_pending_dews", 0)
+	arena.set("_dew_drop_cooldown", 0.0)
 	arena.set("_dew_multiplier", 100.0)
 	for i in 10:
 		arena.call("_maybe_drop_dew", Vector2(320.0 + i, 320.0), false)
@@ -624,7 +632,7 @@ func _test_safe_ui_capture_guards(arena: Node2D) -> void:
 	var hud: Control = arena.get_node("Ui/Hud") as Control
 	var right_panel: Control = hud.get_node("RightPanel") as Control
 	_expect_equal(
-		right_panel.custom_minimum_size, Vector2(320.0, 26.0),
+		right_panel.custom_minimum_size, Vector2(134.0, 18.0),
 		"right HUD pinned minimum size")
 	var right_before: Rect2 = right_panel.get_global_rect()
 	hud.call("set_kills", 999_999)

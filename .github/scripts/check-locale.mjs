@@ -180,12 +180,9 @@ for (const resourceName of [
     problems.push(`${rel(resourcePath)}: bundled CJK fallback is not wired`);
   }
 }
-// Body typeface switched from the pixel font (Galmuri) to Nexon Maplestory
-// in the 2026-08 art refresh. The rule that stops a different device font
-// from leaking through is unchanged.
+// The rule that stops a different device font from leaking through.
 for (const importName of [
-  'MaplestoryLight.ttf.import',
-  'MaplestoryBold.ttf.import',
+  'MoonlitBeaconHand.ttf.import',
 ]) {
   const importPath = join(
     GAME,

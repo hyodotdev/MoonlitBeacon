@@ -187,7 +187,7 @@ func _ready() -> void:
 	_delete_row.add_child(delete_keep)
 	_links_row = HBoxContainer.new()
 	_links_row.name = &"Links"
-	_links_row.add_theme_constant_override(&"separation", 8)
+	_links_row.add_theme_constant_override(&"separation", 4)
 	_stack.add_child(_links_row)
 	_privacy_button = GateEntryStyle.make_button("gate.account.privacy")
 	_privacy_button.name = &"Privacy"

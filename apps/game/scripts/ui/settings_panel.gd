@@ -14,15 +14,15 @@ const EXTERNAL_LINKS: Script = preload("res://scripts/ui/external_links.gd")
 const CELL_SIZE: Vector2 = Vector2(12, 14)
 
 ## On cell and off cell.
-const CELL_ON: Color = Color(1, 0.86, 0.55, 1)
-const CELL_OFF: Color = Color(0.28, 0.3, 0.4, 1)
+const CELL_ON: Color = Paper.VERMILION
+const CELL_OFF: Color = Color(0.165, 0.118, 0.149, 0.22)
 
 ## The picked language button is sharp; the unpicked ones dim including the wood plate.
 ##
 ## Dim only the text color and it pops *more* on a bright wood plate. That is
 ## what it actually looked like.
 const PICKED: Color = Color(1, 1, 1, 1)
-const UNPICKED: Color = Color(0.5, 0.52, 0.62, 1)
+const UNPICKED: Color = Color(1, 1, 1, 0.55)
 const ANALYTICS_FONT_MAX: int = 13
 const ANALYTICS_FONT_MIN: int = 9
 const ANALYTICS_AVAILABLE_WIDTH: float = 196.0
@@ -66,20 +66,6 @@ var _locale_buttons: Dictionary = {}
 var _privacy_url: String = ""
 var _support_url: String = ""
 var _link_failed: bool = false
-var _beads_hung: bool = false
-
-
-func _flank_bead(anchor: float, from: float, to: float) -> void:
-	var bead: TextureRect = WorldChrome.bead()
-	bead.anchor_left = anchor
-	bead.anchor_top = 0.5
-	bead.anchor_right = anchor
-	bead.anchor_bottom = 0.5
-	bead.offset_left = from
-	bead.offset_top = -6.0
-	bead.offset_right = to
-	bead.offset_bottom = 6.0
-	_title.add_child(bead)
 
 
 func _ready() -> void:
@@ -208,7 +194,7 @@ func _ensure_reminder_row() -> void:
 	_reminder_label.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_reminder_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_reminder_label.add_theme_color_override("font_color",
-		Color(0.85, 0.88, 0.96, 1))
+		Paper.INK)
 	_reminder_label.add_theme_font_override("font", font)
 	_reminder_label.add_theme_font_size_override("font_size", 15)
 	_reminder_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -229,7 +215,7 @@ func _ensure_reminder_row() -> void:
 	_reminder.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_reminder.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_reminder.add_theme_color_override("font_color",
-		Color(0.92, 0.9, 0.98, 1))
+		Paper.INK)
 	_reminder.add_theme_font_override("font", font)
 	_reminder.add_theme_font_size_override("font_size", 13)
 	_reminder.pressed.connect(_on_reminder_pressed)
@@ -252,7 +238,7 @@ func _ensure_feel_switches() -> void:
 		button.offset_top = top
 		button.offset_right = 238.0
 		button.offset_bottom = top + 27.0
-		button.add_theme_color_override("font_color", Color(0.92, 0.9, 0.98, 1))
+		button.add_theme_color_override("font_color", Paper.INK)
 		button.add_theme_font_override("font", font)
 		button.pressed.connect(_on_feel_pressed.bind(key))
 		add_child(button)
@@ -388,13 +374,6 @@ func _fill(cells: Array[ColorRect], step: int) -> void:
 
 
 func open() -> void:
-	# Moon beads flanking the journal title; the 140px label carries short
-	# titles in every locale, so they float over the dim, never on glyphs.
-	# Hung on first open, never in `_ready` (arena node budget).
-	if not _beads_hung:
-		_beads_hung = true
-		_flank_bead(0.0, -20.0, -8.0)
-		_flank_bead(1.0, 8.0, 20.0)
 	_ensure_reminder_row()
 	_ensure_feel_switches()
 	visible = true

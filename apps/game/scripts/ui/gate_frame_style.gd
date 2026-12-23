@@ -4,8 +4,8 @@ extends StyleBox
 ## The storybook kit for the controls of the gate entry.
 ##
 ## The gate builds its cards and buttons in code out of plain Godot controls, so it cannot
-## use the `World…` controls of the scenes. This style paints the same pictures through the
-## same scale (`WorldChrome.slices`), and a card at the gate looks like a panel in the game.
+## use the `World…` controls of the scenes. This style lays the same sheets of paper
+## (`WorldChrome.paint`), and a card at the gate looks like a panel in the game.
 ## `GateEntryStyle` owns the shared instances; panels only ask for a kind and a state.
 
 ## What the frame surrounds. Geometry and ornament follow the kind.
@@ -26,18 +26,10 @@ enum Accent { STEEL, GOLD, CORAL, MINT }
 ## Control state. Focus ignores this; it always draws the gold ring.
 enum State { NORMAL, HOVER, PRESSED, DISABLED }
 
-const MINT_BUTTON: Dictionary = {
-	"src": 32.0, "dst": 8.0,
-	"normal": preload("res://assets/custom/ui/world/btn_mint_normal.svg"),
-	"hover": preload("res://assets/custom/ui/world/btn_mint_hover.svg"),
-	"pressed": preload("res://assets/custom/ui/world/btn_mint_pressed.svg"),
-	"disabled": preload("res://assets/custom/ui/world/btn_mint_disabled.svg"),
-	"focus": preload("res://assets/custom/ui/world/btn_mint_focus.svg"),
-}
 const STATE_NAMES: Array[String] = ["normal", "hover", "pressed", "disabled"]
-const FILL_TINT: Color = Color(0.45, 0.88, 0.68)
+const FILL_TINT: Color = Paper.OCHRE
 ## Every other row of the Hall is a shade deeper, so a long list can be followed.
-const ROW_TINTS: Array[Color] = [Color.WHITE, Color(0.86, 0.88, 0.96)]
+const ROW_TINTS: Array[Color] = [Color.WHITE, Color(0.95, 0.9, 0.8)]
 
 var _kind: int = Kind.BUTTON
 var _accent: int = Accent.STEEL
@@ -102,45 +94,32 @@ func _get_minimum_size() -> Vector2:
 func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return
+	var seed_value: int = int(rect.size.x) + _accent
 	match _kind:
 		Kind.BUTTON:
-			var button: Dictionary = _button_art()
-			_paint(to_canvas_item, rect, button, button[STATE_NAMES[_state]])
+			WorldChrome.paint_button(to_canvas_item, rect, _road(), STATE_NAMES[_state], false, seed_value)
 		Kind.FOCUS:
-			var ring: Dictionary = _button_art()
-			_paint(to_canvas_item, rect, ring, ring["focus"])
+			Paper.brushed_frame(to_canvas_item, rect.grow(-2.6),
+				Color(WorldChrome.BUTTONS[_road()]["letter"], 0.8), 1.2, seed_value)
 		Kind.CARD:
-			_paint_kind(to_canvas_item, rect, "panel")
-		Kind.FIELD, Kind.BAR_BACK:
-			_paint_kind(to_canvas_item, rect, "bar_back")
+			WorldChrome.paint(to_canvas_item, rect, "panel")
+		Kind.FIELD:
+			WorldChrome.paint(to_canvas_item, rect, "chip")
+		Kind.BAR_BACK:
+			WorldChrome.paint(to_canvas_item, rect, "bar_back")
 		Kind.BAR_FILL:
-			_paint_kind(to_canvas_item, rect, "bar_fill", FILL_TINT)
+			WorldChrome.paint(to_canvas_item, rect, "bar_fill", FILL_TINT)
 		Kind.ROW:
-			_paint_kind(to_canvas_item, rect, "chip",
+			WorldChrome.paint(to_canvas_item, rect, "chip",
 				ROW_TINTS[1 if _accent == Accent.GOLD else 0])
 
 
-func _button_art() -> Dictionary:
+func _road() -> String:
 	match _accent:
 		Accent.GOLD:
-			return WorldChrome.BUTTONS["ember"]
+			return "ember"
 		Accent.CORAL:
-			return WorldChrome.BUTTONS["coral"]
+			return "coral"
 		Accent.MINT:
-			return MINT_BUTTON
-	return WorldChrome.BUTTONS["steel"]
-
-
-func _paint_kind(to: RID, rect: Rect2, art: String, tint: Color = Color.WHITE) -> void:
-	var spec: Dictionary = WorldChrome.ART[art]
-	_paint(to, rect, spec, spec["tex"], tint)
-
-
-func _paint(to: RID, rect: Rect2, spec: Dictionary, picture: Texture2D,
-		tint: Color = Color.WHITE) -> void:
-	for pair: Array in WorldChrome.slices(Vector2i(picture.get_size()), rect.size,
-			spec["src"], spec["dst"]):
-		var cell: Rect2 = pair[1]
-		if cell.has_area():
-			picture.draw_rect_region(
-				to, Rect2(rect.position + cell.position, cell.size), pair[0], tint)
+			return "mint"
+	return "steel"

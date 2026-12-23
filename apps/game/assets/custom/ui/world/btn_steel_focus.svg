@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-  <!-- steel, in focus. -->
-  <defs></defs>
-  <rect x="3" y="3" width="74" height="74" rx="24" fill="none" stroke="#ffcb52" stroke-width="6"/>
-  <rect x="5" y="5" width="70" height="70" rx="22" fill="none" stroke="#fff6df" stroke-width="2.5"/>
-</svg>

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <!-- Fill of a bar, tinted by the game. -->
-  <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e6e9f6"/><stop offset="1.0" stop-color="#a9b0cc"/></linearGradient></defs>
-  <rect x="4" y="4" width="40" height="40" rx="16" fill="#3c3a52"/>
-  <rect x="9" y="9" width="30" height="30" rx="12" fill="url(#fill)"/>
-  <rect x="13" y="13" width="22" height="8" rx="5" fill="#ffffff" opacity="0.8"/>
-</svg>

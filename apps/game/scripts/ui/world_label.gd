@@ -43,7 +43,7 @@ func _summon_face() -> void:
 	if not is_visible_in_tree():
 		return
 	var face := WorldFace.new()
-	face.watch(self, "chip_lit" if kind == "title_plate" else "chip", false)
+	face.watch(self, "title" if kind == "title_plate" else "chip", false)
 	add_child(face)
 	move_child(face, 0)
 

@@ -1068,6 +1068,7 @@ func _open_stage() -> void:
 	add_child(_stage)
 	var hero: Hero = _hero_for_run()
 	_stage.open(_player, hero.id, hero, get_node_or_null("Defeats") as DefeatField, _rooms_root)
+	_hud.set_hero(hero.id)
 	_stage.set_room(_room)
 	_hud.minimap.show_room(_room)
 	for beacon in _beacons:
@@ -4383,7 +4384,7 @@ func _name_gate(gate: Node2D, index: int) -> void:
 		var names: PackedStringArray = PackedStringArray()
 		for omen in omens:
 			names.append(tr(Expedition.omen_name_key(omen)))
-		detail = " · ".join(names)
+		detail = ", ".join(names)
 	gate.set_destination(
 		tr(_place_name(terrain, next_zone)), detail, step["emblem"] as Color,
 		tr(PlaceMemory.clue_key(terrain)))
@@ -4516,7 +4517,7 @@ func _on_gate_entered(which: int = 0) -> void:
 		var names: PackedStringArray = PackedStringArray()
 		for omen in _omens:
 			names.append(tr(Expedition.omen_name_key(omen)))
-		_zone_wipe_label.text += "\n" + " · ".join(names)
+		_zone_wipe_label.text += "\n" + ", ".join(names)
 
 	# Give a short beat to read the terrain name, then reopen the field.
 	await get_tree().create_timer(0.24, false).timeout
@@ -8028,12 +8029,12 @@ func _numeral(value: int) -> String:
 	return NUMERALS[value] if value > 0 and value < NUMERALS.size() else str(value)
 
 
-## "Echo · Frenzy": the names of what a guardian gained, in the language in use.
+## "Echo, Frenzy": the names of what a guardian gained, in the language in use.
 func _mutation_line(gained: Array[int]) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for mutation in gained:
 		names.append(tr(Expedition.mutation_name_key(mutation)))
-	return " · ".join(names)
+	return ", ".join(names)
 
 
 ## A second banner after the introduction, so a mutated guardian is named before its first pattern.
@@ -8046,7 +8047,7 @@ func _announce_mutations(guardian: Node2D, accent: Color) -> void:
 		return
 	var line: String = tr("GUARDIAN_MUTATIONS") % _guardian_detail
 	if Expedition.is_trial(_cycle):
-		line = tr("TRIAL_NAME") + " · " + line
+		line = tr("TRIAL_NAME") + "! " + line
 	_hud.announce(line, accent.lerp(Color.WHITE, 0.3), 2.2)
 
 
@@ -8772,7 +8773,7 @@ func _objective_text() -> String:
 	if _story_night > 0:
 		var asked: String = StoryNights.open_question(Chronicle.nights_done())
 		if not asked.is_empty():
-			road = tr("OPEN_QUESTION") + " · " + asked
-	return "%s\n%s · %s" % [
+			road = tr("OPEN_QUESTION") + ": " + asked
+	return "%s\n%s, %s" % [
 		road, where,
 		tr("OBJECTIVE_PLACES") % _places_seen_run.size()]

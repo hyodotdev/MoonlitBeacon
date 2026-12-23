@@ -13,6 +13,7 @@ licensed asset into the project**, not the moment the text copy is saved.
 | File | Target | Asset-introduction lesson |
 | --- | --- | --- |
 | `OFL-1.1.txt` | Galmuri11 | Lesson 1 (title-screen type) |
+| `HAND-OFL-1.1.txt` | Hakgyoansim Chilpanjiugae (`MoonlitBeaconHand.ttf`) | 5.0.0 (all letters) |
 | `NOTO-OFL-1.1.txt` | Noto Sans CJK SC | Release internationalization (CJK fallback) |
 | `CC0-1.0.txt` | Ninja Adventure, Kenney packs | Lesson 1 (title background, beacon, music, SFX) |
 | `GODOT-MIT.txt` | Godot Engine | Lesson 1 (the engine itself) |

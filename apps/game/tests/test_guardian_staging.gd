@@ -70,7 +70,7 @@ func _test_introduction(arena: Node2D) -> void:
 	var names: PackedStringArray = PackedStringArray()
 	for mutation in expected:
 		names.append(TranslationServer.translate(Expedition.mutation_name_key(mutation)))
-	var detail: String = " · ".join(names)
+	var detail: String = ", ".join(names)
 	_expect_equal(str(arena.get("_guardian_detail")), detail, "the mutations are named")
 
 	# The boss bar carries the name and the line under it.

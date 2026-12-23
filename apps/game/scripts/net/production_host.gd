@@ -1724,16 +1724,16 @@ func _conflict_option(summary: Dictionary, tag_key: String) -> Dictionary:
 		detail = GateEntryStrings.text("gate.conflict.ended")
 	if not gate_text.is_empty():
 		detail = gate_text if detail.is_empty() \
-			else "%s · %s" % [detail, gate_text]
+			else "%s, %s" % [detail, gate_text]
 	if cycles > 0:
 		var cycle_text: String = "%d" % cycles
 		detail = cycle_text if detail.is_empty() \
-			else "%s · %s" % [detail, cycle_text]
+			else "%s, %s" % [detail, cycle_text]
 	var revision: int = int(summary.get("revision", 0))
 	if revision > 0:
 		var rev_text: String = "rev %d" % revision
 		detail = rev_text if detail.is_empty() \
-			else "%s · %s" % [detail, rev_text]
+			else "%s, %s" % [detail, rev_text]
 	return {
 		"title": GateEntryStrings.text(tag_key),
 		"detail": detail,
@@ -2188,7 +2188,7 @@ func _push_rank_to_hud() -> void:
 		if rank <= 0:
 			hud.call("clear_cloud_rank")
 		else:
-			hud.call("set_cloud_rank", "#%d · %s" % [
+			hud.call("set_cloud_rank", "#%d, %s" % [
 				rank, _rank_source_label(
 					str(view.get("source", "unregistered")))])
 

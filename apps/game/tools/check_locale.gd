@@ -18,16 +18,12 @@ const UI_FONT: Font = preload(
 const UI_FONT_BOLD: Font = preload(
 	"res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres"
 )
-## Body face. The 2026-08 refresh swapped the pixel font (Galmuri) for
-## Maplestory. This check asks "does every fixed UI glyph draw?", so the
-## rule stays the same if the face changes — this font covers Korean and
-## English, Noto covers Japanese and Chinese.
+## The hand everything is written in. This check asks "does every fixed UI glyph draw?": the hand
+## covers Korean and English, Noto covers Japanese and Chinese.
 const BODY_REGULAR: FontFile = preload(
-	"res://assets/third_party/fonts/MaplestoryLight.ttf"
+	"res://assets/third_party/fonts/MoonlitBeaconHand.ttf"
 )
-const BODY_BOLD: FontFile = preload(
-	"res://assets/third_party/fonts/MaplestoryBold.ttf"
-)
+const BODY_BOLD: FontFile = BODY_REGULAR
 const NOTO_CJK: FontFile = preload(
 	"res://assets/third_party/fonts/NotoSansCJKsc-Regular.otf"
 )

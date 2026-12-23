@@ -7,12 +7,11 @@ extends Control
 ## what lies in between, and arrows on the ground were in the way of the fight. This is looked at
 ## when it is wanted.
 
-const WIDE: float = 112.0
+const WIDE: float = 118.0
 const TALL: float = WIDE * 1180.0 / 1900.0
 const SHADER: Shader = preload("res://shaders/minimap.gdshader")
-const EDGE: Color = Color(0.98, 0.84, 0.56, 0.9)
-const INK: Color = Color(0.1, 0.08, 0.2)
-const FOE: Color = Color(1.0, 0.36, 0.5, 0.9)
+const INK: Color = Paper.INK
+const FOE: Color = Color(0.78, 0.12, 0.14, 0.95)
 const LIT: Color = Color(1.0, 0.62, 0.24)
 const REDRAW: float = 1.0 / 20.0
 
@@ -26,7 +25,6 @@ var _facing: float = -PI * 0.5
 var _last: Vector2 = Vector2.ZERO
 var _ground: ColorRect = null
 var _marks: Control = null
-var _frame: StyleBoxFlat = StyleBoxFlat.new()
 var _clock: float = 0.0
 var _wait: float = 0.0
 
@@ -49,12 +47,6 @@ func _init() -> void:
 	_marks.size = size
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
-	_frame.draw_center = false
-	_frame.set_border_width_all(2)
-	_frame.border_color = EDGE
-	_frame.set_corner_radius_all(8)
-	_frame.shadow_color = Color(INK, 0.55)
-	_frame.shadow_size = 2
 
 
 ## Take over the ground of another place.
@@ -96,7 +88,7 @@ func _draw_marks() -> void:
 		Rect2(Vector2.ONE * 2.0, _marks.size - Vector2.ONE * 4.0))
 	_marks.draw_rect(seen, Color(1.0, 1.0, 1.0, 0.1))
 	_marks.draw_rect(seen, Color(1.0, 1.0, 1.0, 0.45), false, 1.0)
-	_marks.draw_style_box(_frame, Rect2(Vector2.ZERO, _marks.size))
+	Paper.brushed_frame(_marks.get_canvas_item(), Rect2(Vector2.ZERO, _marks.size), INK, 1.8, 6)
 	for foe: Vector2 in foes:
 		_marks.draw_circle(spot(foe), 1.3, FOE)
 	for mark: Dictionary in marks:
@@ -104,7 +96,7 @@ func _draw_marks() -> void:
 	var at: Vector2 = spot(hero)
 	var way := Vector2.from_angle(_facing)
 	var side: Vector2 = way.orthogonal()
-	for layer: Array in [[7.4, 5.4, INK], [5.6, 3.7, Color(0.62, 0.95, 1.0)]]:
+	for layer: Array in [[7.4, 5.4, INK], [5.6, 3.7, Paper.PULP]]:
 		_marks.draw_colored_polygon(PackedVector2Array([at + way * float(layer[0]),
 			at - way * float(layer[0]) * 0.62 + side * float(layer[1]), at - way * float(layer[0]) * 0.2,
 			at - way * float(layer[0]) * 0.62 - side * float(layer[1])]), layer[2])

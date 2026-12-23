@@ -2092,6 +2092,17 @@
       "max_alpha_levels": 239
     },
     {
+      "id": "ui.paper.grain",
+      "category": "ui",
+      "status": "final",
+      "path": "assets/custom/ui/paper/grain.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "opaque",
+      "max_visible_rgb_colors": 50,
+      "max_alpha_levels": 1
+    },
+    {
       "id": "ui.compass",
       "category": "ui",
       "status": "final",

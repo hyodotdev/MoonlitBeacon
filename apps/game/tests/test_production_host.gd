@@ -2987,7 +2987,7 @@ func _test_submit_best_pushes_hud_rank() -> void:
 	sender.queue_reply({"transport": "ok", "code": 404, "body": "{}"})
 	sender.queue_ok("{\"writeResults\": [{}]}")
 	await host._submit_best()
-	_expect_true(rank.visible and rank.text.begins_with("#2 · "),
+	_expect_true(rank.visible and rank.text.begins_with("#2, "),
 		"submit-hud: the submit pushes the standing to the chip")
 	var commit: Dictionary = _commit_with(sender, "mb_hall_v1")
 	var live: Node = host.get("_coordinator") as Node
@@ -5930,7 +5930,7 @@ func _test_hall_ties_share_standing() -> void:
 		"ties: backend counts strictly greater scores plus one")
 	_expect_equal(int(own.get("score", 0)), 7000,
 		"ties: rank carries the owned best score")
-	_expect_true(rank.text.begins_with("#2 · "),
+	_expect_true(rank.text.begins_with("#2, "),
 		"ties: own-rank label agrees with the shared standing")
 	hud.queue_free()
 	await _free_parts(parts)
@@ -6148,8 +6148,8 @@ func _test_hud_source_labels() -> void:
 	_expect_false(rank.visible, "hud: no rank shown while unranked")
 	host._push_rank_to_hud()
 	_expect_false(rank.visible, "hud: host push keeps it hidden")
-	hud.set_cloud_rank("#7 · live")
-	_expect_true(rank.visible and rank.text == "#7 · live",
+	hud.set_cloud_rank("#7, live")
+	_expect_true(rank.visible and rank.text == "#7, live",
 		"hud: live rank readable")
 	hud.clear_cloud_rank()
 	_expect_false(rank.visible, "hud: clear hides the chip")
@@ -6250,7 +6250,7 @@ func _test_live_rank_reaches_hud() -> void:
 		"rank: server count plus one")
 	_expect_equal(int(view.get("score", 0)), 5000,
 		"rank: rank carries the owned best score")
-	_expect_true(rank.visible and rank.text.begins_with("#2 · "),
+	_expect_true(rank.visible and rank.text.begins_with("#2, "),
 		"rank: hud shows the live rank")
 	hud.queue_free()
 	await _free_parts(parts)

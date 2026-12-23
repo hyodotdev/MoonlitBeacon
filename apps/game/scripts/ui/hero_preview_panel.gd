@@ -10,9 +10,9 @@ extends Control
 signal closed
 
 ## The frame paints from the shared WorldFrame class in the scene.
-const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
-const SUCCESS: Color = Color(0.64, 1.0, 0.75, 1.0)
-const LOCKED: Color = Color(1.0, 0.72, 0.5, 1.0)
+const MUTED: Color = Paper.INK_SOFT
+const SUCCESS: Color = Color(0.13, 0.4, 0.28)
+const LOCKED: Color = Color(0.56, 0.27, 0.05)
 const CAPTURE_TEXT_READABLE_ALPHA: float = 0.35
 const CAPTURE_DRAW_FRAME_UNSET: int = -2
 ## Pin the 06 store shot's advertised subject and real assets independently of
@@ -141,7 +141,7 @@ func _refresh_motion() -> void:
 		return
 	_motion_name.text = tr(MOTION_NAME_KEYS.get(
 		_hero.attack_profile, "HERO_MOTION_ROUND"))
-	_motion_name.add_theme_color_override("font_color", _hero.accent)
+	_motion_name.add_theme_color_override("font_color", Paper.ink_of(_hero.accent))
 	_motion_track.show_hero(_hero)
 
 
@@ -485,7 +485,7 @@ func _refresh_copy() -> void:
 
 
 func _apply_accent(accent: Color) -> void:
-	_name.add_theme_color_override("font_color", accent)
+	_name.add_theme_color_override("font_color", Paper.ink_of(accent))
 	# The world frame, tinted toward the hero so each preview wears its colour.
 	_frame.face_tint = Color.WHITE.lerp(accent, 0.34)
 	# The exhibition stage glows faintly with the same accent.

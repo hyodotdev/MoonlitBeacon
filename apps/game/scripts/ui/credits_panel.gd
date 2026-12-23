@@ -26,9 +26,8 @@ const ROWS: Array = [
 	],
 	[
 		"CREDITS_FONT",
-		# Nexon recommends attributing Maplestory. Put the copyright notice
-		# the license asks for here.
-		"Maplestory · ⓒ NEXON Korea\nNoto Sans CJK SC · Google\n"
+		# The makers of the letters, and the licence both of them carry.
+		"학교안심 칠판지우개 · KERIS\nNoto Sans CJK SC · Google\n"
 		+ "SIL Open Font License 1.1",
 	],
 	["CREDITS_IAP", "godot-iap 3.6.1\nOpenIAP contributors · MIT License"],

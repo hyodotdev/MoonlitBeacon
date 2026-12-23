@@ -1,13 +1,12 @@
 class_name FinisherCut
 extends Control
 
-## The face and the shout that come with a finisher: a slanted band that shoots in from the left and
-## is gone again before anybody has to look for a bullet under it.
+## The face and the shout that come with a finisher: a strip of dyed paper that shoots in from the left
+## with one pull of the brush over it, and is gone again before anybody has to look for a bullet under it.
 
 const TALL: float = 58.0
 const WIDE: float = 236.0
 const STAY: float = 0.62
-const INK: Color = Color(0.09, 0.07, 0.2)
 
 var _face: Texture2D = null
 var _text: String = ""
@@ -52,23 +51,31 @@ func _move(share: float) -> void:
 
 func _draw() -> void:
 	var left: float = -(1.0 - _slide) * (WIDE + 24.0)
-	_band(left, 7.0, 0.0, INK)
-	_band(left, 10.0, 3.0, _tone.darkened(0.35))
-	_band(left, 10.0, 7.0, _tone.darkened(0.62))
+	var to: RID = get_canvas_item()
+	_strip(to, left, 5.0, WIDE + 9.0, Paper.PULP, 3.0)
+	_strip(to, left, 9.0, WIDE, Color.from_hsv(_tone.h, clampf(_tone.s * 1.1, 0.0, 0.72), minf(_tone.v, 0.66)), 0.0)
+	Paper.stroke(to, Vector2(left + 52.0, TALL * 0.55), Vector2(left + WIDE - 30.0, TALL * 0.5), TALL * 0.5,
+		Color(Paper.INK, 0.8), 3)
 	if _face != null:
 		draw_texture_rect(_face, Rect2(left + 4.0, -14.0, TALL + 14.0, TALL + 14.0), false)
 	if _font == null:
 		return
 	var room: float = WIDE - TALL - 42.0
-	var height: int = 21
+	var height: int = 24
 	while height > 12 and _font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, height).x > room:
 		height -= 1
-	var at := Vector2(left + TALL + 20.0, TALL * 0.5 + float(height) * 0.36)
-	draw_string_outline(_font, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, height, 6, INK)
-	draw_string(_font, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, height, Color(1.0, 0.97, 0.86))
+	var at := Vector2(left + TALL + 16.0, TALL * 0.52 + float(height) * 0.36)
+	draw_string(_font, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, height, Paper.PULP)
 
 
-func _band(left: float, top: float, inset: float, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(left - 20.0, top + inset), Vector2(left + WIDE - inset, top + inset),
-		Vector2(left + WIDE - 22.0 - inset, TALL - inset), Vector2(left - 20.0, TALL - inset)]), color)
+## A long strip, torn off slantwise at its end.
+func _strip(to: RID, left: float, top: float, wide: float, dye: Color, lift: float) -> void:
+	var shape := PackedVector2Array([Vector2(left - 24.0, top + 1.0), Vector2(left + wide * 0.45, top - 1.4),
+		Vector2(left + wide, top + 0.6)])
+	var ragged: Array[float] = [3.0, -2.0, 4.0, -1.0, 2.5, -2.5]
+	for step in ragged.size():
+		var down: float = float(step + 1) / float(ragged.size() + 1)
+		shape.append(Vector2(left + wide - 24.0 * down + ragged[step], lerpf(top, TALL - 3.0, down)))
+	shape.append_array([Vector2(left + wide - 24.0, TALL - top * 0.5), Vector2(left + wide * 0.4, TALL - top * 0.5 + 1.6),
+		Vector2(left - 24.0, TALL - top * 0.5 - 0.6)])
+	Paper.piece(to, shape, dye, lift)

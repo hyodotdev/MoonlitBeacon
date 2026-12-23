@@ -217,21 +217,21 @@ func _draw_board() -> void:
 		_title.text = tr("LADDER_GLOBAL") if not _global.is_empty() else tr("LADDER_TITLE")
 
 	if table.is_empty():
-		_board.add_child(_line(tr("LADDER_EMPTY"), Color(0.7, 0.74, 0.82, 1), true))
+		_board.add_child(_line(tr("LADDER_EMPTY"), Paper.INK_SOFT, true))
 		return
 
 	for i in mini(table.size(), SHOW):
 		var row: Dictionary = table[i]
 		var text: String = _format_row(i + 1, row)
 		# Light only the row just entered. **Cannot find your place on the board** and submit had no payoff.
-		var tone: Color = Color(1, 0.92, 0.6, 1) if i == _mine else Color(0.78, 0.82, 0.9, 1)
+		var tone: Color = Color(0.71, 0.16, 0.11) if i == _mine else Paper.INK
 		_board.add_child(_line(text, tone))
 
 	# If your row is outside the top five, append it as its own line.
 	if _mine >= SHOW and _global.is_empty():
 		var mine: Dictionary = Ladder.entries[_mine]
 		_board.add_child(_line(_format_row(_mine + 1, mine),
-			Color(1, 0.92, 0.6, 1)))
+			Color(0.71, 0.16, 0.11)))
 
 
 func _hero_name(path: String) -> String:

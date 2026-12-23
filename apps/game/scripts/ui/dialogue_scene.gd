@@ -110,7 +110,7 @@ func _show_speaker(row: Dictionary) -> void:
 		return
 	var named: String = str(row.get("name", ""))
 	_name_label.text = named if not named.is_empty() else StoryNights.speaker_name(speaker)
-	_name_label.add_theme_color_override("font_color", StoryNights.speaker_color(speaker))
+	_name_label.add_theme_color_override("font_color", StoryNights.speaker_color(speaker).lerp(Paper.PULP, 0.7))
 	var face: Texture2D = _faces[_index]
 	_bust.visible = face != null
 	var mood: String = str(row.get("mood", StoryMoods.PLAIN))

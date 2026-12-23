@@ -26,10 +26,10 @@ const FONT_BOLD: Font = preload(
 ## scenes point at the same classes by script. Changing the look is a change
 ## in the world art, never in these factories.
 
-const TEXT: Color = Color(0.86, 0.9, 0.98, 1)
-const MUTED: Color = Color(0.76, 0.81, 0.94, 1.0)
-const SUCCESS: Color = Color(0.72, 1, 0.78, 1)
-const ERROR: Color = Color(1, 0.58, 0.55, 1)
+const TEXT: Color = Paper.INK
+const MUTED: Color = Paper.INK_SOFT
+const SUCCESS: Color = Color(0.13, 0.4, 0.28)
+const ERROR: Color = Color(0.71, 0.16, 0.11)
 
 @onready var _shards: Label = $Frame/Margin/Rows/Header/Shards
 @onready var _header: HBoxContainer = $Frame/Margin/Rows/Header
@@ -151,7 +151,7 @@ func _update_goal() -> void:
 		_goal.add_theme_color_override("font_color", SUCCESS)
 	else:
 		_goal.text = tr("SHRINE_NEXT_GOAL") % [name, cost - Vault.shards]
-		_goal.add_theme_color_override("font_color", Color(0.78, 0.84, 1, 1))
+		_goal.add_theme_color_override("font_color", Paper.INK_SOFT)
 
 
 func _clear_cards(container: Container) -> void:
@@ -208,11 +208,11 @@ func _make_hero_card(hero: Hero, path: String) -> PanelContainer:
 	body.add_child(rows)
 
 	var head: HBoxContainer = HBoxContainer.new()
-	var name: Label = _label(tr(hero.display_name), 11, hero.accent, true)
+	var name: Label = _label(tr(hero.display_name), 11, Paper.ink_of(hero.accent), true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
 	if recommended:
-		head.add_child(_label("★", 11, hero.accent, true))
+		head.add_child(_label("★", 11, Paper.ink_of(hero.accent), true))
 	rows.add_child(head)
 
 	# Pre-buy stats and opening relics are written with nothing hidden, so
@@ -244,7 +244,7 @@ func _make_hero_card(hero: Hero, path: String) -> PanelContainer:
 		state = _label(
 			localized_price if not localized_price.is_empty() \
 			else _hero_iap_price_text(),
-			11, hero.accent if not localized_price.is_empty() else MUTED)
+			11, Paper.ink_of(hero.accent) if not localized_price.is_empty() else MUTED)
 		action = _button(tr("IAP_BUY"), hero.accent)
 		action.disabled = _busy or not Shop.can_purchase(product_id)
 		action.pressed.connect(_purchase_hero_iap.bind(product_id))
@@ -458,11 +458,11 @@ func _make_boon_card(boon: Boon, path: String) -> PanelContainer:
 	var head: HBoxContainer = HBoxContainer.new()
 	var name: Label = _label(
 		"%s  %d/%d" % [tr(boon.display_name), rank, boon.max_rank],
-		11, boon.accent, true)
+		11, Paper.ink_of(boon.accent), true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
 	if recommended:
-		head.add_child(_label("★", 11, boon.accent, true))
+		head.add_child(_label("★", 11, Paper.ink_of(boon.accent), true))
 	copy.add_child(head)
 
 	var effect: Label
@@ -523,7 +523,7 @@ func _label(
 	return label
 
 
-func _button(text: String, accent: Color) -> Button:
+func _button(text: String, _accent: Color) -> Button:
 	var button := WorldButton.new()
 	button.kind = "ember"
 	button.text = text
@@ -531,9 +531,6 @@ func _button(text: String, accent: Color) -> Button:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_override("font", FONT_BOLD)
 	button.add_theme_font_size_override("font_size", 11)
-	button.add_theme_color_override("font_color", accent)
-	button.add_theme_color_override("font_disabled_color", Color(
-		accent.r, accent.g, accent.b, 0.38))
 	return button
 
 

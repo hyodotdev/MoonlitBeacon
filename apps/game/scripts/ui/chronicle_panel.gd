@@ -18,10 +18,10 @@ const FONT_BOLD: Font = preload("res://assets/third_party/fonts/Galmuri11-Bold-M
 ## Rows here are built in code from the shared world classes. Found memories
 ## take the lit chip, undiscovered ones the plain chip.
 
-const HEADLINE: Color = Color(1, 0.87, 0.6, 1)
-const TEXT: Color = Color(0.92, 0.94, 1, 1)
-const TEXT_SECOND: Color = Color(0.72, 0.78, 0.96, 1)
-const LOCKED: Color = Color(0.72, 0.77, 0.92, 1)
+const HEADLINE: Color = Color(0.56, 0.27, 0.05)
+const TEXT: Color = Paper.INK
+const TEXT_SECOND: Color = Paper.INK_SOFT
+const LOCKED: Color = Color(0.165, 0.118, 0.149, 0.6)
 
 @onready var _frame: PanelContainer = $Frame
 @onready var _header: HBoxContainer = $Frame/Margin/Rows/Header
@@ -99,7 +99,6 @@ func _make_header(section: Dictionary) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(WorldChrome.bead())
 	var label_key: String = str(section.get("label", ""))
 	# Not expanded: an expanding label splits the row, and the act number ended up
 	# a screen-width away from its own title.
@@ -205,7 +204,7 @@ func _select_quiet(entry_id: String) -> bool:
 
 
 func _mark_selected(card: WorldFrame, selected: bool) -> void:
-	card.face_tint = Color(1.16, 1.09, 0.9) if selected else Color.WHITE
+	card.face_tint = Color(1.0, 0.82, 0.55) if selected else Color.WHITE
 
 
 ## The open page: section, memory title and every recorded line at reading
