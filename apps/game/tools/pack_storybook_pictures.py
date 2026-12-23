@@ -23,7 +23,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pack_storybook_guardians import unstain  # noqa: E402
-from pack_storybook_world import lift  # noqa: E402
+from pack_storybook_world import lift, same  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[1]
 SOURCES = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/pictures"
@@ -164,7 +164,7 @@ def main() -> int:
         path = GAME / target
         if not check:
             path.write_bytes(data)
-        elif not path.is_file() or path.read_bytes() != data:
+        elif not path.is_file() or not same(path, data):
             stale.append(target)
     for target in stale:
         print(f"differs from a fresh bake: {target}")
