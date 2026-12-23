@@ -2438,6 +2438,35 @@ if selected[-1] != ("ipad-13",) \
         or set(fallback["device_contexts"]) != {"ipad-13"}:
     raise RuntimeError("fallback did not retain physical iPad-only evidence")
 
+android_all = module._validate_app_store_capture_sources(
+    [], module.APP_STORE_SOURCE_ANDROID_AVD_ALL)
+if selected[-1] != ("ten-inch-tablet",) \
+        or set(android_all["device_contexts"]) != {"ten-inch-tablet"}:
+    raise RuntimeError("android-avd mode did not take the tablet drawn on the AVD")
+entry = {"output": "01.png", "localized_sources": {"en-US": "builds/shots/phone.png"}}
+if module._app_store_entry_source(
+        entry, "en-US", "ipad-13", module.APP_STORE_SOURCE_ANDROID_AVD_ALL) \
+        != module.DEVICE_CAPTURE_ROOT / "android/ten-inch-tablet/en-US/01.png":
+    raise RuntimeError("android-avd iPad source is not the tablet capture")
+ipad_report = {
+    "avd_name": "BooKoo_110_Candidate", "api_level": 34,
+    "physical_size": {"width": 2048, "height": 2732},
+    "source_before": {"runtime_sha256": "1" * 64,
+        "source_input_sha256": {"package.json": "2" * 64}},
+    "persistence_anchor": {"capture_id": "3" * 64}, "captures": [],
+}
+ipad_report_path = module.DEVICE_CAPTURE_ROOT / "android/ten-inch-tablet/capture-report.json"
+ipad_report_path.parent.mkdir(parents=True)
+ipad_report_path.write_text(json.dumps(ipad_report))
+origin, _captures = module._capture_origin_for_app_store_target("ipad-13", {
+    "iphone_source_mode": module.APP_STORE_SOURCE_ANDROID_AVD_ALL,
+    "device_contexts": {"ten-inch-tablet": {
+        "report": ipad_report, "report_path": ipad_report_path}},
+})
+if origin["platform"] != "ANDROID" or origin["native_ios_capture"] is not False \
+        or origin["display_size"] != [2732, 2048]:
+    raise RuntimeError("android-avd iPad origin was mislabeled")
+
 physical = module._validate_app_store_capture_sources(
     [], module.APP_STORE_IPHONE_SOURCE_PHYSICAL)
 if selected[-1] != ("iphone-6.5", "ipad-13") \
@@ -3527,26 +3556,32 @@ def reset_fixture():
             "captures": captures,
         }
         if platform == "android":
+            display_dpi = target_contract.get(
+                "display_dpi", target_contract["density_dpi"])
+            display_width, display_height = target_contract.get(
+                "display_size", (source_width, source_height))
+            beside, above, below = (
+                round(dp * display_dpi / 160) for dp in (30, 24, 32))
             gesture_lines = [
                 (
                     "InsetsSource id=1 type=systemGestures "
-                    f"frame=[0,0][30,{source_height}] visible=true "
+                    f"frame=[0,0][{beside},{source_height}] visible=true "
                     "flags= sideHint=LEFT"
                 ),
                 (
                     "InsetsSource id=2 type=mandatorySystemGestures "
-                    f"frame=[0,0][{source_width},24] visible=true "
+                    f"frame=[0,0][{source_width},{above}] visible=true "
                     "flags= sideHint=TOP"
                 ),
                 (
                     "InsetsSource id=3 type=systemGestures "
-                    f"frame=[{source_width - 30},0]"
+                    f"frame=[{source_width - beside},0]"
                     f"[{source_width},{source_height}] visible=true "
                     "flags= sideHint=RIGHT"
                 ),
                 (
                     "InsetsSource id=4 type=mandatorySystemGestures "
-                    f"frame=[0,{source_height - 32}]"
+                    f"frame=[0,{source_height - below}]"
                     f"[{source_width},{source_height}] visible=true "
                     "flags= sideHint=BOTTOM"
                 ),
@@ -3586,15 +3621,13 @@ def reset_fixture():
                     "evidence_path": config_relative,
                 },
                 "physical_size": {
-                    "width": source_width,
-                    "height": source_height,
-                    "raw": f"Physical size: {source_width}x{source_height}",
+                    "width": display_width,
+                    "height": display_height,
+                    "raw": f"Physical size: {display_width}x{display_height}",
                 },
                 "density": {
-                    "dpi": target_contract["density_dpi"],
-                    "raw": (
-                        f"Physical density: {target_contract['density_dpi']}"
-                    ),
+                    "dpi": display_dpi,
+                    "raw": f"Physical density: {display_dpi}",
                 },
                 "window_dump_path": window_dump_relative,
                 "window_dump_sha256": digest(window_dump),

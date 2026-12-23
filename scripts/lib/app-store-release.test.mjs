@@ -753,6 +753,25 @@ test('manifest save/check requires matching current payload and hashes', () =>
     );
   }));
 
+test('android-avd provenance needs both galleries to come from the Android AVD', () =>
+  withTempRoot((root) => {
+    writeFixture(root);
+    const path = join(root, APP_STORE_SCREENSHOT_PROVENANCE_RELATIVE_PATH);
+    const provenance = JSON.parse(readFileSync(path, 'utf8'));
+    provenance.iphone_source_mode = 'android-avd';
+    writeFileSync(path, JSON.stringify(provenance, null, 2) + '\n');
+    assert.throws(() => buildAppStoreReleasePayload({ repoRoot: root }), /ipad-13 capture_origin/u);
+    const tablet = provenance.sets.find(({ id }) => id === 'ipad-13').capture_origin;
+    Object.assign(tablet, {
+      environment: 'AVD', native_ios_capture: false, platform: 'ANDROID',
+    });
+    writeFileSync(path, JSON.stringify(provenance, null, 2) + '\n');
+    assert.equal(
+      buildAppStoreReleasePayload({ repoRoot: root }).screenshotProvenance.iphoneSourceMode,
+      'android-avd',
+    );
+  }));
+
 test('provenance links exactly to 5-locale screenshot outputs by SHA-256', () =>
   withTempRoot((root) => {
     writeFixture(root);

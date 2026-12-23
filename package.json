@@ -45,6 +45,7 @@
     "play:images:apply": "node scripts/apply-play-listing-images.mjs --apply",
     "store:screenshots:app-store": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --app-store-screenshots",
     "store:screenshots:app-store:android-pixel-avd": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --app-store-screenshots --app-store-iphone-source=android-pixel-avd",
+    "store:screenshots:app-store:android-avd": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --app-store-screenshots --app-store-iphone-source=android-avd",
     "check:store-screenshots": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --check-screenshots",
     "check:store-screenshots:play": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --check-play-screenshots",
     "check:store-screenshots:app-store": "node scripts/python.mjs -B apps/game/tools/build_store_graphics.py --check-app-store-screenshots",

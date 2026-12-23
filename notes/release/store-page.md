@@ -582,7 +582,9 @@ switches the five languages on the settings screen and captures title,
 shrine, hero detail, late barrage, hit core, and Guardian in order. After
 preparing physical iPad 5-locale proofs, run
 `pnpm store:screenshots:app-store:android-pixel-avd` and
-`pnpm check:store-screenshots:app-store`. Use default
+`pnpm check:store-screenshots:app-store`. Without an iPad, capture the
+`ten-inch-tablet` target on the same AVD and run
+`pnpm store:screenshots:app-store:android-avd` instead. Use default
 `pnpm store:screenshots:app-store` only when both physical iPhone and iPad
 are used.
 :::

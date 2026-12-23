@@ -66,10 +66,19 @@ APP_STORE_SCREENSHOT_PROVENANCE_CONTRACT = (
 )
 APP_STORE_IPHONE_SOURCE_PHYSICAL = "physical-ios"
 APP_STORE_IPHONE_SOURCE_ANDROID_AVD = "android-pixel-avd"
+# Both App Store galleries from the shared Android AVD: the phone screen for the iPhone, and the
+# same AVD drawing at 2732x2048 (the ten-inch-tablet target) for the iPad.
+APP_STORE_SOURCE_ANDROID_AVD_ALL = "android-avd"
 APP_STORE_IPHONE_SOURCE_MODES = (
     APP_STORE_IPHONE_SOURCE_PHYSICAL,
     APP_STORE_IPHONE_SOURCE_ANDROID_AVD,
+    APP_STORE_SOURCE_ANDROID_AVD_ALL,
 )
+APP_STORE_ANDROID_IPHONE_MODES = (
+    APP_STORE_IPHONE_SOURCE_ANDROID_AVD,
+    APP_STORE_SOURCE_ANDROID_AVD_ALL,
+)
+APP_STORE_IPAD_ANDROID_TARGET = "ten-inch-tablet"
 IAP_REVIEW_SOURCE_ROOT = (
     REPO_ROOT / "builds/shots/store-localized/ko-KR/iap-review"
 )
@@ -457,16 +466,19 @@ DEVICE_CAPTURE_TARGETS = {
     },
     "ten-inch-tablet": {
         "platform": "android",
-        "avd_name": "Moonlit_10_API36",
-        "source_size": (1280, 800),
-        "density_dpi": 160,
-        "api_level": 36,
+        "avd_name": "BooKoo_110_Candidate",
+        "source_size": (2732, 2048),
+        "density_dpi": 420,
+        "api_level": 34,
         "abi_type": "arm64-v8a",
         "image_sysdir": (
-            "system-images/android-36/google_apis_playstore/arm64-v8a/"
+            "system-images/android-34/google_apis_playstore/arm64-v8a/"
         ),
-        "hw_device_name": "10.1in WXGA (Tablet)",
-        "config_size": (1280, 800),
+        "hw_device_name": "pixel_9",
+        "config_size": (1080, 2424),
+        # What ``wm size`` and ``wm density`` were set to for the capture.
+        "display_size": (2048, 2732),
+        "display_dpi": 320,
     },
     "iphone-6.5": {
         "platform": "ios",
@@ -3223,7 +3235,8 @@ def _validate_android_avd_capture_evidence(
     # BooKoo_110_Candidate is 1080x2424 there, while the game screenshot is rotated to the
     # landscape ``source_size`` of 2424x1080.  Tablet targets happen to use the
     # same orientation for both, so using source_size here hid this distinction.
-    expected_width, expected_height = contract["config_size"]
+    expected_width, expected_height = contract.get(
+        "display_size", contract["config_size"])
     physical_size = report.get("physical_size")
     density = report.get("density")
     if not isinstance(physical_size, dict) \
@@ -3239,7 +3252,7 @@ def _validate_android_avd_capture_evidence(
             or tuple(map(int, physical_matches[-1])) \
                 != (expected_width, expected_height):
         raise RuntimeError(f"{source} Android wm size raw text differs from reported value")
-    expected_density = int(contract["density_dpi"])
+    expected_density = int(contract.get("display_dpi", contract["density_dpi"]))
     if not isinstance(density, dict) \
             or density.get("dpi") != expected_density \
             or not isinstance(density.get("raw"), str):
@@ -3284,7 +3297,7 @@ def _validate_android_avd_capture_evidence(
         "hw_device_name": contract["hw_device_name"],
         "hw_lcd_width": config_width,
         "hw_lcd_height": config_height,
-        "hw_lcd_density": expected_density,
+        "hw_lcd_density": int(contract["density_dpi"]),
         "image_sysdir": contract["image_sysdir"],
     }
     if normalized != expected_normalized or proof.get("normalized") != normalized:
@@ -4040,20 +4053,26 @@ def _validate_android_tablet_device_proof(
     ))
     if not gesture_lines or report.get("window_gesture_insets") != gesture_lines:
         raise RuntimeError(f"{device} Android gesture inset list differs")
+    # The system states these in dp: 30 at the sides, 24 above, 32 below.
+    dots = int(contract.get("display_dpi", contract["density_dpi"])) / 160
+    beside, above, below = (round(dp * dots) for dp in (30, 24, 32))
     required_frames = {
-        "LEFT": (0, 0, 30, expected_height),
-        "TOP": (0, 0, expected_width, 24),
+        "LEFT": (0, 0, beside, expected_height),
+        "TOP": (0, 0, expected_width, above),
         "RIGHT": (
-            expected_width - 30, 0, expected_width, expected_height,
+            expected_width - beside, 0, expected_width, expected_height,
         ),
         "BOTTOM": (
-            0, expected_height - 32, expected_width, expected_height,
+            0, expected_height - below, expected_width, expected_height,
         ),
     }
+    # Android 14 (API 34) does not print the side; the frame says as much.
+    names_side = int(contract["api_level"]) >= 35
     for side, (x1, y1, x2, y2) in required_frames.items():
         pattern = re.compile(
             rf"type=(?:systemGestures|mandatorySystemGestures).*"
-            rf"frame=\[{x1},{y1}\]\[{x2},{y2}\].*sideHint={side}"
+            rf"frame=\[{x1},{y1}\]\[{x2},{y2}\]"
+            + (rf".*sideHint={side}" if names_side else "")
         )
         if not any(pattern.search(line) for line in gesture_lines):
             raise RuntimeError(
@@ -5093,8 +5112,11 @@ def _app_store_entry_source(
             f"unsupported App Store iPhone source mode: "
             f"{iphone_source_mode}"
         )
+    if device == "ipad-13" \
+            and iphone_source_mode == APP_STORE_SOURCE_ANDROID_AVD_ALL:
+        return _entry_source(entry, locale, APP_STORE_IPAD_ANDROID_TARGET)
     if device == "iphone-6.5" \
-            and iphone_source_mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+            and iphone_source_mode in APP_STORE_ANDROID_IPHONE_MODES:
         # App Store submission slot is iPhone 6.5-inch, but the capture origin is the Android
         # BooKoo_110_Candidate AVD. Do not copy into an iOS canonical path or describe it as a native
         # capture; return the real Android source path as-is.
@@ -5876,13 +5898,17 @@ def _validate_app_store_capture_sources(
         )
     pixel_report = _validate_capture_report(entries)
     native_iphone_files = _iphone_native_capture_files()
-    if iphone_source_mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+    if iphone_source_mode in APP_STORE_ANDROID_IPHONE_MODES:
         if native_iphone_files:
             raise RuntimeError(
                 "Android AVD iPhone marketing mode and physical iPhone evidence both "
                 "exist. Make the capture origin unambiguous"
             )
-        selected_devices = ("ipad-13",)
+        selected_devices = (
+            (APP_STORE_IPAD_ANDROID_TARGET,)
+            if iphone_source_mode == APP_STORE_SOURCE_ANDROID_AVD_ALL
+            else ("ipad-13",)
+        )
     else:
         selected_devices = ("iphone-6.5", "ipad-13")
     device_contexts = _validate_device_capture_reports_for_targets(
@@ -5898,13 +5924,55 @@ def _validate_app_store_capture_sources(
     }
 
 
+def _android_tablet_capture_origin(
+    context: object,
+) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
+    target = APP_STORE_IPAD_ANDROID_TARGET
+    report = context.get("report") if isinstance(context, dict) else None
+    report_path = context.get("report_path") if isinstance(context, dict) else None
+    if not isinstance(report, dict) or not isinstance(report_path, Path):
+        raise RuntimeError(f"{target} capture context is missing")
+    snapshot = report.get("source_before")
+    anchor = report.get("persistence_anchor")
+    captures = report.get("captures")
+    if not isinstance(snapshot, dict) or not isinstance(anchor, dict) \
+            or not isinstance(captures, list):
+        raise RuntimeError(f"{target} capture report is incomplete")
+    artifact = _capture_report_artifact(report_path, f"{target} capture report")
+    size = report.get("physical_size")
+    return ({
+        "platform": "ANDROID",
+        "environment": "AVD",
+        "native_ios_capture": False,
+        "avd_name": report.get("avd_name"),
+        "api_level": report.get("api_level"),
+        "display_size": [size["height"], size["width"]]
+            if isinstance(size, dict) else None,
+        "capture_id": anchor.get("capture_id"),
+        "captured_at": report.get("captured_at"),
+        "capture_report_path": artifact["path"],
+        "capture_report_sha256": artifact["sha256"],
+        "runtime_sha256": snapshot.get("runtime_sha256"),
+        "input_sha256": _fingerprint_map_sha256(
+            snapshot.get("source_input_sha256"),
+            f"{target} capture input",
+        ),
+        "build_artifact_path": report.get("apk_path"),
+        "build_artifact_sha256": report.get("apk_sha256"),
+    }, {
+        str(capture["source"]): capture
+        for capture in captures
+        if isinstance(capture, dict) and isinstance(capture.get("source"), str)
+    })
+
+
 def _capture_origin_for_app_store_target(
     device: str,
     capture_context: dict[str, object],
 ) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
     mode = str(capture_context["iphone_source_mode"])
     if device == "iphone-6.5" \
-            and mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+            and mode in APP_STORE_ANDROID_IPHONE_MODES:
         report = capture_context["pixel_report"]
         if not isinstance(report, dict):
             raise RuntimeError("Pixel capture report is missing")
@@ -5943,6 +6011,10 @@ def _capture_origin_for_app_store_target(
         }, capture_map)
 
     contexts = capture_context.get("device_contexts")
+    if device == "ipad-13" and mode == APP_STORE_SOURCE_ANDROID_AVD_ALL:
+        context = contexts.get(APP_STORE_IPAD_ANDROID_TARGET) \
+            if isinstance(contexts, dict) else None
+        return _android_tablet_capture_origin(context)
     context = contexts.get(device) if isinstance(contexts, dict) else None
     if not isinstance(context, dict):
         raise RuntimeError(f"{device} physical iOS capture context is missing")
@@ -6775,9 +6847,9 @@ def main() -> int:
         choices=APP_STORE_IPHONE_SOURCE_MODES,
         default=None,
         help=(
-            "source for App Store iPhone creation. Default is physical-ios; "
-            "Android Pixel AVD marketing composites must explicitly pass "
-            "android-pixel-avd at create time"
+            "source for App Store creation. Default is physical-ios; "
+            "android-pixel-avd takes the iPhone set from the shared Android AVD, "
+            "android-avd takes the iPad set from it as well (drawn at 2732x2048)"
         ),
     )
     args = parser.parse_args()

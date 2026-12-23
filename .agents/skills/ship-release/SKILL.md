@@ -245,7 +245,7 @@ minimum-target path.
 | Target | Command | Contract |
 | --- | --- | --- |
 | Phone 5 locales | `node scripts/capture-store-screenshots.mjs --fresh` | The shared `BooKoo_110_Candidate` AVD (1080×2424, API 34), already booted |
-| 7- and 10-inch | `capture-android-tablet-evidence.mjs --serial … --avd Moonlit_{7,10}_API36 --target …-tablet --apk builds/android/MoonlitBeacon.apk --fresh-build --all-locales` | `--fresh-build` APK path **must** be `builds/android/MoonlitBeacon.apk`. Reusing phone attestation is structurally impossible (input lists differ, 53 vs 42) |
+| 10-inch, and the iPad without an iPad | `capture-android-tablet-evidence.mjs --serial … --avd BooKoo_110_Candidate --target ten-inch-tablet --apk builds/android/MoonlitBeacon.apk --fresh-build --all-locales` (7-inch: `--avd Moonlit_7_API36 --target seven-inch-tablet`) | The 10-inch target draws the shared AVD at 2732×2048 and gives it its own screen back afterwards. `--fresh-build` APK path **must** be `builds/android/MoonlitBeacon.apk`. Reusing phone attestation is structurally impossible (input lists differ, 53 vs 42) |
 | iPad 13 | `capture-ios-device-evidence.mjs --target ipad-13 --device-id … --usb-udid … --all-locales` | Any connected, unlocked iPad. Xcode 27 or newer; no tunnel |
 
 When a real recapture is needed, stash the existing canonical first.
@@ -308,7 +308,7 @@ pnpm store:capture-screenshots        # phone 5 locales
 node scripts/capture-android-tablet-evidence.mjs --serial <emu> \
   --avd Moonlit_7_API36 --target seven-inch-tablet \
   --apk builds/android/MoonlitBeacon.apk --fresh-build --all-locales
-#   (once more for 10-inch with Moonlit_10_API36 · ten-inch-tablet)
+#   (once more for 10-inch with BooKoo_110_Candidate · ten-inch-tablet)
 pnpm store:screenshots:play           # generate + verify
 pnpm check:store-screenshots:play
 pnpm store:sync-play                  # byte-verified copy into stores/google-play
@@ -328,9 +328,12 @@ pnpm play:images:apply -- --confirm-listing-images <token>
 
 ### When App Store assets go too
 
-The iPhone 6.5 set is derived from the Android Pixel capture. **Only the
-iPad 13 set needs a physical device** — the simulator never shows a screen
-because of upstream issues on both Godot and Apple.
+The iPhone 6.5 set is derived from the Android Pixel capture. The iPad 13 set
+comes either from a physical iPad, as below, or, when no iPad may be used, from
+the `ten-inch-tablet` capture, which has the iPad's 4:3 screen:
+`pnpm store:screenshots:app-store:android-avd`. The provenance file says which.
+The iOS simulator never shows a screen because of upstream issues on both Godot
+and Apple.
 
 ```bash
 node scripts/capture-ios-device-evidence.mjs --target ipad-13 \
