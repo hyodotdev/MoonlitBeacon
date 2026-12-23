@@ -244,20 +244,24 @@ minimum-target path.
 
 | Target | Command | Contract |
 | --- | --- | --- |
-| Phone 5 locales | `node scripts/capture-store-screenshots.mjs --fresh` | Pixel_10 AVD auto-boot |
+| Phone 5 locales | `node scripts/capture-store-screenshots.mjs --fresh` | The shared `BooKoo_110_Candidate` AVD (1080×2424, API 34), already booted |
 | 7- and 10-inch | `capture-android-tablet-evidence.mjs --serial … --avd Moonlit_{7,10}_API36 --target …-tablet --apk builds/android/MoonlitBeacon.apk --fresh-build --all-locales` | `--fresh-build` APK path **must** be `builds/android/MoonlitBeacon.apk`. Reusing phone attestation is structurally impossible (input lists differ, 53 vs 42) |
-| iPad 13 | `capture-ios-device-evidence.mjs --target ipad-13 --device-id … --rsd-host … --rsd-port … --all-locales` | See the tunnel section below |
+| iPad 13 | `capture-ios-device-evidence.mjs --target ipad-13 --device-id … --usb-udid … --all-locales` | Any connected, unlocked iPad. Xcode 27 or newer; no tunnel |
 
 When a real recapture is needed, stash the existing canonical first.
 If previous results sit in `builds/shots/store-platform/{android,ios}/`,
 the publish step refuses to overwrite.
 Move them to `builds/{tablet-evidence,ios-device-evidence}/stale-canonical-pre-<version>-<time>/`.
 
-### iPad capture needs a sudo tunnel first
+### iPad capture needs no tunnel from Xcode 27 on
 
-iOS 17+ screen capture sits behind a RemoteXPC tunnel, and the tunnel
-requires root.
-**The user** leaves it up in a terminal:
+`xcrun devicectl device capture screenshot` takes the framebuffer over the
+connection Xcode already has, cable or Wi-Fi. The capture script uses it
+unless you pass `--rsd-host`. Read both ids from
+`xcrun devicectl list devices -j <file>` (`identifier` and `udid`).
+
+With an older Xcode, screen capture sits behind a RemoteXPC tunnel, and the
+tunnel requires root. **The user** leaves it up in a terminal:
 
 ```bash
 sudo pymobiledevice3 remote tunneld
@@ -329,16 +333,16 @@ iPad 13 set needs a physical device** — the simulator never shows a screen
 because of upstream issues on both Godot and Apple.
 
 ```bash
-sudo ./scripts/ios-tunnel.sh          # separate window. Do not close it
-curl -s http://127.0.0.1:49151/       # read tunnel-address and tunnel-port
 node scripts/capture-ios-device-evidence.mjs --target ipad-13 \
-  --device-id <COREDEVICE_UUID> --rsd-host <address> --rsd-port <port> --all-locales
+  --device-id <COREDEVICE_UUID> --usb-udid <UDID> --all-locales
 pnpm store:screenshots:app-store:android-pixel-avd
 pnpm check:store-screenshots:app-store
 pnpm store:sync-app-store
 ```
 
-- **Do not start the tunnel with `remote start-tunnel`.** It is one-shot, so
+- Only with an older Xcode: `sudo ./scripts/ios-tunnel.sh` in a separate window,
+  and `--rsd-host`/`--rsd-port` on the capture.
+  **Do not start the tunnel with `remote start-tunnel`.** It is one-shot, so
   closing the terminal or the iPad locking kills it, and you run capture
   without knowing it is dead. `scripts/ios-tunnel.sh` starts it as a
   `tunneld` daemon and brings it back if it dies.

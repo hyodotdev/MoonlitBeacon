@@ -4,7 +4,7 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
 
 export const ANDROID_CAPTURE_DEVICE_CONTRACTS = Object.freeze({
   'pixel-phone': Object.freeze({
-    avd_name: 'Pixel_10',
+    avd_name: 'BooKoo_110_Candidate',
     api_level: 34,
     abi_type: 'arm64-v8a',
     image_sysdir: 'system-images/android-34/google_apis_playstore/arm64-v8a/',

@@ -420,13 +420,12 @@ const IAP_REVIEW_FALLBACK_STATUS_TEXT =
   '실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다';
 const IAP_REVIEW_BUY_TEXT = '구매';
 const IAP_REVIEW_RESTORE_TEXT = '구매 복원';
-// Detail screen hangs both images at integer multiples of their source size. The large slot (96x96)
-// gets the 96x96 portrait 1:1; the header icon slot (48x48) gets a 24x24 idle-sheet crop at 2x.
-// It used to be the other way around, so the large image was 4x and the small one 0.5x.
+// Detail screen: the large slot (96x96) hangs the 288x288 full-body figure, 1:1 on a 3x screen;
+// the header icon slot (48x48) gets the portrait of the hero.
 const HERO_PREVIEW_VISUAL_BY_HERO_PATH = Object.freeze({
   'res://resources/heroes/keeper.tres': Object.freeze({
-    portrait: 'res://assets/custom/actors/heroes/keeper/idle.png',
-    body: 'res://assets/custom/actors/heroes/keeper/portrait.png',
+    portrait: 'res://assets/custom/actors/heroes/keeper/portrait.png',
+    body: 'res://assets/custom/actors/heroes/keeper/figure.png',
   }),
 });
 const HERO_PREVIEW_NAME_SOURCE_KEY = 'HERO_KEEPER_NAME';
@@ -495,8 +494,9 @@ const FIELD_GUARDIAN_CAPTURE_KINDS = new Set([
   'res://resources/guardian_field.tres',
   'res://resources/guardian_field_storm.tres',
 ]);
-const NIGHT_TONE = Object.freeze([1, 1, 1, 1]);
-const DAY_TONE = Object.freeze([1.55, 1.38, 1.12, 1]);
+// The first and last `TIME_STEPS` of arena.gd; cycles 1-3 add no shade.
+const NIGHT_TONE = Object.freeze([0.9, 0.93, 1.04, 1]);
+const DAY_TONE = Object.freeze([1.18, 1.15, 1.08, 1]);
 const COLOR_COMPONENT_TOLERANCE = 1e-6;
 
 function assertStoreCaptureExpected(expected) {

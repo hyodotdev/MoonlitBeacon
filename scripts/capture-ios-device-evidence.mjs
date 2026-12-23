@@ -3,8 +3,9 @@
 // Capture first-party iPhone/iPad store evidence from a physical CoreDevice.
 //
 // Apple CoreDevice owns app installation and appDataContainer I/O. Screenshots
-// come either from a verified pymobiledevice3 DVT/RSD endpoint or from Apple's
-// Xcode Devices UI through a nonce-bound owner-only handoff inbox. Every
+// come from `devicectl device capture screenshot` (Xcode 27, no root tunnel),
+// from a verified pymobiledevice3 DVT/RSD endpoint when --rsd-host is given, or
+// from Apple's Xcode Devices UI through a nonce-bound handoff inbox. Every
 // accepted PNG is bracketed by two fresh in-game state proofs.
 
 import './lib/load-env.mjs';
@@ -48,6 +49,7 @@ import {
   iosAppTreeSha256,
   isDevicectlReportedTimeout,
   IOS_CODE_PERSISTENT_FILES,
+  IOS_DEVICECTL_CAPTURE_METHOD,
   IOS_RSD_CAPTURE_METHOD,
   IOS_XCODE_HANDOFF_CAPTURE_METHOD,
   IOS_XCODE_IPAD_LANDSCAPE_SIZE,
@@ -100,6 +102,7 @@ const TEST_HERO_REQUEST = 'test_hero.request';
 // use the host platform's signal table or suspend any capture except guardian.
 const IOS_SIGSTOP = 17;
 const IOS_SIGCONT = 19;
+const DEVICE_UNLOCK_WAIT_MS = 100 * 60_000;
 const DEVICECTL_MIN_TIMEOUT_MS = 5_000;
 const DEVICECTL_REMOTE_READ_MIN_TIMEOUT_MS = DEVICECTL_MIN_TIMEOUT_MS * 2;
 const DEVICECTL_POLL_TIMEOUT_MS = DEVICECTL_REMOTE_READ_MIN_TIMEOUT_MS;
@@ -271,12 +274,12 @@ if (options.help) {
   );
   process.exit(0);
 }
-if (options.xcodeScreenshotInbox === null && !existsSync(PYMOBILEDEVICE3)) {
+if (options.rsdHost !== null && !existsSync(PYMOBILEDEVICE3)) {
   fail(`pymobiledevice3 not found: ${PYMOBILEDEVICE3}`);
 }
-const captureMethod = options.xcodeScreenshotInbox === null
-  ? IOS_RSD_CAPTURE_METHOD
-  : IOS_XCODE_HANDOFF_CAPTURE_METHOD;
+let captureMethod = IOS_DEVICECTL_CAPTURE_METHOD;
+if (options.rsdHost !== null) captureMethod = IOS_RSD_CAPTURE_METHOD;
+if (options.xcodeScreenshotInbox !== null) captureMethod = IOS_XCODE_HANDOFF_CAPTURE_METHOD;
 // Every capture transport uses a disposable bundle. RSD is only a framebuffer
 // transport; it must never justify replacing or opening the production app.
 const ACTIVE_BUNDLE_ID = ISOLATED_CAPTURE_BUNDLE_ID;
@@ -492,7 +495,9 @@ function installedAppExecutableUrl(app, label) {
 function exactExecutableProcesses(executableUrl, label, timeout = 30_000) {
   const { payload, path } = runDevicectlJson([
     'device', 'info', 'processes', '--device', options.deviceId,
-    '--filter', `executable.absoluteString == '${executableUrl}'`,
+    // devicectl 651 (Xcode 27.1) matches the plain path here. The URL field
+    // `executable` accepts a string and then silently matches nothing.
+    '--filter', `executablePath == '${executableUrl.slice('file://'.length)}'`,
   ], label, null, timeout);
   const runningProcesses = payload?.result?.runningProcesses;
   if (
@@ -894,6 +899,34 @@ function installFreshApp(build) {
   return { installPath, installedPath, app, executableUrl };
 }
 
+// A passcode-locked device refuses every launch, and it locks itself while the
+// local build runs. Only a person can unlock it, so wait for them here instead
+// of throwing away the finished build. The game keeps the screen on afterwards.
+async function waitForUnlockedDevice(label) {
+  const deadline = Date.now() + DEVICE_UNLOCK_WAIT_MS;
+  let announced = false;
+  for (;;) {
+    await cancellationCheckpoint();
+    const { payload } = runDevicectlJson([
+      'device', 'info', 'lockState', '--device', options.deviceId,
+    ], `lock-state-${label}`);
+    if (
+      payload?.info?.commandType !== 'devicectl.device.info.lockState'
+      || payload?.result?.deviceIdentifier !== options.deviceId
+      || typeof payload?.result?.passcodeRequired !== 'boolean'
+    ) {
+      fail(`${label} iOS lock state query identity differs`);
+    }
+    if (payload.result.passcodeRequired === false) return;
+    if (Date.now() >= deadline) fail(`${label} iOS device stayed locked`);
+    if (!announced) {
+      announced = true;
+      console.log('The iOS device is locked. Waiting for someone to unlock it.');
+    }
+    await sleep(3_000);
+  }
+}
+
 function launchApp(label) {
   const launchArguments = [
     'device', 'process', 'launch',
@@ -1106,6 +1139,26 @@ function captureWithRsd(host, port, output, timeout = 20_000) {
     rmSync(output, { force: true });
     return { ok: false, error: error.message };
   }
+}
+
+function captureWithDevicectl(output, label) {
+  const { path: proofPath, payload } = runDevicectlJson([
+    'device', 'capture', 'screenshot',
+    '--device', options.deviceId,
+    '--destination', output,
+  ], label);
+  const bytes = readFileSync(output);
+  const size = pngSize(bytes, `${label} screenshot`);
+  if (
+    payload?.info?.commandType !== 'devicectl.device.capture.screenshot'
+    || payload?.result?.deviceIdentifier !== options.deviceId
+    || payload.result.width !== size.width
+    || payload.result.height !== size.height
+    || size.width <= size.height
+  ) {
+    fail(`${label} is not a landscape screenshot of the verified device`);
+  }
+  return { ok: true, bytes, size, proofPath, proofSha256: fileSha256(proofPath) };
 }
 
 function probeRsdIdentity(host, port, coreDeviceIdentity) {
@@ -1590,6 +1643,18 @@ async function nativeScreenshot(path, {
     sealPrivateRegularFile(path);
     return result;
   }
+  if (captureMethod === IOS_DEVICECTL_CAPTURE_METHOD) {
+    // devicectl only writes to a name that ends in .png.
+    const temporary = path.replace(/\.png$/u, `.partial-${process.pid}.png`);
+    try {
+      const result = captureWithDevicectl(temporary, `${assetLocale}-${captureName}-capture`);
+      renameSync(temporary, path);
+      sealPrivateRegularFile(path);
+      return result;
+    } finally {
+      rmSync(temporary, { force: true });
+    }
+  }
   if (xcodeScreenshotInbox === null) fail('verified Xcode screenshot inbox is missing');
   if (activation === null || activation.pid !== processId) {
     fail('missing proof that the capture app was foreground-reactivated before the Xcode screenshot');
@@ -1713,11 +1778,15 @@ async function nativeScreenshot(path, {
 }
 
 function screenshotTransportEvidence(screenshot) {
-  if (captureMethod === IOS_RSD_CAPTURE_METHOD) {
+  if (captureMethod !== IOS_XCODE_HANDOFF_CAPTURE_METHOD) {
     return {
-      capture_method: IOS_RSD_CAPTURE_METHOD,
-      rsd_host: rsd.host,
-      rsd_port: rsd.port,
+      capture_method: captureMethod,
+      rsd_host: rsd?.host ?? null,
+      rsd_port: rsd?.port ?? null,
+      ...(captureMethod === IOS_DEVICECTL_CAPTURE_METHOD ? {
+        devicectl_capture_path: relative(REPO_ROOT, screenshot.proofPath),
+        devicectl_capture_sha256: screenshot.proofSha256,
+      } : {}),
       xcode_handoff_nonce: null,
       xcode_handoff_expected_filename: null,
       xcode_handoff_requested_at: null,
@@ -2025,6 +2094,7 @@ async function captureGuardian(locale) {
     build,
     `${SCREENSHOTS.guardian}-installed-before-launch`,
   );
+  await waitForUnlockedDevice(`${locale.asset}-guardian`);
   const launched = launchApp(`${locale.asset}-guardian`);
   await cancellationCheckpoint();
   const processBefore = runningGameProcesses(
@@ -2281,6 +2351,7 @@ async function captureLocale(locale) {
   disarmAllControls();
   const titleNonce = armRuntime(locale, 'title');
   await cancellationCheckpoint();
+  await waitForUnlockedDevice(`${locale.asset}-title`);
   launchApp(`${locale.asset}-title`);
   await cancellationCheckpoint();
   await captureRuntime(
@@ -2313,6 +2384,7 @@ async function captureLocale(locale) {
   const barrageNonce = armRuntime(locale, 'moonlight_barrage');
   armBoot('moonlight_barrage', barrageNonce);
   await cancellationCheckpoint();
+  await waitForUnlockedDevice(`${locale.asset}-barrage`);
   launchApp(`${locale.asset}-barrage`);
   await cancellationCheckpoint();
   await captureRuntime(
@@ -2333,6 +2405,7 @@ async function captureLocale(locale) {
   armBoot('missile_core', missileBootNonce);
   writeRemote(MISSILE_REQUEST, 'armed\n');
   await cancellationCheckpoint();
+  await waitForUnlockedDevice(`${locale.asset}-missile`);
   launchApp(`${locale.asset}-missile`);
   await cancellationCheckpoint();
   await captureMissileCore(

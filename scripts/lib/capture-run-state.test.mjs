@@ -36,8 +36,8 @@ const NONCE_A = '1'.repeat(64);
 const NONCE_B = '2'.repeat(64);
 const KEEPER = 'res://resources/heroes/keeper.tres';
 // Header icon is the idle crop at 2x; the large slot is the 96x96 portrait 1:1. It used to be reversed.
-const KEEPER_PORTRAIT = 'res://assets/custom/actors/heroes/keeper/idle.png';
-const KEEPER_BODY = 'res://assets/custom/actors/heroes/keeper/portrait.png';
+const KEEPER_PORTRAIT = 'res://assets/custom/actors/heroes/keeper/portrait.png';
+const KEEPER_BODY = 'res://assets/custom/actors/heroes/keeper/figure.png';
 const FIELD_GUARDIAN_FRAME = 'res://assets/custom/actors/guardians/field.png';
 const TITLE_FOREST_SCENE = 'res://scenes/gameplay/night_forest.tscn';
 const TITLE_FOREST_GROUND = 'res://assets/custom/world/storybook/title.png';
@@ -297,7 +297,6 @@ const CAPTURE_BUILD_INPUTS = [
   'apps/game/android/build/src/debug/AndroidManifest.xml',
   'apps/game/android/build/src/main/AndroidManifest.xml',
   'apps/game/android/build/src/main/java/com/godot/game/GodotApp.java',
-  'apps/game/android/build/src/release/AndroidManifest.xml',
   'apps/game/scripts/dev/store_capture_boot.gd',
   'apps/game/scripts/ui/hud.gd',
 ];
@@ -318,8 +317,8 @@ function missileCoreState(overrides = {}) {
     transitioning: false,
     escape_active: false,
     time_key: 'TIME_NIGHT',
-    time_tone: [1, 1, 1, 1],
-    applied_time_tone: [1, 1, 1, 1],
+    time_tone: [0.9, 0.93, 1.04, 1],
+    applied_time_tone: [0.9, 0.93, 1.04, 1],
     time_tone_applied: true,
     banner_key: 'MISSILE_DROPPED',
     expected_banner_text: '미사일 출력 8→7 · 9초 안에 회수',
@@ -539,8 +538,8 @@ function storeCaptureState(kind, overrides = {}) {
       transitioning: false,
       escape_active: false,
       time_key: 'TIME_NIGHT',
-      time_tone: [1, 1, 1, 1],
-      applied_time_tone: [1, 1, 1, 1],
+      time_tone: [0.9, 0.93, 1.04, 1],
+      applied_time_tone: [0.9, 0.93, 1.04, 1],
       time_tone_applied: true,
       missile_power: 8,
       missile_max: 8,
@@ -655,8 +654,8 @@ function storeCaptureState(kind, overrides = {}) {
       terrain_encounter: 1,
       world_key: 'WORLD_FIELD',
       time_key: 'TIME_DAY',
-      time_tone: [1.55, 1.38, 1.12, 1],
-      applied_time_tone: [1.55, 1.38, 1.12, 1],
+      time_tone: [1.18, 1.15, 1.08, 1],
+      applied_time_tone: [1.18, 1.15, 1.08, 1],
       time_tone_applied: true,
       lit_beacons: 3,
       total_beacons: 3,
@@ -1330,7 +1329,7 @@ test('title and max Moonlight barrage prove actual ad-scene meaning', () => {
     [{ world_key: 'WORLD_FOREST' }, /biome cycle/u],
     [{ lit_beacons: 1 }, /unlit night/u],
     [{ time_key: 'TIME_DAY' }, /time of day/u],
-    [{ applied_time_tone: [1.55, 1.38, 1.12, 1] }, /Night tone/u],
+    [{ applied_time_tone: [1.18, 1.15, 1.08, 1] }, /Night tone/u],
     [{ time_tone_applied: false }, /background tone/u],
     [{ missile_power: 7 }, /power/u],
     [{ missile_volley: 2 }, /8-shot/u],
@@ -1372,9 +1371,9 @@ test('Guardian state requires completed beacons, a stable scene, body, and HUD t
     '설원 수호자',
   );
   const float32DayTone = [
-    1.54999995231628,
-    1.37999999523163,
-    1.12000000476837,
+    1.17999994754791,
+    1.14999997615814,
+    1.08000004291534,
     1,
   ];
   assert.doesNotThrow(() => assertStoreCaptureState(
@@ -1396,10 +1395,10 @@ test('Guardian state requires completed beacons, a stable scene, body, and HUD t
     [{ terrain_encounter: 0 }, /crossfire/u],
     [{ world_key: 'WORLD_CAMP' }, /biome cycle/u],
     [{ time_key: 'TIME_NIGHT' }, /time of day/u],
-    [{ applied_time_tone: [1, 1, 1, 1] }, /Day tone/u],
-    [{ applied_time_tone: [1.55001, 1.38, 1.12, 1] }, /Day tone/u],
-    [{ applied_time_tone: [Number.NaN, 1.38, 1.12, 1] }, /Day tone/u],
-    [{ applied_time_tone: ['1.55', 1.38, 1.12, 1] }, /Day tone/u],
+    [{ applied_time_tone: [0.9, 0.93, 1.04, 1] }, /Day tone/u],
+    [{ applied_time_tone: [1.18001, 1.15, 1.08, 1] }, /Day tone/u],
+    [{ applied_time_tone: [Number.NaN, 1.15, 1.08, 1] }, /Day tone/u],
+    [{ applied_time_tone: ['1.18', 1.15, 1.08, 1] }, /Day tone/u],
     [{ lit_beacons: 2 }, /three beacons/u],
     [{ total_beacons: 4 }, /total beacon/u],
     [{ transitioning: true }, /transition/u],
@@ -2591,7 +2590,7 @@ test('runtime probe and per-screen debug state are not enabled in release', () =
   }
 });
 
-test('auto device discovery still picks only Pixel_10 when other-project AVDs exist', () => {
+test('auto device discovery still picks only BooKoo_110_Candidate when other-project AVDs exist', () => {
   const source = readFileSync(
     new URL('../capture-store-screenshots.mjs', import.meta.url),
     'utf8',
@@ -2600,7 +2599,7 @@ test('auto device discovery still picks only Pixel_10 when other-project AVDs ex
   const discoverEnd = source.indexOf('function installedApkSha256(', discoverStart);
   const discoverSource = source.slice(discoverStart, discoverEnd);
   assert.match(discoverSource, /emu', 'avd', 'name'/u);
-  assert.match(discoverSource, /avdName === 'Pixel_10'/u);
+  assert.match(discoverSource, /avdName === 'BooKoo_110_Candidate'/u);
   assert.match(discoverSource, /pixelTenRows\.length !== 1/u);
   assert.equal(
     discoverSource.includes('rows.length !== 1'),
@@ -2625,7 +2624,7 @@ test('missile-core capture state proves translation, banner, power, and the phys
     [{ terrain_path: 'res://resources/rooms/camp.tres' }, /night forest/u],
     [{ world_key: 'WORLD_CAMP' }, /biome cycle/u],
     [{ time_key: 'TIME_DAY' }, /time of day/u],
-    [{ applied_time_tone: [1.55, 1.38, 1.12, 1] }, /Night tone/u],
+    [{ applied_time_tone: [1.18, 1.15, 1.08, 1] }, /Night tone/u],
     [{ time_tone_applied: false }, /background tone/u],
     [{ game_locale: 'en' }, /locale/u],
     [{ banner_key: 'EMBER_COLLECTED' }, /banner key/u],

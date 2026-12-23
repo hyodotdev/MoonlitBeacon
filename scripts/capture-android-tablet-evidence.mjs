@@ -278,7 +278,6 @@ const SOURCE_INPUT_PATHS = Object.freeze([
   'apps/game/android/build/src/debug/AndroidManifest.xml',
   'apps/game/android/build/src/main/AndroidManifest.xml',
   'apps/game/android/build/src/main/java/com/godot/game/GodotApp.java',
-  'apps/game/android/build/src/release/AndroidManifest.xml',
   'apps/game/localization/moonlit.csv',
   'apps/game/scripts/util/screen.gd',
   'apps/game/scripts/dev/store_capture_boot.gd',

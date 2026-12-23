@@ -818,10 +818,10 @@ expected_android_inputs = {
 if set(module.ANDROID_DEBUG_CAPTURE_INPUTS) != expected_android_inputs:
     raise RuntimeError("Android debug capture fingerprint inputs are incomplete")
 if module.STORE_CAPTURE_HERO_PORTRAIT_PATH != \
-        "res://assets/custom/actors/heroes/keeper/idle.png":
+        "res://assets/custom/actors/heroes/keeper/portrait.png":
     raise RuntimeError("keeper preview portrait contract is not independent")
 if module.STORE_CAPTURE_HERO_BODY_PATH != \
-        "res://assets/custom/actors/heroes/keeper/portrait.png":
+        "res://assets/custom/actors/heroes/keeper/figure.png":
     raise RuntimeError("keeper preview body contract is not independent")
 expected_hero_copy = {
     "ko": {
@@ -1330,9 +1330,9 @@ guardian = common("field_guardian") | arena_safe | {
     "terrain_encounter": 1,
     "world_key": "WORLD_FIELD",
     "time_key": "TIME_DAY",
-    "time_tone": [1.54999995231628, 1.37999999523163, 1.12000000476837, 1],
+    "time_tone": [1.17999994754791, 1.14999997615814, 1.08000004291534, 1],
     "applied_time_tone": [
-        1.54999995231628, 1.37999999523163, 1.12000000476837, 1
+        1.17999994754791, 1.14999997615814, 1.08000004291534, 1
     ],
     "time_tone_applied": True,
     "lit_beacons": 3,
@@ -1685,9 +1685,9 @@ invalid = [
     (guardian, "field_guardian", None, "guardian_kind_path", ""),
     (guardian, "field_guardian", None, "guardian_kind_path", "wrong.tres"),
     (guardian, "field_guardian", None, "applied_time_tone", module.STORE_CAPTURE_NIGHT_TONE),
-    (guardian, "field_guardian", None, "applied_time_tone", [1.55001, 1.38, 1.12, 1]),
-    (guardian, "field_guardian", None, "applied_time_tone", [float("nan"), 1.38, 1.12, 1]),
-    (guardian, "field_guardian", None, "applied_time_tone", ["1.55", 1.38, 1.12, 1]),
+    (guardian, "field_guardian", None, "applied_time_tone", [1.18001, 1.15, 1.08, 1]),
+    (guardian, "field_guardian", None, "applied_time_tone", [float("nan"), 1.15, 1.08, 1]),
+    (guardian, "field_guardian", None, "applied_time_tone", ["1.18", 1.15, 1.08, 1]),
     (guardian, "field_guardian", None, "guardian_visual_node_class", "Sprite2D"),
     (guardian, "field_guardian", None, "guardian_root_effective_alpha", 0.0),
     (guardian, "field_guardian", None, "guardian_sprite_effective_alpha", float("inf")),
