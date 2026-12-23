@@ -1019,11 +1019,6 @@ func _test_forecourt_identity() -> void:
 			and str(info["hero_path"]) in FORECOURT_HEROES,
 			"forecourt: actor %d is a real game hero" % index)
 		seen[str(info["hero_path"])] = true
-		var sheet: Texture2D = WeaponRig.painted_sheet(
-			hero.attack_profile) as Texture2D
-		_expect_true(str(info["weapon_path"]) == sheet.resource_path \
-			and str(info["weapon_path"]).ends_with(".png"),
-			"forecourt: actor %d holds its real painted weapon" % index)
 		_expect_true(int(info["frame_count"]) == maxi(hero.idle_frames, 1) \
 			and int(info["frame_count"]) == 4,
 			"forecourt: actor %d animates all four idle frames" % index)
@@ -1036,14 +1031,12 @@ func _test_forecourt_identity() -> void:
 			"forecourt: actor %d frames its own idle sheet" % index)
 		if atlas != null:
 			_expect_true(atlas.region.size == Vector2(hero.sprite_cell),
-				"forecourt: actor %d keeps the 144x192 cell" % index)
+				"forecourt: actor %d keeps its cell" % index)
 			var sheet_rect := Rect2(Vector2.ZERO, hero.idle_sheet.get_size())
 			_expect_true(sheet_rect.encloses(atlas.region),
 				"forecourt: actor %d region sits inside the sheet" % index)
-		var weapon: Sprite2D = forecourt.get_node(
-			"HeroActor%d/Weapon" % index) as Sprite2D
-		_expect_true(weapon.texture == sheet,
-			"forecourt: actor %d weapon sprite is the rig sheet" % index)
+		_expect_true(forecourt.get_node("HeroActor%d" % index).get_child_count() == 2,
+			"forecourt: actor %d is one picture, weapon in hand, and a shadow" % index)
 	_expect_true(seen.size() == 6, "forecourt: no hero repeats")
 	entry.queue_free()
 	await _frames(2)

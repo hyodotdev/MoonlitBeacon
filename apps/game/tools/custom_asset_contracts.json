@@ -235,7 +235,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32178,
+      "max_visible_rgb_colors": 62811,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -264,8 +264,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 46872,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 66618,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -282,7 +282,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23979,
+      "max_visible_rgb_colors": 60707,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -311,8 +311,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32013,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 61797,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -329,7 +329,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 41738,
+      "max_visible_rgb_colors": 90532,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -358,8 +358,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 59121,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 87771,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -376,7 +376,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32990,
+      "max_visible_rgb_colors": 74665,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -405,8 +405,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 48056,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 71515,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -423,7 +423,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26549,
+      "max_visible_rgb_colors": 54813,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -452,8 +452,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 38201,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 54083,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -470,7 +470,7 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 34761,
+      "max_visible_rgb_colors": 60632,
       "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
@@ -499,8 +499,8 @@
       "width": 768,
       "height": 768,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 47796,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 62821,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 4,
         "rows": 4,
@@ -1654,8 +1654,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 20166,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 18699,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.dancer.poses",
@@ -1665,8 +1665,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25473,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 26176,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -1683,8 +1683,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 15600,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 17398,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.eclipse.poses",
@@ -1694,8 +1694,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 20341,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 25585,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -1712,8 +1712,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26992,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 28834,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.keeper.poses",
@@ -1723,8 +1723,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 31976,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 37356,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -1741,8 +1741,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 24693,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 24838,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.knight.poses",
@@ -1752,8 +1752,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 27930,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 32229,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -1770,8 +1770,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17440,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 18175,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.sage.poses",
@@ -1781,8 +1781,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 21993,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 23237,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -1799,8 +1799,8 @@
       "width": 288,
       "height": 288,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25401,
-      "max_alpha_levels": 251
+      "max_visible_rgb_colors": 17865,
+      "max_alpha_levels": 256
     },
     {
       "id": "actors.heroes.warden.poses",
@@ -1810,8 +1810,8 @@
       "width": 960,
       "height": 192,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 29257,
-      "max_alpha_levels": 251,
+      "max_visible_rgb_colors": 25684,
+      "max_alpha_levels": 256,
       "frame_grid": {
         "columns": 5,
         "rows": 1,
@@ -2145,6 +2145,17 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 346,
       "max_alpha_levels": 242
+    },
+    {
+      "id": "models.plants.leaves",
+      "category": "models",
+      "status": "final",
+      "path": "assets/custom/models/plants/leaves.png",
+      "width": 512,
+      "height": 512,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 4035,
+      "max_alpha_levels": 256
     }
   ]
 }

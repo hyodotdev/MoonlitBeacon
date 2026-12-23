@@ -133,7 +133,6 @@ func _test_applied_hero(
 		"%s cell ends just under the soles" % hero_id)
 	_expect_equal(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR,
 		"%s painted sheet is smooth" % hero_id)
-	_expect_equal(hero.preview_crop, Rect2i(36, 18, 120, 120), "%s face crop" % hero_id)
 	_expect_equal(hero.accent, hero_case["accent"], "%s role accent color" % hero_id)
 	_expect_equal(
 		sprite.self_modulate,

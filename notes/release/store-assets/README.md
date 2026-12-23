@@ -66,7 +66,7 @@ marketing screens and existing product images byte-identical.
 
 ```bash
 pnpm store:capture-screenshots
-pnpm store:capture-ios-device -- --target ipad-13 --all-locales
+pnpm store:capture-ios-device -- --target ipad-13 --device-id <COREDEVICE_UUID> --usb-udid <UDID> --all-locales
 pnpm store:screenshots:play
 pnpm store:screenshots:app-store:android-pixel-avd
 pnpm check:store-screenshots:play
@@ -77,7 +77,7 @@ The default iPhone source mode of `store:screenshots:app-store` is
 `physical-ios`, so use it only when physical iPhone and iPad proofs both
 exist. Releases without a physical iPhone must use the
 `android-pixel-avd` command above **explicitly**. That mode is a marketing
-composite of Pixel 10 AVD's 2424×1080 Android runtime into the iPhone 6.5
+composite of a 2424×1080 AVD's Android runtime into the iPhone 6.5
 submission size, aspect preserved; it is not labeled as a physical iPhone
 capture. The iPad set still uses only physical `ipad-13` sources.
 

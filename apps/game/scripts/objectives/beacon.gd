@@ -76,6 +76,8 @@ const OVERCHARGE_GLOW_COLOR: Color = Color(0.72, 0.36, 1.0, 1.0)
 
 @onready var _kindle: Sprite2D = $Kindle
 @onready var _burn: Sprite2D = $Burn
+## Draws the ring to defend; the 3D view lays it under everybody's feet.
+var _ground: Node2D = null
 @onready var _light: PointLight2D = $Light
 @onready var _glow: Sprite2D = $Glow
 @onready var _flicker: AnimationPlayer = $Flicker
@@ -101,6 +103,12 @@ var _overcharging: bool = false
 
 
 func _ready() -> void:
+	_ground = Node2D.new()
+	_ground.name = &"Ground"
+	_ground.show_behind_parent = true
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
+	move_child(_ground, 0)
 	# Inspector values arrive before `@onready` is filled. Apply once more here.
 	_set_lit(lit)
 	_set_flicker_speed(flicker_speed)
@@ -235,10 +243,14 @@ func defense_ring_radius() -> float:
 
 
 func _draw() -> void:
+	_ground.queue_redraw()
+
+
+func _draw_ground() -> void:
 	var radius: float = defense_ring_radius()
 	if radius <= 0.0:
 		return
-	TelegraphArt.glow_ring(self, Vector2.ZERO, radius, TelegraphArt.SAFE, 0.9, 2.0)
+	TelegraphArt.glow_ring(_ground, Vector2.ZERO, radius, TelegraphArt.SAFE, 0.9, 2.0)
 
 
 func is_awaiting_choice() -> bool:

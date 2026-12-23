@@ -1,7 +1,7 @@
 # AI agent guide
 
-This repo holds a 2D top-down dodge game built in Godot 4.7.1 and a **16-lesson
-course** that follows its making. These rules apply in every agent tool.
+This repo holds a top-down dodge game built in Godot 4.7.1 (2D rules, since 5.0.0 a
+3D view of them) and a **16-lesson course** that follows its making. These rules apply in every agent tool.
 
 **Two roles, not one.** The agent that talks to the user is the **director**: it
 briefs, judges and reports, and it does not build the game. The **implementer**

@@ -1,27 +1,16 @@
 #!/usr/bin/env python3
-"""Bake the six heroes from their painted pose sheets.
+"""Bake the portraits of the six heroes from their painted pose sheets.
 
-``notes/workflow/muse/art/5-0-0/heroes/<id>-a.webp`` and ``<id>-b.webp`` are two pictures on
-flat magenta, four poses across and two down:
+``notes/workflow/muse/art/5-0-0/heroes/<id>-a.webp`` holds four poses across and two down on flat
+magenta; the first is the hero from the front. It becomes ``portrait.png`` (head and shoulders)
+and the ``ui/busts`` picture that talks in dialogue.
 
-    a   0 front   1 front, left step   2 front, right step   3 front, eyes closed
-        4 back    5 back, left step    6 back, right step    7 back, cloth swaying
-    b   0 side    1 side, near step    2 side, feet passing  3 side, far step
-        4 dashing 5 cheering           6 hurt                7 sitting, worn out
+The walking sheets and the standing figure (``walk``, ``idle``, ``poses``, ``figure``) come from the 3D models:
+``tools/stage/bake_heroes.gd``.
 
-Everyone on sheet b looks right; the left column is its mirror. Each hero becomes
-
-    walk.png   four facings across (down, up, left, right), four steps down
-    idle.png   the same facings: standing, breathing out, standing, blinking
-    poses.png  dashing left, dashing right, cheering, hurt, sitting
-
-with ``portrait.png`` (head and shoulders), ``figure.png`` (the whole hero, for a stage) and the
-``ui/busts`` picture that talks in dialogue. ``weapons.webp`` holds the six weapons lying on their sides, three across
+``weapons.webp`` holds the six weapons lying on their sides, three across
 and two down; each is shrunk to its size in the hand and gets the fist that holds it. The rows of
 WEAPONS end with the numbers ``scripts/actors/weapon_rig.gd`` needs, printed by ``--points``.
-
-One scale for a whole hero, the soles on one line and the head over the
-middle of the cell, so nobody swells, slides or nods sideways between two pictures.
 
     node scripts/python.mjs -B apps/game/tools/pack_storybook_heroes.py [--check] [id…]
 """
@@ -31,7 +20,7 @@ import sys
 from multiprocessing import Pool
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 from pack_storybook_guardians import unsign, unstain, weight_middle
 from pack_storybook_world import TEXELS, cut, lift, png, same, scaled
@@ -44,27 +33,11 @@ BUSTS = GAME / "assets/custom/ui/busts"
 LUMI_ART = GAME / "assets/custom/actors/lumi"
 HANDS = GAME / "assets/custom/items/weapons"
 
-CELL = 192
-# The standing figure, in sheet pixels. `Hero.visual_scale` turns it into world pixels.
-STAND = 156
-# The soles stand this far above the cell's floor.
-SOLE = 8
-MARGIN = 5
 PORTRAIT = 160
-FIGURE = 288
 # The talking picture ends at the belt, below the edge of the screen.
 BUST = (300, 300)
 
-# id: how tall it stands against the others.
-HEROES = {"warden": 1.0, "dancer": 1.0, "keeper": 0.97, "knight": 0.97, "sage": 1.01, "eclipse": 1.03}
-
-# Far steps that were painted with their eyes shut; they borrow the near step's face.
-SLEEPWALKERS = ("warden",)
-# Dashes that were painted running left.
-LEFT_DASHERS = ("dancer",)
-# How far the body rises over a foot that is passing the other, in sheet pixels.
-RISE = 5
-
+HEROES = ("warden", "dancer", "keeper", "knight", "sage", "eclipse")
 
 # Texels per world pixel in the weapon sheets.
 HELD = 4
@@ -91,42 +64,6 @@ def poses(name: str, part: str) -> list[Image.Image]:
     sheet = Image.open(SOURCE / f"{name}-{part}.webp").convert("RGB")
     unsign(sheet)
     return [unstain(pose) for pose in cut(lift(sheet), 4, 2)]
-
-
-def with_face(body: Image.Image, face: Image.Image) -> Image.Image:
-    """``body`` wearing the eyes and mouth of ``face``, laid head on head."""
-    box = (round(head_middle(face) - face.height * 0.15), round(face.height * 0.27),
-           round(head_middle(face) + face.height * 0.17), round(face.height * 0.445))
-    patch = face.crop(box)
-    mask = Image.new("L", patch.size)
-    ImageDraw.Draw(mask).ellipse((5, 3, patch.width - 6, patch.height - 4), fill=255)
-    mask = ImageChops.multiply(mask.filter(ImageFilter.GaussianBlur(3)), patch.getchannel("A"))
-    result = body.copy()
-    result.paste(patch, (box[0] + round(head_middle(body) - head_middle(face)), box[1]), mask)
-    return result
-
-
-def place(piece: Image.Image, scale: float, squash: float = 1.0, lift_by: int = 0,
-          middle: float | None = None) -> Image.Image:
-    """One pose on its own cell."""
-    middle = head_middle(piece) if middle is None else middle
-    small = scaled(piece, piece.height * scale * squash / TEXELS)
-    if squash != 1.0:
-        # `scaled` keeps the proportions; breathing out only lowers the head.
-        small = small.resize((round(piece.width * scale), small.height), Image.LANCZOS)
-    cell = Image.new("RGBA", (CELL, CELL))
-    left = round(CELL / 2 - middle * scale)
-    left = max(MARGIN, min(left, CELL - MARGIN - small.width))
-    cell.paste(small, (left, CELL - SOLE - lift_by - small.height))
-    return cell
-
-
-def sheet(columns: list[list[Image.Image]]) -> Image.Image:
-    out = Image.new("RGBA", (CELL * len(columns), CELL * len(columns[0])))
-    for x, column in enumerate(columns):
-        for y, cell in enumerate(column):
-            out.paste(cell, (x * CELL, y * CELL))
-    return out
 
 
 def portrait(front: Image.Image) -> Image.Image:
@@ -217,15 +154,6 @@ def bake_lumi() -> dict[str, bytes]:
     return files
 
 
-def figure(front: Image.Image) -> Image.Image:
-    """The whole hero, soles on the floor of the picture."""
-    ratio = min((FIGURE - 4) / front.height, (FIGURE - 4) / front.width)
-    small = scaled(front, front.height * ratio / TEXELS)
-    out = Image.new("RGBA", (FIGURE, FIGURE))
-    out.alpha_composite(small, ((FIGURE - small.width) // 2, FIGURE - 2 - small.height))
-    return out
-
-
 def bust(front: Image.Image) -> Image.Image:
     """Head to belt at the size it was painted."""
     out = Image.new("RGBA", BUST)
@@ -237,39 +165,8 @@ def bust(front: Image.Image) -> Image.Image:
 
 
 def bake(name: str) -> dict[str, bytes]:
-    front, back = poses(name, "a")[:4], poses(name, "a")[4:]
-    side = poses(name, "b")
-    if name in SLEEPWALKERS:
-        side[3] = with_face(side[3], side[1])
-    if name in LEFT_DASHERS:
-        side[4] = ImageOps.mirror(side[4])
-    blink = with_face(front[0], front[3])
-    tall = STAND * HEROES[name]
-    a, b = tall / front[0].height, tall / side[0].height
-    # Front and back were drawn on one sheet but not always at one height.
-    c = tall / back[0].height
-
-    def turn(cells: list[Image.Image]) -> list[Image.Image]:
-        return [ImageOps.mirror(cell) for cell in cells]
-
-    down = [place(front[1], a), place(front[0], a, lift_by=RISE), place(front[2], a), place(front[0], a, lift_by=RISE)]
-    up = [place(back[1], c), place(back[0], c, lift_by=RISE), place(back[2], c), place(back[0], c, lift_by=RISE)]
-    right = [place(side[1], b), place(side[2], b, lift_by=RISE), place(side[3], b), place(side[2], b, lift_by=RISE)]
-    walk = sheet([down, up, turn(right), right])
-
-    still, out = place(side[0], b), place(side[0], b, 0.982)
-    rest_right = [still, out, still, out]
-    idle = sheet([
-        [place(front[0], a), place(front[0], a, 0.982), place(front[0], a), place(blink, a)],
-        [place(back[0], c), place(back[0], c, 0.982), place(back[0], c), place(back[0], c, 0.982)],
-        turn(rest_right), rest_right])
-
-    dash = place(side[4], min(b, (CELL - 2 * MARGIN) / side[4].width), middle=weight_middle(side[4]))
-    acts = sheet([[ImageOps.mirror(dash)], [dash], [place(side[5], b, lift_by=10)],
-                  [place(side[6], b)], [place(side[7], b, middle=weight_middle(side[7]))]])
-    return {"walk": png(walk), "idle": png(idle), "poses": png(acts),
-            "portrait": png(portrait(front[0])), "figure": png(figure(front[0])),
-            "bust": png(bust(front[0]))}
+    front = poses(name, "a")[0]
+    return {"portrait": png(portrait(front)), "bust": png(bust(front))}
 
 
 def main() -> None:

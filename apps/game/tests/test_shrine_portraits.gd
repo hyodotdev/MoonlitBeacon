@@ -201,17 +201,10 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		"%s shrine portrait button 48x48" % hero_id)
 	_expect_true(not portrait.disabled, "%s preview button independent of lock" % hero_id)
 	_expect_true(portrait.texture_normal != null, "%s shrine portrait texture" % hero_id)
-	# Hang the 120×120 painted head crop scaled into the 48 cell with a smooth
-	# filter. The crop is hero.preview_crop on the idle sheet.
-	var card_icon: AtlasTexture = portrait.texture_normal as AtlasTexture
-	_expect_true(card_icon != null, "%s shrine portrait AtlasTexture" % hero_id)
-	if card_icon != null:
-		_expect_equal(card_icon.region, Rect2(36, 18, 120, 120), "%s shrine portrait crop" % hero_id)
-		if card_icon.atlas != null:
-			_expect_equal(
-				card_icon.atlas.resource_path,
-				"res://assets/custom/actors/heroes/%s/idle.png" % hero_id,
-				"%s shrine portrait path" % hero_id)
+	_expect_equal(
+		portrait.texture_normal.resource_path,
+		"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
+		"%s shrine portrait path" % hero_id)
 
 	var before_shards: int = Vault.shards
 	var before_opened: Array[String] = Vault.opened.duplicate()
@@ -220,14 +213,13 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	var preview: HeroPreviewPanel = _shrine.get_node("HeroPreview") as HeroPreviewPanel
 	_expect_true(preview.is_open(), "%s portrait tap opens detail" % hero_id)
 	_expect_equal(preview.current_hero_path(), path, "%s detail hero path" % hero_id)
-	_expect_equal(preview.icon_frame_count(), 4, "%s down idle four frames" % hero_id)
 	_expect_equal(
 		preview.mouse_filter,
 		Control.MOUSE_FILTER_STOP,
 		"%s detail blocks lower input" % hero_id)
 
 	# The painted pictures render smooth: the 288×288 figure and the
-	# 120×120 head crop scales into the 48 cell, both with a Linear filter.
+	# head scales into the 48 cell, both with a Linear filter.
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	_expect_equal(body.custom_minimum_size, Vector2(96, 96), "%s full-body cell 96x96" % hero_id)
@@ -245,19 +237,12 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 			Vector2i(body.texture.get_size()),
 			Vector2i(288, 288),
 			"%s full-body portrait is large enough" % hero_id)
-	# The exhibition: a dais under the body and the hero's real painted
-	# signature weapon as a corner medallion.
+	# The exhibition: a dais under the body, the weapon already in the hand.
 	var dais: TextureRect = body.get_node_or_null("Dais") as TextureRect
 	_expect_true(dais != null and dais.show_behind_parent,
 		"%s body stands on a dais" % hero_id)
-	var weapon: TextureRect = body.get_node_or_null("Weapon") as TextureRect
-	_expect_true(weapon != null and weapon.visible,
-		"%s signature weapon medallion" % hero_id)
-	if weapon != null and weapon.texture != null:
-		_expect_equal(
-			weapon.texture.resource_path,
-			"res://assets/custom/items/weapons/%s.png" % hero_id,
-			"%s weapon is the hero's own" % hero_id)
+	_expect_true(body.get_node_or_null("Weapon") == null,
+		"%s holds the weapon in the figure, not beside it" % hero_id)
 
 	var icon: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
@@ -266,22 +251,10 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		icon.texture_filter,
 		CanvasItem.TEXTURE_FILTER_LINEAR,
 		"%s icon Linear filter" % hero_id)
-	var atlas: AtlasTexture = icon.texture as AtlasTexture
-	_expect_true(atlas != null, "%s icon first-frame AtlasTexture" % hero_id)
-	if atlas != null:
-		_expect_true(atlas.atlas != null, "%s icon idle atlas" % hero_id)
-		if atlas.atlas != null:
-			_expect_equal(
-				atlas.atlas.resource_path,
-				"res://assets/custom/actors/heroes/%s/idle.png" % hero_id,
-				"%s icon idle path" % hero_id)
-		_expect_equal(atlas.region, Rect2(36, 18, 120, 120), "%s down first-frame 2-head crop" % hero_id)
-	var timer: Timer = preview.get_node("AnimationTimer") as Timer
-	_expect_true(not timer.is_stopped(), "%s icon idle animation playing" % hero_id)
-	preview.call("_advance_icon_frame")
-	atlas = icon.texture as AtlasTexture
-	if atlas != null:
-		_expect_equal(atlas.region, Rect2(36, 210, 120, 120), "%s down second-frame 2-head crop" % hero_id)
+	_expect_equal(
+		icon.texture.resource_path,
+		"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
+		"%s icon is the picture of the card" % hero_id)
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label
 	var state: Label = preview.get_node(
@@ -298,7 +271,6 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	_expect_equal(Vault.chosen, before_chosen, "%s selection unchanged after preview" % hero_id)
 	preview.get_node("Frame/Margin/Rows/Footer/Close").emit_signal(&"pressed")
 	_expect_true(not preview.is_open(), "%s detail close" % hero_id)
-	_expect_true(timer.is_stopped(), "%s animation stops after detail close" % hero_id)
 
 
 func _test_whole_card_tap(heroes: HBoxContainer) -> void:
@@ -480,11 +452,11 @@ func _test_capture_visual_guards() -> void:
 		_expect_true(bool(state.get(field, false)), "06 hero detail " + field)
 	_expect_equal(
 		state.get("portrait_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/actors/heroes/keeper/portrait.png",
 		"06 Keeper actual portrait resource")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/actors/heroes/keeper/portrait.png",
 		"06 Keeper independent expected portrait resource")
 	_expect_equal(
 		state.get("body_resource_path"),
@@ -630,7 +602,7 @@ func _test_capture_visual_guards() -> void:
 		"reproduces the counterexample of swapping another hero's live portrait")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/actors/heroes/keeper/portrait.png",
 		"Keeper expected values stay unchanged after a portrait swap")
 	_expect_true(
 		not bool(state.get("portrait_resource_matches", true)),

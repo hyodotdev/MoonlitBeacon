@@ -313,6 +313,8 @@ const GUARDIAN_LEAVE_SECONDS: float = 0.22
 const GUARDIAN_GONE_SECONDS: float = GUARDIAN_PERISH_SECONDS + GUARDIAN_FLOP_SECONDS \
 	+ GUARDIAN_SLEEP_SECONDS + GUARDIAN_LEAVE_SECONDS
 
+## Draws what lies on the ground (`_draw_marks`).
+var _marks: Node2D = null
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _shadow: Sprite2D = $Shadow
 @onready var _hover: AnimationPlayer = $Hover
@@ -443,6 +445,12 @@ var _meteors_this_rest: int = 0
 
 
 func _ready() -> void:
+	_marks = Node2D.new()
+	_marks.name = &"Marks"
+	_marks.show_behind_parent = true
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+	move_child(_marks, 0)
 	if kind == null:
 		kind = load(FALLBACK_KIND) as SpiritKind
 	_health = maxi(int(round(float(kind.health) * toughness)), 1)
@@ -1692,9 +1700,6 @@ func _draw_mutation_marks() -> void:
 		if left < ECHO_WARN:
 			var lit: float = 1.0 - left / ECHO_WARN
 			TelegraphArt.glow_ring(self, centre, 54.0 + 18.0 * lit, accent, 0.3 + 0.6 * lit, 1.4, 0.85)
-			# The repeat is shown where it will go, the way any warning is.
-			_draw_volley(volley_shape_for(int(echo["volley"]), float(echo["angle"]),
-				int(echo["pattern"]), int(echo["fan"])), lit, 0.75)
 	if _aegis_left > 0.0:
 		var fade: float = clampf(_aegis_left / 0.4, 0.0, 1.0)
 		var bubble: Color = Color(0.66, 0.92, 1.0, 1.0)
@@ -2381,18 +2386,23 @@ func _clear_telegraph() -> void:
 ## Action telegraphs do not use Sprite.modulate. Hit white and elite gold already share that
 ## property, so draw separate lines so the three signals do not erase each other.
 func _draw() -> void:
+	_marks.queue_redraw()
 	if kind != null and kind.behavior == SpiritKind.Behavior.GUARDIAN and not _perishing:
 		_draw_guardian_silhouette()
 		_draw_mutation_marks()
 
+
+## Everything that lies on the ground: warnings, and the light of a rest to dive into. It has a
+## node of its own, because the 3D view draws it under everybody's feet.
+func _draw_marks() -> void:
 	match _telegraph:
 		Telegraph.AIM:
 			var lanes: Array[float] = aim_angles()
 			if lanes.size() > 1:
-				TelegraphArt.aim_fan(self, Vector2(0, -_local(6.0)), lanes, _local(aim_reach()),
+				TelegraphArt.aim_fan(_marks, Vector2(0, -_local(6.0)), lanes, _local(aim_reach()),
 					_telegraph_ratio, _telegraph_accent(), _local(1.0))
 			else:
-				TelegraphArt.aim(self, Vector2(0, -_local(6.0)), _telegraph_direction, _local(aim_reach()),
+				TelegraphArt.aim(_marks, Vector2(0, -_local(6.0)), _telegraph_direction, _local(aim_reach()),
 					_telegraph_ratio, _telegraph_accent(), _local(1.0))
 		Telegraph.CHARGE:
 			_draw_forest_corridor()
@@ -2405,8 +2415,10 @@ func _draw() -> void:
 	# Winter Bell: a small ring of frost where it stands, fading as the chill runs out.
 	if _chill_left > 0.0:
 		var fade: float = clampf(_chill_left / 0.6, 0.0, 1.0)
-		TelegraphArt.glow_ring(self, Vector2(0, -2), 9.0, Color(0.72, 0.92, 1.0, 1.0),
+		TelegraphArt.glow_ring(_marks, Vector2(0, -2), 9.0, Color(0.72, 0.92, 1.0, 1.0),
 			0.6 * fade, 1.0, 0.7)
+	if kind != null and kind.behavior == SpiritKind.Behavior.GUARDIAN and not _perishing:
+		_draw_guardian_ground()
 
 
 ## What a guardian's body says beyond its picture. The drawn overlays that once split the three
@@ -2419,6 +2431,12 @@ func _draw_guardian_silhouette() -> void:
 		if _camp_guard_flash > 0.0:
 			TelegraphArt.glow_ring(self, GUARDIAN_MIDDLE, 54.0 + 12.0 * (1.0 - _camp_guard_flash),
 				Color(1.0, 0.96, 0.85, 1.0), _camp_guard_flash, 1.6, 0.9)
+	if _broken_left > 0.0:
+		_draw_dizzy()
+	_draw_guardian_damage_pressure(accent)
+
+
+func _draw_guardian_ground() -> void:
 	# While it rests, a mint glow: this is the window to dive in. The forest and field guardians never
 	# had one, and keep their look; every style that came with a marked rest says it the same way.
 	if _broken_left > 0.0:
@@ -2426,22 +2444,33 @@ func _draw_guardian_silhouette() -> void:
 	elif _guardian_move == GuardianMove.RECOVER and kind.guardian_style != SpiritKind.GuardianStyle.FOREST \
 			and kind.guardian_style != SpiritKind.GuardianStyle.FIELD:
 		var breathe: float = 0.5 + 0.5 * sin(TelegraphArt.clock() * 5.0)
-		TelegraphArt.soft_disc(self, Vector2(0, -4), 62.0, TelegraphArt.SAFE,
+		TelegraphArt.soft_disc(_marks, Vector2(0, -4), 62.0, TelegraphArt.SAFE,
 			0.42 + 0.22 * breathe, 0.5)
-		TelegraphArt.glow_ring(self, Vector2(0, -4), 54.0 + 3.0 * breathe,
+		TelegraphArt.glow_ring(_marks, Vector2(0, -4), 54.0 + 3.0 * breathe,
 			TelegraphArt.SAFE, 0.9, 1.8, 0.5)
-	_draw_guardian_damage_pressure(accent)
+	for echo in _echoes:
+		var left: float = float(echo["left"])
+		if left < ECHO_WARN:
+			# The repeat is shown where it will go, the way any warning is.
+			_draw_volley(volley_shape_for(int(echo["volley"]), float(echo["angle"]),
+				int(echo["pattern"]), int(echo["fan"])), 1.0 - left / ECHO_WARN, 0.75)
 
 
-## Broken: a wide mint pool to stand in, and dizzy stars going round its head.
+## Broken: a wide mint pool to stand in.
 func _draw_broken() -> void:
 	var clock: float = TelegraphArt.clock()
 	var left: float = clampf(_broken_left / 0.35, 0.0, 1.0)
 	var breathe: float = 0.5 + 0.5 * sin(clock * 9.0)
-	TelegraphArt.soft_disc(self, Vector2(0, -4), 72.0, TelegraphArt.SAFE,
+	TelegraphArt.soft_disc(_marks, Vector2(0, -4), 72.0, TelegraphArt.SAFE,
 		(0.5 + 0.2 * breathe) * left, 0.5)
-	TelegraphArt.glow_ring(self, Vector2(0, -4), 62.0 + 4.0 * breathe,
+	TelegraphArt.glow_ring(_marks, Vector2(0, -4), 62.0 + 4.0 * breathe,
 		TelegraphArt.SAFE, 0.95 * left, 2.2, 0.5)
+
+
+## And dizzy stars going round its head.
+func _draw_dizzy() -> void:
+	var clock: float = TelegraphArt.clock()
+	var left: float = clampf(_broken_left / 0.35, 0.0, 1.0)
 	for index in 4:
 		var angle: float = clock * 4.2 + TAU * float(index) / 4.0
 		var at: Vector2 = Vector2(cos(angle) * 34.0, -104.0 + sin(angle) * 9.0)
@@ -2510,7 +2539,7 @@ func _draw_forest_corridor() -> void:
 	# Reach plus the body's own radius; a longer lane would say safe ground is dangerous.
 	var length: float = _local(travel) + 11.0
 	var half_width: float = _local(CONTACT_RADIUS * absf(global_scale.x) + PLAYER_BODY_RADIUS + 1.5)
-	TelegraphArt.charge(self, Vector2(0, -6), _telegraph_direction, length, half_width,
+	TelegraphArt.charge(_marks, Vector2(0, -6), _telegraph_direction, length, half_width,
 		_telegraph_ratio, _telegraph_accent())
 
 
@@ -2521,7 +2550,7 @@ func _draw_volley(shape: Dictionary, ratio: float, strength: float = 1.0) -> voi
 	# what is drawn here is converted, or the picture would reach only as far as the body is large.
 	var origin: Vector2 = Vector2(0, -_local(6.0))
 	if StringName(shape["kind"]) == &"fan":
-		TelegraphArt.fan(self, origin, float(shape["base"]), float(shape["half"]) + 0.06,
+		TelegraphArt.fan(_marks, origin, float(shape["base"]), float(shape["half"]) + 0.06,
 			_local(FAN_DRAW_REACH), mini((shape["angles"] as Array).size(), 9), ratio, _telegraph_accent(),
 			strength, _local(1.0))
 		return
@@ -2529,7 +2558,7 @@ func _draw_volley(shape: Dictionary, ratio: float, strength: float = 1.0) -> voi
 	spokes.append_array(shape["slow"] as Array)
 	# The gap is the way between the aim and the nearest spoke, less the width of a bolt where a player stands.
 	var gap: float = maxf(float(shape["gap"]) - 0.09, 0.12)
-	TelegraphArt.nova(self, origin, float(shape["base"]), spokes, gap, ratio,
+	TelegraphArt.nova(_marks, origin, float(shape["base"]), spokes, gap, ratio,
 		_telegraph_accent(), _local(RING_DRAW_REACH), strength, _local(1.0))
 
 

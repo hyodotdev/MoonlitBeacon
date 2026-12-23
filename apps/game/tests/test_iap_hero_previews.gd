@@ -273,7 +273,6 @@ func _test_preview_button(button: TextureButton, path: String) -> void:
 	var preview: HeroPreviewPanel = _shop.get_node("HeroPreview") as HeroPreviewPanel
 	_expect_true(preview.is_open(), "%s IAP detail open" % path.get_file())
 	_expect_equal(preview.current_hero_path(), path, "%s IAP detail hero" % path.get_file())
-	_expect_equal(preview.icon_frame_count(), 4, "%s IAP full-body four frames" % path.get_file())
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	_expect_equal(
@@ -293,13 +292,8 @@ func _test_preview_button(button: TextureButton, path: String) -> void:
 			"%s IAP full-body portrait is large enough" % path.get_file())
 	var icon: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
-	var atlas: AtlasTexture = icon.texture as AtlasTexture
-	_expect_true(atlas != null, "%s IAP icon crop AtlasTexture" % path.get_file())
-	if atlas != null:
-		_expect_equal(
-			atlas.region,
-			Rect2(36, 18, 120, 120),
-			"%s IAP first frame excluding transparent padding" % path.get_file())
+	_expect_true(icon.texture != null and icon.texture == hero.portrait,
+		"%s IAP icon is the hero's own face" % path.get_file())
 	var state: Label = preview.get_node("Frame/Margin/Rows/Header/Copy/State") as Label
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label

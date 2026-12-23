@@ -96,9 +96,14 @@ var watched: Node2D = null
 ## `{at: Vector2, radius: float, variant: int, piece: String}`. No dozens of engine
 ## physics nodes: the player and every spirit slide on the same small circle list.
 var _obstacles: Array[Dictionary] = []
+## The same circles, packed: everyone who walks asks about them in every tick.
+var _centres: PackedVector2Array = PackedVector2Array()
+var _radii: PackedFloat32Array = PackedFloat32Array()
 ## Pieces that lie on the floor or float: `{region, at, turned, shade}`. Nobody walks behind
 ## them, so one node draws them all.
 var _lying: Array[Dictionary] = []
+## Every piece that stands: `{piece, at, turned, shade}`. The 3D view builds from this.
+var standing: Array[Dictionary] = []
 ## Tall solid pieces: `{sprite, cover: Rect2, foot: float, alpha: float}`.
 var _veils: Array[Dictionary] = []
 var _pools: Array[Dictionary] = []
@@ -122,7 +127,10 @@ func build(room_kind: RoomKind, seed_value: int) -> void:
 	for layer: Node in [_decor, _structures]:
 		_clear_children(layer)
 	_lying.clear()
+	standing.clear()
 	_obstacles.clear()
+	_centres.clear()
+	_radii.clear()
 	_veils.clear()
 	_pools.clear()
 	_glows.clear()
@@ -152,6 +160,29 @@ func build(room_kind: RoomKind, seed_value: int) -> void:
 	_scatter_light(_dice(seed_value, "floor-light"))
 	_shadows.finish()
 	_atmosphere.configure(kind, seed_value, PLAY)
+
+
+## The 3D view draws this place: put the painted one away. What drifts in the air stays. The
+## painted pieces are half the nodes of a night, so they go for good; `standing` remembers them.
+func put_painting_away() -> void:
+	for layer: CanvasItem in [_ground, _tone, _flats, _shadows, _lights, _structures, _decor]:
+		layer.visible = false
+	_veils.clear()
+	for layer: Node in [_decor, _structures]:
+		_clear_children(layer)
+	set_process(false)
+
+
+func lying() -> Array[Dictionary]:
+	return _lying
+
+
+func light_pools() -> Array[Dictionary]:
+	return _pools + _glows
+
+
+func floor_paint() -> ShaderMaterial:
+	return _ground.material as ShaderMaterial
 
 
 ## Open ground a beacon may stand in, one point per clearing.
@@ -590,6 +621,7 @@ func _add_piece(
 	var region: Rect2 = kit.pieces[piece]["region"]
 	var foot: Vector2 = kit.foot(piece)
 	var role: String = kit.role(piece)
+	standing.append({"piece": piece, "at": at, "turned": turned, "shade": shade})
 	var sprite: Sprite2D = Sprite2D.new()
 	sprite.texture = kit.atlas
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -753,6 +785,8 @@ func resolve_terrain_motion(
 		radius: float = 4.0,
 		steer_around: bool = false,
 	) -> Vector2:
+	if _is_open_ground(at, radius + motion.length() + 0.01):
+		return at + motion
 	var result: Vector2 = nearest_clear(at, radius)
 	if motion.length_squared() < 0.0001:
 		return result
@@ -859,6 +893,27 @@ func segment_hits_terrain(
 		radius: float = 0.0,
 	) -> bool:
 	return not first_terrain_intersection(from, to, radius).is_empty()
+
+
+## Nothing within `reach`: no step can touch a structure or the edge of the map.
+func _is_open_ground(at: Vector2, reach: float) -> bool:
+	if not PLAY.grow(-reach).has_point(at):
+		return false
+	if _centres.size() != _obstacles.size():
+		_pack_obstacles()
+	for index in _centres.size():
+		var distance: float = _radii[index] + reach
+		if at.distance_squared_to(_centres[index]) < distance * distance:
+			return false
+	return true
+
+
+func _pack_obstacles() -> void:
+	_centres.clear()
+	_radii.clear()
+	for obstacle in _obstacles:
+		_centres.append(obstacle["at"])
+		_radii.append(float(obstacle["radius"]))
 
 
 func _blocking_obstacle_index(at: Vector2, radius: float) -> int:

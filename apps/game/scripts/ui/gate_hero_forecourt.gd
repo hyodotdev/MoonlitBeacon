@@ -5,9 +5,9 @@ extends Control
 ##
 ## Lightweight presentation actors only: one body sprite showing real
 ## walk frames from the hero's own walk sheet while moving and real
-## idle frames from the idle sheet while stopped, one sprite showing
-## the hero's real painted weapon sheet, and a soft contact shadow
-## each. No Arena, no Player, no physics, no ownership reads: locked
+## idle frames from the idle sheet while stopped, and a soft contact
+## shadow each. The sheets are baked from the 3D models with the weapon
+## in the hand, so nothing has to be hung beside a body. No Arena, no Player, no physics, no ownership reads: locked
 ## heroes appear here as marketing presentation, never as an unlock or
 ## ownership change, so this module never touches the Vault.
 ##
@@ -111,9 +111,6 @@ const FIRST_DWELL_STEP: float = 0.3
 ## aspect-cover framing the art rect uses, so every viewport agrees.
 const GATE_PAINT_SIZE: Vector2 = Vector2(1672.0, 941.0)
 const PORTAL_PAINT: Rect2 = Rect2(1140.0, 220.0, 310.0, 280.0)
-## Melee blades rest tipped up, guns rest near level.
-const BLADE_REST_ANGLE: float = -0.6
-const GUN_REST_ANGLE: float = -0.12
 
 var _reduced_motion: bool = false
 var _world_mode: bool = false
@@ -170,7 +167,7 @@ func actor_count() -> int:
 	return _actors.size()
 
 
-## Presentation facts for one actor: hero and weapon sources, facing,
+## Presentation facts for one actor: hero, facing,
 ## current sheet and frame, paint size, feet and paint rect. Tests pin
 ## identity and the height bands through this.
 func actor_info(index: int) -> Dictionary:
@@ -188,15 +185,14 @@ func actor_info(index: int) -> Dictionary:
 		"world": _world_mode,
 		"frame": int(data["frame"]),
 		"frame_count": int((data["frames"] as Array).size()),
-		"weapon_path": (WeaponRig.painted_sheet(hero.attack_profile) as Texture2D).resource_path,
 		"paint_size": data["paint_size"],
 		"feet": root.position,
 		"paint_rect": paint_global_rect(index),
 	}
 
 
-## Global rect of one actor's visible paint: body opaque bounds plus the
-## held weapon's rotated extent. For viewport-fit and clearance checks.
+## Global rect of one actor's body, without a barrel or a blade that stands out of it. For
+## viewport-fit and clearance checks.
 func paint_global_rect(index: int) -> Rect2:
 	if index < 0 or index >= _actors.size():
 		return Rect2()
@@ -213,17 +209,6 @@ func paint_global_rect(index: int) -> Rect2:
 	var body_at: Vector2 = body.get_global_transform_with_canvas().origin \
 		+ (paint_center - cell_center) * unit
 	var rect := Rect2(body_at - paint_size * 0.5, paint_size)
-	var weapon: Sprite2D = data["weapon"]
-	var sheet: Texture2D = weapon.texture
-	if sheet != null:
-		var half: Vector2 = sheet.get_size() * absf(weapon.scale.x) * zoom * 0.5
-		var angle: float = weapon.rotation
-		var extent := Vector2(
-			half.x * absf(cos(angle)) + half.y * absf(sin(angle)),
-			half.x * absf(sin(angle)) + half.y * absf(cos(angle)))
-		var weapon_at: Vector2 = \
-			weapon.get_global_transform_with_canvas().origin
-		rect = rect.merge(Rect2(weapon_at - extent, extent * 2.0))
 	return rect
 
 
@@ -261,11 +246,6 @@ func _build_actors() -> void:
 		body.name = &"Body"
 		body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		root.add_child(body)
-		var weapon := Sprite2D.new()
-		weapon.name = &"Weapon"
-		weapon.texture = WeaponRig.painted_sheet(hero.attack_profile)
-		weapon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		root.add_child(weapon)
 		var facing: int = int(SPAWN_FACING[index])
 		var route: Array = _routes_for(index)
 		var data: Dictionary = {
@@ -278,7 +258,6 @@ func _build_actors() -> void:
 			"root": root,
 			"shadow": shadow,
 			"body": body,
-			"weapon": weapon,
 			"frames": [],
 			"frame": 0,
 			"clock": 0.0,
@@ -360,7 +339,7 @@ func _target_for(slot: int) -> float:
 
 
 ## Restart every actor at its new route head after a staging switch:
-## opening stop, spawn facing, idle sheet, refitted hold and shadow.
+## opening stop, spawn facing, idle sheet, refitted shadow.
 func _reset_to_route_heads() -> void:
 	for actor in _actors:
 		var data: Dictionary = actor
@@ -384,8 +363,7 @@ func _reset_to_route_heads() -> void:
 	_relayout()
 
 
-## Body scale from the paint-height target, weapon at the same unit so
-## the hold matches the game's own body-to-weapon proportion, shadow
+## Body scale from the paint-height target, shadow
 ## spanned to the paint width. Tablets gain a little presence within
 ## the bands.
 func _fit_actor(data: Dictionary) -> void:
@@ -401,20 +379,6 @@ func _fit_actor(data: Dictionary) -> void:
 	body.scale = Vector2(unit, unit)
 	var paint_size := Vector2(bounds.size) * unit
 	data["paint_size"] = paint_size
-	var weapon: Sprite2D = data["weapon"]
-	var sheet: Texture2D = weapon.texture
-	var mirror: float = -1.0 if int(data["facing"]) == FACING_LEFT else 1.0
-	# Drawn pixels per world pixel: the fist hangs where the Player holds it.
-	var world: float = unit / hero.visual_scale
-	weapon.scale = Vector2(mirror, 1.0) * WeaponRig.DRAW_SCALE * world
-	if sheet != null:
-		weapon.offset = sheet.get_size() * 0.5 - WeaponRig.texture_pivot(hero.attack_profile)
-	weapon.position = Vector2(mirror * Player.HAND_SIDE, Player.FEET_Y - Player.HAND_UP + 4.0) \
-		* world
-	if HeroWeapons.primary_side(hero.attack_profile) == HeroWeapons.Side.MELEE:
-		weapon.rotation = BLADE_REST_ANGLE * mirror
-	else:
-		weapon.rotation = GUN_REST_ANGLE * mirror
 	var shadow: Sprite2D = data["shadow"]
 	shadow.scale = Vector2(
 		paint_size.x * 0.95 / 64.0,
@@ -445,12 +409,10 @@ func _place_root(data: Dictionary, view: Vector2) -> void:
 		root.position = frame * feet
 		root.scale = frame.get_scale()
 		(data["body"] as Sprite2D).modulate = WORLD_TINT
-		(data["weapon"] as Sprite2D).modulate = WORLD_TINT
 	else:
 		root.position = feet * view
 		root.scale = Vector2.ONE
 		(data["body"] as Sprite2D).modulate = Color.WHITE
-		(data["weapon"] as Sprite2D).modulate = Color.WHITE
 	root.z_index = int(root.position.y)
 	_place_body(data)
 
@@ -570,7 +532,7 @@ func _rest_stop(data: Dictionary, delta: float) -> void:
 
 
 ## Swap the animation sheet and facing together: new atlas column,
-## new grounding bounds, refitted hold and shadow. The walk cycle and
+## new grounding bounds, refitted shadow. The walk cycle and
 ## the idle clock both run on without a restart, so a departure
 ## resumes its stride row and an arrival keeps its breath. A no-op
 ## when nothing changes, so a stop never rebuilds mid-dwell.

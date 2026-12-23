@@ -194,9 +194,8 @@ func _make_hero_card(hero: Hero, path: String) -> PanelContainer:
 	portrait.ignore_texture_size = true
 	portrait.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	# The card shows a head close-up, not the full body: hang the 72×72
-	# painted head crop downscaled smooth into the 48 cell.
-	portrait.texture_normal = hero.idle_icon_texture()
+	# The card shows a head close-up, not the full body.
+	portrait.texture_normal = hero.portrait
 	portrait.tooltip_text = tr("HERO_PREVIEW_VIEW") % tr(hero.display_name)
 	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	portrait.pressed.connect(_open_hero_preview.bind(hero, path))

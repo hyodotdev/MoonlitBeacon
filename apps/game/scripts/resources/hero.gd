@@ -75,8 +75,8 @@ enum AttackProfile {
 @export var projectile_secondary: Color = Color(0.88, 0.96, 1.0, 1.0)
 
 ## Character art. Facing is four columns `down · up · left · right`, and animation frames run
-## top to bottom. `tools/pack_storybook_heroes.py` bakes the six heroes at one scale: 192x192
-## cells, the soles on one line, the head over the middle. The defaults still load the small
+## top to bottom. `tools/stage/bake_heroes.gd` bakes the six heroes from their 3D models: 192x192
+## cells, the soles on one line, the weapon in the hand. The defaults still load the small
 ## sheets of the early lessons.
 ##
 ## Keep the sheet and layout on the character resource so adding custom art
@@ -87,6 +87,7 @@ enum AttackProfile {
 @export var idle_sheet: Texture2D = null
 ## One row: dashing left, dashing right, cheering, hurt, worn out. Optional.
 @export var poses_sheet: Texture2D = null
+## Head and shoulders, for every small icon: shrine and shop cards, the detail header, the voice.
 @export var portrait: Texture2D = null
 ## The whole hero standing, for a stage: the preview and the journey record.
 @export var figure: Texture2D = null
@@ -95,27 +96,7 @@ enum AttackProfile {
 @export var body_rect: Rect2i = Rect2i()
 ## World pixels per sheet pixel.
 @export var visual_scale: float = 0.765
-## Region that drops transparent padding in the detail view. Size 0 uses the
-## whole cell. Combat keeps the original cell; only the detail view rescales,
-## smooth, into its icon cell.
-@export var preview_crop: Rect2i = Rect2i()
 @export_range(1, 12, 1) var walk_frames: int = 4
 @export_range(1, 12, 1) var idle_frames: int = 1
 @export_range(1.0, 24.0, 0.5) var walk_fps: float = 9.0
 @export_range(1.0, 24.0, 0.5) var idle_fps: float = 1.0
-
-
-## The head from the first idle frame, for a small icon cell.
-##
-## The shrine card and the detail header must share the same picture or "tap
-## the small one to see the large one" fails.
-func idle_icon_texture() -> Texture2D:
-	if idle_sheet == null or sprite_cell.x <= 0 or sprite_cell.y <= 0:
-		return portrait
-	var crop: Rect2i = preview_crop
-	if crop.size.x <= 0 or crop.size.y <= 0:
-		crop = Rect2i(Vector2i.ZERO, sprite_cell)
-	var atlas := AtlasTexture.new()
-	atlas.atlas = idle_sheet
-	atlas.region = Rect2(crop.position, crop.size)
-	return atlas

@@ -197,6 +197,7 @@ const FIELD_GUARDIAN_CAPTURE_TEXTURES: Array[String] = [
 ## `SpiritKind.duplicate()` does not keep the original `resource_path`. Pin the source path used for
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
 ## guardian nor fails a valid boss proof.
+const GUARDIAN_NEAREST: float = 420.0
 const GUARDIAN_KIND_SOURCE_PATH_META: StringName = \
 	&"moonlit_guardian_kind_source_path"
 ## Do not accept a guardian with only a 1px edge on screen as a "visible boss" for an ad shot.
@@ -548,6 +549,8 @@ var _compass_b: BeaconCompass = null
 ## discovery line already played this run. The motif is one reused node; the
 ## set keeps a repeated terrain from spamming its line twice in one run.
 var _motif: PlaceMotif = null
+## The 3D view of the place and of everyone in it.
+var _stage: StageView = null
 var _detour: Detour = null
 var _compass_detour: BeaconCompass = null
 ## Kinds of detour this run has already been told about.
@@ -972,6 +975,7 @@ func _ready() -> void:
 	add_child(_detour)
 	move_child(_detour, _player.get_index())
 	_place_beacons()
+	_open_stage()
 	_gate.entered.connect(_on_gate_entered)
 
 	# If the first fight waits 20s, the first upgrade is late too. The first three spirits start just
@@ -1034,6 +1038,20 @@ func _ready() -> void:
 	_journey_open_run()
 	_tutorial_origin = _player.position
 	_begin_tutorial.call_deferred()
+
+
+## Lay the 3D view under the rules. From here on the painted place and actors are only followed.
+func _open_stage() -> void:
+	_stage = StageView.new()
+	add_child(_stage)
+	var hero: Hero = _hero_for_run()
+	_stage.open(_player, hero.id, hero, get_node_or_null("Defeats") as DefeatField, _rooms_root)
+	_stage.set_room(_room)
+	for beacon in _beacons:
+		_stage.props().add_beacon(beacon)
+	_stage.props().add_gate(_gate)
+	_stage.props().add_find(_detour)
+	_stage.props().add_motif(_motif)
 
 
 ## Read the current Vault pick only when opening the run. Later refunds, unlocks, and re-picks
@@ -4109,6 +4127,8 @@ func _change_world(animated: bool = true, relocate_pickups: bool = true) -> void
 	_room = _make_room()
 	if old != null and is_instance_valid(old):
 		old.queue_free()
+	if _stage != null:
+		_stage.set_room(_room)
 	_room.watched = _player
 	_player.set_terrain_room(_room)
 	if _bullets != null and is_instance_valid(_bullets):
@@ -4226,6 +4246,8 @@ func _open_fork(first: Dictionary, second: Dictionary) -> void:
 	_gate_b.reset_physics_interpolation()
 	_gate_b.close()
 	_gate_b.entered.connect(_on_gate_entered.bind(1))
+	if _stage != null:
+		_stage.props().add_gate(_gate_b)
 	_name_gate(_gate, 0)
 	_name_gate(_gate_b, 1)
 	# The gates already name their places; the voice line waits out a fresh
@@ -6861,6 +6883,9 @@ func _change_cycle_world() -> void:
 		return
 	_change_world(false)
 	_place_beacons()
+	# A card has paused the night; the new place already shows behind it.
+	if _stage != null:
+		_stage.refresh()
 
 
 ## Decide whether to drop moon dew.
@@ -7464,6 +7489,18 @@ func _farthest_spawn() -> Vector2:
 	return best
 
 
+## A guardian comes from just outside the picture. From the far end of the map it would take
+## half a minute to walk up, and the greatest fight of the night would begin with nobody there.
+func _guardian_spawn() -> Vector2:
+	var best: Vector2 = _farthest_spawn()
+	for point in SPAWN_POINTS:
+		var candidate: Vector2 = _room.nearest_clear(point, 10.0)
+		var far: float = candidate.distance_to(_player.position)
+		if far >= GUARDIAN_NEAREST and far < best.distance_to(_player.position):
+			best = candidate
+	return best
+
+
 ## Appears the moment the last beacon lights.
 func _summon_guardian() -> void:
 	if _guardian != null \
@@ -7528,7 +7565,7 @@ func _summon_guardian() -> void:
 	# climax than elite trash.
 	_guardian.toughness = guardian_toughness()
 	# Farthest from the player. Spawning beside the last beacon means a hit the moment it lights.
-	_guardian.position = _farthest_spawn()
+	_guardian.position = _guardian_spawn()
 	add_child.call_deferred(_guardian)
 	_register_spirit(_guardian)
 	# Listen to the guardian alone. Mixing with trash leads to messy name compares.
@@ -7606,7 +7643,10 @@ func _on_guardian_calls_pack(at: Vector2, count: int) -> void:
 ## the strip has no queue and the last call wins. The line waits out a fresh
 ## place discovery; the banner above already named the guardian and its rule.
 func _announce_guardian_meet() -> void:
-	var moment: String = "meet_" + _guardian_resource_path().get_file().get_basename()
+	# The path as it was at its call: by now this meeting is counted, and asking again would name
+	# the form it takes at the next one.
+	var moment: String = "meet_" + str(_guardian.get_meta(
+		GUARDIAN_KIND_SOURCE_PATH_META, _guardian_resource_path())).get_file().get_basename()
 	if not _seen_guardians.has(moment) and HeroVoice.LINES.has(moment):
 		_seen_guardians[moment] = true
 		_say_after_discovery(moment)

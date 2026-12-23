@@ -130,3 +130,34 @@ Each round: what was looked at, what came out, what changed, how it was checked.
 - Came out: a pointer could stand on the dash button, and its word went under the voice strip. By day the quiet lines on the left were lost in the blossom, because they fade together with their outline.
 - Changed: pointers keep off the dash button and the voice strip. The quiet lines rest at 90%.
 - Checked: `test_beacon_compass`; photographed again on the phone.
+
+## The 3D rounds
+
+On 2026-12-23 the user dropped the painted 5.0.0 before it was submitted ("새로 3d로 제대로 해보고 싶어") and asked for a
+distant camera, so that small bodies read well. 5.0.0 is the 3D version. The rules, the controls, the growth and the
+saves are untouched: only what is shown became 3D.
+
+### Round 10: the stage
+
+- Looked at: 46 models made from the project's own paintings, at five camera heights.
+- Changed: `StageView` stands a 3D world under the flat one. The painted bodies are put away, and a figure follows each.
+  The camera is orthographic, 44 degrees down. A weapon hangs on the bone of the hand, so it can no longer float.
+- Checked: `tests/test_stage.tscn` compares the ground of both worlds, in all six places, to under a pixel.
+
+### Round 11: what it costs on a phone
+
+- Looked at: a phone from 2017 (Pixel 2). The first build ran at 35 frames with sixty spirits.
+- Changed: shadows of things that never move are baked once; those of bodies are soft discs; the small spirits of one
+  kind are drawn together; plants are cards seen from the one side the camera has.
+- Checked: 60 frames with 14 spirits, 57 with 28, 49 with the full 40.
+
+### Round 12: three planners and ten developers
+
+- Looked at: every area by a reader of its own, with the bot playing the real rules underneath.
+- Came out: the warnings of every guardian were not drawn at all. They lie on the ground, the ground has its own picture,
+  and a picture skips whatever has a parent on another layer. Once drawn they came out brown instead of coral, because
+  the renderer adds colours up as light. Guns pointed up to 50 degrees beside the shot. A guardian walked in from the far
+  end of the map for half a minute. Three evolved guardians had no greeting. The two-dagger hero held one.
+- Changed: all of the above; also crowns of trees thin out over the hero, a flyer casts its shadow below it, the head of
+  a hero stays clear of the guardian's gauge, and open ground is answered without the slow walk round every rock.
+- Checked: `test_stage` now fails if a warning cannot be reached by the ground, or if a guardian starts too far away.

@@ -36,7 +36,7 @@ const TOP_HUD_SAFE_Y: float = 126.0
 const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
 ## The voice strip lies along the bottom, and the dash button fills the lower right corner.
 ## A pointer needs room below it for its word as well.
-const BOTTOM_HUD_SAFE_Y: float = 64.0
+const BOTTOM_HUD_SAFE_Y: float = 80.0
 const DASH_SAFE := Vector2(112.0, 102.0)
 ## Two pointers closer than this would write their words over each other.
 const APART: float = 46.0

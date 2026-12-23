@@ -17,6 +17,8 @@ const SPRITE_SQUASH: Vector2 = Vector2(0.9, 0.85)
 
 ## `{texture, region, at, velocity, height, rise, turn, spin, size, age, tone, puffed}`
 var _bodies: Array[Dictionary] = []
+## Off while the 3D view shows the bodies: they still fly here, but nothing is drawn.
+var painted: bool = true
 
 
 func _ready() -> void:
@@ -33,6 +35,11 @@ static func of(node: Node) -> DefeatField:
 
 func active_count() -> int:
 	return _bodies.size()
+
+
+## The bodies in the air, for the 3D view.
+func bodies() -> Array[Dictionary]:
+	return _bodies
 
 
 func clear() -> void:
@@ -103,6 +110,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if not painted:
+		return
 	for body: Dictionary in _bodies:
 		var age: float = float(body["age"])
 		var left: float = clampf((LIFE - age) / (LIFE * 0.3), 0.0, 1.0)

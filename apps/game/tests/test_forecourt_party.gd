@@ -145,14 +145,14 @@ func _test_paint_tables() -> void:
 		if idle == null or walk == null:
 			continue
 		# One box stands for every step and side, so nobody jumps or grows on turning. Feet
-		# land on its lower edge; hats and hems may pass its sides a little.
+		# land on its lower edge; a barrel or a blade may stand out on one side.
 		var standing := Rect2(hero.body_rect)
 		for facing in 4:
 			for sheet in [idle, walk]:
 				var measured := Rect2(_measure_column(sheet, facing))
 				_expect_true(absf(measured.end.y - standing.end.y) <= 8.0,
 					"paint: %s column %d stands on the box %s" % [hero_id, facing, measured])
-				_expect_true(absf(measured.get_center().x - standing.get_center().x) <= 16.0,
+				_expect_true(absf(measured.get_center().x - standing.get_center().x) <= 34.0,
 					"paint: %s column %d is in the middle %s" % [hero_id, facing, measured])
 				_expect_true(absf(measured.size.y / standing.size.y - 1.0) <= 0.14,
 					"paint: %s column %d fills the box %s" % [hero_id, facing, measured])
@@ -282,8 +282,6 @@ func _snapshot(forecourt: GateHeroForecourt) -> Dictionary:
 		var body: Sprite2D = forecourt.get_node(
 			"HeroActor%d/Body" % index) as Sprite2D
 		var atlas: AtlasTexture = body.texture as AtlasTexture
-		var weapon: Sprite2D = forecourt.get_node(
-			"HeroActor%d/Weapon" % index) as Sprite2D
 		var shadow: Sprite2D = forecourt.get_node(
 			"HeroActor%d/Shadow" % index) as Sprite2D
 		var root: Node2D = forecourt.get_node(
@@ -303,9 +301,6 @@ func _snapshot(forecourt: GateHeroForecourt) -> Dictionary:
 			"body_pos": body.position,
 			"body_scale": body.scale.x,
 			"body_mod": body.modulate,
-			"weapon_pos": weapon.position,
-			"weapon_rot": weapon.rotation,
-			"weapon_scale": weapon.scale,
 			"shadow_pos": shadow.position,
 			"shadow_texture": shadow.texture != null,
 			"z": root.z_index,
@@ -378,7 +373,7 @@ func _check_sheet_and_facing(
 			party_facings[int(actor["facing"])] = true
 			var region: Rect2 = actor["region"]
 			_expect_true(region.size == Vector2(hero.sprite_cell),
-				"%s: hero %d keeps the 144x192 cell" % [tag, index])
+				"%s: hero %d keeps the 192x192 cell" % [tag, index])
 			_expect_true(int(region.position.x) \
 				== int(actor["facing"]) * hero.sprite_cell.x,
 				"%s: hero %d frames the faced column" % [tag, index])
@@ -425,9 +420,8 @@ func _rule_facing(travel: Vector2) -> int:
 
 
 ## Grounding: stopped feet and bodies hold pixel-fixed (no bob), the
-## body anchors on the measured paint center and feet line, the shadow
-## stays attached at the feet, and the held weapon never drifts or
-## flips on its own inside a pose.
+## body anchors on the measured paint center and feet line, and the shadow
+## stays attached at the feet.
 func _check_grounding(
 	forecourt: GateHeroForecourt, samples: Array, tag: String
 ) -> void:
@@ -463,31 +457,7 @@ func _check_grounding(
 				_expect_true((actor["body_pos"] as Vector2) \
 					== (previous["body_pos"] as Vector2),
 					"%s: hero %d stands with no bob" % [tag, index])
-			if int(previous["facing"]) == int(actor["facing"]) \
-					and int(previous["sheet"]) == int(actor["sheet"]):
-				_expect_true((actor["weapon_pos"] as Vector2) \
-					== (previous["weapon_pos"] as Vector2) \
-					and float(actor["weapon_rot"]) \
-						== float(previous["weapon_rot"]) \
-					and (actor["weapon_scale"] as Vector2) \
-						== (previous["weapon_scale"] as Vector2),
-					"%s: hero %d weapon never drifts" % [tag, index])
 			previous = actor
-		var last: Dictionary = (
-			samples[samples.size() - 1]["actors"] as Array)[index]
-		var mirror: float = -1.0 \
-			if int(last["facing"]) == GateHeroForecourt.FACING_LEFT \
-			else 1.0
-		_expect_true(signf((last["weapon_scale"] as Vector2).x) \
-			== mirror,
-			"%s: hero %d weapon mirrors its facing" % [tag, index])
-		var rest: float = GateHeroForecourt.BLADE_REST_ANGLE \
-			if HeroWeapons.primary_side(
-				int(last["profile"])) == HeroWeapons.Side.MELEE \
-			else GateHeroForecourt.GUN_REST_ANGLE
-		_expect_true(absf(float(last["weapon_rot"]) - rest * mirror) \
-			<= 0.001,
-			"%s: hero %d weapon keeps its rest angle" % [tag, index])
 
 
 ## The one box a hero is grounded by, whatever the pose.
@@ -661,8 +631,8 @@ func _test_hide_restore() -> void:
 	var forecourt: GateHeroForecourt = gate.get_forecourt()
 	_expect_true(forecourt.visible,
 		"hide: the party shows at title rest")
-	_expect_true(_count_descendants(forecourt) == 24,
-		"hide: six roots with three sprites each")
+	_expect_true(_count_descendants(forecourt) == 18,
+		"hide: six roots with two sprites each")
 	await get_tree().create_timer(2.0).timeout
 	var before: Dictionary = _snapshot(forecourt)
 	var hidden_at: int = Time.get_ticks_msec()
@@ -698,7 +668,7 @@ func _test_hide_restore() -> void:
 			"hide: hero %d returns without teleport" % index)
 		_expect_true(_on_world_lane(index, now),
 			"hide: hero %d returns on its lane" % index)
-	_expect_true(_count_descendants(forecourt) == 24,
+	_expect_true(_count_descendants(forecourt) == 18,
 		"hide: no extra nodes after the cycle")
 	var settings: Button = title.get_node(
 		"Ui/Screen/SettingsButton") as Button
@@ -863,15 +833,15 @@ func _test_reduced_motion() -> void:
 
 
 ## Repeated title and chooser use grows nothing: six roots with their
-## three sprites each, no timers, no extra controls, no actor change.
+## two sprites each, no timers, no extra controls, no actor change.
 func _test_quiet_close() -> void:
 	get_tree().root.size = Vector2i(808, 360)
 	var entry: GateEntry = ENTRY_SCENE.instantiate() as GateEntry
 	add_child(entry)
 	await _frames(4)
 	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(_count_descendants(forecourt) == 24,
-		"quiet: six roots with three sprites each")
+	_expect_true(_count_descendants(forecourt) == 18,
+		"quiet: six roots with two sprites each")
 	_expect_true(forecourt.find_children(
 		"*", "Timer", true, false).is_empty(),
 		"quiet: the party owns no timers")
@@ -885,7 +855,7 @@ func _test_quiet_close() -> void:
 		await _frames(2)
 		_expect_true(forecourt.actor_count() == 6,
 			"quiet: six heroes after the cycle")
-		_expect_true(_count_descendants(forecourt) == 24,
+		_expect_true(_count_descendants(forecourt) == 18,
 			"quiet: no extra nodes after the cycle")
 		_expect_true(forecourt.find_children(
 			"*", "Timer", true, false).is_empty(),

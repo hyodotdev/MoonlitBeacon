@@ -20,7 +20,7 @@ const CAPTURE_DRAW_FRAME_UNSET: int = -2
 ## moves actual and expected together, so the capture gate false-passes.
 const CAPTURE_HERO_VISUAL_BY_PATH: Dictionary = {
 	"res://resources/heroes/keeper.tres": {
-		"portrait": "res://assets/custom/actors/heroes/keeper/idle.png",
+		"portrait": "res://assets/custom/actors/heroes/keeper/portrait.png",
 		"body": "res://assets/custom/actors/heroes/keeper/figure.png",
 	},
 }
@@ -89,12 +89,9 @@ const CAPTURE_KEEPER_DESCRIPTION_KEY: String = "HERO_KEEPER_DESC"
 @onready var _motion_name: Label = $Frame/Margin/Rows/MotionStage/MotionRows/MotionName
 @onready var _motion_track: Control = \
 	$Frame/Margin/Rows/MotionStage/MotionRows/MotionTrack
-@onready var _timer: Timer = $AnimationTimer
 
 var _hero: Hero = null
 var _hero_path: String = ""
-var _icon_frames: Array[Texture2D] = []
-var _icon_frame: int = 0
 var _fade: Tween = null
 var _opened_draw_frame: int = CAPTURE_DRAW_FRAME_UNSET
 var _state_source_key: String = ""
@@ -103,7 +100,6 @@ var _state_source_key: String = ""
 func _ready() -> void:
 	visible = false
 	_close.pressed.connect(close_preview)
-	_timer.timeout.connect(_advance_icon_frame)
 	Vault.changed.connect(_on_vault_changed)
 
 
@@ -113,7 +109,6 @@ func open_hero(hero: Hero, path: String) -> void:
 	_hero = hero
 	_hero_path = path
 	_ensure_exhibit()
-	_build_icon_frames()
 	_refresh_copy()
 	_refresh_motion()
 	visible = true
@@ -123,18 +118,12 @@ func open_hero(hero: Hero, path: String) -> void:
 		_fade.kill()
 	_fade = create_tween()
 	_fade.tween_property(self, "modulate:a", 1.0, 0.14)
-	if _icon_frames.size() > 1:
-		_timer.wait_time = 1.0 / maxf(hero.idle_fps, 1.0)
-		_timer.start()
-	else:
-		_timer.stop()
 	_close.grab_focus()
 
 
 func close_preview() -> void:
 	if not visible:
 		return
-	_timer.stop()
 	_motion_track.stop()
 	visible = false
 	closed.emit()
@@ -156,8 +145,7 @@ func _refresh_motion() -> void:
 	_motion_track.show_hero(_hero)
 
 
-## The exhibition dressing: a dais under the full body and the hero's
-## signature weapon as a corner medallion. Both are additive children of the
+## The exhibition dressing: a dais under the full body. It is an additive child of the
 ## pinned 96×96 body cell, so the capture geometry never moves.
 func _ensure_exhibit() -> void:
 	if _body.get_node_or_null("Dais") == null:
@@ -173,23 +161,6 @@ func _ensure_exhibit() -> void:
 		dais.offset_right = 0.0
 		dais.offset_bottom = 12.0
 		_body.add_child(dais)
-	if _body.get_node_or_null("Weapon") == null:
-		var weapon := TextureRect.new()
-		weapon.name = &"Weapon"
-		weapon.custom_minimum_size = Vector2(40, 40)
-		weapon.anchor_left = 1.0
-		weapon.anchor_top = 1.0
-		weapon.anchor_right = 1.0
-		weapon.anchor_bottom = 1.0
-		weapon.offset_left = -30.0
-		weapon.offset_top = -42.0
-		weapon.offset_right = 14.0
-		weapon.offset_bottom = 2.0
-		weapon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		weapon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		weapon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		weapon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_body.add_child(weapon)
 
 
 func is_open() -> bool:
@@ -198,10 +169,6 @@ func is_open() -> bool:
 
 func current_hero_path() -> String:
 	return _hero_path
-
-
-func icon_frame_count() -> int:
-	return _icon_frames.size()
 
 
 func debug_store_capture_state(expected_path: String) -> Dictionary:
@@ -478,35 +445,6 @@ func _debug_expected_state_source_key(expected_path: String) -> String:
 	return ""
 
 
-## Build the idle frame for the header icon.
-##
-## The 72×72 painted head crop scales into the 48 cell with a smooth filter.
-func _build_icon_frames() -> void:
-	_icon_frames.clear()
-	_icon_frame = 0
-	if _hero.idle_sheet != null \
-			and _hero.sprite_cell.x > 0 \
-			and _hero.sprite_cell.y > 0:
-		var frame_count: int = maxi(_hero.idle_frames, 1)
-		var crop: Rect2i = _resolved_preview_crop()
-		for frame_index in frame_count:
-			# idle_sheet columns = down · up · left · right, rows = animation frames.
-			# Drop transparent padding on the first column so the two-head figure fills the cell.
-			var atlas: AtlasTexture = AtlasTexture.new()
-			atlas.atlas = _hero.idle_sheet
-			atlas.region = Rect2(
-				float(crop.position.x),
-				float(frame_index * _hero.sprite_cell.y + crop.position.y),
-				float(crop.size.x),
-				float(crop.size.y),
-			)
-			_icon_frames.append(atlas)
-	elif _hero.portrait != null:
-		# Heroes without idle_sheet, like old course resources, must not look like an empty square.
-		_icon_frames.append(_hero.portrait)
-	_portrait.texture = _icon_frames[0] if not _icon_frames.is_empty() else null
-
-
 ## Which file the on-screen texture came from. An atlas returns the source sheet.
 func _debug_source_path(texture: Texture2D) -> String:
 	var source: Texture2D = texture
@@ -515,27 +453,11 @@ func _debug_source_path(texture: Texture2D) -> String:
 	return source.resource_path if source != null else ""
 
 
-func _resolved_preview_crop() -> Rect2i:
-	var full := Rect2i(Vector2i.ZERO, _hero.sprite_cell)
-	var crop: Rect2i = _hero.preview_crop
-	if crop.size.x <= 0 or crop.size.y <= 0:
-		return full
-	var clipped: Rect2i = crop.intersection(full)
-	return clipped if clipped.size.x > 0 and clipped.size.y > 0 else full
-
-
-func _advance_icon_frame() -> void:
-	if _icon_frames.size() <= 1:
-		return
-	_icon_frame = (_icon_frame + 1) % _icon_frames.size()
-	_portrait.texture = _icon_frames[_icon_frame]
-
-
 func _refresh_copy() -> void:
 	if _hero == null:
 		return
+	_portrait.texture = _hero.portrait
 	_body.texture = _hero.figure
-	_refresh_weapon()
 	_name.text = tr(_hero.display_name)
 	_description.text = Words.kept(tr(_hero.description))
 	# This is the ownership question — `hero_open()` is all-true on debug, so
@@ -568,21 +490,6 @@ func _apply_accent(accent: Color) -> void:
 	_frame.face_tint = Color.WHITE.lerp(accent, 0.34)
 	# The exhibition stage glows faintly with the same accent.
 	_stage.face_tint = Color.WHITE.lerp(accent, 0.22)
-
-
-## The corner medallion shows the hero's real painted signature weapon. A
-## missing file hides the medallion instead of breaking the preview.
-func _refresh_weapon() -> void:
-	var medallion: TextureRect = _body.get_node_or_null("Weapon") as TextureRect
-	if medallion == null:
-		return
-	var hero_id: String = _hero_path.get_file().get_basename()
-	var weapon_path: String = "res://assets/custom/items/weapons/%s.png" % hero_id
-	if ResourceLoader.exists(weapon_path):
-		medallion.texture = load(weapon_path) as Texture2D
-		medallion.visible = medallion.texture != null
-	else:
-		medallion.visible = false
 
 
 func _on_vault_changed() -> void:

@@ -17,15 +17,16 @@ title: The game we are making
 | Internal resolution | 808 × 360 — exactly 1/3 of Pixel 10 landscape, integer 3× scale |
 | Stretch | mode `canvas_items` / aspect `expand` |
 | Controls | full-screen floating move stick / bottom-right dash button / auto-attack |
-| Engine | Godot 4.7.1 Standard, GDScript |
+| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.0.0 (iOS build 17 / Android versionCode 22) |
+| Project version | 5.0.0 (iOS build 18 / Android versionCode 23) |
 
 ### One-line pitch
 
 > Light the beacons, grow your weapons with spirit embers, weapon cores,
-> and relics, and take on guardians and harder cycles — a 2D top-down
-> survivor action game.
+> and relics, and take on guardians and harder cycles — a top-down
+> survivor action game in small 3D places.
 
 The first complete build from Lessons 1–16 was a 90-second dodge game:
 light the beacons and escape through the moonlight gate. After that we
@@ -573,8 +574,8 @@ A missing or corrupt save still launches with defaults.
 The game opens on the original title composition: the same diorama
 framing, tap prompt, and small menu doors (Shrine, Shop, Settings,
 Credits, Chronicle, Ladder) in their shipped layout. The forest
-itself is the current painted runtime art, with the six-hero patrol
-walking the forecourt. Before anything else it mints a durable
+itself is a painting, with the six-hero patrol walking the forecourt in
+pictures taken from their 3D models. Before anything else it mints a durable
 player ID; that ID names the saved gate and the Hall rows, and it never
 changes on relaunch. A tap opens the gate over that same title: the
 sign-in choice — Google, then Apple, then the always-usable guest
@@ -729,14 +730,30 @@ along the roads. The road and the water are painted into the ground by one
 shader, so they bend freely and never show a tile. The same seed always gives
 the same map.
 
-Everything standing comes from the place's own painted kit
-(`resources/rooms/kits/<place>.tres`), one atlas a place.
+**The night is a 3D stage (5.0.0).** The rules still run on the flat ground they always
+had: positions, hit circles, bullets, timers and saves are 2D and did not change. Only
+the picture did. `StageView` (`scripts/stage/`) puts a 3D scene under the canvas and
+copies the fight into it every frame:
+
+- `StageSpace` turns a place on the flat ground into a place in the 3D world. The camera
+  has no perspective and looks down at 44 degrees from far away, so one step is the
+  same length everywhere and the canvas on top always fits;
+- `StageRoom` stands a model where the plan of the place has a tree, a house or a lamp.
+  A piece that hides the hero turns see-through. Its shadow is baked once, when the
+  place opens (`StageShade`), because a live shadow costs a phone too much;
+- `StageCast` gives every actor its figure: the hero and the guardians are models of
+  their own with their clips, and the weapon hangs on the bone of the right hand
+  (`StageHero`). The small spirits of one kind are a single drawing (`StageCrowd`), so
+  forty of them cost no more than a few;
+- bullets, danger marks, numbers and the HUD are still drawn on the canvas, over the
+  models, because they have to be read first.
+
+The painted actors are still there, only not shown. They carry the rules and the timing,
+and a figure does what its painting would have done. That is why the change of picture
+could not change the game.
 
 On top of that the room is lit as one scene, with moonlight from the upper left:
 
-- every tree, rock, tent and structure casts a soft shadow that leans away from the
-  moon, sways a little if it is a plant, and turns see-through when you walk behind it
-  (`RoomShadows`, `shaders/storybook_piece.gdshader`);
 - lanterns, fires and glowing plants throw a pool of light on the ground
   (`RoomLights`, one node for every pool);
 - the air moves: two banks of mist slide at different speeds so walking through a
@@ -745,17 +762,14 @@ On top of that the room is lit as one scene, with moonlight from the upper left:
 - a colour grade over the world (`shaders/night_grade.gdshader`) deepens the shadows
   with a cool cast, keeps warm light warm, and lets the far edge of the frame sink
   into the dark; the HUD is drawn after it and is not graded;
-- heroes, spirits and guardians share one actor shader
-  (`shaders/actor_polish.gdshader`): a moonlit rim, an outline coloured from the art
-  it surrounds, and bright details such as a lantern or a flame that stay lit in the
-  dark. It works from each sprite's own colour and alpha, so it needs no extra art and
-  follows whatever the sheets show;
+- heroes, spirits and guardians wear one ink line and one soft light
+  (`shaders/stage/`), so models made one at a time look like one family;
 - a defeated spirit bursts into moon dust in its own colour (`KillSparks`, one node
   for every burst).
 
 Every terrain describes itself in its `RoomKind` resource (kit, roads, water,
-landmarks, mist, shafts, motes), so a new terrain needs one painted kit and no new
-code. The arena's node budget is unchanged in kind: the late-game test still caps the standing node count.
+landmarks, mist, shafts, motes), so a new terrain needs its ground and its models and no
+new code. The arena's node budget is unchanged in kind: the late-game test still caps the standing node count.
 
 **The story.** Home is Lantern Hollow, and Nari, its signal keeper, went to
 repair the beacon road and never came back. Her last message asks the hero to

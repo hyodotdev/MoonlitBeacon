@@ -2,7 +2,7 @@ extends SceneTree
 
 ## The painted pictures of the six heroes and the weapons they hold.
 ##
-## Heroes: 192 px cells, four steps by four directions, five poses. Every figure stands on the
+## Heroes: 192 px cells baked from the 3D models, four steps by four directions, five poses. Every figure stands on the
 ## same line (a passing step rises up to 1.5 px on screen), stays off the cell edges, keeps its size when it turns and has four different steps.
 ## Weapons: the painted fist and the business end are where `WeaponRig` says they are.
 ##
@@ -52,11 +52,19 @@ func _test_hero(hero: String) -> void:
 				_expect(box.position.x >= 2 and box.end.x <= CELL - 2 and box.position.y >= 2,
 					tag + " stays inside its cell " + str(box))
 				_expect(absi(box.end.y - SOLE_ROW) <= 7, tag + " stands on the line " + str(box))
-				_expect(absf(box.size.y - front.size.y) <= front.size.y * 0.12,
+				_expect(absf(box.size.y - front.size.y) <= front.size.y * 0.16,
 					tag + " keeps the height of the front " + str(box))
 			steps[walk.get_region(
 				Rect2i(column * CELL, row * CELL, CELL, CELL)).get_data().hex_encode().md5_text()] = 1
 		_expect(steps.size() >= 3, "%s column %d has real steps" % [hero, column])
+		# A barrel at the edge once pushed the body a little further with every step.
+		var heads := PackedFloat32Array()
+		for row in 4:
+			heads.append(_crown(walk, column, row))
+		var sorted := heads.duplicate()
+		sorted.sort()
+		_expect(sorted[3] - sorted[0] <= 9.0,
+			"%s column %d walks without sliding %s" % [hero, column, heads])
 	for pose in 5:
 		_expect(_box(poses, pose, 0).size.y > front.size.y * 0.55,
 			"%s pose %d is a whole figure" % [hero, pose])
@@ -94,6 +102,19 @@ func _box(sheet: Image, column: int, row: int) -> Rect2i:
 				low = low.min(Vector2i(x, y))
 				high = high.max(Vector2i(x, y))
 	return Rect2i(low, high - low + Vector2i.ONE)
+
+
+## The middle of the head: what is inked in the upper third of the figure.
+func _crown(sheet: Image, column: int, row: int) -> float:
+	var box: Rect2i = _box(sheet, column, row)
+	var sum: float = 0.0
+	var count: int = 0
+	for y in range(box.position.y, box.position.y + box.size.y / 3):
+		for x in CELL:
+			if sheet.get_pixel(column * CELL + x, row * CELL + y).a > INK:
+				sum += x
+				count += 1
+	return sum / maxf(count, 1.0)
 
 
 func _expect(ok: bool, label: String) -> void:

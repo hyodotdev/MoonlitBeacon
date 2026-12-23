@@ -61,14 +61,14 @@ func _ready() -> void:
 	_icon = TextureRect.new()
 	_icon.name = &"Portrait"
 	_icon.custom_minimum_size = Vector2(PORTRAIT, PORTRAIT)
-	# Without this the 72x72 crop keeps its native minimum and pushes the
+	# Without this the picture keeps its native minimum and pushes the
 	# strip out of the viewport; the cell, not the texture, sets the size.
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	# The row is taller than the cell (the 13px line sets its height); hold
 	# the portrait at 24x24 centered instead of stretching with the row.
 	_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# The 72×72 painted head crop lands in a 24 cell; smooth the downscale.
+	# The 160×160 portrait lands in a 24 cell; smooth the downscale.
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_icon)
@@ -90,7 +90,7 @@ func say(hero: Hero, line: String) -> void:
 	if line.is_empty():
 		return
 	if hero != null:
-		_icon.texture = hero.idle_icon_texture()
+		_icon.texture = hero.portrait
 	_text.text = line
 	if _tween != null and _tween.is_valid():
 		_tween.kill()

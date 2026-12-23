@@ -602,6 +602,15 @@ func muzzle_origin(aim: Vector2) -> Vector2:
 		+ flat * WeaponRig.muzzle_length(_muzzle_kind())
 
 
+## Where the gun is seen to end, when the 3D view shows the hero. Only the flashes go there: the
+## shot still starts where the rules say.
+func show_muzzle(at: Vector2) -> void:
+	if _rig == null or HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
+		return
+	_rig.seen_mouth = _rig.to_local(at)
+	_moonlight_cast.position = to_local(at)
+
+
 ## A 0.16s cue that "the character sent moonlight" without growing a separate attack sheet.
 ##
 ## Shot count only affects spark count and ring size. Damage and fire direction stay

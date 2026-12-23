@@ -265,14 +265,13 @@ SCREENSHOT_CONTRACTS = {
     },
 }
 STORE_CAPTURE_HERO_PATH = "res://resources/heroes/keeper.tres"
-# Detail screen header icon scales the idle sheet's 72x72 painted head crop
-# (`hero.preview_crop`, Rect2i(36, 96, 72, 72)) smooth into the 48 cell; the
-# large slot (96x96) hangs the 96x96 portrait 1:1, so every source pixel shows.
+# Detail screen header icon scales the portrait smooth into the 48 cell; the large slot (96x96) hangs
+# the 288x288 full-body figure, 1:1 on a 3x screen.
 STORE_CAPTURE_HERO_PORTRAIT_PATH = (
-    "res://assets/custom/actors/heroes/keeper/idle.png"
+    "res://assets/custom/actors/heroes/keeper/portrait.png"
 )
 STORE_CAPTURE_HERO_BODY_PATH = (
-    "res://assets/custom/actors/heroes/keeper/portrait.png"
+    "res://assets/custom/actors/heroes/keeper/figure.png"
 )
 STORE_CAPTURE_HERO_NAME_SOURCE_KEY = "HERO_KEEPER_NAME"
 STORE_CAPTURE_HERO_DESCRIPTION_SOURCE_KEY = "HERO_KEEPER_DESC"
@@ -420,8 +419,8 @@ STORE_CAPTURE_IAP_HERO_VISUALS = {
         "res://assets/custom/actors/heroes/sage/portrait.png",
     ),
 }
-STORE_CAPTURE_NIGHT_TONE = [1.0, 1.0, 1.0, 1.0]
-STORE_CAPTURE_DAY_TONE = [1.55, 1.38, 1.12, 1.0]
+STORE_CAPTURE_NIGHT_TONE = [0.9, 0.93, 1.04, 1.0]
+STORE_CAPTURE_DAY_TONE = [1.18, 1.15, 1.08, 1.0]
 STORE_CAPTURE_COLOR_COMPONENT_TOLERANCE = 1e-6
 STORE_CAPTURE_RECT_TOLERANCE = 0.51
 STORE_CAPTURE_GUARDIAN_FOCUS_POSITION = (0.22, 0.24)
@@ -497,7 +496,7 @@ DEVICE_CAPTURE_TARGETS = {
 }
 ANDROID_PHONE_CAPTURE_CONTRACT = {
     "platform": "android",
-    "avd_name": "Pixel_10",
+    "avd_name": "BooKoo_110_Candidate",
     "source_size": SCREENSHOT_SOURCE_SIZE,
     "density_dpi": 420,
     "api_level": 34,
@@ -598,7 +597,6 @@ ANDROID_DEVICE_CAPTURE_SOURCE_INPUTS = (
     "apps/game/android/build/src/debug/AndroidManifest.xml",
     "apps/game/android/build/src/main/AndroidManifest.xml",
     "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
-    "apps/game/android/build/src/release/AndroidManifest.xml",
     "apps/game/localization/moonlit.csv",
     "apps/game/scripts/util/screen.gd",
     "apps/game/scripts/dev/store_capture_boot.gd",
@@ -1273,7 +1271,6 @@ def _source_fingerprints() -> dict[str, str]:
         "apps/game/android/build/src/debug/AndroidManifest.xml",
         "apps/game/android/build/src/main/AndroidManifest.xml",
         "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
-        "apps/game/android/build/src/release/AndroidManifest.xml",
         "apps/game/localization/moonlit.csv",
         "apps/game/assets/third_party/fonts/Galmuri11-Multilingual.tres",
         "apps/game/assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres",
@@ -3323,7 +3320,7 @@ def _validate_android_avd_capture_evidence(
     allowed_root: Path,
 ) -> Path:
     # ``wm size`` and config.ini describe the AVD's native display orientation.
-    # Pixel_10 is 1080x2424 there, while the game screenshot is rotated to the
+    # BooKoo_110_Candidate is 1080x2424 there, while the game screenshot is rotated to the
     # landscape ``source_size`` of 2424x1080.  Tablet targets happen to use the
     # same orientation for both, so using source_size here hid this distinction.
     expected_width, expected_height = contract["config_size"]
@@ -4415,6 +4412,31 @@ def _validate_ios_app_listing_identity(
         raise RuntimeError(f"{device} {label} production app identity differs")
 
 
+def _validate_ios_devicectl_capture(
+    report: dict[str, object],
+    device: str,
+    capture: dict[str, object],
+    size: tuple[int, int],
+    source: str,
+) -> None:
+    path = _device_capture_repository_file(
+        capture.get("devicectl_capture_path"),
+        f"{source} devicectl capture",
+        allowed_root=REPO_ROOT / "builds/ios-device-evidence" / device,
+    )
+    payload = _read_device_capture_json(path, f"{source} devicectl capture")
+    info, result = payload.get("info"), payload.get("result")
+    if hashlib.sha256(path.read_bytes()).hexdigest() \
+            != capture.get("devicectl_capture_sha256") \
+            or not isinstance(info, dict) \
+            or not isinstance(result, dict) \
+            or info.get("outcome") != "success" \
+            or info.get("commandType") != "devicectl.device.capture.screenshot" \
+            or result.get("deviceIdentifier") != report.get("coredevice_identifier") \
+            or (result.get("width"), result.get("height")) != size:
+        raise RuntimeError(f"{source} iOS devicectl capture proof differs")
+
+
 def _validate_ios_capture_persistence(
     report: dict[str, object],
     device: str,
@@ -4476,6 +4498,7 @@ def _validate_ios_capture_persistence(
     if capture_method not in (
         "xcode-devices-take-screenshot-handoff",
         "pymobiledevice3-dvt-rsd",
+        "devicectl-capture-screenshot",
     ) \
             or files != sorted(IOS_CAPTURE_PERSISTENT_FILES) \
             or any(value is not None for value in before.values()) \
@@ -4659,6 +4682,22 @@ def _validate_device_capture_report(
                 raise RuntimeError(
                     f"{device} iOS Xcode handoff proof is invalid"
                 )
+        elif capture_method == "devicectl-capture-screenshot":
+            if report.get("xcode_screenshot_handoff") is not None \
+                    or report.get("pymobiledevice3_version") is not None \
+                    or report.get("rsd_host") is not None \
+                    or report.get("rsd_port") is not None \
+                    or report.get("rsd_endpoint_ephemeral") is not False \
+                    or report.get("rsd_preflight_path") is not None \
+                    or report.get("rsd_preflight_image_retained") is not False \
+                    or report.get("rsd_preflight_sha256") is not None \
+                    or report.get("rsd_preflight_size") is not None \
+                    or report.get("rsd_identity") is not None \
+                    or report.get("rsd_info_raw_sha256") is not None \
+                    or report.get("rsd_identity_proof_path") is not None:
+                raise RuntimeError(
+                    f"{device} iOS devicectl capture proof is invalid"
+                )
         else:
             raise RuntimeError(f"{device} iOS capture method is invalid")
         _validate_ios_capture_persistence(report, device, capture_method)
@@ -4739,7 +4778,11 @@ def _validate_device_capture_report(
             if capture.get("native_device_framebuffer") is not True \
                     or capture.get("capture_method") != capture_method:
                 raise RuntimeError(f"{source} iOS native capture method differs")
-            if capture_method == "pymobiledevice3-dvt-rsd":
+            if capture_method != "xcode-devices-take-screenshot-handoff":
+                if capture_method == "devicectl-capture-screenshot":
+                    _validate_ios_devicectl_capture(
+                        report, device, capture, (width, height), source
+                    )
                 if capture.get("rsd_host") != report.get("rsd_host") \
                         or capture.get("rsd_port") != report.get("rsd_port") \
                         or capture.get("xcode_handoff_nonce") is not None \
@@ -5153,7 +5196,7 @@ def _app_store_entry_source(
     if device == "iphone-6.5" \
             and iphone_source_mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
         # App Store submission slot is iPhone 6.5-inch, but the capture origin is the Android
-        # Pixel_10 AVD. Do not copy into an iOS canonical path or describe it as a native
+        # BooKoo_110_Candidate AVD. Do not copy into an iOS canonical path or describe it as a native
         # capture; return the real Android source path as-is.
         return _entry_source(entry, locale)
     return _entry_source(entry, locale, device)
@@ -5449,7 +5492,7 @@ def _render_app_store_screenshot(
         raise RuntimeError(f"device capture is missing: {source}")
     source_width, source_height = _png_size(source)
     # App Store marketing composite keeps the full source screen. Both physical iOS and the
-    # explicit Android Pixel_10 AVD exception preserve aspect ratio with no crop.
+    # explicit Android BooKoo_110_Candidate AVD exception preserve aspect ratio with no crop.
     transform = _app_store_transform(source_width, source_height, spec)
     crop_bottom = int(transform["crop_bottom"])
     if crop_bottom >= source_height:

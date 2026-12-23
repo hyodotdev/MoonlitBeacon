@@ -3,10 +3,11 @@ extends Node2D
 
 ## The weapon in the hero's hand, and the flash each blow or shot leaves on it.
 ##
-## The heroes are little storybook figures whose arms are part of the picture, so the weapon
-## brings its own fist: the sheet holds the weapon lying on its side with a hand painted on
-## the grip (`tools/pack_storybook_heroes.py`). The Player puts this node beside the body and
-## tells it where to aim; everything the weapon does on its own happens in here.
+## Every hero is shown with the weapon already in the hand, by the 3D figure as well as by the
+## sheets baked from it. This node keeps the aim, the timing of every blow and the place a shot
+## leaves from, and draws the flashes. With `painted` on it also draws the weapon by itself, from
+## a sheet that has a fist on the grip (`tools/pack_storybook_heroes.py`), for a body without one.
+## The Player puts this node beside the body and tells it where to aim.
 ##
 ## * A **swing** cocks back, sweeps through the aim in the first half of its span and drifts
 ##   home. Damage lands on the frame it starts, so the wind-up is a snap and not a wait.
@@ -112,6 +113,10 @@ var _attack_sign: float = 1.0
 var _swing_sign: float = 1.0
 ## The Dancer's other hand, from this node. The Player sets it with the seat.
 var off_hand: Vector2 = Vector2.ZERO
+## Draw the weapon too. Off, because every hero already holds it. The flashes stay either way.
+var painted: bool = false
+## Where the gun of the 3D figure ends, from this node; not finite without such a figure.
+var seen_mouth: Vector2 = Vector2.INF
 ## Both hands are busy cheering or holding up a tired head.
 var put_away: bool = false:
 	set(value):
@@ -422,7 +427,7 @@ func set_vfx_suppressed(value: bool) -> void:
 
 
 func _draw() -> void:
-	if not put_away:
+	if painted and not put_away:
 		_draw_held()
 	if _vfx_suppressed or _kind == &"" or _age >= _span:
 		return
@@ -482,7 +487,7 @@ func _draw_ring_flash(fade: float) -> void:
 func _draw_muzzle_flash(fade: float) -> void:
 	var angle: float = _flash_aim.angle()
 	var along: Vector2 = Vector2.from_angle(angle)
-	var mouth: Vector2 = along * muzzle_length(_kind)
+	var mouth: Vector2 = seen_mouth if seen_mouth.is_finite() else along * muzzle_length(_kind)
 	var hot: Color = _lit(Color(1.0, 0.95, 0.82, 0.9 * fade))
 	var warm: Color = _lit(Color(_primary.r, _primary.g, _primary.b, 0.55 * fade))
 	match _kind:

@@ -131,7 +131,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.87, 0.6, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 16
-text_overrun_behavior = 3
+autowrap_mode = 3
 
 [node name="PageRule" type="ColorRect" parent="Frame/Margin/Rows/Book/Page/PageMargin/PageRows"]
 custom_minimum_size = Vector2(0, 1)

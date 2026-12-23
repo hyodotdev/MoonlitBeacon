@@ -21,7 +21,6 @@ const HERO_IDS: Array[String] = ["warden", "dancer", "keeper", "knight", "eclips
 const HERO_CELL: Vector2i = Vector2i(192, 192)
 const HERO_SHEET_SIZE: Vector2i = Vector2i(768, 768)
 const HERO_VISUAL_SCALE: float = 0.225
-const PREVIEW_CROP: Rect2i = Rect2i(36, 18, 120, 120)
 
 const SPIRIT_IDS: Array[String] = [
 	"drifter", "ember", "caster", "weaver", "stalker", "swarm", "wisp",
@@ -102,10 +101,6 @@ func _test_heroes() -> void:
 		_expect_equal(hero.sprite_cell, HERO_CELL, "%s cell" % hero_id)
 		_expect_equal(
 			hero.visual_scale, HERO_VISUAL_SCALE, "%s visual scale" % hero_id)
-		_expect_equal(hero.preview_crop, PREVIEW_CROP, "%s preview crop" % hero_id)
-		_expect_true(
-			Rect2i(Vector2i.ZERO, HERO_CELL).encloses(PREVIEW_CROP),
-			"%s preview crop inside its cell" % hero_id)
 		for state in ["walk", "idle"]:
 			var sheet: Texture2D = hero.get(state + "_sheet") as Texture2D
 			_expect_true(sheet != null, "%s %s sheet" % [hero_id, state])

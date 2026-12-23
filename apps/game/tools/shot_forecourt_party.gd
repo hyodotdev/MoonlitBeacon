@@ -234,7 +234,7 @@ func _validate_combo(framing: Vector2i, state: String) -> void:
 
 ## A walking sample shows the hero's own walk sheet in the faced
 ## column; a stopped sample shows the idle sheet. Regions stay inside
-## the real sheet at the real 144x192 cell.
+## the real sheet at the real 192x192 cell.
 func _check_walk_truth(
 	forecourt: GateHeroForecourt, index: int, info: Dictionary, tag: String
 ) -> void:
@@ -247,7 +247,7 @@ func _check_walk_truth(
 	if atlas == null:
 		return
 	_expect_true(atlas.region.size == Vector2(hero.sprite_cell),
-		"%s: hero %d keeps the 144x192 cell" % [tag, index])
+		"%s: hero %d keeps the 192x192 cell" % [tag, index])
 	var sheet_rect := Rect2(Vector2.ZERO, hero.walk_sheet.get_size())
 	_expect_true(sheet_rect.encloses(atlas.region),
 		"%s: hero %d region sits inside the sheet" % [tag, index])

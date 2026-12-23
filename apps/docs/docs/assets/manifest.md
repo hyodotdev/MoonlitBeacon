@@ -735,13 +735,14 @@ Project path:   res://assets/custom/actors/heroes/
 Project path:   res://assets/custom/actors/lumi/
 Project path:   res://assets/custom/items/weapons/
 Project path:   res://assets/custom/ui/busts/
-Used:           walk.png, idle.png, poses.png, portrait.png and figure.png of the
-                six heroes, one weapon each, their talking pictures, and Lumi
-Modification:   tools/pack_storybook_heroes.py cuts sixteen poses a hero out of
-                two flat magenta sheets, takes the spill away, keeps one scale
-                for a whole hero with the soles on one line and the head over the
-                middle, and gives every weapon the fist that holds it (--check
-                compares the committed files with a fresh bake)
+Used:           portrait.png of the six heroes, one weapon each, their talking
+                pictures, and Lumi; walk.png, idle.png, poses.png and figure.png
+                are pictures of the 3D models (see "3D stage")
+Modification:   tools/pack_storybook_heroes.py cuts the portraits, the talking
+                pictures, the weapons and Lumi out of flat magenta sheets and
+                takes the spill away (--check compares the committed files with
+                a fresh bake); tools/stage/bake_heroes.gd photographs the models,
+                weapon in hand, on the same soles line and at one scale
 ```
 
 | Hero | Design | Weapon |
@@ -756,20 +757,42 @@ Modification:   tools/pack_storybook_heroes.py cuts sixteen poses a hero out of
 | File | Size | Layout | Playback |
 | --- | --- | --- | --- |
 | `walk.png` | 768×768 | 192px cells, columns down·up·left·right, four steps down | with the distance walked |
-| `idle.png` | 768×768 | the same columns: standing, breathing out, standing, blinking | 4fps |
-| `poses.png` | 960×192 | dashing left, dashing right, cheering, hurt, sitting worn out | one picture each |
+| `idle.png` | 768×768 | the same columns: four moments of standing | 4fps |
+| `poses.png` | 960×192 | dashing left, dashing right, proud, hurt, worn out | one picture each |
 | `portrait.png` | 160×160 | head and shoulders, for cards | still |
 | `figure.png` | 288×288 | the whole hero, for the preview stage and the journey record | still |
 | `ui/busts/<hero>.png` | 300×300 | head to belt, for dialogue | still |
 
-A standing hero is 156 texels tall in the sheets and about 35 world pixels in the
-game (`Hero.visual_scale`), drawn with a smooth filter. The weapon is a picture of
-its own that follows the aim (`WeaponRig`), so a hero can walk one way and strike
-another. Where the fist holds it and where a shot leaves it is measured from the
-drawing by the script and checked by `tests/test_hero_sheets.gd`.
+A standing hero is 144 texels tall in the sheets, weapon in hand, and about 32 world
+pixels in the game (`Hero.visual_scale`). The title, the lodge and the small cards show
+the sheets; in the night the 3D model stands in their place and `WeaponRig` keeps the
+aim, the cuts and the flashes. `tests/test_hero_sheets.gd` checks the cells.
 
 Shrine cards and the five hero cards of the store open the full-body preview even
 before purchase, and looking changes nothing.
+
+---
+
+## 3D stage (heroes · spirits · guardians · places)
+
+```text
+Source:         models made with Meshy from the project's own paintings, 5.0.0;
+                the trees, bushes and grass are grown by our own script
+Creator:        Moonlit Beacon
+License:        see "3D models" in third-party.md (credited to Meshy);
+                plants follow the project license
+Original path:  not in the repository (the downloaded FBX files are kept apart)
+Project path:   res://assets/custom/models/
+Used:           6 heroes with their clips, 7 spirits, 6 guardians,
+                20 buildings and pieces, 8 plants
+Modification:   tools/stage/props.py and heroes.py (Blender) reduce the triangles,
+                stand every model on the ground and hang each weapon on the bone
+                of the right hand; split_glb.py lays the pictures beside the models;
+                plants.py and leaf_sheet.py make the plants
+```
+
+The fight itself stays flat: the 3D figures follow the painted sprites, so the rules,
+hitboxes and effects of the game do not depend on a model.
 
 ---
 
@@ -1071,8 +1094,7 @@ Used:           every button face, dialog card, ID field, progress bar and
                 six-hero forecourt lineup behind the interaction layer
 Modification:   none — these scripts are the editable source. No PNG, SVG or
                 .tres was added for this look. The lineup reuses the shipped
-                144x192 hero idle sheets and the six painted weapon sheets
-                already recorded under the Player rows; no new hero,
+                hero sheets already recorded under the Player rows; no new hero,
                 weapon or bitmap art was introduced.
 ```
 

@@ -866,7 +866,7 @@ func _test_five_languages_fit() -> void:
 
 
 # --- voice strip portrait bounds (brief 094) ------------------------------------
-## The 120x120 painted head crop must land in the 24px portrait cell without
+## The portrait must land in the 24px portrait cell without
 ## pushing the strip out of the viewport. Real `VoicePanel.say` with all six
 ## actual Hero resources, at base/wide/tablet framings, plus long ko/ja
 ## lines and one real-arena spot check with the Warden.
@@ -922,11 +922,7 @@ func _check_voice_strip_case(
 	var portrait: TextureRect = panel.get_node(
 		"Box/Row/Portrait") as TextureRect
 	var text: Label = panel.get_node("Box/Row/Text") as Label
-	var atlas: AtlasTexture = portrait.texture as AtlasTexture
-	_expect_true(atlas != null, tag + " portrait AtlasTexture")
-	if atlas != null:
-		_expect_equal(atlas.region, Rect2(36, 18, 120, 120),
-			tag + " 120x120 painted head crop")
+	_expect_true(portrait.texture == hero.portrait, tag + " shows the portrait of the hero")
 	_expect_equal(portrait.custom_minimum_size, Vector2(24, 24),
 		tag + " 24px portrait cell")
 	_expect_equal(portrait.expand_mode, TextureRect.EXPAND_IGNORE_SIZE,

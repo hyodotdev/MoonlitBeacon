@@ -1,6 +1,6 @@
 # Moonlit Beacon
 
-> A 2D top-down survivor. Light the beacons in forest, field, and camp, then
+> A top-down survivor in small 3D places. Light the beacons in forest, field, and camp, then
 > grow three weapon paths from spirit embers and relics and take on the
 > guardians — and the next, harder cycle.
 
@@ -34,11 +34,11 @@ Docs site: **https://hyodotdev.github.io/MoonlitBeacon/**
 | Controls | Full-screen floating move stick, auto-attack, dash button |
 | IAP | **godot-iap 3.6.1** + IAPKit (publishable key at export time) |
 | Application id | `com.crossplatformkorea.moonlitbeacon` |
-| Version | **3.0.0** (Android code 15, iOS build 10; last recorded store release 2.1.0) |
+| Version | **5.0.0** |
 | License | MIT code; third-party assets keep their own ([notices](THIRD_PARTY_NOTICES.md)) |
 
-808 × 360 is exactly one third of the Pixel 10 landscape panel, so 16 px pixel
-art scales by an integer 3×. Aspect is `expand`, not `keep`, so extra width
+808 × 360 is exactly one third of the Pixel 10 landscape panel, so the flat
+rules, the HUD and the 3D view under them share one integer 3× scale. Aspect is `expand`, not `keep`, so extra width
 becomes extra view instead of letterbox.
 
 Windows / Web are out of the current ship scope. Desktop runs are for

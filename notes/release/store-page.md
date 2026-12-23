@@ -20,7 +20,7 @@ store-review submit.
 | Platform | Android (arm64-v8a, Android 7.0+) |
 | File | `MoonlitBeacon-5.0.0.apk` |
 | Category | Action · Arcade |
-| Tags | `painted-art`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
+| Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
 
 Upload steps are in [checklist](./checklist.md) section 9.
@@ -43,7 +43,7 @@ and
 | Google Play short description | 유물을 모아 무기를 키우고 봉화 셋을 밝혀 변화하는 수호자에 맞서세요 | Power up with relics, light three beacons, and face a changing Guardian |
 | App Store subtitle | 봉화를 밝히는 무한 생존 액션 | Relic-powered survival |
 | App Store promotional text | 나리의 신호를 따라 불씨와 유물로 무기를 키우고, 두 갈래 달빛 문으로 여섯 지형을 오가며 봉화를 밝히고 수호자에 도전하세요. | Keep the road home lit for Nari: grow weapons with embers and relics, choose roads through six regions, light beacons, face a Guardian each Wave. |
-| App Store keywords | 서바이벌,로그라이트,동화풍,액션,봉화,수호자,클라우드 | survival,roguelite,painted,action,beacon,guardian,cloud |
+| App Store keywords | 서바이벌,로그라이트,동화풍,액션,봉화,수호자,클라우드 | survival,roguelite,3d,action,beacon,guardian,cloud |
 
 | Item | Japanese (`ja`) | Simplified Chinese (`zh-Hans`) | Traditional Chinese (`zh-Hant`) |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ and
 | Google Play short description | 遺物で武器を育て、三つの烽火を灯し、変化する守護者に挑もう | 收集遗物强化武器，点燃三座烽火，迎战不断变化的守护者 | 收集遺物強化武器，點燃三座烽火，迎戰不斷變化的守護者 |
 | App Store subtitle | 烽火を灯すエンドレスサバイバル | 点燃烽火的无尽生存动作 | 點燃烽火的無盡生存動作 |
 | App Store promotional text | ナリの信号を追って火種と遺物で武器を育て、二つの門から選ぶ六地域で烽火を灯し、守護者に挑もう。 | 跟随娜莉的信号，用火种与遗物强化武器，在分叉月门间选择道路，穿越六片区域点燃烽火，迎战不同的守护者。 | 跟隨娜莉的信號，用火種與遺物強化武器，在分叉月門間選擇道路，穿越六片區域點燃烽火，迎戰不同的守護者。 |
-| App Store keywords | サバイバル,ローグライト,ペイント,アクション,烽火,クラウド | 生存,类幸存者,彩绘,动作,烽火,守护者,云存档 | 生存,類倖存者,彩繪,動作,烽火,守護者,雲存檔 |
+| App Store keywords | サバイバル,ローグライト,3D,アクション,烽火,クラウド | 生存,类幸存者,3D,动作,烽火,守护者,云存档 | 生存,類倖存者,3D,動作,烽火,守護者,雲存檔 |
 
 | Shared item | Value |
 | --- | --- |
@@ -155,7 +155,7 @@ Power up with relics, light three beacons, and face a changing Guardian
 두 번째 순환부터 문은 두 갈래로 열립니다. 두 달빛 문이 가는 곳을 알려 주면,
 길은 당신이 고릅니다.
 
-새 단장한 화면에서, 손으로 그린 듯한 밤 지형과 다시 그린 영웅·정령·수호자를 달빛 조명 아래에서 만나세요.
+밤 전체가 작은 3D 세계입니다. 길과 강, 등불 사이에서 영웅·정령·수호자를 만나세요.
 
 ■ 조작
 우하단 대시 버튼을 제외한 화면 어디든 누르면 이동 스틱이 그 자리에 생깁니다.
@@ -201,8 +201,8 @@ Power up with relics, light three beacons, and face a changing Guardian
 정식 승리이며, 원하면 지도 밖 잊힌 길을 찾아 계속할 수 있습니다. 그곳에서는 심층을
 세고, 지형마다 징조가 하나씩 걸리며, 수호자는 새로운 변이를 얻습니다.
 완료한 순환, 밝힌 봉화, 생존 시간, 레벨과 처치로 점수와 S~D 랭크를 계산합니다.
-죽어도 달빛 조각을 얻어 영구 은혜 6종을 올릴 수 있습니다. 달빛 제단에서는 다시
-그린 영웅 6명의 고유한 색과 공격 연출을 미리 볼 수 있습니다.
+죽어도 달빛 조각을 얻어 영구 은혜 6종을 올릴 수 있습니다. 달빛 제단에서는 3D
+영웅 6명의 고유한 색과 공격 연출을 미리 볼 수 있습니다.
 관문에서는 저장된 이야기를 영웅·유물·성장과 함께 이어하고, 계정의 클라우드
 사본에 닿을 때는 어느 쪽을 쓸지 먼저 보여 주고 고릅니다. 전당은 플레이어
 ID마다 최고 영웅과 점수를 한 줄로 보여 주며, 최고 기록과 로컬 상위 10개는
@@ -235,7 +235,7 @@ Nari, signal keeper of Lantern Hollow, went to mend the beacon road and never ca
 
 Light three beacons a Wave to take back her trail across six places. Each beacon restores its place's memory — ribbons, chimes, kettle, bell, boat, lens — with one line. Grow weapons with embers and relics, wake that Guardian, then cash out or face a fiercer Wave. From Wave 2 each gate is a fork: two gates name their destinations.
 
-A storybook night, painted anew: heroes, spirits, guardians, places.
+A small 3D night: heroes, spirits, guardians and places in soft moonlight.
 
 ■ Controls
 Touch anywhere except the bottom-right dash button and a movement stick appears there.
@@ -274,7 +274,7 @@ After each Guardian, cash out or continue. Wave 8 is a formal victory; past the 
 the count is Depth, each zone an omen, guardians new mutations.
 Completed Waves, lit beacons, survival time, level, and spirits scattered set score and
 S–D rank. Every run grants Moon Shards for six permanent boons. Moonlit Shrine lets you
-preview six redrawn heroes with distinct colors and attack effects.
+preview six 3D heroes with distinct colors and attack effects.
 The gate resumes your saved checkpoint. With a cloud account your best hero and score
 join the Hall under your player ID; the local top 10 stays on the device.
 
@@ -310,7 +310,7 @@ appears only where configured. There are no ads.
 二巡目からは門が二つに分かれます。二つの月の門が行き先を示し、進む道は
 あなたが選びます。
 
-新しい画面で、手描き風の夜の地形と描き直した英雄・精霊・守護者が、月光に照らされて待っています。
+夜がまるごと小さな3Dの世界に。道と川と灯りのあいだで、英雄・精霊・守護者が待っています。
 
 ■ 操作
 右下のダッシュボタン以外なら、画面のどこに触れてもその場所に移動スティックが
@@ -356,7 +356,7 @@ appears only where configured. There are no ads.
 そこでは深層を数え、地域ごとに前兆がかかり、守護者は新たな変異を得ます。
 巡の数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
 倒れても月光の欠片を獲得し、六つの永続加護を強化できます。月光の祭壇では、
-描き直され、色と攻撃演出が異なる六人の英雄を購入前に確認できます。
+色と攻撃演出が異なる3Dの英雄六人を購入前に確認できます。
 関門では英雄・遺物・成長とともに保存場所から再開できます。クラウドの
 アカウント保存に届く時は、最良の英雄とスコアがプレイヤーIDとともに
 殿堂の掲示板に並び、自己ベストとローカル上位10件は端末に保存されます。
@@ -392,7 +392,7 @@ appears only where configured. There are no ads.
 选择结算当前记录返回，或前往更激烈的下一轮。从第二轮起，每道门都会分叉：
 两扇月之门标出目的地，道路由你选择。
 
-在焕然一新的界面中，漫步手绘风的月夜地形，与重绘的英雄、精灵、守护者相遇。
+整个夜晚是一个小小的3D世界：在道路、河流与灯火之间，与英雄、精灵、守护者相遇。
 
 ■ 操作
 触摸右下角冲刺按钮以外的任意位置，移动摇杆就会出现在那里。
@@ -430,8 +430,8 @@ appears only where configured. There are no ads.
 也可以继续前往地图之外被遗忘的路。在那里以深度计数，每个区域带有一个预兆，
 守护者会获得新的变异。
 完成轮数、点燃烽火、存活时间、等级与击败数将决定分数和S至D评级。
-每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览重绘的
-六名英雄，他们拥有不同配色与攻击特效。
+每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览六名
+3D英雄，他们拥有不同配色与攻击特效。
 关口会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
 分数会以玩家 ID 登上殿堂榜；个人最佳与本地前10名记录会保存在设备中。
 
@@ -462,7 +462,7 @@ appears only where configured. There are no ads.
 選擇結算目前紀錄返回，或前往更激烈的下一輪。從第二輪起，每道門都會分叉：
 兩扇月之門標出目的地，道路由你選擇。
 
-在煥然一新的介面中，漫步手繪風的月夜地形，與重繪的英雄、精靈、守護者相遇。
+整個夜晚是一個小小的3D世界：在道路、河流與燈火之間，與英雄、精靈、守護者相遇。
 
 ■ 操作
 觸碰右下角衝刺按鈕以外的任意位置，移動搖桿就會出現在那裡。
@@ -500,8 +500,8 @@ appears only where configured. There are no ads.
 也可以繼續前往地圖之外被遺忘的路。在那裡以深度計數，每個區域帶有一個預兆，
 守護者會獲得新的變異。
 完成輪數、點燃烽火、存活時間、等級與擊敗數將決定分數和S至D評級。
-每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽重繪的
-六名英雄，他們擁有不同配色與攻擊特效。
+每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽六名
+3D英雄，他們擁有不同配色與攻擊特效。
 關口會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
 分數會以玩家 ID 登上殿堂榜；個人最佳與本機前10名紀錄會儲存在裝置中。
 
@@ -592,6 +592,7 @@ are used.
 ```text
 Engine         Godot Engine 4.7.1 — MIT License
 Art and UI     Moonlit Beacon — Original assets
+3D models      Created with Meshy (https://www.meshy.ai/) from our own paintings
 Music, sound   Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
                 Kenney UI Audio — Kenney — CC0
 Font           Maplestory — ⓒ NEXON Korea; Noto Sans CJK SC — Google — SIL Open Font License 1.1
@@ -606,10 +607,10 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ```text
 Moonlit Beacon 5.0.0
 
-The whole night has been painted again.
+The whole night is now a small 3D world.
 
-- All six places rebuilt with roads, rivers and landmarks
-- Heroes, twelve guardians, spirits, weapons and relics redrawn in one storybook hand
+- All six places built again in 3D, with roads, rivers and landmarks
+- Heroes, twelve guardians and every spirit are 3D figures, and every hero fights weapon in hand
 - Leave the road for moon chests, altars, a potion cart and a moon rabbit to chase
 - Weightier hits: dash just before a blow for a Moonstep, chain defeats, break a resting guardian
 - Larger words, new sounds, and switches for effects, numbers and vibration
@@ -620,10 +621,10 @@ The whole night has been painted again.
 ```text
 달빛 봉화 5.0.0
 
-지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
 
-- 여섯 지형을 길과 강, 큰 볼거리가 있는 곳으로 모두 새로 만들었습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
-- 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
+- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
 - 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
 - 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
@@ -634,10 +635,10 @@ The whole night has been painted again.
 ```text
 月明かりの烽火 5.0.0
 
-これまでで最大のアップデート。夜のすべてを描き直しました。
+これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
 
-- 六つの土地を、道と川と目印のある姿に作り直しました。烽火も月の門もタイトルも新しくなりました。
-- 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
+- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
+- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
 - 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
 - 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
@@ -648,10 +649,10 @@ The whole night has been painted again.
 ```text
 月光烽火 5.0.0
 
-迄今最大的更新：整个夜晚都重新绘制了。
+迄今最大的更新：整个夜晚变成了一个小小的3D世界。
 
-- 六片土地全部重制，有了道路、河流和地标。烽火、月之门和标题画面也焕然一新。
-- 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
+- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
+- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
 - 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
 - 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
@@ -662,10 +663,10 @@ The whole night has been painted again.
 ```text
 月光烽火 5.0.0
 
-迄今最大的更新：整個夜晚都重新繪製了。
+迄今最大的更新：整個夜晚變成了一個小小的3D世界。
 
-- 六片土地全部重製，有了道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
-- 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
+- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
+- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
 - 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
 - 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
@@ -676,10 +677,10 @@ The whole night has been painted again.
 ```text
 Moonlit Beacon 5.0.0
 
-The biggest update so far: the whole night has been painted again.
+The biggest update so far: the whole night is now a small 3D world.
 
-- All six places rebuilt with real roads, rivers and landmarks, and a new beacon, Moon Gate and title screen.
-- Six heroes, twelve guardians, every spirit, weapon and relic redrawn in one storybook hand.
+- All six places built again in 3D, with roads, rivers and trees you can walk behind, and a new beacon, Moon Gate and title screen.
+- Six heroes, twelve guardians and every spirit are 3D figures now, and every hero fights weapon in hand.
 - Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
 - Hits have weight. Dash just before a blow for a Moonstep, chain defeats for a burst of moonlight, break a resting guardian.
 - New screens with larger words, new sounds, and switches for effects, numbers and vibration.
@@ -690,10 +691,10 @@ The biggest update so far: the whole night has been painted again.
 ```text
 달빛 봉화 5.0.0
 
-지금까지 가장 큰 업데이트입니다. 밤 전체를 새로 그렸습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
 
-- 여섯 지형을 길과 강, 큰 볼거리가 있는 곳으로 모두 새로 만들었습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
-- 영웅 여섯, 수호자 열둘, 모든 정령과 무기와 유물을 한 그림체로 다시 그렸습니다.
+- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
 - 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
 - 때리는 맛이 살아났습니다. 맞기 직전 대시로 달걸음, 연속 처치로 달빛 폭발, 쉬는 수호자는 무너뜨리세요.
 - 글자가 커진 새 화면과 새 효과음. 화면 효과, 피해 숫자, 진동은 설정에서 끌 수 있습니다.
@@ -704,10 +705,10 @@ The biggest update so far: the whole night has been painted again.
 ```text
 月明かりの烽火 5.0.0
 
-これまでで最大のアップデート。夜のすべてを描き直しました。
+これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
 
-- 六つの土地を、道と川と目印のある姿に作り直しました。烽火も月の門もタイトルも新しくなりました。
-- 六人の英雄、十二体の守護者、すべての精霊と武器と遺物を、ひとつの絵本の筆致で描き直しました。
+- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
+- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
 - 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
 - 手応えのある一撃。当たる直前のダッシュで月渡り、連続撃破で月光がはじけ、休む守護者は崩せます。
 - 文字が大きくなった新しい画面と新しい効果音。画面効果、ダメージ数字、振動は設定で切れます。
@@ -718,10 +719,10 @@ The biggest update so far: the whole night has been painted again.
 ```text
 月光烽火 5.0.0
 
-迄今最大的更新：整个夜晚都重新绘制了。
+迄今最大的更新：整个夜晚变成了一个小小的3D世界。
 
-- 六片土地全部重制，有了道路、河流和地标。烽火、月之门和标题画面也焕然一新。
-- 六位英雄、十二位守护者、所有精灵、武器和遗物，都用同一种绘本笔触重绘。
+- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
+- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
 - 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
 - 打击更有分量。受击前一刻冲刺即可踏月，连续击败会引爆月光，趁守护者休息时将其击破。
 - 文字更大的新界面和全新音效。屏幕效果、伤害数字和振动可在设置中关闭。
@@ -732,10 +733,10 @@ The biggest update so far: the whole night has been painted again.
 ```text
 月光烽火 5.0.0
 
-迄今最大的更新：整個夜晚都重新繪製了。
+迄今最大的更新：整個夜晚變成了一個小小的3D世界。
 
-- 六片土地全部重製，有了道路、河流和地標。烽火、月之門和標題畫面也煥然一新。
-- 六位英雄、十二位守護者、所有精靈、武器和遺物，都用同一種繪本筆觸重繪。
+- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
+- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
 - 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
 - 打擊更有分量。受擊前一刻衝刺即可踏月，連續擊敗會引爆月光，趁守護者休息時將其擊破。
 - 文字更大的新介面和全新音效。畫面效果、傷害數字和震動可在設定中關閉。
