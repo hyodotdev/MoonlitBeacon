@@ -420,7 +420,7 @@ func _independent_seat(aim: Vector2) -> Vector2:
 ## The cannon's kick is seen and over: gun and body go back and come home inside the 0.25 s
 ## gap of a capture strip.
 func _expect_recoil_settles(player: Node2D, side: String) -> void:
-	var sprite: Node2D = player.get_node("Sprite") as Node2D
+	var pose: Node2D = player.get_node("Pose") as Node2D
 	var rig: WeaponRig = player.get_node("WeaponRig") as WeaponRig
 	_expect_true(rig.attack_span() < 0.25, "knight %s kick fits the strip gap" % side)
 	var rest := Vector2(0.0, Player.FEET_Y)
@@ -428,13 +428,13 @@ func _expect_recoil_settles(player: Node2D, side: String) -> void:
 	for frame in 120:
 		await get_tree().process_frame
 		kicked = kicked or (rig.draw_shift_now().length() > 1.0
-			and sprite.position.distance_to(rest) > 0.5)
+			and pose.position.distance_to(rest) > 0.5)
 		if not rig.attack_live():
 			break
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_expect_true(kicked, "knight %s cannon kicks gun and body" % side)
-	_expect_true(sprite.position.distance_to(rest) < 0.01,
+	_expect_true(pose.position.distance_to(rest) < 0.01,
 		"knight %s recoil settles at rest" % side)
 
 

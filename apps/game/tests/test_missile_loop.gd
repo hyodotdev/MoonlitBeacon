@@ -45,6 +45,10 @@ class CaptureSpirit:
 	func hit_offset() -> Vector2:
 		return Vector2(0.0, Flight.HEIGHT)
 
+	## 24 px around the pose, so every edge below is easy to count.
+	func body_box() -> Rect2:
+		return Rect2(-12.0, -12.0, 24.0, 24.0)
+
 
 func _ready() -> void:
 	_run.call_deferred()
@@ -65,7 +69,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	_freeze_existing(arena)
 	var player: Node2D = arena.get_node("Player") as Node2D
-	await _test_enemy_sprite_capture_contract(arena)
+	await _test_enemy_body_capture_contract(arena)
 
 	# Calling only `Arena._gain_missile_progress()` would pass even if Spirit signals were disconnected.
 	# Scatter two live spirits with `take_damage` and walk kill→perished→Arena→core in full.
@@ -526,11 +530,8 @@ func _test_core_capture_visual_mutations(
 	await get_tree().process_frame
 
 
-func _test_enemy_sprite_capture_contract(arena: Node2D) -> void:
+func _test_enemy_body_capture_contract(arena: Node2D) -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	var texture := ImageTexture.create_from_image(image)
 	# To get exact internal pixel coords regardless of Camera2D world movement,
 	# Put test spirits on a separate CanvasLayer. All are live counterexamples with is_attackable=true.
 	var layer := CanvasLayer.new()
@@ -539,104 +540,81 @@ func _test_enemy_sprite_capture_contract(arena: Node2D) -> void:
 	for index in 3:
 		var spirit := CaptureSpirit.new()
 		spirit.position = Vector2(100.0 + 48.0 * float(index), 100.0)
-		var sprite := AnimatedSprite2D.new()
-		sprite.name = "Sprite"
-		var frames := SpriteFrames.new()
-		frames.add_frame(&"default", texture)
-		sprite.sprite_frames = frames
-		sprite.animation = &"default"
-		spirit.add_child(sprite)
+		var pose := Node2D.new()
+		pose.name = "Pose"
+		spirit.add_child(pose)
 		layer.add_child(spirit)
 		spirits.append(spirit)
 	await get_tree().process_frame
 
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		3,
-		"counts three enemies whose current live frame is visible")
+		"counts three enemies whose body is visible")
 	var target: Node2D = spirits[0]
-	var target_sprite: AnimatedSprite2D = target.get_node("Sprite") as AnimatedSprite2D
+	var target_pose: Node2D = target.get_node("Pose") as Node2D
 	var state: Dictionary = arena.call(
-		"debug_enemy_sprite_capture_state", target, viewport_rect)
-	_expect_true(bool(state.get("ready", false)), "normal enemy Sprite pixel contract")
+		"debug_enemy_capture_state", target, viewport_rect)
+	_expect_true(bool(state.get("ready", false)), "normal enemy pixel contract")
 	_expect_true(
-		bool(state.get("enemy_sprite_frame_texture_ready", false)),
-		"current AnimatedSprite frame texture")
+		bool(state.get("enemy_body_draw_rect_positive", false)),
+		"enemy positive draw rect")
 	_expect_true(
-		bool(state.get("enemy_sprite_draw_rect_positive", false)),
-		"enemy Sprite positive draw rect")
-	_expect_true(
-		bool(state.get("enemy_sprite_meaningful_intersection", false)),
-		"enemy Sprite meaningful viewport intersection")
+		bool(state.get("enemy_body_meaningful_intersection", false)),
+		"enemy meaningful viewport intersection")
 
-	target_sprite.hide()
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	target_pose.hide()
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_false(
-		bool(state.get("enemy_sprite_visible_in_tree", true)),
-		"rejects capturing a hidden enemy Sprite")
+		bool(state.get("enemy_body_visible_in_tree", true)),
+		"rejects capturing a hidden enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"hidden but living enemies are excluded from volley count")
-	target_sprite.show()
+	target_pose.show()
 
 	target.modulate.a = 0.0
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_false(
-		bool(state.get("enemy_sprite_opaque", true)),
-		"rejects capturing an enemy Sprite whose parent alpha is 0")
+		bool(state.get("enemy_body_opaque", true)),
+		"rejects capturing an enemy whose parent alpha is 0")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"transparent but living enemies are excluded from volley count")
 	target.modulate.a = 1.0
 
-	var valid_frames: SpriteFrames = target_sprite.sprite_frames
-	target_sprite.sprite_frames = SpriteFrames.new()
-	target_sprite.animation = &"default"
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
-	_expect_false(
-		bool(state.get("enemy_sprite_frame_texture_ready", true)),
-		"rejects an enemy whose current frame texture is null")
-	_expect_equal(
-		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
-		2,
-		"null-frame but living enemies are excluded from volley count")
-	target_sprite.sprite_frames = valid_frames
-	target_sprite.animation = &"default"
-	target_sprite.frame = 0
-
 	target.scale = Vector2(0.02, 0.02)
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_true(
-		bool(state.get("enemy_sprite_draw_rect_positive", false)),
+		bool(state.get("enemy_body_draw_rect_positive", false)),
 		"even a tiny scale still has a positive mathematical draw rect")
 	_expect_false(
-		bool(state.get("enemy_sprite_meaningful_intersection", true)),
-		"rejects capturing a subpixel enemy Sprite")
+		bool(state.get("enemy_body_meaningful_intersection", true)),
+		"rejects capturing a subpixel enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"subpixel but living enemies are excluded from volley count")
 	target.scale = Vector2.ONE
 
-	# Putting a 24px centered frame's center at x=-11 leaves exactly 1px in the viewport.
+	# Putting a 24px centered body's center at x=-11 leaves exactly 1px in the viewport.
 	target.position = Vector2(-11.0, 100.0)
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_true(
-		float(state.get("enemy_sprite_visible_width", 0.0)) <= 1.01,
+		float(state.get("enemy_body_visible_width", 0.0)) <= 1.01,
 		"edge enemy is an actual 1px sliver")
 	_expect_false(
-		bool(state.get("enemy_sprite_meaningful_intersection", true)),
-		"rejects capturing a 1px edge-sliver enemy Sprite")
+		bool(state.get("enemy_body_meaningful_intersection", true)),
+		"rejects capturing a 1px edge-sliver enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"edge-sliver but living enemies are excluded from volley count")
 

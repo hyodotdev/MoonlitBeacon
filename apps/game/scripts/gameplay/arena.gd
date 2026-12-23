@@ -189,15 +189,12 @@ const WORLD_STEPS: Array[Dictionary] = Expedition.TERRAINS
 ## Keep both the base and storm variants. The capture setup is cycle 3, so the evolved storm form
 ## is what actually appears; what we block is a guardian from **another world** landing in the field
 ## cut — not the stronger form of the same field guardian.
-## Field-guardian bodies allowed for shot 04. Two variants for the same reason as the texture list.
+## Field-guardian bodies allowed for shot 04. Two variants for the same reason as the model list.
 const FIELD_GUARDIAN_CAPTURE_KINDS: Array[String] = [
 	"res://resources/guardian_field.tres",
 	"res://resources/guardian_field_storm.tres",
 ]
-const FIELD_GUARDIAN_CAPTURE_TEXTURES: Array[String] = [
-	"res://assets/custom/actors/guardians/field.png",
-	"res://assets/custom/actors/guardians/field_storm.png",
-]
+const FIELD_GUARDIAN_CAPTURE_MODELS: Array[String] = ["field", "field_storm"]
 ## `SpiritKind.duplicate()` does not keep the original `resource_path`. Pin the source path used for
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
 ## guardian nor fails a valid boss proof.
@@ -268,9 +265,17 @@ const DEW_LIMIT: int = 3
 const DEW_DROP_COOLDOWN: float = 12.0
 ## Score given instead when health is full so dew is not dropped.
 const DEW_FULL_HEALTH_SCORE: int = 150
-const ARENA_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_kinetic.wav")
-const ARENA_EMBER_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_ember.wav")
-const ARENA_WATCH_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_watch.wav")
+## The tune of each place, in the order of `RoomKind.Encounter`, and the one of the road between
+## them. Baked by `tools/build_combat_audio.py`.
+const PLACE_THEMES: Array[AudioStream] = [
+	preload("res://assets/custom/audio/music/arena_forest.wav"),
+	preload("res://assets/custom/audio/music/arena_field.wav"),
+	preload("res://assets/custom/audio/music/arena_camp.wav"),
+	preload("res://assets/custom/audio/music/arena_frost.wav"),
+	preload("res://assets/custom/audio/music/arena_marsh.wav"),
+	preload("res://assets/custom/audio/music/arena_ruins.wav"),
+]
+const ROAD_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_road.wav")
 
 const VOICE_PANEL: Script = preload("res://scripts/ui/voice_panel.gd")
 
@@ -279,18 +284,21 @@ const VOICE_PANEL: Script = preload("res://scripts/ui/voice_panel.gd")
 const BGM_PITCH_BASE: float = 1.0
 const BGM_PITCH_PER_CYCLE: float = 0.03
 const BGM_PITCH_MAX: float = 1.18
-## Guardian fights push harder than explore. The guardian pool is also cut faster
-## (140–160 BPM against the arena's 126–138), so the step up is tempo, not volume.
-const GUARDIAN_PITCH_BONUS: float = 0.10
-const GUARDIAN_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_assault.wav")
-const GUARDIAN_HUNT_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_hunt.wav")
-const GUARDIAN_STORM_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_storm.wav")
-## Draw pools for the music bag. Index 0 keeps the round-1 approved track; the arena
-## tscn still defaults to it, and `_ready` swaps in the drawn track before first mix.
-const ARENA_THEMES: Array[AudioStream] = [ARENA_THEME, ARENA_EMBER_THEME, ARENA_WATCH_THEME]
-const GUARDIAN_THEMES: Array[AudioStream] = [GUARDIAN_THEME, GUARDIAN_HUNT_THEME, GUARDIAN_STORM_THEME]
-## A looped track wraps its playback position by its whole length (12s+); only
-## a drop this deep rolls the bag, so clock jitter can never cut a phrase.
+## Guardian fights push harder than the road. Their tunes are already in the fastest metres
+## (hwimori, a running eotmori), so the pitch only leans in.
+const GUARDIAN_PITCH_BONUS: float = 0.04
+const GUARDIAN_THEMES: Array[AudioStream] = [
+	preload("res://assets/custom/audio/music/guardian_assault.wav"),
+	preload("res://assets/custom/audio/music/guardian_hunt.wav"),
+	preload("res://assets/custom/audio/music/guardian_storm.wav"),
+]
+## A tune goes round twice before the next one: once to be heard, once to be known.
+const MUSIC_ROUNDS: int = 2
+const BGM_DB: float = -11.0
+## Behind the result, so that the last bars are heard.
+const BGM_AWAY_DB: float = -30.0
+## A looped track wraps its playback position by its whole length (25 s and more); only
+## a drop this deep counts as a round, so clock jitter can never cut a phrase.
 const BGM_WRAP_MARGIN: float = 2.0
 
 ## Original combat cues, baked by `tools/build_combat_audio.py`.
@@ -315,12 +323,22 @@ const SFX_DOWN: AudioStream = preload("res://assets/custom/audio/sfx/guardian_do
 const SFX_CHEST: AudioStream = preload("res://assets/custom/audio/sfx/chest_open.wav")
 const SFX_SQUEAK: AudioStream = preload("res://assets/custom/audio/sfx/rabbit_squeak.wav")
 const SFX_GATE: AudioStream = preload("res://assets/custom/audio/sfx/gate_open.wav")
+const SFX_GRAZE: AudioStream = preload("res://assets/custom/audio/sfx/graze.wav")
+const SFX_CUT: AudioStream = preload("res://assets/custom/audio/sfx/bullet_cut.wav")
+const SFX_LOB: AudioStream = preload("res://assets/custom/audio/sfx/lob_whistle.wav")
+const SFX_READY: AudioStream = preload("res://assets/custom/audio/sfx/finisher_ready.wav")
+const SFX_FINISHER: AudioStream = preload("res://assets/custom/audio/sfx/finisher.wav")
+const SFX_CONFIRM: AudioStream = preload("res://assets/custom/audio/sfx/ui_confirm.wav")
+const SFX_WON: AudioStream = preload("res://assets/custom/audio/sfx/night_won.wav")
+const SFX_LOST: AudioStream = preload("res://assets/custom/audio/sfx/night_lost.wav")
 
 ## Projectiles call `combat_impact` on this group. No audio nodes on shots.
 const COMBAT_SFX_GROUP: StringName = &"moonlit_combat_sfx"
 const WEAPON_SFX_GAP: float = 0.07
 const IMPACT_SFX_GAP: float = 0.09
 const KILL_SFX_GAP: float = 0.12
+const LOB_SFX_GAP: float = 0.5
+const LAND_SFX_GAP: float = 0.14
 ## Semitones above the first kill of a streak.
 const KILL_SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16]
 const WEAPON_DB: float = -9.0
@@ -375,6 +393,8 @@ const COMBO_WINDOW: float = 3.2
 ## the burst itself kills does not count toward the next.
 const NOVA_AT: Array[int] = [15, 35, 60]
 const NOVA_EVERY: int = 40
+## A turn for the better: a step through danger, a guardian brought to its knees.
+const MOON_MINT: Color = Color(0.6, 1.0, 0.8, 1.0)
 const NOVA_RADIUS: float = 118.0
 const NOVA_DAMAGE: float = 6.0
 
@@ -670,14 +690,15 @@ var _ducked: bool = false
 ## Music-only RNG for the track bag. Gameplay keeps the global `randf` stream, so
 ## a track draw can never shift a spawn roll and no bot seed depends on music.
 var _music_rng := RandomNumberGenerator.new()
-var _arena_bag: Array[int] = []
 var _guardian_bag: Array[int] = []
-var _arena_track: int = -1
 var _guardian_track: int = -1
 ## Which pool the current BGM came from: the end-of-track roll draws the same
 ## pool back. A mode switch always re-seeds it, so a pending wrap can never
 ## continue the pool that just ended.
 var _music_arena_pool: bool = true
+## How often the tune has gone round, and whether the road has its turn.
+var _music_rounds: int = 0
+var _on_the_road: bool = false
 ## Last-seen BGM playback position. A looped track wraps this to zero at its
 ## end; the wrap is the roll signal, read off the audio clock.
 var _bgm_last_pos: float = 0.0
@@ -712,6 +733,9 @@ var _bullets: BulletField = null
 ## Near misses and what they earn.
 var _weave: Weave = Weave.new()
 var _graze_sfx_left: float = 0.0
+var _lob_sfx_left: float = 0.0
+var _land_sfx_left: float = 0.0
+var _finisher_called: bool = false
 ## Seconds until the next spirit plays its solo.
 var _solo_left: float = SpiritSolo.FIRST_AT
 var _solos_silenced: int = 0
@@ -916,10 +940,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_recenter)
 	_recenter()
 
-	# Start the first run on a drawn arena track. Bgm autoplays the tscn default,
-	# but this runs before the first mix, so the swap is silent.
 	_music_rng.randomize()
-	_select_arena_theme()
 	# Projectiles report hits here instead of carrying audio nodes of their own.
 	add_to_group(COMBAT_SFX_GROUP)
 	# Ducking must also work while paused, when `_process` never runs. Panels and
@@ -972,6 +993,8 @@ func _ready() -> void:
 	_forks_enabled = RunEntry.from_title
 	_rooms_root.modulate = Color.WHITE
 	_change_world(false)
+	# Bgm autoplays the forest, but this runs before the first mix, so the swap is silent.
+	_select_arena_theme()
 	_player.set_bounds(Room.PLAY)
 	# Start at map center. Stay far from all three beacons so none light on their own.
 	_player.position = Room.MAP * 0.5
@@ -1058,6 +1081,10 @@ func _ready() -> void:
 			get_tree().call_deferred("change_scene_to_file", TITLE_SCENE)
 		return
 	_journey_open_run()
+	# The first picture is drawn before the camera has had its turn.
+	_camera.reset_smoothing()
+	_camera.force_update_scroll()
+	_stage.refresh()
 	_tutorial_origin = _player.position
 	_begin_tutorial.call_deferred()
 
@@ -2469,90 +2496,47 @@ func _debug_hero_direction_visual_state() -> Dictionary:
 	var state: Dictionary = {
 		"hero_resource_path": _hero_path_for_run(),
 		"hero_resource_loaded": false,
-		"hero_sprite_node_present": false,
-		"hero_sprite_visible_in_tree": false,
-		"hero_sprite_effective_alpha": 0.0,
-		"hero_sprite_opaque": false,
-		"hero_sprite_playing": false,
-		"hero_sprite_animation": "",
-		"hero_sprite_animation_direction": "",
-		"hero_sprite_expected_animation": "",
-		"hero_sprite_animation_matches_facing": false,
-		"hero_sprite_frame": -1,
-		"hero_sprite_frame_count": 0,
-		"hero_sprite_frame_texture_present": false,
-		"hero_sprite_frame_texture_path": "",
-		"hero_sprite_expected_texture_path": "",
-		"hero_sprite_frame_texture_matches_resource": false,
-		"hero_sprite_draw_rect": [0.0, 0.0, 0.0, 0.0],
-		"hero_sprite_draw_rect_fully_inside_viewport": false,
-		"hero_sprite_visual_ready": false,
+		"hero_body_present": false,
+		"hero_body_visible_in_tree": false,
+		"hero_body_effective_alpha": 0.0,
+		"hero_body_opaque": false,
+		"hero_facing": "",
+		"hero_motion": "",
+		"hero_body_rect": [0.0, 0.0, 0.0, 0.0],
+		"hero_body_fully_inside_viewport": false,
+		"hero_visual_ready": false,
 	}
 	if not OS.is_debug_build() or not is_instance_valid(_player):
 		return state
 	var hero: Hero = _hero_for_run()
 	var hero_path: String = _hero_path_for_run()
-	var sprite: AnimatedSprite2D = _player.get_node_or_null("Sprite") as AnimatedSprite2D
-	if hero == null or sprite == null:
+	var pose: Node2D = _player.get_node_or_null("Pose") as Node2D
+	if hero == null or pose == null:
 		return state
 	_player.force_update_transform()
-	sprite.force_update_transform()
-	var animation: StringName = sprite.animation
-	var animation_name: String = str(animation)
+	pose.force_update_transform()
 	var walking: bool = bool(_player.get("_walking"))
-	var facing_index: int = clampi(int(_player.facing), 0, Player.FACING_NAMES.size() - 1)
-	var facing_name: String = str(Player.FACING_NAMES[facing_index])
-	var expected_animation: String = ("walk_" if walking else "idle_") + facing_name
-	var animation_direction: String = animation_name.get_slice("_", 1) \
-		if animation_name.contains("_") else ""
-	var frame_count: int = sprite.sprite_frames.get_frame_count(animation) \
-		if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation) else 0
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null and frame_count > 0 \
-			and sprite.frame >= 0 and sprite.frame < frame_count:
-		frame_texture = sprite.sprite_frames.get_frame_texture(animation, sprite.frame)
-	var expected_texture: Texture2D = hero.walk_sheet \
-		if animation_name.begins_with("walk_") else hero.idle_sheet \
-		if animation_name.begins_with("idle_") else null
-	var frame_texture_path: String = _debug_texture_source_path(frame_texture)
-	var expected_texture_path: String = _debug_texture_source_path(expected_texture)
-	var canvas_rect: Rect2 = _debug_canvas_rect(
-		sprite, _debug_animated_sprite_draw_rect(sprite, frame_texture)) \
-		if frame_texture != null else Rect2()
+	var facing_name: String = str(Player.FACING_NAMES[
+		clampi(int(_player.facing), 0, Player.FACING_NAMES.size() - 1)])
+	var canvas_rect: Rect2 = _debug_canvas_rect(pose, Player.BODY_BOX)
 	var inside_viewport: bool = canvas_rect.has_area() and _debug_rect_fully_inside(
 		canvas_rect, get_viewport().get_visible_rect())
-	var effective_alpha: float = _debug_effective_canvas_alpha(sprite)
+	var effective_alpha: float = _debug_effective_canvas_alpha(pose)
 	var resource_loaded: bool = not hero_path.is_empty() \
 		and hero.resource_path == hero_path
-	var animation_matches: bool = animation_name == expected_animation \
-		and animation_direction == facing_name
-	var texture_matches: bool = not expected_texture_path.is_empty() \
-		and frame_texture_path == expected_texture_path
-	var visual_ready: bool = resource_loaded and sprite.is_visible_in_tree() \
-		and effective_alpha >= 0.99 and sprite.is_playing() and frame_count > 0 \
-		and frame_texture != null and animation_matches and texture_matches \
-		and inside_viewport
 	state.merge({
 		"hero_resource_path": hero_path,
 		"hero_resource_loaded": resource_loaded,
-		"hero_sprite_node_present": true,
-		"hero_sprite_visible_in_tree": sprite.is_visible_in_tree(),
-		"hero_sprite_effective_alpha": effective_alpha,
-		"hero_sprite_opaque": effective_alpha >= 0.99,
-		"hero_sprite_playing": sprite.is_playing(),
-		"hero_sprite_animation": animation_name,
-		"hero_sprite_animation_direction": animation_direction,
-		"hero_sprite_expected_animation": expected_animation,
-		"hero_sprite_animation_matches_facing": animation_matches,
-		"hero_sprite_frame": sprite.frame,
-		"hero_sprite_frame_count": frame_count,
-		"hero_sprite_frame_texture_present": frame_texture != null,
-		"hero_sprite_frame_texture_path": frame_texture_path,
-		"hero_sprite_expected_texture_path": expected_texture_path,
-		"hero_sprite_frame_texture_matches_resource": texture_matches,
-		"hero_sprite_draw_rect": _debug_rect_values(canvas_rect),
-		"hero_sprite_draw_rect_fully_inside_viewport": inside_viewport,
-		"hero_sprite_visual_ready": visual_ready,
+		"hero_body_present": true,
+		"hero_body_visible_in_tree": pose.is_visible_in_tree(),
+		"hero_body_effective_alpha": effective_alpha,
+		"hero_body_opaque": effective_alpha >= 0.99,
+		"hero_facing": facing_name,
+		"hero_motion": ("walk_" if walking else "idle_") + facing_name,
+		"hero_body_rect": _debug_rect_values(canvas_rect),
+		"hero_body_fully_inside_viewport": inside_viewport,
+		"hero_visual_ready": resource_loaded and pose.is_visible_in_tree() \
+			and effective_alpha >= 0.99 and inside_viewport,
 	}, true)
 	return state
 
@@ -2621,19 +2605,15 @@ func debug_prepare_store_capture(request: Dictionary) -> void:
 ## hidden, tiny-scale, or off-screen states cannot pass on JSON alone.
 func _debug_guardian_capture_visual_state() -> Dictionary:
 	var state: Dictionary = {
-		"guardian_visual_node_present": false,
-		"guardian_visual_node_class": "",
+		"guardian_body_present": false,
 		"guardian_root_visible_in_tree": false,
-		"guardian_sprite_visible_in_tree": false,
+		"guardian_body_visible_in_tree": false,
 		"guardian_root_effective_alpha": 0.0,
-		"guardian_sprite_effective_alpha": 0.0,
+		"guardian_body_effective_alpha": 0.0,
 		"guardian_root_opaque": false,
-		"guardian_sprite_opaque": false,
-		"guardian_current_animation": "",
-		"guardian_current_frame": -1,
-		"guardian_frame_texture_present": false,
-		"guardian_frame_texture_path": "",
-		"guardian_frame_texture_matches_field": false,
+		"guardian_body_opaque": false,
+		"guardian_model": "",
+		"guardian_model_matches_field": false,
 		"guardian_draw_rect_positive": false,
 		"guardian_draw_rect_intersects_viewport": false,
 		"guardian_draw_rect": [0.0, 0.0, 0.0, 0.0],
@@ -2650,35 +2630,22 @@ func _debug_guardian_capture_visual_state() -> Dictionary:
 			or not is_instance_valid(_guardian) or not _guardian.is_inside_tree():
 		return state
 	var root: CanvasItem = _guardian as CanvasItem
-	var sprite: AnimatedSprite2D = _guardian.get_node_or_null(
-		"Sprite") as AnimatedSprite2D
-	if root == null or sprite == null:
+	var pose: Node2D = _guardian.get_node_or_null("Pose") as Node2D
+	if root == null or pose == null:
 		return state
 	# debug_stage_guardian() and negative tests can change position/scale in the same frame.
 	# If the CanvasItem cache returns old values until the next frame, screen and judgment diverge.
 	root.force_update_transform()
-	sprite.force_update_transform()
+	pose.force_update_transform()
 	var root_visible: bool = root.is_visible_in_tree()
-	var sprite_visible: bool = sprite.is_visible_in_tree()
+	var body_visible: bool = pose.is_visible_in_tree()
 	var root_alpha: float = _debug_effective_canvas_alpha(root)
-	var sprite_alpha: float = _debug_effective_canvas_alpha(sprite)
-	var animation: StringName = sprite.animation
-	var current_frame: int = sprite.frame
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null \
-			and sprite.sprite_frames.has_animation(animation) \
-			and current_frame >= 0 \
-			and current_frame < sprite.sprite_frames.get_frame_count(animation):
-		frame_texture = sprite.sprite_frames.get_frame_texture(
-			animation, current_frame)
-	var frame_texture_path: String = _debug_texture_source_path(frame_texture)
-	var frame_texture_matches_field: bool = frame_texture_path \
-		in FIELD_GUARDIAN_CAPTURE_TEXTURES
-	var local_draw_rect: Rect2 = _debug_animated_sprite_draw_rect(
-		sprite, frame_texture)
-	var canvas_draw_rect: Rect2 = _debug_canvas_rect(sprite, local_draw_rect)
-	var draw_rect_positive: bool = frame_texture != null \
-		and local_draw_rect.has_area() and canvas_draw_rect.has_area() \
+	var body_alpha: float = _debug_effective_canvas_alpha(pose)
+	var model: String = str(_guardian.kind.model) if _guardian.kind != null else ""
+	var model_matches_field: bool = model in FIELD_GUARDIAN_CAPTURE_MODELS
+	var local_draw_rect: Rect2 = _guardian.body_box()
+	var canvas_draw_rect: Rect2 = _debug_canvas_rect(pose, local_draw_rect)
+	var draw_rect_positive: bool = local_draw_rect.has_area() and canvas_draw_rect.has_area() \
 		and canvas_draw_rect.size.x >= 1.0 and canvas_draw_rect.size.y >= 1.0
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var visible_draw_rect: Rect2 = canvas_draw_rect.intersection(
@@ -2704,25 +2671,21 @@ func _debug_guardian_capture_visual_state() -> Dictionary:
 	var central_composition: bool = draw_rect_fully_inside_viewport \
 		and draw_rect_inside_focus and draw_center_inside_focus \
 		and separated_from_player
-	var visual_ready: bool = root_visible and sprite_visible \
-		and root_alpha >= 0.99 and sprite_alpha >= 0.99 \
-		and frame_texture != null and frame_texture_matches_field \
+	var visual_ready: bool = root_visible and body_visible \
+		and root_alpha >= 0.99 and body_alpha >= 0.99 \
+		and model_matches_field \
 		and draw_rect_positive and draw_rect_intersects_viewport \
 		and central_composition
 	state.merge({
-		"guardian_visual_node_present": true,
-		"guardian_visual_node_class": sprite.get_class(),
+		"guardian_body_present": true,
 		"guardian_root_visible_in_tree": root_visible,
-		"guardian_sprite_visible_in_tree": sprite_visible,
+		"guardian_body_visible_in_tree": body_visible,
 		"guardian_root_effective_alpha": root_alpha,
-		"guardian_sprite_effective_alpha": sprite_alpha,
+		"guardian_body_effective_alpha": body_alpha,
 		"guardian_root_opaque": root_alpha >= 0.99,
-		"guardian_sprite_opaque": sprite_alpha >= 0.99,
-		"guardian_current_animation": str(animation),
-		"guardian_current_frame": current_frame,
-		"guardian_frame_texture_present": frame_texture != null,
-		"guardian_frame_texture_path": frame_texture_path,
-		"guardian_frame_texture_matches_field": frame_texture_matches_field,
+		"guardian_body_opaque": body_alpha >= 0.99,
+		"guardian_model": model,
+		"guardian_model_matches_field": model_matches_field,
 		"guardian_draw_rect_positive": draw_rect_positive,
 		"guardian_draw_rect_intersects_viewport": draw_rect_intersects_viewport,
 		"guardian_draw_rect": _debug_rect_values(canvas_draw_rect),
@@ -2746,96 +2709,58 @@ func _debug_guardian_kind_source_path() -> String:
 	return str(_guardian.get_meta(GUARDIAN_KIND_SOURCE_PATH_META, ""))
 
 
-func _debug_texture_source_path(texture: Texture2D) -> String:
-	var source: Texture2D = texture
-	while source is AtlasTexture:
-		source = (source as AtlasTexture).atlas
-		if source == null:
-			return ""
-	return source.resource_path if source != null else ""
-
-
-func _debug_animated_sprite_draw_rect(
-		sprite: AnimatedSprite2D, texture: Texture2D) -> Rect2:
-	if texture == null:
-		return Rect2()
-	var texture_size: Vector2 = texture.get_size()
-	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
-		return Rect2()
-	var top_left: Vector2 = sprite.offset
-	if sprite.centered:
-		top_left -= texture_size * 0.5
-	return Rect2(top_left, texture_size)
-
-
-## Shot 01's enemy pack is counted from the current AnimatedSprite2D frame's real canvas rect,
+## Shot 01's enemy pack is counted from the room each body really takes on screen,
 ## not the Spirit root origin. Tests mutate the same function for each failure boundary so capture
 ## state and fixture judgment cannot split.
-func debug_enemy_sprite_capture_state(
+func debug_enemy_capture_state(
 		spirit: Node2D, viewport_rect: Rect2) -> Dictionary:
 	var state: Dictionary = {
-		"enemy_sprite_visible_in_tree": false,
-		"enemy_sprite_effective_alpha": 0.0,
-		"enemy_sprite_opaque": false,
-		"enemy_sprite_frame_texture_ready": false,
-		"enemy_sprite_draw_rect_positive": false,
-		"enemy_sprite_visible_width": 0.0,
-		"enemy_sprite_visible_height": 0.0,
-		"enemy_sprite_visible_area": 0.0,
-		"enemy_sprite_meaningful_intersection": false,
+		"enemy_body_visible_in_tree": false,
+		"enemy_body_effective_alpha": 0.0,
+		"enemy_body_opaque": false,
+		"enemy_body_draw_rect_positive": false,
+		"enemy_body_visible_width": 0.0,
+		"enemy_body_visible_height": 0.0,
+		"enemy_body_visible_area": 0.0,
+		"enemy_body_meaningful_intersection": false,
 		"ready": false,
 	}
 	if not OS.is_debug_build() or spirit == null \
 			or not is_instance_valid(spirit) or not spirit.is_inside_tree():
 		return state
-	var sprite: AnimatedSprite2D = spirit.get_node_or_null(
-		"Sprite") as AnimatedSprite2D
-	if sprite == null:
+	var pose: Node2D = spirit.get_node_or_null("Pose") as Node2D
+	if pose == null or not spirit.has_method("body_box"):
 		return state
 	spirit.force_update_transform()
-	sprite.force_update_transform()
-	var sprite_visible: bool = sprite.is_visible_in_tree()
-	var effective_alpha: float = _debug_effective_canvas_alpha(sprite)
-	var animation: StringName = sprite.animation
-	var current_frame: int = sprite.frame
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null \
-			and sprite.sprite_frames.has_animation(animation) \
-			and current_frame >= 0 \
-			and current_frame < sprite.sprite_frames.get_frame_count(animation):
-		frame_texture = sprite.sprite_frames.get_frame_texture(
-			animation, current_frame)
-	var frame_texture_ready: bool = frame_texture != null \
-		and frame_texture.get_width() > 0 and frame_texture.get_height() > 0
-	var local_draw_rect: Rect2 = _debug_animated_sprite_draw_rect(
-		sprite, frame_texture)
-	var canvas_draw_rect: Rect2 = _debug_canvas_rect(sprite, local_draw_rect)
-	var draw_rect_positive: bool = frame_texture_ready \
-		and local_draw_rect.has_area() and canvas_draw_rect.has_area()
+	pose.force_update_transform()
+	var body_visible: bool = pose.is_visible_in_tree()
+	var effective_alpha: float = _debug_effective_canvas_alpha(pose)
+	var local_draw_rect: Rect2 = spirit.body_box()
+	var canvas_draw_rect: Rect2 = _debug_canvas_rect(pose, local_draw_rect)
+	var draw_rect_positive: bool = local_draw_rect.has_area() and canvas_draw_rect.has_area()
 	var visible_draw_rect: Rect2 = canvas_draw_rect.intersection(viewport_rect) \
 		if draw_rect_positive else Rect2()
 	var meaningful_intersection: bool = visible_draw_rect.has_area() \
 		and visible_draw_rect.size.x >= ENEMY_CAPTURE_MIN_VISIBLE_EDGE \
 		and visible_draw_rect.size.y >= ENEMY_CAPTURE_MIN_VISIBLE_EDGE \
 		and visible_draw_rect.get_area() >= ENEMY_CAPTURE_MIN_VISIBLE_AREA
-	var ready: bool = sprite_visible and effective_alpha >= 0.99 \
-		and frame_texture_ready and draw_rect_positive and meaningful_intersection
+	var ready: bool = body_visible and effective_alpha >= 0.99 \
+		and draw_rect_positive and meaningful_intersection
 	state.merge({
-		"enemy_sprite_visible_in_tree": sprite_visible,
-		"enemy_sprite_effective_alpha": effective_alpha,
-		"enemy_sprite_opaque": effective_alpha >= 0.99,
-		"enemy_sprite_frame_texture_ready": frame_texture_ready,
-		"enemy_sprite_draw_rect_positive": draw_rect_positive,
-		"enemy_sprite_visible_width": visible_draw_rect.size.x,
-		"enemy_sprite_visible_height": visible_draw_rect.size.y,
-		"enemy_sprite_visible_area": visible_draw_rect.get_area(),
-		"enemy_sprite_meaningful_intersection": meaningful_intersection,
+		"enemy_body_visible_in_tree": body_visible,
+		"enemy_body_effective_alpha": effective_alpha,
+		"enemy_body_opaque": effective_alpha >= 0.99,
+		"enemy_body_draw_rect_positive": draw_rect_positive,
+		"enemy_body_visible_width": visible_draw_rect.size.x,
+		"enemy_body_visible_height": visible_draw_rect.size.y,
+		"enemy_body_visible_area": visible_draw_rect.get_area(),
+		"enemy_body_meaningful_intersection": meaningful_intersection,
 		"ready": ready,
 	}, true)
 	return state
 
 
-func debug_visible_enemy_sprite_count(
+func debug_visible_enemy_count(
 		spirits: Array[Node2D], viewport_rect: Rect2) -> int:
 	if not OS.is_debug_build():
 		return 0
@@ -2845,7 +2770,7 @@ func debug_visible_enemy_sprite_count(
 				or not spirit.has_method("is_attackable") \
 				or not bool(spirit.is_attackable()):
 			continue
-		var visual: Dictionary = debug_enemy_sprite_capture_state(
+		var visual: Dictionary = debug_enemy_capture_state(
 			spirit, viewport_rect)
 		if bool(visual.get("ready", false)):
 			visible_count += 1
@@ -2997,13 +2922,13 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and str(visual.get("hero_resource_path", "")) == requested_hero_path
 		var direction_matches_request: bool = requested_direction == "any" \
 			or (requested_direction in ["down", "up", "left", "right"] \
-				and str(visual.get("hero_sprite_animation_direction", "")) \
+				and str(visual.get("hero_facing", "")) \
 					== requested_direction)
 		# Still 24 cells also reject a walk frame of the same direction. Only walk/dash videos use
 		# direction=any so real idle/walk transitions are all allowed.
 		var animation_matches_request: bool = requested_direction == "any" \
 			or (direction_matches_request \
-				and str(visual.get("hero_sprite_animation", "")) \
+				and str(visual.get("hero_motion", "")) \
 					== "idle_" + requested_direction)
 		var clean: bool = arena_ready and _debug_hero_direction_capture_active \
 			and not get_tree().paused and not _over and not _transitioning \
@@ -3026,7 +2951,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and request_signature_matches \
 			and hero_matches_request and direction_matches_request \
 			and animation_matches_request \
-			and bool(visual.get("hero_sprite_visual_ready", false))
+			and bool(visual.get("hero_visual_ready", false))
 		var process_frame: int = Engine.get_process_frames()
 		if not clean:
 			_debug_hero_direction_clean_frames = 0
@@ -3096,8 +3021,8 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 		return state
 	if kind == "moonlight_barrage":
 		var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-		var visible_enemy_sprite_count: int = \
-			debug_visible_enemy_sprite_count(_spirits, viewport_rect)
+		var visible_enemy_count: int = \
+			debug_visible_enemy_count(_spirits, viewport_rect)
 		var live_missile_lanes: int = 0
 		var visible_missile_lanes: int = 0
 		var missile_visual_probe_count: int = 0
@@ -3180,8 +3105,8 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			"missile_draw_after_launch": missile_draw_after_launch,
 			"missile_head_geometry_ready": missile_head_geometry_ready,
 			"missile_trail_geometry_ready": missile_trail_geometry_ready,
-			"visible_enemy_sprite_count": visible_enemy_sprite_count,
-			"enemy_formation_visible": visible_enemy_sprite_count >= 3,
+			"visible_enemy_count": visible_enemy_count,
+			"enemy_formation_visible": visible_enemy_count >= 3,
 			"max_volley_live": live_missile_lanes >= 8,
 			"barrage_visible": visible_missile_lanes >= 3,
 		}
@@ -3204,7 +3129,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and missile_visible_in_tree and missile_opaque \
 			and missile_draw_after_launch and missile_head_geometry_ready \
 			and missile_trail_geometry_ready \
-			and visible_enemy_sprite_count >= 3 \
+			and visible_enemy_count >= 3 \
 			and bool(barrage_state["enemy_formation_visible"]) \
 			and bool(barrage_state["max_volley_live"]) \
 			and bool(barrage_state["barrage_visible"])
@@ -3219,7 +3144,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 	var friendly_projectile_count: int = _debug_friendly_projectile_count()
 	var guardian_visible: bool = guardian_alive \
 		and bool(guardian_visual.get("guardian_root_visible_in_tree", false)) \
-		and bool(guardian_visual.get("guardian_sprite_visible_in_tree", false))
+		and bool(guardian_visual.get("guardian_body_visible_in_tree", false))
 	var guardian_on_screen: bool = guardian_visible and bool(guardian_visual.get(
 		"guardian_draw_rect_intersects_viewport", false))
 	var guardian_name: String = ""
@@ -3453,6 +3378,10 @@ func _finish(won: bool) -> void:
 	_board_score = score.total()
 	_board_rank = score.rank()
 	_board_cycles = score.cycles
+	# The band goes back and only the last bars are left.
+	var away: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	away.tween_property(_bgm, "volume_db", BGM_AWAY_DB, 0.35)
+	_play_event_sfx(SFX_WON if won else SFX_LOST)
 	_result.show_result(
 		won, score, is_best, Ladder.makes_board(_board_score),
 		_places_seen_run.size(), _run_hero_path, _story_night)
@@ -3555,6 +3484,7 @@ func continue_run() -> bool:
 	_pending_result_action = ResultAction.NONE
 	_result.visible = false
 
+	create_tween().tween_property(_bgm, "volume_db", BGM_DB, 0.6)
 	# Restore the life and danger cleared on death.
 	_set_health(_max_health)
 	_invulnerable = maxf(_invulnerable, CONTINUE_GRACE)
@@ -4501,7 +4431,7 @@ func _on_gate_entered(which: int = 0) -> void:
 		_route[_zone_index] = chosen_terrain
 	# Pickups move below by entrance-relative coords, then resolve against the new terrain collision.
 	_change_world(false, false)
-	# A new region draws the next arena track; the screen is still covered.
+	# A new place, its own tune; the screen is still covered.
 	_select_arena_theme()
 	_player.position = _room.nearest_clear(_zone_entry_position(), 4.0)
 	_player.velocity = Vector2.ZERO
@@ -4864,7 +4794,7 @@ func _parry(
 			_hero_for_run().projectile_primary, Impact.Weight.SOLID)
 	if not cut.is_empty() and _graze_sfx_left <= 0.0:
 		_graze_sfx_left = 0.05
-		_play_world_sfx(SFX_CORE, 9.0, 1.9)
+		_play_world_sfx(SFX_CUT, 6.0, randf_range(0.94, 1.1))
 
 
 ## Send the crescent on from the tip of a primary blade. Null for a sidearm.
@@ -5243,8 +5173,7 @@ func _on_relic_picked(
 		else:
 			_hud.set_relics(_taken)
 		_announce_relic_gain(relic, before, after, cycle_reward)
-		_event_sfx.pitch_scale = 1.0 + 0.025 * float(mini(final_stack, 6))
-		_event_sfx.play()
+		_play_event_sfx(SFX_CONFIRM, 1.0 + 0.025 * float(mini(final_stack, 6)))
 	else:
 		_hud.set_relics(_taken)
 
@@ -6336,9 +6265,9 @@ func _moonstep(from: Vector2) -> void:
 	var at: Vector2 = _player.global_position
 	if _bullets != null and is_instance_valid(_bullets):
 		_send_back(_bullets.take_near(at, Weave.STEP_RADIUS, Weave.MOST_SHOTS))
-	_sparks.ring(at, 74.0, TelegraphArt.SAFE, 0.5, 5.0)
-	_sparks.contact(from - Vector2(0.0, Flight.HEIGHT), at - from, TelegraphArt.SAFE, Impact.Weight.HEAVY)
-	_numbers.shout(tr("MOONSTEP"), at, TelegraphArt.SAFE, _player)
+	_sparks.ring(at, 74.0, MOON_MINT, 0.5, 5.0)
+	_sparks.contact(from - Vector2(0.0, Flight.HEIGHT), at - from, MOON_MINT, Impact.Weight.HEAVY)
+	_numbers.shout(tr("MOONSTEP"), at, MOON_MINT, _player)
 	_play_hero_sfx(SFX_MOONSTEP)
 	Haptics.play(Haptics.THUMP, 0.7)
 	_onboard("TUTORIAL_MOONSTEP")
@@ -6356,7 +6285,7 @@ func _on_graze(at: Vector2, missile: bool) -> void:
 	if _graze_sfx_left <= 0.0:
 		_graze_sfx_left = 0.05
 		# Every near miss a step higher, until the ring is full.
-		_play_world_sfx(SFX_CORE, 9.0, 1.25 + 0.75 * _weave.filled)
+		_play_world_sfx(SFX_GRAZE, 7.0, 0.75 + 0.5 * _weave.filled)
 	if full:
 		_moonlit_return()
 	else:
@@ -6403,10 +6332,15 @@ func _tick_finisher(delta: float) -> void:
 			_ring.away = false
 	if not _finisher.is_full() or _over or _transitioning or _capture_progress_frozen \
 			or _storm_blows() or _fall_left > 0.0 or get_tree().paused:
+		_finisher_called = false
 		return
 	# It waits for somebody to be there. A guardian counts from further away than a stray.
 	if _nearest_in(BladeStorm.REACH * 0.7) == null:
+		if not _finisher_called:
+			_finisher_called = true
+			_play_reward_sfx(SFX_READY)
 		return
+	_finisher_called = false
 	_unleash()
 
 
@@ -6437,7 +6371,7 @@ func _unleash() -> void:
 	HostilePace.value = MOONSTEP_PACE
 	_invulnerable = maxf(_invulnerable, BladeStorm.RISE + BladeStorm.HANG + 0.3)
 	_shake(2.6)
-	_play_reward_sfx(SFX_OVERCHARGE, 0.9)
+	_play_reward_sfx(SFX_FINISHER)
 	Haptics.play(Haptics.THUMP, 1.0)
 	_onboard("TUTORIAL_FINISHER")
 
@@ -6618,9 +6552,9 @@ func _on_guardian_broken(at: Vector2) -> void:
 	if _over:
 		return
 	_guardian_breaks += 1
-	_sparks.ring(at, 96.0, TelegraphArt.SAFE, 0.55, 8.0)
-	_sparks.burst(at, TelegraphArt.SAFE, true)
-	_numbers.shout(tr("GUARDIAN_BROKEN"), at + Vector2(0.0, -34.0), TelegraphArt.SAFE)
+	_sparks.ring(at, 96.0, MOON_MINT, 0.55, 8.0)
+	_sparks.burst(at, MOON_MINT, true)
+	_numbers.shout(tr("GUARDIAN_BROKEN"), at + Vector2(0.0, -34.0), MOON_MINT)
 	_hold(0.07)
 	_shake(4.0)
 	_play_reward_sfx(SFX_OVERCHARGE, 1.1)
@@ -6645,73 +6579,74 @@ func _loop_bgm(stream: AudioStream) -> void:
 		wav.loop_end = total
 
 
-## Draw one track from the arena or guardian bag. Each bag holds all three pool
-## indexes shuffled; when it empties it refills, and the refill's first draw is
-## never the track already playing — a full tour with no repeats, no restarts.
-## Typed arrays share their reference, so `bag` refills the member in place.
-func _draw_music_track(arena_pool: bool) -> int:
-	var bag: Array[int] = _arena_bag if arena_pool else _guardian_bag
-	if bag.is_empty():
-		var last: int = _arena_track if arena_pool else _guardian_track
+## Draw one guardian tune from the bag. It holds all three, shuffled; when it empties it refills,
+## and the refill's first draw is never the tune already playing.
+func _draw_guardian_track() -> int:
+	if _guardian_bag.is_empty():
 		var order: Array[int] = [0, 1, 2]
 		for i in range(2, 0, -1):
 			var j: int = _music_rng.randi_range(0, i)
 			var tmp: int = order[i]
 			order[i] = order[j]
 			order[j] = tmp
-		if order[2] == last:
-			var swap_i: int = _music_rng.randi_range(0, 1)
-			var tmp2: int = order[2]
-			order[2] = order[swap_i]
-			order[swap_i] = tmp2
-		bag.append_array(order)
-	var track: int = bag.pop_back()
-	if arena_pool:
-		_arena_track = track
-	else:
-		_guardian_track = track
-	return track
+		if order[2] == _guardian_track:
+			var other: int = _music_rng.randi_range(0, 1)
+			order[2] = order[other]
+			order[other] = _guardian_track
+		_guardian_bag.append_array(order)
+	_guardian_track = _guardian_bag.pop_back()
+	return _guardian_track
 
 
-## Roll the music bag at the end of a whole track. The loop wrap is read off
-## the audio clock, never a gameplay countdown, so the boundary follows
-## audible playback at any time scale: pause freezes the position, a mode
-## switch re-seeds it, and release stops the player — none of them can strand
-## a stale continuation on the wrong pool. Full phrases only; attacks and
-## hits never touch the roll.
+## Count the rounds of a tune and change it at the end of the last one. The wrap is read off
+## the audio clock, never a gameplay countdown, so the boundary follows audible playback at any
+## time scale: pause freezes the position, a mode switch re-seeds it, and release stops the
+## player. Between two rounds nothing is touched: the loop has its own ring in its first bar.
 func _tick_music_rotation() -> void:
 	if _bgm == null or not is_instance_valid(_bgm) or not _bgm.playing:
 		_bgm_last_pos = 0.0
 		return
 	var pos: float = _bgm.get_playback_position()
-	if pos < _bgm_last_pos - BGM_WRAP_MARGIN:
-		if _music_arena_pool:
-			_select_arena_theme()
-		else:
-			_select_guardian_theme()
-		return
+	var wrapped: bool = pos < _bgm_last_pos - BGM_WRAP_MARGIN
 	_bgm_last_pos = pos
+	if not wrapped:
+		return
+	_music_rounds += 1
+	if _music_rounds < MUSIC_ROUNDS:
+		return
+	if _music_arena_pool:
+		_play_arena_theme(not _on_the_road)
+	else:
+		_select_guardian_theme()
 
 
-## Switch to a freshly drawn arena track: run start, region entry, guardian down.
+## The tune of this place: run start, a new region, the guardian down.
 func _select_arena_theme() -> void:
-	_bgm.stop()
-	_bgm.stream = ARENA_THEMES[_draw_music_track(true)]
-	_loop_bgm(_bgm.stream)
-	_bgm.pitch_scale = _arena_bgm_pitch()
+	_play_arena_theme(false)
+
+
+func _play_arena_theme(road: bool) -> void:
+	_on_the_road = road
 	_music_arena_pool = true
-	_bgm_last_pos = 0.0
-	_bgm.play()
+	var place: int = int(_room.kind.encounter) if _room != null and _room.kind != null else 0
+	_start_music(ROAD_THEME if road else PLACE_THEMES[clampi(place, 0, PLACE_THEMES.size() - 1)],
+		_arena_bgm_pitch())
 
 
-## Switch to a freshly drawn guardian track at the encounter call.
+## Switch to a freshly drawn guardian tune at the encounter call.
 func _select_guardian_theme() -> void:
-	_bgm.stop()
-	_bgm.stream = GUARDIAN_THEMES[_draw_music_track(false)]
 	_music_arena_pool = false
+	_start_music(GUARDIAN_THEMES[_draw_guardian_track()],
+		minf(_arena_bgm_pitch() + GUARDIAN_PITCH_BONUS, BGM_PITCH_MAX))
+
+
+func _start_music(stream: AudioStream, pitch: float) -> void:
+	_bgm.stop()
+	_bgm.stream = stream
+	_loop_bgm(stream)
+	_bgm.pitch_scale = pitch
 	_bgm_last_pos = 0.0
-	_loop_bgm(_bgm.stream)
-	_bgm.pitch_scale = minf(_arena_bgm_pitch() + GUARDIAN_PITCH_BONUS, BGM_PITCH_MAX)
+	_music_rounds = 0
 	_bgm.play()
 
 
@@ -6841,7 +6776,29 @@ func guardian_cue(lands: bool) -> void:
 		_play_world_sfx(SFX_BREATH, 5.0, pitch)
 
 
+## Something has been thrown and is on its way down, or has come down.
+func lob_cue(lands: bool) -> void:
+	if _over:
+		return
+	if lands:
+		if _land_sfx_left <= 0.0:
+			_land_sfx_left = LAND_SFX_GAP
+			_play_world_sfx(SFX_SLAM, 10.0, randf_range(1.35, 1.6))
+	elif _lob_sfx_left <= 0.0:
+		_lob_sfx_left = LOB_SFX_GAP
+		_play_world_sfx(SFX_LOB, 13.0, randf_range(0.9, 1.1))
+
+
+## A thing that has been decided. This voice is never ducked: it speaks over a stopped game.
+func _play_event_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
+	_event_sfx.stream = stream
+	_event_sfx.pitch_scale = pitch
+	_event_sfx.play()
+
+
 func _tick_combat_sfx(delta: float) -> void:
+	_lob_sfx_left = maxf(_lob_sfx_left - delta, 0.0)
+	_land_sfx_left = maxf(_land_sfx_left - delta, 0.0)
 	_weapon_sfx_left = maxf(_weapon_sfx_left - delta, 0.0)
 	_sidearm_sfx_left = maxf(_sidearm_sfx_left - delta, 0.0)
 	_impact_sfx_left = maxf(_impact_sfx_left - delta, 0.0)
@@ -7025,8 +6982,7 @@ func _activate_moonfire(locked: bool, announce: bool = true) -> void:
 	if announce:
 		_hud.announce(tr("MOONFIRE_AWAKENED"), Color(0.72, 0.9, 1, 1))
 	if not was_on:
-		_event_sfx.pitch_scale = 1.18
-		_event_sfx.play()
+		_play_event_sfx(SFX_CONFIRM, 1.18)
 		_shake(2.2)
 
 

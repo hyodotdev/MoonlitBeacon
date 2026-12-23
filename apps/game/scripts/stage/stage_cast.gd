@@ -2,14 +2,14 @@ class_name StageCast
 extends Node3D
 ## Everyone in the 3D view.
 ##
-## The rules move flat sprites, and every squash, lean, hop and flash of the fight is already
-## worked out on them. A figure here follows its sprite: where it stands, how flat it is, how
+## The rules move flat bodies, and every squash, lean, hop and flash of the fight is already
+## worked out on them. A figure here follows its body: where it stands, how flat it is, how
 ## high it hops, whether it glows from a blow. So the feel of the fight has one source, and the
 ## 3D view cannot disagree with what can hurt you.
 
 const Spirit := preload("res://scripts/actors/spirit.gd")
 
-## `[model, size, look, height above the ground, how it moves]`, by the name of the painted sheet.
+## `[model, size, look, height above the ground, how it moves]`, by the name in `SpiritKind`.
 const SPIRITS: Dictionary = {
 	"stalker": ["spirits/stalker", 1.3, {"gait": 1.0, "lift": 1.6}, 0.0, "walk"],
 	"swarm": ["spirits/swarm", 1.1, {"flap": 0.75, "flap_from": 0.12, "glow": 0.25, "lift": 1.6}, 7.0, "fly"],
@@ -35,6 +35,9 @@ const GUARDIANS: Dictionary = {
 	"ruins_halo": ["guardians/ruins", 3.8, 0.0, Color(1.22, 1.1, 0.8)],
 }
 const GUARDIAN_LEAN: float = 0.2
+## A guardian that hops along: seconds for one hop, and how high it goes.
+const HOP_SECONDS: float = 0.8
+const HOP_HEIGHT: float = 9.0
 const LINE_SPIRIT: float = 0.016
 const LINE_GUARDIAN: float = 0.03
 const WHITE_HOT: Color = Color(1.0, 1.0, 1.0, 0.88)
@@ -62,7 +65,12 @@ class Follower:
 	var guardian: bool = false
 	var clock: float = 0.0
 	var thin: float = 1.0
+	## How far a guardian leans back before it runs, and from what (`Spirit.recoil`).
+	var recoil: Vector2 = Vector2.ZERO
 	var roll: float = 0.0
+	## How far it is in a small jump of its own; below 0 it is in none.
+	var stride: float = -1.0
+	var up: float = 0.0
 	var tint: Color = Color.WHITE
 	var fresh: bool = true
 
@@ -74,13 +82,17 @@ class Follower:
 		now = at
 		fresh = false
 
+## How far back a guardian sits before it runs, in map pixels.
+const RECOIL: float = 13.0
+const COLD: Color = Color(0.62, 0.88, 1.0)
+
 var hero: StageHero = null
 var shadows: StageSpots = null
 var glows: StageSpots = null
 ## Feet of everyone who must not be hidden by a tree.
 var people: PackedVector2Array = PackedVector2Array()
-## Who is about to shoot: where, which way (angle) and how far it has come.
-var charging: PackedVector4Array = PackedVector4Array()
+## The shots about to leave: whose place, which way (angle), how far it has come, size, reach, heavy.
+var charging: Array[Array] = []
 
 ## Draw one of everything, unseen (see `StageView`).
 var warming: bool = false
@@ -108,26 +120,14 @@ var _crowds: Dictionary = {}
 func open(player: Player, hero_id: String, picked: Hero, field: DefeatField) -> void:
 	_player = player
 	_field = field
-	if _field != null:
-		_field.painted = false
 	hero = StageHero.for_hero(hero_id, WeaponRig.is_gun(picked.attack_profile), picked.projectile_primary)
 	add_child(hero)
 	_hero_glow = Color(picked.projectile_primary.lerp(Color(1.0, 0.92, 0.78), 0.65), 0.22)
-	for name_of: String in ["Sprite", "Shadow", "MoonPool"]:
-		StageCast.put_away(_player.get_node(name_of) as CanvasItem)
-	if _player._rig != null:
-		_player._rig.queue_redraw()
 	_hero_now = _player.global_position
 	_hero_before = _hero_now
 	# The first of each kind is made now, not in the middle of a fight.
 	for sheet: String in SPIRITS:
 		_give_back(sheet, _figure_for(sheet))
-
-
-## The painted picture leaves the screen but keeps its place in the rules.
-static func put_away(item: CanvasItem) -> void:
-	if item != null:
-		item.visibility_layer = 0
 
 
 func tick() -> void:
@@ -177,9 +177,9 @@ func _follow_hero(delta: float) -> void:
 	var at: Vector2 = hero_spot()
 	people.append(at)
 	var rig: WeaponRig = _player._rig
-	var sprite: AnimatedSprite2D = _player._sprite
+	var pose: Node2D = _player._pose
 	var speed: float = _player.velocity.length()
-	var step: Vector2 = sprite.position - Vector2(0.0, Player.FEET_Y)
+	var step: Vector2 = pose.position - Vector2(0.0, Player.FEET_Y)
 	var hop: float = 0.0
 	if _player._cheering():
 		hop = -step.y
@@ -217,18 +217,20 @@ func _follow_hero(delta: float) -> void:
 		hero.move("run", pace * 1.15)
 	else:
 		hero.move("idle")
-	var shape: Vector2 = sprite.scale / maxf(_player._hero_scale, 0.001)
-	_hero_shape = _hero_shape.lerp(shape, minf(delta * 30.0, 1.0))
+	_hero_shape = _hero_shape.lerp(pose.scale, minf(delta * 30.0, 1.0))
 	hero.scale = Vector3(_hero_shape.x, _hero_shape.y, _hero_shape.x)
 	hero.position = StageSpace.place(at + step, hop)
 	hero.lean_back = move_toward(hero.lean_back, 0.1 if _player.is_dashing() else 0.42, delta * 5.0)
-	hero.settle_lean(sprite.rotation)
+	hero.settle_lean(pose.rotation)
 	if hero.gun and rig != null:
 		_player.show_muzzle(StageSpace.seen(hero.muzzle()))
-	hero.set_shown(_player.modulate.a * sprite.self_modulate.a if _player.visible else 0.0)
-	hero.set_ring(_player.weave_filled, _player.weave_heat)
+	hero.set_shown(_player.modulate.a if _player.visible else 0.0)
 	hero.cast_shade(shadows, 0.55)
-	glows.put(hero.position, Vector2(6.4, 6.4), Color(_hero_glow, _hero_glow.a * hero._shown))
+	# The light the hero stands in. Every bullet that only brushes past makes it warmer.
+	var warm: float = maxf(_player.weave_filled, _player.weave_heat * 0.5)
+	var light: Color = Color(_hero_glow, _hero_glow.a * 1.5).lerp(
+		Color(1.0, 0.78, 0.3, 0.75 + 0.12 * sin(Time.get_ticks_msec() * 0.009)), warm)
+	glows.put(hero.position, Vector2(6.4, 6.4) * (1.0 + 0.25 * warm), Color(light, light.a * hero._shown))
 
 
 # --- spirits -----------------------------------------------------------------------
@@ -240,7 +242,7 @@ func _meet_newcomers() -> void:
 		if spirit == null or _followers.has(spirit.get_instance_id()) \
 				or spirit.is_queued_for_deletion() or not spirit.is_node_ready():
 			continue
-		var sheet: String = spirit.kind.sheet.resource_path.get_file().get_basename()
+		var sheet: String = spirit.kind.model
 		if not SPIRITS.has(sheet) and not GUARDIANS.has(sheet):
 			continue
 		var one := Follower.new()
@@ -260,9 +262,6 @@ func _meet_newcomers() -> void:
 			one.figure.rotation.y = StageSpace.turn(
 				spirit._target.global_position - spirit.global_position)
 		_followers[spirit.get_instance_id()] = one
-		StageFloor.lay(spirit._marks)
-		StageCast.put_away(spirit._sprite)
-		StageCast.put_away(spirit._shadow)
 
 
 func _figure_for(sheet: String) -> StageModel:
@@ -296,15 +295,31 @@ func _give_back(sheet: String, figure: StageModel) -> void:
 	_spare[sheet].append(figure)
 
 
+## The shots it is about to let go hang round its body, over its head for those that will fly away
+## from the camera, or the body itself would hide them.
+func _gather(spirit: Spirit, one: Follower, at: Vector2, large: float) -> void:
+	var box: Array = Flight.BODIES.get(one.model, Flight.PLAIN)
+	for bud: Vector3 in spirit.buds():
+		if bud.y <= 0.03:
+			continue
+		var reach := Vector2(18.0, 18.0)
+		if one.guardian:
+			reach = Vector2(float(box[0]) + 12.0, float(box[0]) * 0.6 + 10.0)
+			if sin(bud.x) < 0.0:
+				reach.y = maxf(float(box[2]) - Flight.HEIGHT + 14.0, reach.y)
+			reach *= large
+		charging.append([at, bud.x, bud.y, bud.z, reach, one.guardian])
+
+
 func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 	var spirit: Spirit = one.node
 	var figure: StageModel = one.figure
-	var sprite: AnimatedSprite2D = spirit._sprite
+	var pose: Node2D = spirit._pose
 	var at: Vector2 = one.spot(part)
 	one.clock += delta
 	if not spirit._perishing:
 		people.append(at)
-	var shape: Vector2 = sprite.scale / spirit._art_scale
+	var shape: Vector2 = pose.scale / spirit._art_scale
 	var large: float = absf(spirit.scale.x) / one.usual
 	var tall: float = absf(spirit.scale.y) / one.usual
 	if one.guardian:
@@ -322,12 +337,28 @@ func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 	var up: float = one.height
 	var roll: float = 0.0
 	if one.guardian:
-		up = maxf(spirit._guardian_foot() - sprite.position.y, 0.0) * absf(spirit.scale.y)
-		roll = sprite.rotation
-		if spirit._perishing and sprite.frame == 1:
+		up = maxf(spirit._guardian_foot() - pose.position.y, 0.0) * absf(spirit.scale.y)
+		roll = pose.rotation
+		if spirit._asleep:
 			roll = 1.25
 		one.roll = lerpf(one.roll, roll, minf(delta * 14.0, 1.0))
 		roll = one.roll
+		if figure.has_joints():
+			var flies: bool = up > 2.0
+			if not flies and speed > 6.0 and not held and one.stride < 0.0:
+				one.stride = 0.0
+			if one.stride >= 0.0 and not flies:
+				# Even going somewhere is a string of small jumps.
+				one.stride += delta / HOP_SECONDS
+				figure.leap(one.stride)
+				up += StageModel.leap_height(one.stride) * HOP_HEIGHT
+				if one.stride >= 1.0:
+					one.stride = -1.0
+					figure.leap(-1.0)
+			else:
+				one.stride = -1.0
+				figure.leap_after(up - one.up, flies, delta)
+			one.up = up
 	else:
 		match one.way:
 			"hop":
@@ -341,8 +372,9 @@ func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 				up += 3.5 * sin(one.clock * 3.3)
 				roll = 0.07 * sin(one.clock * 2.1)
 	var charge: float = spirit.charge()
-	if charge > 0.05 and not one.guardian:
-		charging.append(Vector4(at.x, at.y, (people[0] - at).angle(), charge))
+	if charge > 0.05 and not one.guardian and spirit.buds().is_empty():
+		charging.append([at, (people[0] - at).angle(), charge, 1.0, Vector2(12.0, 12.0), false])
+	_gather(spirit, one, at, large)
 	var solo: SpiritSolo = spirit.solo()
 	if solo != null:
 		# Whoever plays rises off the floor and swells with the beat.
@@ -352,16 +384,23 @@ func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 		glows.put(StageSpace.place(at), Vector2(3.4, 3.4) * breath,
 			Color(StageShots.TINTS[solo.tint()], 0.55 * breath))
 	figure.scale = Vector3(large * shape.x, tall * shape.y, large * shape.x)
-	figure.position = StageSpace.place(at + Vector2(sprite.position.x if one.guardian else 0.0, 0.0), up)
+	var seat: Vector2 = at
+	if one.guardian:
+		# It leans back from where it is going to run, like a spring.
+		one.recoil = one.recoil.lerp(spirit.recoil(), minf(delta * (12.0 if spirit.recoil() != Vector2.ZERO else 26.0), 1.0))
+		seat += Vector2(pose.position.x, 0.0) - one.recoil * RECOIL
+		roll += one.recoil.x * 0.16
+	figure.position = StageSpace.place(seat, up)
 	figure.settle_lean(roll)
-	var white: bool = spirit._flash_left > 0.0 or (spirit._perishing and sprite.modulate.g > 1.5)
+	var white: bool = spirit._flash_left > 0.0 or (spirit._perishing and pose.modulate.g > 1.5)
 	var glow: Color = WHITE_GUARDIAN if one.guardian else WHITE_HOT
 	if one.thin < 0.9:
 		glow.a *= CROWD_FLASH
-	figure.set_flash(glow if white else StageModel.NO_FLASH)
+	var sheen: Color = spirit.sheen()
+	figure.set_flash(glow if white else sheen if sheen.a > 0.01 else StageModel.NO_FLASH)
 	if not one.guardian and not white:
-		var tone: Color = sprite.modulate
-		figure.set_tint(Color(tone.r, tone.g, tone.b))
+		var tone: Color = pose.modulate
+		figure.set_tint(Color(tone.r, tone.g, tone.b).lerp(COLD, spirit.coldness() * 0.6))
 	# Whoever stands between the hero and the camera thins out, so the hero is never lost.
 	var thin: float = 1.0
 	if not one.guardian:
@@ -371,7 +410,7 @@ func _follow_spirit(one: Follower, part: float, delta: float) -> void:
 	one.thin = move_toward(one.thin, thin, delta * 5.0)
 	var alpha: float = spirit.modulate.a / maxf(spirit.kind.tint.a, 0.01)
 	# The hero's shape shines through a guardian anyway, so it need not thin as far as the painting did.
-	var veil: float = sprite.self_modulate.a
+	var veil: float = pose.self_modulate.a
 	if one.guardian:
 		veil = lerpf(1.0, veil, GUARDIAN_VEIL)
 	figure.set_shown(clampf(alpha * veil, 0.0, 1.0) * one.thin
@@ -389,7 +428,7 @@ func _follow_beaten() -> void:
 	var frame: int = Engine.get_process_frames()
 	for body: Dictionary in _field.bodies():
 		if not body.has("figure"):
-			var sheet: String = (body["texture"] as Texture2D).resource_path.get_file().get_basename()
+			var sheet: String = body["model"]
 			if not SPIRITS.has(sheet):
 				continue
 			var figure: StageModel = _figure_for(sheet)

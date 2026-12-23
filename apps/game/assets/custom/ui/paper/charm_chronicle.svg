@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- A charm on the cord of the title's menu. -->
+  <path d="M 26 30 L 102 26 L 104 98 L 28 102 Z" fill="#f6eace" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 87 41 L 88 84 M 74 41 L 75 72 M 61 42 L 62 88 M 48 43 L 48 66" fill="none" stroke="#3b2630" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 42 76 L 54 75 L 55 88 L 43 89 Z" fill="#d5462e" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 17 22 L 111 16 L 113 32 L 18 37 Z" fill="#93603f" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 17 95 L 112 91 L 113 106 L 18 111 Z" fill="#93603f" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 25.2 30.0 L 24.8 32.6 L 23.4 34.8 L 22.0 36.9 L 19.8 38.2 L 17.3 38.8 L 14.7 39.0 L 12.2 38.2 L 10.1 36.8 L 8.5 34.8 L 7.2 32.6 L 6.8 30.0 L 7.4 27.5 L 8.5 25.2 L 10.2 23.3 L 12.3 21.8 L 14.7 21.1 L 17.3 20.9 L 19.7 21.8 L 21.8 23.3 L 23.5 25.2 L 24.5 27.5 Z" fill="#f1b142" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 121.9 24.0 L 121.7 26.5 L 120.6 28.9 L 118.9 30.8 L 116.7 32.0 L 114.3 33.0 L 111.7 32.8 L 109.2 32.4 L 107.0 30.9 L 105.4 28.9 L 104.5 26.5 L 103.9 24.0 L 104.4 21.5 L 105.3 19.1 L 107.2 17.3 L 109.2 15.7 L 111.7 15.2 L 114.3 15.3 L 116.7 15.8 L 119.0 17.1 L 120.6 19.1 L 121.8 21.4 Z" fill="#f1b142" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 24.9 103.0 L 24.5 105.5 L 23.5 107.8 L 21.8 109.7 L 19.8 111.3 L 17.3 112.0 L 14.7 111.8 L 12.3 111.2 L 10.2 109.7 L 8.6 107.8 L 7.2 105.6 L 6.9 103.0 L 7.3 100.4 L 8.5 98.2 L 10.1 96.2 L 12.2 94.7 L 14.7 93.9 L 17.3 94.3 L 19.8 94.8 L 21.9 96.2 L 23.6 98.1 L 24.5 100.5 Z" fill="#f1b142" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 123.0 98.0 L 122.7 100.6 L 121.7 103.0 L 120.0 104.9 L 117.7 106.0 L 115.3 106.9 L 112.7 107.0 L 110.2 106.3 L 108.1 104.8 L 106.5 102.8 L 105.3 100.5 L 105.2 98.0 L 105.4 95.5 L 106.3 93.0 L 108.2 91.3 L 110.2 89.7 L 112.7 89.0 L 115.3 89.2 L 117.8 89.7 L 119.8 91.3 L 121.7 93.0 L 122.8 95.4 Z" fill="#f1b142" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

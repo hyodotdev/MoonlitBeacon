@@ -3,10 +3,6 @@ extends Node
 ## Title lower-right version label and localized-layout regression.
 
 const TITLE_SCENE: PackedScene = preload("res://scenes/menus/title_menu.tscn")
-const FOREST_FLOOR_TEXTURE: Texture2D = preload(
-	"res://assets/custom/world/storybook/title.png")
-const BEACON_CLEARING_TEXTURE: Texture2D = preload(
-	"res://assets/custom/world/storybook/beacon.png")
 const RELEASE_LOCALES: PackedStringArray = ["en", "ja", "ko", "zh_CN", "zh_TW"]
 const BUTTON_FONT_COLOR_NAMES: Array[StringName] = [
 	&"font_color",
@@ -95,12 +91,39 @@ func _test_version_in_every_locale() -> void:
 			label_rect.end.x <= viewport_rect.end.x + 0.01
 				and label_rect.end.y <= viewport_rect.end.y + 0.01,
 			locale + " version label inside the screen")
+		_test_charms_fit(title, locale)
 		await _test_title_capture_contract(title, locale)
 
 		title.queue_free()
 		await get_tree().process_frame
 
 	TranslationServer.set_locale(previous_locale)
+
+
+## The charms beside the title: a slip is as long as its word, never cut off by its own button, and
+## all of them hang inside the safe area without touching.
+func _test_charms_fit(title: Control, locale: String) -> void:
+	var safe: Rect2 = Screen.viewport_safe_rect(get_viewport())
+	var charms: Array[MenuCharm] = []
+	for node: Node in title.get_node("Ui/Screen").get_children():
+		if node is MenuCharm:
+			charms.append(node)
+	_expect_equal(charms.size(), 5, locale + " five charms on the cord")
+	_expect_true(title.get_node_or_null("Ui/Screen/MenuCord") is MenuCord, locale + " a cord to hang on")
+	for one: MenuCharm in charms:
+		var label: String = "%s %s" % [locale, one.name]
+		_expect_true(one.charm != null, label + " has its picture")
+		var word: float = one.get_theme_font("font").get_string_size(tr(one.text),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, one.get_theme_font_size("font_size")).x
+		_expect_true(word > 0.0 and one.reach() >= MenuCharm.TEXT_FROM + word + 8.0,
+			"%s word fits its slip (%.0f in %.0f)" % [label, word, one.reach()])
+		_expect_true(one.reach() <= one.size.x + 0.01, label + " slip stays on its button")
+		_expect_true(one.get_minimum_size().x <= one.size.x + 0.01, label + " is not pushed wider")
+		_expect_true(_rect_fully_inside(Rect2(one.global_position, one.size), safe),
+			"%s hangs in the safe area (%s in %s)" % [label, one.get_global_rect(), safe])
+		for other: MenuCharm in charms:
+			_expect_true(other == one or not Rect2(one.position, one.size).intersects(
+				Rect2(other.position, other.size)), "%s leaves %s alone" % [label, other.name])
 
 
 func _test_safe_area_math() -> void:
@@ -203,7 +226,7 @@ func _test_modal_safe_content(title: Control, locale: String) -> void:
 			locale + " modal frame safe area " + path)
 
 	# Later capture-contract checks run after restoring the live runtime safe area.
-	title.call("_recenter_diorama")
+	title.call("_fit_safe_area")
 
 
 func _rect_fully_inside(rect: Rect2, boundary: Rect2) -> bool:
@@ -330,22 +353,8 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 		"shrine_button_inside_viewport", "shrine_button_opaque",
 		"ladder_button_inside_viewport", "ladder_button_opaque",
 		"store_button_inside_viewport", "store_button_copy_valid",
-		"night_forest_node_present", "night_forest_scene_matches",
-		"night_forest_visible_in_tree",
-		"night_forest_opaque", "night_forest_ground_resource_matches",
-		"night_forest_drawable_visible_in_tree", "night_forest_drawable_opaque",
-		"night_forest_draw_rect_positive",
-		"night_forest_draw_rect_intersects_viewport", "night_forest_visual_ready",
-		"vignette_node_present", "vignette_texture_dimensions_match",
-		"vignette_texture_matches",
-		"vignette_visible_in_tree", "vignette_opaque",
-		"vignette_draw_rect_positive", "vignette_draw_rect_intersects_viewport",
-		"vignette_visual_ready",
-		"beacon_node_present", "beacon_scene_matches",
-		"beacon_visible_in_tree", "beacon_opaque",
-		"beacon_clearing_resource_matches", "beacon_drawable_visible_in_tree",
-		"beacon_drawable_opaque", "beacon_draw_rect_positive",
-		"beacon_draw_rect_intersects_viewport", "beacon_visual_ready",
+		"stage_visible_in_tree", "stage_camera_current", "stage_hearth_on_screen",
+		"stage_fire_lit", "stage_ready",
 	]:
 		_expect_true(bool(state.get(field, false)), locale + " " + field)
 	_expect_equal(
@@ -361,47 +370,10 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 	]:
 		var values: Array = state.get(rect_field, []) as Array
 		_expect_equal(values.size(), 4, locale + " " + rect_field + " coordinate proof")
-	_expect_true(
-		float(state.get("night_forest_effective_alpha", 0.0)) >= 0.99,
-		locale + " forest root valid alpha")
-	_expect_true(
-		float(state.get("night_forest_drawable_effective_alpha", 0.0)) >= 0.99,
-		locale + " forest drawable valid alpha")
-	_expect_true(
-		float(state.get("vignette_effective_alpha", 0.0)) >= 0.99,
-		locale + " vignette valid alpha")
-	_expect_true(
-		float(state.get("beacon_effective_alpha", 0.0)) >= 0.99,
-		locale + " beacon root valid alpha")
-	_expect_true(
-		float(state.get("beacon_drawable_effective_alpha", 0.0)) >= 0.99,
-		locale + " beacon drawable valid alpha")
-	_expect_equal(
-		state.get("night_forest_scene_path"),
-		"res://scenes/gameplay/night_forest.tscn",
-		locale + " forest scene resource")
-	_expect_equal(
-		state.get("night_forest_ground_resource_path"),
-		"res://assets/custom/world/storybook/title.png",
-		locale + " forest floor resource")
-	_expect_equal(
-		state.get("vignette_node_class"), "Sprite2D", locale + " vignette node type")
-	_expect_equal(
-		state.get("vignette_texture_class"),
-		"GradientTexture2D",
-		locale + " vignette texture type")
-	_expect_equal(
-		state.get("vignette_texture_unique_id"),
-		"GradientTexture2D_vignette",
-		locale + " vignette texture unique ID")
-	_expect_equal(
-		state.get("beacon_scene_path"),
-		"res://scenes/objectives/beacon.tscn",
-		locale + " beacon scene resource")
-	_expect_equal(
-		state.get("beacon_clearing_resource_path"),
-		"res://assets/custom/world/storybook/beacon.png",
-		locale + " beacon floor resource")
+	_expect_equal(state.get("stage_script_path"),
+		"res://scripts/stage/title_stage.gd", locale + " stage script")
+	_expect_equal(state.get("stage_heroes_on_screen"), 6,
+		locale + " all six heroes on screen")
 	_expect_true(
 		is_equal_approx(
 			float(state.get("tap_prompt_effective_alpha", 0.0)), 1.0),
@@ -563,139 +535,21 @@ func _test_title_capture_contract(title: Control, locale: String) -> void:
 			locale + " transparent glyphs " + str(pair[2]) + " ready rejected")
 		_restore_font_colors(target, snapshots)
 
-	var forest: Node2D = title.get_node("NightForest") as Node2D
-	var forest_ground: Sprite2D = title.get_node("NightForest/Ground") as Sprite2D
-	var vignette: Sprite2D = title.get_node("NightForest/Vignette") as Sprite2D
-	var beacon: Node2D = title.get_node("Beacon") as Node2D
-	var beacon_clearing: Sprite2D = title.get_node("Beacon/Hearth") as Sprite2D
-	var art_viewport_rect: Rect2 = title.get_viewport().get_visible_rect()
-
-	forest.visible = false
+	var stage: TitleStage = title.get_node("Stage") as TitleStage
+	stage.visible = false
 	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("night_forest_visible_in_tree", true)),
-		locale + " rejects hidden forest art")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for hidden forest art")
-	forest.visible = true
+	_expect_true(not bool(state.get("stage_visible_in_tree", true)),
+		locale + " rejects a hidden stage")
+	_expect_true(not bool(state.get("ready", true)),
+		locale + " rejects ready for a hidden stage")
+	stage.visible = true
 
-	var original_forest_modulate: Color = forest.modulate
-	forest.modulate.a = 0.0
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	camera.current = false
 	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("night_forest_opaque", true)),
-		locale + " rejects transparent forest art")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for transparent forest art")
-	forest.modulate = original_forest_modulate
-
-	var original_forest_texture: Texture2D = forest_ground.texture
-	forest_ground.texture = BEACON_CLEARING_TEXTURE
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("night_forest_ground_resource_matches", true)),
-		locale + " rejects wrong forest art resource")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for wrong forest art")
-	forest_ground.texture = original_forest_texture
-
-	var original_forest_ground_position: Vector2 = forest_ground.position
-	var forest_draw_rect: Rect2 = title.call(
-		"_debug_sprite_draw_rect", forest_ground) as Rect2
-	forest_ground.position.x += art_viewport_rect.end.x \
-		- forest_draw_rect.position.x - 0.5
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		bool(state.get("night_forest_draw_rect_positive", false)),
-		locale + " forest edge sliver still has positive source draw size")
-	_expect_true(
-		not bool(state.get("night_forest_draw_rect_intersects_viewport", true)),
-		locale + " rejects a sub-1px forest edge sliver")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for forest edge sliver")
-	forest_ground.position = original_forest_ground_position
-
-	vignette.visible = false
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("vignette_visible_in_tree", true)),
-		locale + " rejects hidden vignette")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for hidden vignette")
-	vignette.visible = true
-
-	var original_vignette_modulate: Color = vignette.modulate
-	vignette.modulate.a = 0.0
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("vignette_opaque", true)),
-		locale + " rejects transparent vignette")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for transparent vignette")
-	vignette.modulate = original_vignette_modulate
-
-	var original_vignette_texture: Texture2D = vignette.texture
-	vignette.texture = FOREST_FLOOR_TEXTURE
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("vignette_texture_matches", true)),
-		locale + " rejects wrong vignette resource")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for wrong vignette")
-	vignette.texture = original_vignette_texture
-
-	var original_vignette_position: Vector2 = vignette.position
-	var vignette_draw_rect: Rect2 = title.call(
-		"_debug_sprite_draw_rect", vignette) as Rect2
-	vignette.position.x += art_viewport_rect.end.x \
-		- vignette_draw_rect.position.x - 0.5
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		bool(state.get("vignette_draw_rect_positive", false)),
-		locale + " vignette edge sliver still has positive source draw size")
-	_expect_true(
-		not bool(state.get("vignette_draw_rect_intersects_viewport", true)),
-		locale + " rejects a sub-1px vignette edge sliver")
-	_expect_true(
-		not bool(state.get("ready", true)),
-		locale + " rejects ready for vignette edge sliver")
-	vignette.position = original_vignette_position
-
-	beacon.visible = false
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("beacon_visible_in_tree", true)),
-		locale + " rejects hidden beacon art")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for hidden beacon")
-	beacon.visible = true
-
-	var original_beacon_modulate: Color = beacon.modulate
-	beacon.modulate.a = 0.0
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("beacon_opaque", true)),
-		locale + " rejects transparent beacon art")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for transparent beacon")
-	beacon.modulate = original_beacon_modulate
-
-	var original_beacon_texture: Texture2D = beacon_clearing.texture
-	beacon_clearing.texture = FOREST_FLOOR_TEXTURE
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		not bool(state.get("beacon_clearing_resource_matches", true)),
-		locale + " rejects wrong beacon art resource")
-	_expect_true(not bool(state.get("ready", true)), locale + " rejects ready for wrong beacon art")
-	beacon_clearing.texture = original_beacon_texture
-
-	var original_beacon_clearing_position: Vector2 = beacon_clearing.position
-	var beacon_draw_rect: Rect2 = title.call(
-		"_debug_sprite_draw_rect", beacon_clearing) as Rect2
-	beacon_clearing.position.x += art_viewport_rect.end.x \
-		- beacon_draw_rect.position.x - 0.5
-	state = title.call("debug_store_capture_state", {"kind": "title"})
-	_expect_true(
-		bool(state.get("beacon_draw_rect_positive", false)),
-		locale + " beacon edge sliver still has positive source draw size")
-	_expect_true(
-		not bool(state.get("beacon_draw_rect_intersects_viewport", true)),
-		locale + " rejects a sub-1px beacon edge sliver")
-	_expect_true(
-		not bool(state.get("ready", true)),
-		locale + " rejects ready for beacon edge sliver")
-	beacon_clearing.position = original_beacon_clearing_position
+	_expect_true(not bool(state.get("ready", true)),
+		locale + " rejects ready without the stage camera")
+	camera.current = true
 
 	state = title.call("debug_store_capture_state", {"kind": "title"})
 	_expect_true(bool(state.get("ready", false)), locale + " title counterexample then restore state")

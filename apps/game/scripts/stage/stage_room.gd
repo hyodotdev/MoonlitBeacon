@@ -186,7 +186,7 @@ func _stand_plant(one: Dictionary) -> void:
 	var turned := Basis(Vector3.UP, float(dice % 628) / 100.0).scaled(Vector3.ONE * scale_to)
 	var data := Color(float(one["shade"]), 1.0, float(dice % 53) / 52.0 * 0.6)
 	var key: String = "%s/%s" % [model, colours]
-	var group: Dictionary = _group(key, at, _mesh_of(path), _plant_paint(colours),
+	var group: Dictionary = _group(key, at, mesh_of(path), _plant_paint(colours),
 		model != "grass")
 	_add_to(group, Transform3D(turned, StageSpace.place(at)), Color.WHITE, data)
 	if size.y > TALL:
@@ -330,7 +330,7 @@ static func _quad() -> Mesh:
 	return _meshes["quad"]
 
 
-static func _mesh_of(path: String) -> Mesh:
+static func mesh_of(path: String) -> Mesh:
 	if not _meshes.has(path):
 		var scene: Node = (load(path) as PackedScene).instantiate()
 		_meshes[path] = (scene.find_children("*", "MeshInstance3D", true, false)[0]
@@ -340,7 +340,7 @@ static func _mesh_of(path: String) -> Mesh:
 
 
 static func _box_of(path: String) -> AABB:
-	return _mesh_of(path).get_aabb()
+	return mesh_of(path).get_aabb()
 
 
 # --- seeing past tall pieces -------------------------------------------------------

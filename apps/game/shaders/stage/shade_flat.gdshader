@@ -11,7 +11,7 @@ uniform sampler2D ink : filter_linear_mipmap, repeat_disable;
 varying float leaf;
 
 void vertex() {
-	leaf = COLOR.a;
+	leaf = COLOR.r;
 	if (kind == 2) {
 		UV = INSTANCE_CUSTOM.xy + UV * INSTANCE_CUSTOM.zw;
 	}
@@ -20,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (kind == 2 || (kind == 1 && leaf > 0.5)) {
+	if (kind == 2 || (kind == 1 && leaf > 0.9)) {
 		if (texture(ink, UV).a < 0.45) {
 			discard;
 		}

@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="SpiritKind" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/guardians/forest_thorn.png" id="sheet"]
 
 [resource]
 script = ExtResource("script")
@@ -16,10 +15,8 @@ guardian_combo = 2
 charge_windup = 0.62
 charge_speed = 340.0
 charge_seconds = 0.38
-sheet = ExtResource("sheet")
+model = "forest_thorn"
 cell = 384
-facings = 1
-frames = 8
 lift = -61.0
 visual_scale = 0.3333333333333333
 speed = 74.0
@@ -29,4 +26,3 @@ score_value = 1200
 stagger_seconds = 0.05
 body_scale = 1.08
 tint = Color(1, 1, 1, 1)
-anim_fps = 4.6

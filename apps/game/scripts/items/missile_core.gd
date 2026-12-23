@@ -103,18 +103,8 @@ func _draw() -> void:
 		return
 	var center: Vector2 = Vector2(0.0, -2.0)
 	var pulse: float = 0.5 + 0.5 * sin(_beat * 8.0)
-	var ring_radius: float = 13.0 + 2.5 * pulse
-	MoonLight.ring(self, center, ring_radius, RECOVERY_RING)
-	var life_ratio: float = clampf(_left / EJECTED_LIFETIME, 0.0, 1.0)
-	draw_arc(
-		center,
-		18.0,
-		-PI * 0.5,
-		-PI * 0.5 + TAU * life_ratio,
-		32,
-		Color(1.0, 0.76, 0.24, 0.96),
-		2.5,
-		true)
+	# It breathes, and it blinks when it is about to go out (`_process`).
+	MoonLight.glow(self, center, 22.0 + 4.0 * pulse, Color(RECOVERY_RING, 0.5 + 0.2 * pulse))
 
 
 func _physics_process(delta: float) -> void:

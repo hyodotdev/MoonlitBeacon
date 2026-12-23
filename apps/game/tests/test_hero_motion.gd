@@ -92,8 +92,8 @@ func _test_blow(player: Player, rig: WeaponRig, hero: String, aim: Vector2) -> v
 			if crossed < 0.0 and signf(angle) != signf(last):
 				crossed = rig.attack_progress()
 			last = angle
-			var sprite := player.get_node("Sprite") as AnimatedSprite2D
-			_quiet(absf(sprite.position.y - Player.FEET_Y) <= Player.STEP_SWING + 0.01,
+			var pose := player.get_node("Pose") as Node2D
+			_quiet(absf(pose.position.y - Player.FEET_Y) <= Player.STEP_SWING + 0.01,
 				tag + " keeps its feet by the ground line")
 			_tick(player, rig)
 		var want: float = WeaponRig.swing_travel(player.attack_profile_id())
@@ -102,7 +102,7 @@ func _test_blow(player: Player, rig: WeaponRig, hero: String, aim: Vector2) -> v
 		_expect(crossed >= 0.0 and crossed < 0.3, "%s meets its aim early (%.2f)" % [tag, crossed])
 		_expect(is_equal_approx(rig.draw_angle_now(),
 			aim.angle() + WeaponRig.rest_lean(player.attack_profile_id(), aim)), tag + " comes home")
-		_expect((player.get_node("Sprite") as AnimatedSprite2D).rotation == 0.0,
+		_expect((player.get_node("Pose") as Node2D).rotation == 0.0,
 			tag + " leaves the body upright")
 	_expect(signs[0] == -signs[1], tag + " alternates sides")
 
@@ -151,42 +151,35 @@ func _test_spans() -> void:
 
 func _test_poses(player: Player, rig: WeaponRig) -> void:
 	_dress(player, "warden")
-	var sprite := player.get_node("Sprite") as AnimatedSprite2D
+	var pose := player.get_node("Pose") as Node2D
 	player.set("_dash_cooldown_left", 0.0)
 	_expect(player.dash(Vector2.RIGHT), "a dash starts")
 	player.velocity = Vector2(Player.DASH_SPEED, 0.0)
-	player.call("_play_current")
-	_expect(sprite.animation == &"dash_right", "a dash has its own picture")
 	player.call("_pose_body", STEP)
-	_expect(sprite.scale.x > sprite.scale.y, "a dash stretches along its way")
+	_expect(pose.scale.x > pose.scale.y, "a dash stretches along its way")
 	player.set("_dash_left", 0.0)
 	player.velocity = Vector2.ZERO
-	player.call("_play_current")
-	_expect(String(sprite.animation).begins_with("idle_"), "the dash picture goes away")
-	player.set("_knock_left", 0.1)
-	player.call("_play_current")
-	_expect(sprite.animation == &"hurt", "a hit has its own picture")
-	player.set("_knock_left", 0.0)
+	player.call("_pose_body", 1.0)
+	_expect(pose.scale.is_equal_approx(Vector2.ONE), "the stretch goes away with the dash")
 	player.cheer()
-	player.call("_pose_body", STEP)
-	_expect(sprite.animation == &"cheer" and rig.put_away, "a cheer puts the weapon away")
+	player.call("_pose_body", Player.CHEER_SECONDS * 0.25)
+	_expect(player._cheering() and pose.position.y < Player.FEET_Y - 1.0, "a cheer hops")
 	_strike(player, Vector2.RIGHT)
-	player.call("_pose_body", STEP)
-	player.call("_play_current")
-	_expect(sprite.animation != &"cheer" and not rig.put_away, "a blow ends the cheer")
-	# The cheer runs out while the weapon is still out: the arms must not stay up.
+	_expect(not player._cheering() and rig.attack_live(), "a blow ends the cheer")
 	player.call("_settle_weapon")
 	player.cheer()
-	player.set("_attack_cooldown", 0.0)
-	_strike(player, Vector2.RIGHT)
-	player.set("_cheer_left", 0.0)
-	player._physics_process(STEP)
-	_expect(sprite.animation != &"cheer", "a cheer that ended under a blow is over")
+	player.set("_knock_left", 0.1)
+	_expect(not player._cheering(), "nobody cheers through a hit")
+	player.set("_knock_left", 0.0)
+	player.call("_pose_body", Player.CHEER_SECONDS + 0.01)
+	player.call("_pose_body", STEP)
+	_expect(not player._cheering()
+		and is_equal_approx(pose.position.y, Player.FEET_Y), "a cheer ends on the ground")
 	for won in [true, false]:
+		_strike(player, Vector2.RIGHT)
 		player.stop_for_result(won)
-		_expect(sprite.animation == (&"cheer" if won else &"tired"),
-			"the result shows a %s hero" % ("glad" if won else "tired"))
-		_expect(not rig.attack_live() and rig.put_away, "the result puts the weapon away")
+		_expect(player._won == won, "the result knows a %s hero" % ("glad" if won else "tired"))
+		_expect(not rig.attack_live(), "the result puts the weapon away")
 		player.set("_stopped_for_result", false)
 
 

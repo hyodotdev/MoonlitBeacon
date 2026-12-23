@@ -287,15 +287,14 @@ func _test_waits_for_a_continue() -> void:
 	await _drop(arena)
 
 
-## A chest set down where a mimic was hopping stands straight on a full shadow.
+## A chest set down where a mimic was hopping stands straight on the ground.
 func _test_stands_straight() -> void:
 	var arena: Node2D = await _new_arena()
 	var detour: Detour = _stand(arena, Detour.Kind.CHEST, 300.0)
-	var picture: Sprite2D = detour.get("_picture") as Sprite2D
-	var shadow: Sprite2D = detour.get("_shadow") as Sprite2D
-	picture.rotation = 0.14
-	shadow.modulate.a = 0.5
+	var pose: Node2D = detour.get("_pose") as Node2D
+	pose.rotation = 0.14
+	pose.position.y = Detour.FEET - 9.0
 	_stand(arena, Detour.Kind.TABLE, 300.0)
-	_check(is_zero_approx(picture.rotation) and is_equal_approx(shadow.modulate.a, 1.0),
+	_check(is_zero_approx(pose.rotation) and is_equal_approx(pose.position.y, Detour.FEET),
 		"nothing of the last detour is left on the next")
 	await _drop(arena)

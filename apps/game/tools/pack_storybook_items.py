@@ -5,7 +5,6 @@ The sheets are in ``notes/workflow/muse/art/5-0-0/items``, five pictures across 
 flat magenta: ``icons-a`` and ``icons-b`` (the 25 relics, hearts, shard, coin and chest),
 ``icons-ui`` (menus and the heads-up display) and ``shots`` (bullets of both sides and things
 to pick up). ``keepsakes`` holds six, three across: what stands beside a beacon in each place.
-``treasures`` and ``moon-rabbit`` hold eight each, four across: what is worth leaving the road for.
 
     node scripts/python.mjs -B apps/game/tools/pack_storybook_items.py            # write
     node scripts/python.mjs -B apps/game/tools/pack_storybook_items.py --check    # is it what is here
@@ -20,8 +19,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pack_storybook_guardians import unsign, unstain  # noqa: E402
-from pack_storybook_world import cut, lift, png, same  # noqa: E402
+from pack_storybook_world import cut, lift, png, same, unsign, unstain  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[1]
 SOURCE = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/items"
@@ -33,9 +31,11 @@ RELICS_A = ("comet_call", "comet_trail", "dew_hunter", "heavy_arrow", "lantern_f
             "moon_ripple", "moon_ward", "pierce_arrow", "quick_arrow", "second_light")
 RELICS_B = ("shadow_veil", "sharp_moon", "star_magnet", "swift_hand", "thorn_bloom",
             "tough_life", "twin_arrow", "warm_beacon", "wide_arc", "winter_bell")
-HEART_FULL, HEART_EMPTY, SHARD, COIN, CHEST = 10, 11, 12, 13, 14
+HEART_FULL, HEART_EMPTY, CHEST = 10, 11, 14
 MENU = ("cog", "trophy", "book", "pouch", "shrine", "signpost", "cottage", "watch", "ghost",
         "lock", "beacon_on", "beacon_off", "swords", "map", "crown")
+# Painted, but no screen shows them any more.
+LEFT_OUT = ("watch", "lock")
 # Cells of the shots sheet.
 ORB, BOLT, STAR_BOLT, BALL, BLADE_VIOLET, RING, STAR, SPARK_HEART = 0, 1, 6, 7, 8, 9, 12, 13
 
@@ -73,22 +73,6 @@ def row(cells: list[Image.Image]) -> bytes:
     for cell in cells:
         out.paste(cell, (left, 0))
         left += cell.width
-    return png(out)
-
-
-def standing(pieces: list[Image.Image], cell: int, tallest: int, columns: int) -> bytes:
-    """States of one thing on one floor line, all at one scale, so they can change in place."""
-    ratio = tallest / max(piece.height for piece in pieces)
-    out = Image.new("RGBA", (cell * columns, cell * math.ceil(len(pieces) / columns)))
-    for index, piece in enumerate(pieces):
-        size = (round(piece.width * ratio), round(piece.height * ratio))
-        small = piece.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
-        left, _, right, _ = small.crop((0, size[1] * 3 // 4, *size)).getbbox()
-        at = (index % columns * cell + cell // 2 - (left + right) // 2,
-              (index // columns + 1) * cell - size[1] - 2)
-        frame = Image.new("RGBA", out.size)
-        frame.paste(small, at)
-        out.alpha_composite(frame)
     return png(out)
 
 
@@ -139,8 +123,9 @@ def bake() -> dict[Path, bytes]:
     for names, pieces in ((RELICS_A, first), (RELICS_B, second)):
         for name, piece in zip(names, pieces):
             files[CUSTOM / f"ui/icons/{name}.png"] = png(fit(piece, ICON, ICON, (136, 136)))
-    for name, piece in (*zip(MENU, sheet("icons-ui")), ("shard", second[SHARD]),
-                        ("coin", second[COIN]), ("chest", second[CHEST])):
+    for name, piece in (*zip(MENU, sheet("icons-ui")), ("chest", second[CHEST])):
+        if name in LEFT_OUT:
+            continue
         files[CUSTOM / f"ui/menu/{name}.png"] = png(fit(piece, 96, 96, (92, 92)))
     files[CUSTOM / "ui/heart.png"] = row([
         fit(second[HEART_FULL], 64, 64, (58, 58)),
@@ -164,9 +149,6 @@ def bake() -> dict[Path, bytes]:
     # One keepsake a place, in the order of `Expedition.TERRAINS`.
     files[CUSTOM / "world/places/motifs.png"] = row([
         fit(piece, 128, 128, (122, 122)) for piece in sheet("keepsakes", (0,), 2, 3)])
-    for name, target in (("treasures", "treasures"), ("moon-rabbit", "moon_rabbit")):
-        files[CUSTOM / f"world/storybook/{target}.png"] = standing(
-            sheet(name, (), 2, 4), 160, 154, 4)
     files[CUSTOM / "items/fx/shot_burst.png"] = png(burst(96, 8))
     files[CUSTOM / "items/fx/moon_slash.png"] = row([
         glint(96, *shape) for shape in (

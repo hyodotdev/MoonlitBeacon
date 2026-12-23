@@ -16,12 +16,12 @@ const LOCKED: Color = Color(0.56, 0.27, 0.05)
 const CAPTURE_TEXT_READABLE_ALPHA: float = 0.35
 const CAPTURE_DRAW_FRAME_UNSET: int = -2
 ## Pin the 06 store shot's advertised subject and real assets independently of
-## the Hero resource. Re-read `_hero.figure` as expected and a resource swap
+## the Hero resource. Re-read the open hero as expected and a resource swap
 ## moves actual and expected together, so the capture gate false-passes.
 const CAPTURE_HERO_VISUAL_BY_PATH: Dictionary = {
 	"res://resources/heroes/keeper.tres": {
-		"portrait": "res://assets/custom/actors/heroes/keeper/portrait.png",
-		"body": "res://assets/custom/actors/heroes/keeper/figure.png",
+		"portrait": "res://assets/custom/ui/portraits/keeper.png",
+		"body": "res://assets/custom/models/heroes/keeper.glb",
 	},
 }
 ## Do not re-read the translation CSV or current Label.text as expected. Pin
@@ -91,6 +91,8 @@ const CAPTURE_KEEPER_DESCRIPTION_KEY: String = "HERO_KEEPER_DESC"
 	$Frame/Margin/Rows/MotionStage/MotionRows/MotionTrack
 
 var _hero: Hero = null
+## The hero as the night shows them, live.
+var _figure: FigureView = null
 var _hero_path: String = ""
 var _fade: Tween = null
 var _opened_draw_frame: int = CAPTURE_DRAW_FRAME_UNSET
@@ -99,6 +101,11 @@ var _state_source_key: String = ""
 
 func _ready() -> void:
 	visible = false
+	_figure = FigureView.new(_body.custom_minimum_size, 0.8)
+	_figure.show_every = 3.4
+	_figure.yaw = 0.35
+	_body.add_child(_figure)
+	_body.texture = _figure.get_texture()
 	_close.pressed.connect(close_preview)
 	Vault.changed.connect(_on_vault_changed)
 
@@ -191,7 +198,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 	var drawn_after_open: bool = _opened_draw_frame != CAPTURE_DRAW_FRAME_UNSET \
 		and Engine.get_frames_drawn() > _opened_draw_frame
 	var portrait_path: String = _debug_source_path(_portrait.texture)
-	var body_path: String = _debug_source_path(_body.texture)
+	var body_path: String = _figure.model_path()
 	var expected_visual: Dictionary = CAPTURE_HERO_VISUAL_BY_PATH.get(
 		expected_path, {}) as Dictionary
 	var expected_portrait_path: String = str(expected_visual.get("portrait", ""))
@@ -457,7 +464,7 @@ func _refresh_copy() -> void:
 	if _hero == null:
 		return
 	_portrait.texture = _hero.portrait
-	_body.texture = _hero.figure
+	_figure.show_hero(_hero)
 	_name.text = tr(_hero.display_name)
 	_description.text = Words.kept(tr(_hero.description))
 	# This is the ownership question — `hero_open()` is all-true on debug, so

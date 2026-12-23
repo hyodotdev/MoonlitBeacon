@@ -360,35 +360,27 @@ const TITLE_COPY_BY_GAME_LOCALE = Object.freeze({
     settings: '設定', shrine: '祭壇', ladder: '排名', store: '商店',
   }),
 });
-const TITLE_NIGHT_FOREST_SCENE_PATH = 'res://scenes/gameplay/night_forest.tscn';
-const TITLE_NIGHT_FOREST_GROUND_PATH =
-  'res://assets/custom/world/storybook/title.png';
-const TITLE_VIGNETTE_NODE_CLASS = 'Sprite2D';
-const TITLE_VIGNETTE_TEXTURE_CLASS = 'GradientTexture2D';
-const TITLE_VIGNETTE_TEXTURE_UNIQUE_ID = 'GradientTexture2D_vignette';
-const TITLE_BEACON_SCENE_PATH = 'res://scenes/objectives/beacon.tscn';
-const TITLE_BEACON_CLEARING_PATH =
-  'res://assets/custom/world/storybook/beacon.png';
+const TITLE_STAGE_SCRIPT_PATH = 'res://scripts/stage/title_stage.gd';
 const IAP_HERO_VISUAL_BY_PRODUCT = Object.freeze({
   'com.crossplatformkorea.moonlitbeacon.hero_dancer': Object.freeze({
     hero: 'res://resources/heroes/dancer.tres',
-    portrait: 'res://assets/custom/actors/heroes/dancer/portrait.png',
+    portrait: 'res://assets/custom/ui/portraits/dancer.png',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_keeper': Object.freeze({
     hero: 'res://resources/heroes/keeper.tres',
-    portrait: 'res://assets/custom/actors/heroes/keeper/portrait.png',
+    portrait: 'res://assets/custom/ui/portraits/keeper.png',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_knight': Object.freeze({
     hero: 'res://resources/heroes/knight.tres',
-    portrait: 'res://assets/custom/actors/heroes/knight/portrait.png',
+    portrait: 'res://assets/custom/ui/portraits/knight.png',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_eclipse': Object.freeze({
     hero: 'res://resources/heroes/eclipse.tres',
-    portrait: 'res://assets/custom/actors/heroes/eclipse/portrait.png',
+    portrait: 'res://assets/custom/ui/portraits/eclipse.png',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_sage': Object.freeze({
     hero: 'res://resources/heroes/sage.tres',
-    portrait: 'res://assets/custom/actors/heroes/sage/portrait.png',
+    portrait: 'res://assets/custom/ui/portraits/sage.png',
   }),
 });
 const IAP_REVIEW_OUTPUT_BY_PRODUCT = Object.freeze({
@@ -424,8 +416,8 @@ const IAP_REVIEW_RESTORE_TEXT = '구매 복원';
 // the header icon slot (48x48) gets the portrait of the hero.
 const HERO_PREVIEW_VISUAL_BY_HERO_PATH = Object.freeze({
   'res://resources/heroes/keeper.tres': Object.freeze({
-    portrait: 'res://assets/custom/actors/heroes/keeper/portrait.png',
-    body: 'res://assets/custom/actors/heroes/keeper/figure.png',
+    portrait: 'res://assets/custom/ui/portraits/keeper.png',
+    body: 'res://assets/custom/models/heroes/keeper.glb',
   }),
 });
 const HERO_PREVIEW_NAME_SOURCE_KEY = 'HERO_KEEPER_NAME';
@@ -486,9 +478,9 @@ const HERO_PREVIEW_COPY_BY_GAME_LOCALE = Object.freeze({
 // As cycle rises the same field Guardian evolves into the storm form, and because capture is set
 // to cycle 3 the storm form is what actually appears. World and banner copy are the same, so as
 // advertising it is the same subject — the flashier one, even.
-const FIELD_GUARDIAN_CAPTURE_TEXTURES = new Set([
-  'res://assets/custom/actors/guardians/field.png',
-  'res://assets/custom/actors/guardians/field_storm.png',
+const FIELD_GUARDIAN_CAPTURE_MODELS = new Set([
+  'field',
+  'field_storm',
 ]);
 const FIELD_GUARDIAN_CAPTURE_KINDS = new Set([
   'res://resources/guardian_field.tres',
@@ -578,14 +570,6 @@ function requireStoreCaptureArray(state, field, expected, message) {
     throw new Error(message);
   }
   return [...expected];
-}
-
-function requireStoreCaptureOpaqueAlpha(state, field, message) {
-  const value = state[field];
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.99) {
-    throw new Error(message);
-  }
-  return value;
 }
 
 function requireStoreCaptureFullAlpha(state, field, message) {
@@ -1135,172 +1119,29 @@ export function assertStoreCaptureState(state, expected) {
           TITLE_COPY_BY_GAME_LOCALE[expected.gameLocale].store,
           expected.directDistribution,
         ),
-        night_forest_node_present: requireStoreCaptureValue(
-          state, 'night_forest_node_present', true, 'Title live NightForest node is missing.',
+        stage_script_path: requireStoreCaptureValue(
+          state, 'stage_script_path', TITLE_STAGE_SCRIPT_PATH, 'Title stage script path does not match.',
         ),
-        night_forest_scene_path: requireStoreCaptureValue(
-          state, 'night_forest_scene_path', TITLE_NIGHT_FOREST_SCENE_PATH,
-          'Title forest live scene path differs from the release contract.',
+        stage_visible_in_tree: requireStoreCaptureValue(
+          state, 'stage_visible_in_tree', true, 'Title stage is not visible in the live tree.',
         ),
-        night_forest_expected_scene_path: requireStoreCaptureValue(
-          state, 'night_forest_expected_scene_path', TITLE_NIGHT_FOREST_SCENE_PATH,
-          'Title forest expected scene path differs from the release contract.',
+        stage_camera_current: requireStoreCaptureValue(
+          state, 'stage_camera_current', true, 'Title stage camera is not the current one.',
         ),
-        night_forest_scene_matches: requireStoreCaptureValue(
-          state, 'night_forest_scene_matches', true, 'Title forest scene does not match the pinned asset.',
+        stage_heroes_shown: requireStoreCaptureValue(
+          state, 'stage_heroes_shown', 6, 'Title stage does not show all six heroes.',
         ),
-        night_forest_visible_in_tree: requireStoreCaptureValue(
-          state, 'night_forest_visible_in_tree', true, 'Title forest is not visible in the live tree.',
+        stage_heroes_on_screen: requireStoreCaptureValue(
+          state, 'stage_heroes_on_screen', 6, 'A title hero stands off screen.',
         ),
-        night_forest_effective_alpha: requireStoreCaptureOpaqueAlpha(
-          state, 'night_forest_effective_alpha', 'Title forest root is transparent.',
+        stage_hearth_on_screen: requireStoreCaptureValue(
+          state, 'stage_hearth_on_screen', true, 'Title hearth is off screen.',
         ),
-        night_forest_opaque: requireStoreCaptureValue(
-          state, 'night_forest_opaque', true, 'Title forest root is not opaque.',
+        stage_fire_lit: requireStoreCaptureValue(
+          state, 'stage_fire_lit', true, 'Title fire is not lit.',
         ),
-        night_forest_ground_resource_path: requireStoreCaptureValue(
-          state, 'night_forest_ground_resource_path', TITLE_NIGHT_FOREST_GROUND_PATH,
-          'Title forest floor live resource path differs from the release contract.',
-        ),
-        night_forest_expected_ground_resource_path: requireStoreCaptureValue(
-          state, 'night_forest_expected_ground_resource_path', TITLE_NIGHT_FOREST_GROUND_PATH,
-          'Title forest floor expected resource path differs from the release contract.',
-        ),
-        night_forest_ground_resource_matches: requireStoreCaptureValue(
-          state, 'night_forest_ground_resource_matches', true,
-          'Title forest floor does not match the pinned asset.',
-        ),
-        night_forest_drawable_visible_in_tree: requireStoreCaptureValue(
-          state, 'night_forest_drawable_visible_in_tree', true,
-          'Title forest live drawable is not visible.',
-        ),
-        night_forest_drawable_effective_alpha: requireStoreCaptureOpaqueAlpha(
-          state, 'night_forest_drawable_effective_alpha',
-          'Title forest live drawable is transparent.',
-        ),
-        night_forest_drawable_opaque: requireStoreCaptureValue(
-          state, 'night_forest_drawable_opaque', true,
-          'Title forest live drawable is not opaque.',
-        ),
-        night_forest_draw_rect_positive: requireStoreCaptureValue(
-          state, 'night_forest_draw_rect_positive', true,
-          'Title forest live draw rect is not a meaningful size.',
-        ),
-        night_forest_draw_rect_intersects_viewport: requireStoreCaptureValue(
-          state, 'night_forest_draw_rect_intersects_viewport', true,
-          'Title forest live draw rect does not intersect the screen.',
-        ),
-        night_forest_visual_ready: requireStoreCaptureValue(
-          state, 'night_forest_visual_ready', true, 'Title forest art is not live-render-ready.',
-        ),
-        vignette_node_present: requireStoreCaptureValue(
-          state, 'vignette_node_present', true, 'Title live Vignette node is missing.',
-        ),
-        vignette_node_class: requireStoreCaptureValue(
-          state, 'vignette_node_class', TITLE_VIGNETTE_NODE_CLASS,
-          'Title vignette live node type is not Sprite2D.',
-        ),
-        vignette_texture_class: requireStoreCaptureValue(
-          state, 'vignette_texture_class', TITLE_VIGNETTE_TEXTURE_CLASS,
-          'Title vignette live texture type differs from the release contract.',
-        ),
-        vignette_expected_texture_class: requireStoreCaptureValue(
-          state, 'vignette_expected_texture_class', TITLE_VIGNETTE_TEXTURE_CLASS,
-          'Title vignette expected texture type differs from the release contract.',
-        ),
-        vignette_texture_unique_id: requireStoreCaptureValue(
-          state, 'vignette_texture_unique_id', TITLE_VIGNETTE_TEXTURE_UNIQUE_ID,
-          'Title vignette live texture unique id differs from the release contract.',
-        ),
-        vignette_expected_texture_unique_id: requireStoreCaptureValue(
-          state, 'vignette_expected_texture_unique_id', TITLE_VIGNETTE_TEXTURE_UNIQUE_ID,
-          'Title vignette expected texture unique id differs from the release contract.',
-        ),
-        vignette_texture_dimensions_match: requireStoreCaptureValue(
-          state, 'vignette_texture_dimensions_match', true,
-          'Title vignette texture size differs from the release contract.',
-        ),
-        vignette_texture_matches: requireStoreCaptureValue(
-          state, 'vignette_texture_matches', true, 'Title vignette does not match the pinned asset.',
-        ),
-        vignette_visible_in_tree: requireStoreCaptureValue(
-          state, 'vignette_visible_in_tree', true, 'Title vignette is not visible in the live tree.',
-        ),
-        vignette_effective_alpha: requireStoreCaptureOpaqueAlpha(
-          state, 'vignette_effective_alpha', 'Title vignette is transparent.',
-        ),
-        vignette_opaque: requireStoreCaptureValue(
-          state, 'vignette_opaque', true, 'Title vignette is not opaque.',
-        ),
-        vignette_draw_rect_positive: requireStoreCaptureValue(
-          state, 'vignette_draw_rect_positive', true,
-          'Title vignette live draw rect is not a meaningful size.',
-        ),
-        vignette_draw_rect_intersects_viewport: requireStoreCaptureValue(
-          state, 'vignette_draw_rect_intersects_viewport', true,
-          'Title vignette live draw rect does not intersect the screen.',
-        ),
-        vignette_visual_ready: requireStoreCaptureValue(
-          state, 'vignette_visual_ready', true,
-          'Title vignette art is not live-render-ready.',
-        ),
-        beacon_node_present: requireStoreCaptureValue(
-          state, 'beacon_node_present', true, 'Title live Beacon node is missing.',
-        ),
-        beacon_scene_path: requireStoreCaptureValue(
-          state, 'beacon_scene_path', TITLE_BEACON_SCENE_PATH,
-          'Title beacon live scene path differs from the release contract.',
-        ),
-        beacon_expected_scene_path: requireStoreCaptureValue(
-          state, 'beacon_expected_scene_path', TITLE_BEACON_SCENE_PATH,
-          'Title beacon expected scene path differs from the release contract.',
-        ),
-        beacon_scene_matches: requireStoreCaptureValue(
-          state, 'beacon_scene_matches', true, 'Title beacon scene does not match the pinned asset.',
-        ),
-        beacon_visible_in_tree: requireStoreCaptureValue(
-          state, 'beacon_visible_in_tree', true, 'Title beacon is not visible in the live tree.',
-        ),
-        beacon_effective_alpha: requireStoreCaptureOpaqueAlpha(
-          state, 'beacon_effective_alpha', 'Title beacon root is transparent.',
-        ),
-        beacon_opaque: requireStoreCaptureValue(
-          state, 'beacon_opaque', true, 'Title beacon root is not opaque.',
-        ),
-        beacon_clearing_resource_path: requireStoreCaptureValue(
-          state, 'beacon_clearing_resource_path', TITLE_BEACON_CLEARING_PATH,
-          'Title beacon floor live resource path differs from the release contract.',
-        ),
-        beacon_expected_clearing_resource_path: requireStoreCaptureValue(
-          state, 'beacon_expected_clearing_resource_path', TITLE_BEACON_CLEARING_PATH,
-          'Title beacon floor expected resource path differs from the release contract.',
-        ),
-        beacon_clearing_resource_matches: requireStoreCaptureValue(
-          state, 'beacon_clearing_resource_matches', true,
-          'Title beacon floor does not match the pinned asset.',
-        ),
-        beacon_drawable_visible_in_tree: requireStoreCaptureValue(
-          state, 'beacon_drawable_visible_in_tree', true,
-          'Title beacon live drawable is not visible.',
-        ),
-        beacon_drawable_effective_alpha: requireStoreCaptureOpaqueAlpha(
-          state, 'beacon_drawable_effective_alpha',
-          'Title beacon live drawable is transparent.',
-        ),
-        beacon_drawable_opaque: requireStoreCaptureValue(
-          state, 'beacon_drawable_opaque', true,
-          'Title beacon live drawable is not opaque.',
-        ),
-        beacon_draw_rect_positive: requireStoreCaptureValue(
-          state, 'beacon_draw_rect_positive', true,
-          'Title beacon live draw rect is not a meaningful size.',
-        ),
-        beacon_draw_rect_intersects_viewport: requireStoreCaptureValue(
-          state, 'beacon_draw_rect_intersects_viewport', true,
-          'Title beacon live draw rect does not intersect the screen.',
-        ),
-        beacon_visual_ready: requireStoreCaptureValue(
-          state, 'beacon_visual_ready', true, 'Title beacon art is not live-render-ready.',
+        stage_ready: requireStoreCaptureValue(
+          state, 'stage_ready', true, 'Title stage is not live-render-ready.',
         ),
         panels_closed: requireStoreCaptureValue(
           state, 'panels_closed', true, 'Another panel is open over the title.',
@@ -1353,10 +1194,10 @@ export function assertStoreCaptureState(state, expected) {
         throw new Error('Moonlight barrage live missile is transparent.');
       }
       if (
-        !Number.isSafeInteger(state.visible_enemy_sprite_count)
-        || state.visible_enemy_sprite_count < 3
+        !Number.isSafeInteger(state.visible_enemy_count)
+        || state.visible_enemy_count < 3
       ) {
-        throw new Error('Moonlight barrage has fewer than 3 actually visible enemy sprites.');
+        throw new Error('Moonlight barrage has fewer than 3 actually visible enemies.');
       }
       const barrageBanner = requirePinnedCaptureBanner(
         state, 'MISSILE_COMPLETE', 'Moonlight barrage',
@@ -1448,7 +1289,7 @@ export function assertStoreCaptureState(state, expected) {
         missile_trail_geometry_ready: requireStoreCaptureValue(
           state, 'missile_trail_geometry_ready', true, 'Moonlight barrage live trail geometry is missing.',
         ),
-        visible_enemy_sprite_count: state.visible_enemy_sprite_count,
+        visible_enemy_count: state.visible_enemy_count,
         enemy_formation_visible: requireStoreCaptureValue(
           state, 'enemy_formation_visible', true, 'The enemy formation to face is not visible on screen.',
         ),
@@ -1821,23 +1662,15 @@ export function assertStoreCaptureState(state, expected) {
         typeof state.guardian_root_effective_alpha !== 'number'
         || !Number.isFinite(state.guardian_root_effective_alpha)
         || state.guardian_root_effective_alpha < 0.99
-        || typeof state.guardian_sprite_effective_alpha !== 'number'
-        || !Number.isFinite(state.guardian_sprite_effective_alpha)
-        || state.guardian_sprite_effective_alpha < 0.99
+        || typeof state.guardian_body_effective_alpha !== 'number'
+        || !Number.isFinite(state.guardian_body_effective_alpha)
+        || state.guardian_body_effective_alpha < 0.99
       ) {
-        throw new Error('Guardian live sprite is transparent.');
+        throw new Error('Guardian live body is transparent.');
       }
-      if (!Number.isSafeInteger(state.guardian_current_frame)
-        || state.guardian_current_frame < 0) {
-        throw new Error('Guardian current animation frame is invalid.');
-      }
-      if (typeof state.guardian_current_animation !== 'string'
-        || state.guardian_current_animation.trim() === '') {
-        throw new Error('Guardian current animation is empty.');
-      }
-      if (typeof state.guardian_frame_texture_path !== 'string'
-        || !FIELD_GUARDIAN_CAPTURE_TEXTURES.has(state.guardian_frame_texture_path)) {
-        throw new Error('Guardian current frame is not a field-Guardian asset.');
+      if (typeof state.guardian_model !== 'string'
+        || !FIELD_GUARDIAN_CAPTURE_MODELS.has(state.guardian_model)) {
+        throw new Error('Guardian model is not a field-Guardian model.');
       }
       const guardianBanner = requirePinnedCaptureBanner(
         state, 'GUARDIAN_INTRO', 'Guardian',
@@ -1954,43 +1787,34 @@ export function assertStoreCaptureState(state, expected) {
           FIELD_GUARDIAN_CAPTURE_KINDS,
           'Guardian capture body is not the field Guardian.',
         ),
-        guardian_visual_node_present: requireStoreCaptureValue(
-          state, 'guardian_visual_node_present', true, 'Guardian AnimatedSprite2D physical node is missing.',
-        ),
-        guardian_visual_node_class: requireStoreCaptureValue(
-          state, 'guardian_visual_node_class', 'AnimatedSprite2D',
-          'Guardian live node is not an AnimatedSprite2D.',
+        guardian_body_present: requireStoreCaptureValue(
+          state, 'guardian_body_present', true, 'Guardian body is missing.',
         ),
         guardian_root_visible_in_tree: requireStoreCaptureValue(
           state, 'guardian_root_visible_in_tree', true, 'Guardian root is not visible in the live tree.',
         ),
-        guardian_sprite_visible_in_tree: requireStoreCaptureValue(
-          state, 'guardian_sprite_visible_in_tree', true, 'Guardian sprite is not visible in the live tree.',
+        guardian_body_visible_in_tree: requireStoreCaptureValue(
+          state, 'guardian_body_visible_in_tree', true, 'Guardian body is not visible in the live tree.',
         ),
         guardian_root_effective_alpha: state.guardian_root_effective_alpha,
-        guardian_sprite_effective_alpha: state.guardian_sprite_effective_alpha,
+        guardian_body_effective_alpha: state.guardian_body_effective_alpha,
         guardian_root_opaque: requireStoreCaptureValue(
           state, 'guardian_root_opaque', true, 'Guardian root is transparent.',
         ),
-        guardian_sprite_opaque: requireStoreCaptureValue(
-          state, 'guardian_sprite_opaque', true, 'Guardian sprite is transparent.',
+        guardian_body_opaque: requireStoreCaptureValue(
+          state, 'guardian_body_opaque', true, 'Guardian body is transparent.',
         ),
-        guardian_current_animation: state.guardian_current_animation,
-        guardian_current_frame: state.guardian_current_frame,
-        guardian_frame_texture_present: requireStoreCaptureValue(
-          state, 'guardian_frame_texture_present', true, 'Guardian current frame texture is missing.',
-        ),
-        guardian_frame_texture_path: state.guardian_frame_texture_path,
-        guardian_frame_texture_matches_field: requireStoreCaptureValue(
-          state, 'guardian_frame_texture_matches_field', true,
-          'Guardian current frame differs from the field Guardian asset.',
+        guardian_model: state.guardian_model,
+        guardian_model_matches_field: requireStoreCaptureValue(
+          state, 'guardian_model_matches_field', true,
+          'Guardian model differs from the field Guardian model.',
         ),
         guardian_draw_rect_positive: requireStoreCaptureValue(
-          state, 'guardian_draw_rect_positive', true, 'Guardian sprite draw rect is empty.',
+          state, 'guardian_draw_rect_positive', true, 'Guardian body draw rect is empty.',
         ),
         guardian_draw_rect_intersects_viewport: requireStoreCaptureValue(
           state, 'guardian_draw_rect_intersects_viewport', true,
-          'Guardian sprite draw rect is off screen.',
+          'Guardian body draw rect is off screen.',
         ),
         guardian_visual_ready: requireStoreCaptureValue(
           state, 'guardian_visual_ready', true, 'Guardian physical render proof is not complete.',
@@ -2399,16 +2223,14 @@ export function assertStableStoreCaptureState(before, after, expected) {
     delete stableAfter.missile_visual_probe_count;
     delete stableBefore.missile_effective_alpha;
     delete stableAfter.missile_effective_alpha;
-    delete stableBefore.visible_enemy_sprite_count;
-    delete stableAfter.visible_enemy_sprite_count;
+    delete stableBefore.visible_enemy_count;
+    delete stableAfter.visible_enemy_count;
   }
   if (expected.kind === 'field_guardian') {
     for (const field of [
       'guardian_root_effective_alpha',
-      'guardian_sprite_effective_alpha',
-      'guardian_current_animation',
-      'guardian_current_frame',
-      'guardian_frame_texture_path',
+      'guardian_body_effective_alpha',
+      'guardian_model',
       'guardian_draw_rect',
       'guardian_player_canvas_distance',
     ]) {

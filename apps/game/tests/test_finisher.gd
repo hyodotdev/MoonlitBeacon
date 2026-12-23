@@ -155,8 +155,9 @@ func _test_hero(arena: Node2D, name_of: String, first: bool) -> void:
 	var began: int = Time.get_ticks_msec()
 	var hits: int = 0
 	while is_instance_valid(storm) and Time.get_ticks_msec() - began < 6000:
+		# Every tick, or a slow frame that holds several would hide the last blows.
 		hits = maxi(hits, storm.hits)
-		await get_tree().process_frame
+		await get_tree().physics_frame
 	_expect(not is_instance_valid(storm), "%s: it ends" % name_of)
 	_expect(hits >= 4, "%s: it strikes the crowd (%d)" % [name_of, hits])
 	for _i in 200:

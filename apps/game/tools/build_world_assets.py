@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Bake the small lights and the mist: nothing here is drawn by hand.
+"""Bake the small lights: nothing here is drawn by hand.
 
-    world/atmosphere/night_mist.png  1024x420, soft clouds that repeat sideways
     world/beacon/spark.png           280x32, a star opening and closing in seven 40x32 frames
     world/beacon/flame.png           48x80, the ember flame in white, for the game to colour
     items/fx/moon_light.png          1536x256, what the relics are made of: an orb, a ring, a
@@ -25,31 +24,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pack_storybook_world import png, same  # noqa: E402
 
 CUSTOM = Path(__file__).resolve().parents[1] / "assets/custom"
-MIST = (1024, 420)
 MOON = (190, 226, 232)
 SPARK_CELL = (40, 32)
 LIGHT_CELL = 256
 # Where the ring runs, as a share of half a cell; `MoonLight.EDGE` is the same number.
 LIGHT_EDGE = 0.8
 SPARK_SIZES = (0.34, 0.55, 0.8, 1.0, 0.82, 0.56, 0.32)
-# Middle and half size of every cloud. One that crosses the side comes back on the other.
-CLOUDS = ((18, 100, 126, 34), (164, 128, 112, 40), (328, 96, 145, 36), (512, 144, 152, 46),
-          (694, 104, 128, 38), (864, 134, 151, 42), (70, 296, 154, 42), (248, 256, 127, 36),
-          (405, 312, 162, 44), (594, 268, 141, 40), (754, 322, 156, 44), (938, 276, 142, 40))
-
-
-def mist() -> Image.Image:
-    width, height = MIST
-    veil = Image.new("L", (width * 3, height))
-    draw = ImageDraw.Draw(veil)
-    for x, y, half, tall in CLOUDS:
-        for turn in range(3):
-            middle = x + turn * width
-            draw.ellipse((middle - half, y - tall, middle + half, y + tall), fill=104)
-    veil = veil.filter(ImageFilter.GaussianBlur(26)).crop((width, 0, width * 2, height))
-    out = Image.new("RGBA", MIST, (*MOON, 0))
-    out.putalpha(veil)
-    return out
 
 
 def sparks() -> Image.Image:
@@ -247,7 +227,6 @@ def compass() -> Image.Image:
 
 def main() -> int:
     files = {
-        CUSTOM / "world/atmosphere/night_mist.png": png(mist()),
         CUSTOM / "world/beacon/spark.png": png(sparks()),
         CUSTOM / "world/beacon/flame.png": png(flame()),
         CUSTOM / "items/fx/moon_light.png": png(moon_light()),
@@ -256,11 +235,11 @@ def main() -> int:
     }
     if "--check" in sys.argv:
         stale = [path.name for path, data in files.items() if not same(path, data)]
-        print("lights and mist checked" if not stale else "not what is baked: " + ", ".join(stale))
+        print("lights checked" if not stale else "not what is baked: " + ", ".join(stale))
         return 1 if stale else 0
     for path, data in files.items():
         path.write_bytes(data)
-    print(f"{len(files)} lights and mist baked")
+    print(f"{len(files)} lights baked")
     return 0
 
 

@@ -110,7 +110,6 @@ func _draw() -> void:
 
 	# Light gathers in both hands and lets go. Draw no fixed object that could read as a grip.
 	MoonLight.glow(self, Vector2.ZERO, reach * 1.5, primary)
-	MoonLight.ring(self, Vector2.ZERO, reach, secondary)
 	# The hero's own shape in small, one for each shot up to five, so a bigger volley shows.
 	var shapes: int = mini(_cast_count, 5)
 	for i in shapes:

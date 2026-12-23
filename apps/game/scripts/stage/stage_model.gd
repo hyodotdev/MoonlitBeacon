@@ -8,6 +8,9 @@ extends Node3D
 const FOLDER: String = "res://assets/custom/models/"
 const PAINT_SHADER: Shader = preload("res://shaders/stage/actor.gdshader")
 const EDGE_SHADER: Shader = preload("res://shaders/stage/actor_edge.gdshader")
+## Between these parts of its leap an animal is in the air (`tools/stage/joints.py`).
+const LEAP_UP: float = 0.3
+const LEAP_DOWN: float = 0.82
 const NO_FLASH: Color = Color(1.0, 1.0, 1.0, 0.0)
 
 var lean_back: float = 0.42
@@ -26,6 +29,10 @@ var _edges: Array[ShaderMaterial] = []
 var _shown: float = 1.0
 var _flash: Color = NO_FLASH
 var _tint: Color = Color.WHITE
+## Only an animal with joints has these.
+var _joints: AnimationPlayer = null
+var _bones: Skeleton3D = null
+var _leap: float = 0.0
 
 
 ## `model` is a path under the models folder without its ending; `size` is a scale. `look` holds
@@ -44,6 +51,11 @@ func dress(model: String, size: float, facing: float, look: Dictionary, line: fl
 	body.scale = Vector3.ONE * size
 	body.rotation.y = facing
 	_lean.add_child(body)
+	for player: Node in body.find_children("*", "AnimationPlayer", true, false):
+		if (player as AnimationPlayer).has_animation("leap"):
+			_joints = player as AnimationPlayer
+			_joints.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			_bones = body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	_prepare()
 	for node: Node in body.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -100,6 +112,40 @@ func _tumbling(roll: float) -> Transform3D:
 	var turned: Basis = leaning(roll)
 	var at := Vector3(0.0, middle, 0.0)
 	return Transform3D(turned, leaning(0.0) * at - turned * at)
+
+
+func has_joints() -> bool:
+	return _joints != null
+
+
+## One moment of a leap, 0 sitting to 1 sitting again. Below 0 the animal is at rest.
+func leap(part: float) -> void:
+	if _joints == null:
+		return
+	_leap = maxf(part, 0.0)
+	if part < 0.0:
+		_bones.reset_bone_poses()
+		return
+	if _joints.current_animation != "leap":
+		_joints.play("leap")
+	_joints.seek(_joints.get_animation("leap").length * minf(part, 0.999), true)
+
+
+## How high it is in that moment, 0 to 1.
+static func leap_height(part: float) -> float:
+	var air: float = clampf(inverse_lerp(LEAP_UP, LEAP_DOWN, part), 0.0, 1.0)
+	return 4.0 * air * (1.0 - air)
+
+
+## Somebody else throws it into the air: the limbs do what that needs.
+func leap_after(climb: float, high: bool, delta: float) -> void:
+	if _joints == null:
+		return
+	if high:
+		leap(move_toward(_leap, 0.42 if climb > 0.0 else 0.76, delta * (3.0 if climb > 0.0 else 1.2)))
+	elif _leap > 0.0:
+		var next: float = _leap + delta * 1.6 if _leap > 0.5 else _leap - delta * 2.0
+		leap(next if next > 0.0 and next < 1.0 else -1.0)
 
 
 ## Called when everything about it is settled for this picture. Whoever has a mesh needs nothing.

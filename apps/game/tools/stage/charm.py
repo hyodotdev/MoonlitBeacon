@@ -1,4 +1,4 @@
-"""Make a model funny: a big mouth, a silly thing on the head, big head and feet. The painted eyes stay.
+"""Make a model funny: a silly thing on the head, big head and feet. The painted face stays.
 
 Used by `heroes.py` and `props.py` inside Blender. The models come from paintings that are pretty but
 all behave alike. Seen from the distance of the game only strong shapes tell one from another, so
@@ -17,6 +17,7 @@ import bpy
 import numpy
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 COLOURS = {
     "white": (1.0, 1.0, 0.98), "ink": (0.09, 0.07, 0.12), "red": (0.93, 0.22, 0.24),
@@ -39,6 +40,8 @@ class View:
         self.centre, self.side = centre, side
         self.mesh = bmesh.new()
         self.colour = self.mesh.faces.layers.int.new("colour")
+        self.brushes = []
+        self.warmth, self.hair = 0.0, None
 
     def place(self, across, down):
         return self.centre[0] + (across - 0.5) * self.side, self.centre[1] + (0.5 - down) * self.side
@@ -71,6 +74,11 @@ class View:
         if up.z < 0:
             up = -up
         return Vector((x, front, z)), right, up, out
+
+    def paint(self, box, brush):
+        """Draw on the model's own picture, as if through the front view. `brush(across, down)` gives a
+        colour name and how much it covers; `box` is left, top, right and bottom of what it touches."""
+        self.brushes.append((box, brush))
 
     # --- solids ---------------------------------------------------------------
 
@@ -231,8 +239,51 @@ def add_strip(image):
     return strip / tall
 
 
+def draw(thing, view, image, fine=1400):
+    """Carry the strokes of the brushes over to the picture that is wrapped round the model."""
+    if not view.brushes and not view.warmth:
+        return
+    wide, tall = image.size
+    pixels = numpy.empty(wide * tall * 4, dtype=numpy.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(tall, wide, 4)
+    red, green, blue = (pixels[..., index].copy() for index in range(3))
+    # Pale skin turns lilac in the blue light of the night. Silver hair is the same lilac.
+    skin = numpy.clip((red - blue - 0.05) * 14, 0, 1) * numpy.clip((red - 0.72) * 8, 0, 1) \
+        * numpy.clip((0.36 - (red - blue)) * 10, 0, 1) * numpy.clip((red - green - 0.015) * 40, 0, 1)
+    pixels[..., :3] *= 1 + skin[..., None] * view.warmth * (numpy.array((1.06, 0.95, 0.84)) - 1)
+    if view.hair:
+        grey = numpy.clip((0.13 - (numpy.maximum(numpy.maximum(red, green), blue)
+                                   - numpy.minimum(numpy.minimum(red, green), blue))) * 20, 0, 1) \
+            * numpy.clip((blue - red + 0.03) * 40, 0, 1)
+        pixels[..., :3] *= 1 + grey[..., None] * (numpy.array(view.hair) - 1)
+    uv = thing.data.uv_layers.active.data
+    done = {}
+    for (left, top, right, bottom), brush in view.brushes:
+        for row in range(int(top * fine), int(bottom * fine)):
+            for column in range(int(left * fine), int(right * fine)):
+                colour, cover = brush(column / fine, row / fine)
+                if cover <= 0.0:
+                    continue
+                x, z = view.place(column / fine, row / fine)
+                hit, _, index, _ = view.tree.ray_cast(Vector((x, -10.0, z)), Vector((0, 1, 0)))
+                if hit is None:
+                    continue
+                loops = thing.data.polygons[index].loop_indices[:3]
+                corners = [view.points[thing.data.loops[loop].vertex_index] for loop in loops]
+                shares = barycentric_transform(hit, *corners, *(Vector((*uv[loop].uv, 0)) for loop in loops))
+                spot = (min(int(shares.y * tall), tall - 1), min(int(shares.x * wide), wide - 1))
+                if cover > done.get(spot, (0.0, ""))[0]:
+                    done[spot] = (cover, colour)
+    for spot, (cover, colour) in done.items():
+        pixels[spot][:3] += (numpy.array(COLOURS[colour]) - pixels[spot][:3]) * cover
+    image.pixels.foreach_set(pixels.ravel())
+    image.update()
+
+
 def put_on(thing, view, image):
     """Join what the view holds to the model. Each solid follows the bones of the face under it."""
+    draw(thing, view, image)
     part = add_strip(image)
     for loop in thing.data.uv_layers.active.data:
         loop.uv.y = part + min(max(loop.uv.y, 0.0), 1.0) * (1 - part)

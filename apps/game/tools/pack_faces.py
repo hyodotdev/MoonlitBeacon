@@ -10,7 +10,7 @@ Tears, steam and stars drawn next to a head stay with it.
 ``guardians`` is one sheet for those who say a line or two: who stands where is written in
 ``StoryNights.GUARDIAN_FACES``.
 
-From the calm face also come ``portrait.png`` of a hero and ``actors/lumi/bust.png``, and
+From the calm face also come the cards in ``ui/portraits/``, and
 ``nari_maybe`` is Nari in a mirror: her ribbon hangs on the wrong side for anybody who looks twice.
 
     node scripts/python.mjs -B apps/game/tools/pack_faces.py [--check] [id…]
@@ -29,8 +29,7 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps
 GAME = Path(__file__).resolve().parents[1]
 SOURCE = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/faces"
 FACES = GAME / "assets/custom/ui/faces"
-HEROES = GAME / "assets/custom/actors/heroes"
-LUMI = GAME / "assets/custom/actors/lumi/bust.png"
+PORTRAITS = GAME / "assets/custom/ui/portraits"
 
 CELL = 300
 ACROSS, DOWN = 4, 2
@@ -202,10 +201,10 @@ def bake(name: str) -> dict[Path, bytes]:
     if name == "nari":
         files[FACES / "nari_maybe.webp"] = sheet_of([ImageOps.mirror(cell) for cell in cells])
     if name in HERO_IDS:
-        files[HEROES / name / "portrait.png"] = png(
+        files[PORTRAITS / f"{name}.png"] = png(
             cells[0].convert("RGBa").resize((PORTRAIT, PORTRAIT), Image.LANCZOS).convert("RGBA"))
     if name == "lumi":
-        files[LUMI] = png(cells[0])
+        files[PORTRAITS / "lumi.png"] = png(cells[0])
     return files
 
 

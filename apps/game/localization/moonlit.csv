@@ -190,13 +190,13 @@ GUARDIAN_FROST_RULE,깃털을 뿌리고 나면 내리꽂는다!,"After the feath
 GUARDIAN_FROST_RIME_NAME,서릿발 왕관 부엉이,Rimecrown Owl,霜冠のフクロウ,霜冠猫头鹰,霜冠貓頭鷹
 GUARDIAN_FROST_RIME_RULE,이번엔 깃털을 한 번 더 뿌려!,This one throws feathers once more!,今度は羽根がもう一回来る！,这次羽毛会多来一轮！,這次羽毛會多來一輪！
 GUARDIAN_MARSH_NAME,늪숲 두꺼비,Mirewood Toad,沼森のヒキガエル,沼林蟾蜍,沼林蟾蜍
-GUARDIAN_MARSH_RULE,뛰어오르면 동그라미 밖으로!,"When it jumps, get out of the circle!",跳んだら円の外へ！,它跳起来就离开圆圈！,它跳起來就離開圓圈！
+GUARDIAN_MARSH_RULE,뛰어오르면 그림자 밖으로!,"When it jumps, get out of its shadow!",跳んだら影の外へ！,它跳起来就离开它的影子！,牠跳起來就離開牠的影子！
 GUARDIAN_MARSH_GLOW_NAME,빛버섯 두꺼비,Glowcap Toad,光茸のヒキガエル,荧菇蟾蜍,螢菇蟾蜍
 GUARDIAN_MARSH_GLOW_RULE,세 번째 뛰기가 제일 커. 조심해!,The third jump is the big one. Careful!,三回目がいちばん大きい。気をつけて！,第三跳最大，小心！,第三跳最大，小心！
 GUARDIAN_RUINS_NAME,달석 파수꾼,Moonstone Sentinel,月石の番人,月石守卫,月石守衛
-GUARDIAN_RUINS_RULE,동그라미는 피하고 고리 틈에 서!,Dodge the circles and stand in the ring's gap!,円をよけて、輪のすき間に立て！,避开圆圈，站到环的缺口里！,避開圓圈，站到環的缺口裡！
+GUARDIAN_RUINS_RULE,돌 그림자는 피하고 탄 사이 빈 데로!,"Mind the falling stones, then slip through where no shot is!",石の影をよけて、弾のないところへ！,躲开石头的影子，钻进没有弹的地方！,躲開石頭的影子，鑽進沒有彈的地方！
 GUARDIAN_RUINS_HALO_NAME,후광 파수꾼,Halo Sentinel,光輪の番人,光环守卫,光環守衛
-GUARDIAN_RUINS_HALO_RULE,동그라미가 많아졌어. 쉴 틈도 없어!,More circles and hardly any rest!,円が増えた。休むひまもない！,圆圈更多了，几乎不让人歇！,圓圈更多了，幾乎不讓人歇！
+GUARDIAN_RUINS_HALO_RULE,돌을 더 많이 던져. 쉴 틈도 없어!,More stones and hardly any rest!,石が増えた。休むひまもない！,石头更多了，几乎不让人歇！,石頭更多了，幾乎不讓人歇！
 CYCLE_CLEARED,%d바퀴째 시작! 하트 하나 돌아왔어,Wave %d! You got a heart back,%d巡目スタート！ハートが一つ戻った,第%d轮开始！恢复了一颗心,第%d輪開始！恢復了一顆心
 BEACON_CHOICE_TITLE,불을 어떻게 붙일까?,How shall we light it?,どうやって火をつける？,怎么点这把火？,怎麼點這把火？
 BEACON_CHOICE_SUBTITLE,크게 피운 불 %d/3,Big fires so far %d/3,大きく燃やした火 %d/3,烧旺的火 %d/3,燒旺的火 %d/3
@@ -512,7 +512,7 @@ MUTATION_FRENZY_DESC,모든 동작이 더 빨라진다,Everything it does is fas
 MUTATION_AEGIS,수호막,Aegis,守りの輪,护盾,護盾
 MUTATION_AEGIS_DESC,보호막이 떠 있는 동안 상처 입지 않는다,Unhurtable while its shield ring shows,盾の輪がある間は傷つかない,护盾环存在时无法受伤,護盾環存在時無法受傷
 MUTATION_METEORS,유성 낙하,Meteors,流星落下,流星坠落,流星墜落
-MUTATION_METEORS_DESC,표시된 원 위로 유성이 떨어진다,Marked circles rain meteors,印の円に流星が降る,标记的圆圈会落下流星,標記的圓圈會落下流星
+MUTATION_METEORS_DESC,쉬는 동안 하늘에서 유성이 떨어진다,Meteors fall while it rests,休んでいる間に流星が降る,它休息时会落下流星,牠休息時會落下流星
 TRIAL_NAME,달 없는 시련,Moonless Trial,月なき試練,无月试炼,無月試煉
 GUARDIAN_MUTATIONS,변이: %s,Mutations: %s,変異: %s,变异: %s,變異: %s
 GUARDIAN_PACK,무리를 불러냈다!,It calls its pack!,群れを呼んだ！,它召唤了援军！,它召喚了援軍！
@@ -576,7 +576,7 @@ TUTORIAL_BREAK,수호자가 숨을 고를 때 마구 때리면 쓰러져요,Hit 
 TUTORIAL_GRAZE,탄을 아슬아슬하게 피할수록 발밑 고리가 차올라요,"The closer you dodge, the more the ring at your feet fills",ぎりぎりでよけるほど足もとの輪がたまるよ,躲得越惊险，脚下的光环涨得越快,躲得越驚險，腳下的光環漲得越快
 TUTORIAL_SOLO,혼자 멈춰 선 정령을 쓰러뜨리면 탄도 같이 사라져요,Knock down the spirit standing still and its bullets go too,立ち止まった精霊を倒すと弾も消えるよ,打倒站着不动的精灵，子弹也会一起消失,打倒站著不動的精靈，子彈也會一起消失
 TUTORIAL_FINISHER,곁을 도는 친구가 여섯이 되면 필살기가 터져요,Fill all six charms round you and your finisher goes off,まわりのお守りが六つそろうと必殺技が出るよ,身边的护符集齐六个就会放必杀技,身邊的護符集齊六個就會放必殺技
-TUTORIAL_TOSS,바닥에 동그라미가 보이면 얼른 비켜요. 위에서 떨어져요!,A circle on the floor? Step out. Something is coming down!,地面に丸が見えたらすぐどいて。上から落ちてくるよ！,看到地上的圆圈就快让开，有东西要掉下来！,看到地上的圓圈就快讓開，有東西要掉下來！
+TUTORIAL_TOSS,바닥에 그림자가 지면 얼른 비켜요. 위에서 떨어져요!,A shadow on the floor? Step out. Something is coming down!,地面に影が落ちたらすぐどいて。上から落ちてくるよ！,地上出现影子就快让开，上面有东西掉下来！,地上出現影子就快讓開，上面有東西掉下來！
 HUD_FINISHER,필살기,Finisher,必殺技,必杀技,必殺技
 FINISHER_WARDEN,칼비 내려라!,Raining swords!,剣の雨だ！,下剑雨啦！,下劍雨啦！
 FINISHER_DANCER,부채 돌개바람!,Fan whirlwind!,扇のつむじ風！,扇子旋风！,扇子旋風！
@@ -606,7 +606,7 @@ DETOUR_GONE,놓쳤다! 다음엔 꼭 잡자,It got away! Next time for sure,逃�
 DETOUR_POTION_HEART,빨간 물약! 하트가 하나 찼어,The red one! You got a heart back,赤い薬！ハートが一つ戻った,红色药水！恢复了一颗心,紅色藥水！恢復了一顆心
 DETOUR_POTION_MOON,파란 물약! 온몸이 활활!,The blue one! You are ablaze!,青い薬！全身が燃え上がる！,蓝色药水！全身燃起来了！,藍色藥水！全身燃起來了！
 DETOUR_POTION_GROWTH,초록 물약! 쑥 자랐어,The green one! You shot right up,緑の薬！ぐんと育った,绿色药水！一下子长大了,綠色藥水！一下子長大了
-DEPTH_RAIN,밤비가 온다! 바닥의 동그라미를 피해,Night rain! Keep out of the circles,夜の雨だ！地面の円をよけて,下夜雨了！避开地上的圆圈,下夜雨了！避開地上的圓圈
+DEPTH_RAIN,밤비가 온다! 바닥의 그림자를 피해,Night rain! Keep out of the shadows,夜の雨だ！地面の影をよけて,下夜雨了！避开地上的影子,下夜雨了！避開地上的影子
 DEPTH_HIT_WEIGHT,밤이 무거워졌다. 이제 한 번에 하트 %d칸이야,The night grows heavy. A hit now costs %d hearts,夜が重くなった。一度にハート%dつ減る,夜更沉了，现在被打中一次掉%d颗心,夜更沉了，現在被打中一次掉%d顆心
 CYCLE_CHOICE_SCORE,지금 %s점. 한 바퀴 더 돌면 +%s점,%s points now. One more wave adds %s,今 %s点。もう一巡で +%s点,现在%s分，再走一轮 +%s分,現在%s分，再走一輪 +%s分
 N01_TITLE,따뜻한 주전자,The Warm Kettle,あたたかいやかん,温热的水壶,溫熱的水壺

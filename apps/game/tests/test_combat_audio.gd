@@ -10,18 +10,28 @@ extends Node
 const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 
 const MUSIC: Dictionary = {
-	"res://assets/custom/audio/music/arena_kinetic.wav": 14.55,
-	"res://assets/custom/audio/music/arena_ember.wav": 15.24,
-	"res://assets/custom/audio/music/arena_watch.wav": 13.91,
-	"res://assets/custom/audio/music/guardian_assault.wav": 17.14,
-	"res://assets/custom/audio/music/guardian_hunt.wav": 12.63,
-	"res://assets/custom/audio/music/guardian_storm.wav": 15.00,
+	"res://assets/custom/audio/music/title_theme.wav": 34.29,
+	"res://assets/custom/audio/music/arena_forest.wav": 27.69,
+	"res://assets/custom/audio/music/arena_field.wav": 30.97,
+	"res://assets/custom/audio/music/arena_camp.wav": 26.67,
+	"res://assets/custom/audio/music/arena_frost.wav": 27.69,
+	"res://assets/custom/audio/music/arena_marsh.wav": 28.08,
+	"res://assets/custom/audio/music/arena_ruins.wav": 28.57,
+	"res://assets/custom/audio/music/arena_road.wav": 30.00,
+	"res://assets/custom/audio/music/guardian_assault.wav": 28.42,
+	"res://assets/custom/audio/music/guardian_hunt.wav": 28.32,
+	"res://assets/custom/audio/music/guardian_storm.wav": 27.69,
 }
-const ARENA_POOL: Array[String] = [
-	"res://assets/custom/audio/music/arena_kinetic.wav",
-	"res://assets/custom/audio/music/arena_ember.wav",
-	"res://assets/custom/audio/music/arena_watch.wav",
+## In the order of `RoomKind.Encounter`.
+const PLACES: Array[String] = [
+	"res://assets/custom/audio/music/arena_forest.wav",
+	"res://assets/custom/audio/music/arena_field.wav",
+	"res://assets/custom/audio/music/arena_camp.wav",
+	"res://assets/custom/audio/music/arena_frost.wav",
+	"res://assets/custom/audio/music/arena_marsh.wav",
+	"res://assets/custom/audio/music/arena_ruins.wav",
 ]
+const ROAD: String = "res://assets/custom/audio/music/arena_road.wav"
 const GUARDIAN_POOL: Array[String] = [
 	"res://assets/custom/audio/music/guardian_assault.wav",
 	"res://assets/custom/audio/music/guardian_hunt.wav",
@@ -49,6 +59,18 @@ const CUES: Array[String] = [
 	"res://assets/custom/audio/sfx/chest_open.wav",
 	"res://assets/custom/audio/sfx/rabbit_squeak.wav",
 	"res://assets/custom/audio/sfx/gate_open.wav",
+	"res://assets/custom/audio/sfx/beacon_ignite.wav",
+	"res://assets/custom/audio/sfx/graze.wav",
+	"res://assets/custom/audio/sfx/bullet_cut.wav",
+	"res://assets/custom/audio/sfx/lob_whistle.wav",
+	"res://assets/custom/audio/sfx/finisher_ready.wav",
+	"res://assets/custom/audio/sfx/finisher.wav",
+	"res://assets/custom/audio/sfx/ui_focus.wav",
+	"res://assets/custom/audio/sfx/ui_confirm.wav",
+	"res://assets/custom/audio/sfx/title_start.wav",
+	"res://assets/custom/audio/sfx/night_won.wav",
+	"res://assets/custom/audio/sfx/night_lost.wav",
+	"res://assets/custom/audio/sfx/frog_croak.wav",
 ]
 const WEAPON_CUE: Dictionary = {
 	"warden": "weapon_sword.wav",
@@ -59,7 +81,7 @@ const WEAPON_CUE: Dictionary = {
 	"eclipse": "weapon_scythe.wav",
 }
 const TITLE_THEME: String = \
-	"res://assets/third_party/ninja_adventure/audio/music/title_theme.ogg"
+	"res://assets/custom/audio/music/title_theme.wav"
 const MUSIC_WRAPPER: Script = preload("res://scripts/audio/music_player.gd")
 const SFX_WRAPPER: Script = preload("res://scripts/audio/sfx_player_2d.gd")
 const HERO_IDS: Array[String] = [
@@ -117,6 +139,7 @@ func _run() -> void:
 	await _test_rewards()
 	await _test_music_rotation()
 	await _test_track_end_rotation()
+	await _test_moments()
 	await _test_playback_runs_past_seconds()
 	await _test_release_silences_all()
 	await _test_bounds_and_mute()
@@ -466,91 +489,97 @@ func _test_rewards() -> void:
 	await _free_arena(arena)
 
 
-## The track bag tours each pool with no repeats; transitions stay in-pool and the
-## guardian return comes home to an arena track.
+## Every place has its own tune, and the guardians' bag never repeats itself.
 func _test_music_rotation() -> void:
 	var setup: Array = await _fresh_arena("sage")
 	var arena: Node2D = setup[0]
 	var bgm: AudioStreamPlayer = arena.get_node("Bgm") as AudioStreamPlayer
-	_expect_true(ARENA_POOL.has(bgm.stream.resource_path),
-		"run opens on an arena track")
+	var room: Room = arena.get("_room") as Room
+	_expect_equal(bgm.stream.resource_path, PLACES[int(room.kind.encounter)],
+		"run opens on the tune of its first place")
+	var own: RoomKind = room.kind
+	for place in PLACES.size():
+		var kind := RoomKind.new()
+		kind.encounter = place as RoomKind.Encounter
+		room.kind = kind
+		arena.call("_select_arena_theme")
+		_expect_equal(bgm.stream.resource_path, PLACES[place], "place %d plays its own tune" % place)
+	room.kind = own
 	(arena.get("_music_rng") as RandomNumberGenerator).seed = 20260930
-	# One full arena tour covers all three tracks exactly once.
-	arena.set("_arena_bag", [] as Array[int])
-	arena.set("_arena_track", -1)
+	arena.set("_guardian_bag", [] as Array[int])
+	arena.set("_guardian_track", -1)
 	var tour: Array[int] = []
 	for draw in 3:
-		tour.append(int(arena.call("_draw_music_track", true)))
+		tour.append(int(arena.call("_draw_guardian_track")))
 	tour.sort()
-	_expect_equal(tour, [0, 1, 2] as Array[int], "arena bag tours all three")
-	# Twenty draws, both pools: only pool indexes, never a repeat in a row.
-	for pool in [true, false]:
-		arena.set("_arena_bag" if pool else "_guardian_bag", [] as Array[int])
-		arena.set("_arena_track" if pool else "_guardian_track", -1)
-		var prev: int = -1
-		var clean: bool = true
-		for draw in 20:
-			var track: int = int(arena.call("_draw_music_track", pool))
-			if track < 0 or track > 2 or track == prev:
-				clean = false
-			prev = track
-		_expect_true(clean,
-			("arena" if pool else "guardian") + " bag never repeats in a row")
-	# Transitions ride the real switch path, pool to pool and back home.
+	_expect_equal(tour, [0, 1, 2] as Array[int], "guardian bag tours all three")
+	var prev: int = -1
+	arena.set("_guardian_bag", [] as Array[int])
+	arena.set("_guardian_track", -1)
+	for draw in 30:
+		var track: int = int(arena.call("_draw_guardian_track"))
+		_expect_true(track >= 0 and track <= 2 and track != prev, "guardian draw %d is another tune" % draw)
+		prev = track
 	arena.call("_select_guardian_theme")
-	_expect_true(GUARDIAN_POOL.has(bgm.stream.resource_path),
-		"encounter draws a guardian track")
+	_expect_true(GUARDIAN_POOL.has(bgm.stream.resource_path), "encounter draws a guardian tune")
 	_expect_true(bgm.pitch_scale > float(arena.call("_arena_bgm_pitch")),
 		"encounter pushes the tempo harder")
 	arena.call("_select_arena_theme")
-	_expect_true(ARENA_POOL.has(bgm.stream.resource_path),
-		"guardian return comes home to an arena track")
+	_expect_equal(bgm.stream.resource_path, PLACES[int(room.kind.encounter)],
+		"guardian down comes home to the place")
 	await _free_arena(arena)
 
 
-## Staying in one mode rolls the bag at the end of a whole track: the wrap is
-## read off the audio clock, so pause, time scale and release cannot strand it.
+## Take the music to its last second and let it go round. Returns whether the stream was changed.
+func _go_round(arena: Node2D, bgm: AudioStreamPlayer) -> bool:
+	var before: AudioStream = bgm.stream
+	var rounds: int = int(arena.get("_music_rounds"))
+	bgm.seek((before as AudioStreamWAV).get_length() - 0.8)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	arena.call("_tick_music_rotation")
+	for poll in 60:
+		await get_tree().create_timer(0.1, true, false, true).timeout
+		arena.call("_tick_music_rotation")
+		if bgm.stream != before:
+			return true
+		if int(arena.get("_music_rounds")) != rounds:
+			return false
+	_expect_true(false, "the tune goes round")
+	return false
+
+
+## A tune goes round twice, then the next: place, road, place. The wrap is read off the audio
+## clock, so pause, time scale and release cannot strand it.
 func _test_track_end_rotation() -> void:
 	var setup: Array = await _fresh_arena("sage")
 	var arena: Node2D = setup[0]
 	var bgm: AudioStreamPlayer = arena.get_node("Bgm") as AudioStreamPlayer
-	for pool in [true, false]:
-		arena.call("_select_guardian_theme" if not pool else "_select_arena_theme")
-		var first: AudioStream = bgm.stream
-		var names: Array[String] = GUARDIAN_POOL if not pool else ARENA_POOL
-		_expect_true(names.has(first.resource_path),
-			("guardian" if not pool else "arena") + " roll starts in-pool")
-		var length: float = (first as AudioStreamWAV).get_length()
-		bgm.seek(length - 1.5)
-		await get_tree().process_frame
-		await get_tree().process_frame
-		arena.call("_tick_music_rotation")
-		var rolled: bool = false
-		for poll in 60:
-			await get_tree().create_timer(0.2, true, false, true).timeout
-			arena.call("_tick_music_rotation")
-			if bgm.stream != first:
-				rolled = true
-				break
-		_expect_true(rolled,
-			("guardian" if not pool else "arena") + " rolls to its next track")
-		if bgm.stream != first:
-			_expect_true(names.has(bgm.stream.resource_path),
-				("guardian" if not pool else "arena") + " roll stays in-pool")
-	# A mode switch right before the wrap wins: past the old track's end the
-	# roll still draws the new pool, never a stale arena continuation.
+	var home: String = PLACES[int((arena.get("_room") as Room).kind.encounter)]
 	arena.call("_select_arena_theme")
-	var arena_track: AudioStream = bgm.stream
-	bgm.seek((arena_track as AudioStreamWAV).get_length() - 1.0)
+	_expect_true(not await _go_round(arena, bgm), "the first round runs on into the second")
+	_expect_true(await _go_round(arena, bgm), "after the second another tune begins")
+	_expect_equal(bgm.stream.resource_path, ROAD, "the road has its turn")
+	await _go_round(arena, bgm)
+	await _go_round(arena, bgm)
+	_expect_equal(bgm.stream.resource_path, home, "and the place comes back")
+	arena.call("_select_guardian_theme")
+	var first: AudioStream = bgm.stream
+	await _go_round(arena, bgm)
+	_expect_true(await _go_round(arena, bgm) and bgm.stream != first \
+		and GUARDIAN_POOL.has(bgm.stream.resource_path), "a guardian gets another guardian tune")
+	# A mode switch right before the wrap wins: no stale continuation of the old tune.
+	arena.call("_select_arena_theme")
+	bgm.seek((bgm.stream as AudioStreamWAV).get_length() - 0.5)
 	await get_tree().process_frame
 	arena.call("_tick_music_rotation")
 	arena.call("_select_guardian_theme")
-	for poll in 12:
-		await get_tree().create_timer(0.2, true, false, true).timeout
+	for poll in 8:
+		await get_tree().create_timer(0.1, true, false, true).timeout
 		arena.call("_tick_music_rotation")
-	_expect_true(GUARDIAN_POOL.has(bgm.stream.resource_path),
-		"switch before the wrap continues the guardian pool")
-	# A paused choice freezes the audio clock: the roll waits for resume.
+	_expect_true(GUARDIAN_POOL.has(bgm.stream.resource_path), "switch before the wrap stays with the guardian")
+	_expect_equal(int(arena.get("_music_rounds")), 0, "and its rounds are counted from nothing")
+	# A paused choice freezes the audio clock: the change waits for resume.
 	bgm.seek((bgm.stream as AudioStreamWAV).get_length() - 1.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -560,7 +589,7 @@ func _test_track_end_rotation() -> void:
 	await get_tree().process_frame
 	for tick in 3:
 		arena.call("_tick_music_rotation")
-	_expect_true(bgm.stream == held, "pause holds the track past its end")
+	_expect_true(bgm.stream == held, "pause holds the tune past its end")
 	get_tree().paused = false
 	await get_tree().process_frame
 	# At bot time scale the audible phrase still plays whole: no countdown cut.
@@ -578,25 +607,57 @@ func _test_track_end_rotation() -> void:
 	await _free_arena(arena)
 
 
-## Every pool track genuinely plays past every QOA-byte cutoff: all six sit
-## under 100000 samples (4.54s), so with the bytes/2 endpoint the position
-## would wrap before 4.5s; with decoded-sample endpoints it sails through.
+## Near misses, cut bullets, throws and the finisher each have a voice of their own, a crowd of
+## throws is one whistle, and the end of a night is heard over a ducked field.
+func _test_moments() -> void:
+	var setup: Array = await _fresh_arena("dancer")
+	var arena: Node2D = setup[0]
+	var player: Node2D = setup[1]
+	var world: AudioStreamPlayer = arena.get_node("WorldSfx") as AudioStreamPlayer
+	var event: AudioStreamPlayer = arena.get_node("EventSfx") as AudioStreamPlayer
+	arena.set("_invulnerable", 0.0)
+	arena.set("_graze_sfx_left", 0.0)
+	arena.call("_on_graze", player.global_position, false)
+	_expect_equal(world.stream.resource_path.get_file(), "graze.wav", "a near miss rings")
+	var low: float = world.pitch_scale
+	arena.set("_graze_sfx_left", 0.0)
+	arena.call("_on_graze", player.global_position, true)
+	_expect_true(world.pitch_scale > low, "the next one rings higher")
+	get_tree().call_group(&"moonlit_combat_sfx", "lob_cue", false)
+	_expect_equal(world.stream.resource_path.get_file(), "lob_whistle.wav", "a throw whistles")
+	arena.call("_play_world_sfx", load("res://assets/custom/audio/sfx/gate_open.wav"))
+	get_tree().call_group(&"moonlit_combat_sfx", "lob_cue", false)
+	_expect_equal(world.stream.resource_path.get_file(), "gate_open.wav", "ten throws are one whistle")
+	get_tree().call_group(&"moonlit_combat_sfx", "lob_cue", true)
+	_expect_equal(world.stream.resource_path.get_file(), "guardian_slam.wav", "it lands")
+	arena.call("_play_event_sfx", load("res://assets/custom/audio/sfx/night_won.wav"))
+	(arena.get("_relic") as Control).visible = true
+	arena.call("_tick_combat_sfx", 0.1)
+	_expect_true(event.volume_db > -10.0, "a decision is heard over a ducked field")
+	(arena.get("_relic") as Control).visible = false
+	await _free_arena(arena)
+
+
+## Every tune genuinely plays past every QOA-byte cutoff. Their data is under 300000 bytes, so with
+## the bytes/2 endpoint the position would wrap before 7 s; from the ninth second on it only runs
+## when the endpoint is decoded samples.
 func _test_playback_runs_past_seconds() -> void:
 	var setup: Array = await _fresh_arena("warden")
 	var arena: Node2D = setup[0]
 	var bgm: AudioStreamPlayer = arena.get_node("Bgm") as AudioStreamPlayer
-	for path in ARENA_POOL + GUARDIAN_POOL:
+	for path in PLACES + ([ROAD] as Array[String]) + GUARDIAN_POOL:
 		bgm.stop()
 		bgm.stream = load(path) as AudioStreamWAV
 		arena.call("_loop_bgm", bgm.stream)
 		bgm.pitch_scale = 1.0
 		bgm.play()
+		bgm.seek(9.0)
 		# Poll the audio clock, not the wall: a loaded machine mixes slower
-		# than real time, but a wrapped loop never reaches 4.5s either way.
+		# than real time, but a wrapped loop never gets there either way.
 		var reached: bool = false
 		for poll in 100:
 			await get_tree().create_timer(0.2, true, false, true).timeout
-			if bgm.get_playback_position() >= 4.5:
+			if bgm.get_playback_position() >= 9.4:
 				reached = true
 				break
 		_expect_true(reached,
@@ -643,7 +704,7 @@ func _test_bounds_and_mute() -> void:
 	var bgm: AudioStreamPlayer = arena.get_node("Bgm") as AudioStreamPlayer
 	_expect_true(bgm.stream is AudioStreamWAV, "bgm rides a baked wav")
 	# Every pool track loops its whole decoded sample, not its QOA byte count.
-	for path in ARENA_POOL + GUARDIAN_POOL:
+	for path in PLACES + ([ROAD] as Array[String]) + GUARDIAN_POOL:
 		var loop: AudioStreamWAV = load(path) as AudioStreamWAV
 		arena.call("_loop_bgm", loop)
 		_expect_equal(loop.loop_mode, AudioStreamWAV.LOOP_FORWARD,

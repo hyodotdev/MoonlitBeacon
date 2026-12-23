@@ -21,23 +21,23 @@ const BUTTON_FONT_COLOR_NAMES: Array[StringName] = [
 const HERO_CAPTURE_VISUALS: Dictionary = {
 	"com.crossplatformkorea.moonlitbeacon.hero_dancer": [
 		"res://resources/heroes/dancer.tres",
-		"res://assets/custom/actors/heroes/dancer/portrait.png",
+		"res://assets/custom/ui/portraits/dancer.png",
 	],
 	"com.crossplatformkorea.moonlitbeacon.hero_keeper": [
 		"res://resources/heroes/keeper.tres",
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 	],
 	"com.crossplatformkorea.moonlitbeacon.hero_knight": [
 		"res://resources/heroes/knight.tres",
-		"res://assets/custom/actors/heroes/knight/portrait.png",
+		"res://assets/custom/ui/portraits/knight.png",
 	],
 	"com.crossplatformkorea.moonlitbeacon.hero_eclipse": [
 		"res://resources/heroes/eclipse.tres",
-		"res://assets/custom/actors/heroes/eclipse/portrait.png",
+		"res://assets/custom/ui/portraits/eclipse.png",
 	],
 	"com.crossplatformkorea.moonlitbeacon.hero_sage": [
 		"res://resources/heroes/sage.tres",
-		"res://assets/custom/actors/heroes/sage/portrait.png",
+		"res://assets/custom/ui/portraits/sage.png",
 	],
 }
 const COIN_CAPTURE_TITLES: Dictionary = {
@@ -279,17 +279,14 @@ func _test_preview_button(button: TextureButton, path: String) -> void:
 		body.custom_minimum_size,
 		Vector2(96, 96),
 		"%s IAP full-body cell 96x96" % path.get_file())
-	# A 288×288 figure in a 96×96 cell: a phone shows about three pixels per unit.
-	_expect_true(body.texture != null, "%s IAP full-body texture" % path.get_file())
-	if body.texture != null:
-		_expect_equal(
-			body.texture.resource_path,
-			hero.figure.resource_path,
-			"%s IAP full-body portrait path" % path.get_file())
-		_expect_equal(
-			Vector2i(body.texture.get_size()),
-			Vector2i(288, 288),
-			"%s IAP full-body portrait is large enough" % path.get_file())
+	_expect_true(body.texture != null, "%s IAP full-body picture" % path.get_file())
+	var figure: FigureView = preview.get("_figure") as FigureView
+	_expect_equal(figure.model_path(),
+		StageModel.FOLDER + "heroes/%s.glb" % path.get_file().get_basename(),
+		"%s IAP full body is the hero's own figure" % path.get_file())
+	# Three pixels of the sheet for one of the screen: a phone shows it that large.
+	_expect_equal(figure.size, Vector2i(288, 288),
+		"%s IAP full-body picture is large enough" % path.get_file())
 	var icon: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
 	_expect_true(icon.texture != null and icon.texture == hero.portrait,
@@ -662,7 +659,7 @@ func _test_target_visual_mutations() -> void:
 
 	var original_texture: Texture2D = portrait.texture_normal
 	portrait.texture_normal = load(
-		"res://assets/custom/actors/heroes/keeper/portrait.png") as Texture2D
+		"res://assets/custom/ui/portraits/keeper.png") as Texture2D
 	state = _shop.call("debug_store_capture_state", request)
 	_expect_true(
 		not bool(state.get("portrait_product_specific", true)),

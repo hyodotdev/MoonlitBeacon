@@ -818,10 +818,10 @@ expected_android_inputs = {
 if set(module.ANDROID_DEBUG_CAPTURE_INPUTS) != expected_android_inputs:
     raise RuntimeError("Android debug capture fingerprint inputs are incomplete")
 if module.STORE_CAPTURE_HERO_PORTRAIT_PATH != \
-        "res://assets/custom/actors/heroes/keeper/portrait.png":
+        "res://assets/custom/ui/portraits/keeper.png":
     raise RuntimeError("keeper preview portrait contract is not independent")
 if module.STORE_CAPTURE_HERO_BODY_PATH != \
-        "res://assets/custom/actors/heroes/keeper/figure.png":
+        "res://assets/custom/models/heroes/keeper.glb":
     raise RuntimeError("keeper preview body contract is not independent")
 expected_hero_copy = {
     "ko": {
@@ -889,13 +889,13 @@ if module.STORE_CAPTURE_HERO_NAME_SOURCE_KEY != "HERO_KEEPER_NAME" \
 if module.STORE_CAPTURE_HERO_STATE_SOURCE_KEYS != (
         "SHRINE_SELECTED", "SHRINE_OWNED", "HERO_PREVIEW_IAP_LOCKED"):
     raise RuntimeError("keeper preview state-key contract is incomplete")
-expected_field_guardian_textures = (
-    "res://assets/custom/actors/guardians/field.png",
-    "res://assets/custom/actors/guardians/field_storm.png",
+expected_field_guardian_models = (
+    "field",
+    "field_storm",
 )
-if module.STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS != \
-        expected_field_guardian_textures:
-    raise RuntimeError("field guardian frame texture contract is incomplete")
+if module.STORE_CAPTURE_FIELD_GUARDIAN_MODELS != \
+        expected_field_guardian_models:
+    raise RuntimeError("field guardian model contract is incomplete")
 if module.STORE_CAPTURE_FIELD_GUARDIAN_PATHS != (
     "res://resources/guardian_field.tres",
     "res://resources/guardian_field_storm.tres",
@@ -1139,60 +1139,14 @@ title = common("title") | title_safe | {
     "store_button_font_alpha_readable": True,
     "store_button_rendered_text_ready": False,
     "store_button_opaque": False,
-    "night_forest_node_present": True,
-    "night_forest_scene_path": "res://scenes/gameplay/night_forest.tscn",
-    "night_forest_expected_scene_path": "res://scenes/gameplay/night_forest.tscn",
-    "night_forest_scene_matches": True,
-    "night_forest_visible_in_tree": True,
-    "night_forest_effective_alpha": 1.0,
-    "night_forest_opaque": True,
-    "night_forest_ground_resource_path": (
-        "res://assets/custom/world/storybook/title.png"
-    ),
-    "night_forest_expected_ground_resource_path": (
-        "res://assets/custom/world/storybook/title.png"
-    ),
-    "night_forest_ground_resource_matches": True,
-    "night_forest_drawable_visible_in_tree": True,
-    "night_forest_drawable_effective_alpha": 1.0,
-    "night_forest_drawable_opaque": True,
-    "night_forest_draw_rect_positive": True,
-    "night_forest_draw_rect_intersects_viewport": True,
-    "night_forest_visual_ready": True,
-    "vignette_node_present": True,
-    "vignette_node_class": "Sprite2D",
-    "vignette_texture_class": "GradientTexture2D",
-    "vignette_expected_texture_class": "GradientTexture2D",
-    "vignette_texture_unique_id": "GradientTexture2D_vignette",
-    "vignette_expected_texture_unique_id": "GradientTexture2D_vignette",
-    "vignette_texture_dimensions_match": True,
-    "vignette_texture_matches": True,
-    "vignette_visible_in_tree": True,
-    "vignette_effective_alpha": 1.0,
-    "vignette_opaque": True,
-    "vignette_draw_rect_positive": True,
-    "vignette_draw_rect_intersects_viewport": True,
-    "vignette_visual_ready": True,
-    "beacon_node_present": True,
-    "beacon_scene_path": "res://scenes/objectives/beacon.tscn",
-    "beacon_expected_scene_path": "res://scenes/objectives/beacon.tscn",
-    "beacon_scene_matches": True,
-    "beacon_visible_in_tree": True,
-    "beacon_effective_alpha": 1.0,
-    "beacon_opaque": True,
-    "beacon_clearing_resource_path": (
-        "res://assets/custom/world/storybook/beacon.png"
-    ),
-    "beacon_expected_clearing_resource_path": (
-        "res://assets/custom/world/storybook/beacon.png"
-    ),
-    "beacon_clearing_resource_matches": True,
-    "beacon_drawable_visible_in_tree": True,
-    "beacon_drawable_effective_alpha": 1.0,
-    "beacon_drawable_opaque": True,
-    "beacon_draw_rect_positive": True,
-    "beacon_draw_rect_intersects_viewport": True,
-    "beacon_visual_ready": True,
+    "stage_script_path": "res://scripts/stage/title_stage.gd",
+    "stage_visible_in_tree": True,
+    "stage_camera_current": True,
+    "stage_heroes_shown": 6,
+    "stage_heroes_on_screen": 6,
+    "stage_hearth_on_screen": True,
+    "stage_fire_lit": True,
+    "stage_ready": True,
     "panels_closed": True,
     "accepting_input": True,
     "screen_inside_viewport": True,
@@ -1228,7 +1182,7 @@ barrage = common("moonlight_barrage") | arena_safe | {
     "missile_draw_after_launch": True,
     "missile_head_geometry_ready": True,
     "missile_trail_geometry_ready": True,
-    "visible_enemy_sprite_count": 3,
+    "visible_enemy_count": 3,
     "enemy_formation_visible": True,
     "max_volley_live": True,
     "barrage_visible": True,
@@ -1340,19 +1294,15 @@ guardian = common("field_guardian") | arena_safe | {
     "hud_boss_visible": True,
     "guardian_name": "푸른 들판의 날개",
     "guardian_kind_path": "res://resources/guardian_field.tres",
-    "guardian_visual_node_present": True,
-    "guardian_visual_node_class": "AnimatedSprite2D",
+    "guardian_body_present": True,
     "guardian_root_visible_in_tree": True,
-    "guardian_sprite_visible_in_tree": True,
+    "guardian_body_visible_in_tree": True,
     "guardian_root_effective_alpha": 1.0,
-    "guardian_sprite_effective_alpha": 1.0,
+    "guardian_body_effective_alpha": 1.0,
     "guardian_root_opaque": True,
-    "guardian_sprite_opaque": True,
-    "guardian_current_animation": "idle",
-    "guardian_current_frame": 0,
-    "guardian_frame_texture_present": True,
-    "guardian_frame_texture_path": module.STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS[0],
-    "guardian_frame_texture_matches_field": True,
+    "guardian_body_opaque": True,
+    "guardian_model": module.STORE_CAPTURE_FIELD_GUARDIAN_MODELS[0],
+    "guardian_model_matches_field": True,
     "guardian_draw_rect_positive": True,
     "guardian_draw_rect_intersects_viewport": True,
     "guardian_capture_active": True,
@@ -1598,48 +1548,18 @@ invalid = [
     (title, "title", None, "store_button_translation_text", "Store"),
     (title, "title", None, "store_button_rendered_text_ready", True),
     (title, "title", None, "store_button_opaque", True),
-    (title, "title", None, "night_forest_scene_path",
-     "res://scenes/gameplay/arena.tscn"),
-    (title, "title", None, "night_forest_expected_scene_path",
-     "res://scenes/gameplay/arena.tscn"),
-    (title, "title", None, "night_forest_ground_resource_path",
-     "res://assets/custom/world/storybook/beacon.png"),
-    (title, "title", None, "night_forest_expected_ground_resource_path",
-     "res://assets/custom/world/storybook/beacon.png"),
-    (title, "title", None, "vignette_node_class", "Node2D"),
-    (title, "title", None, "vignette_texture_class", "CompressedTexture2D"),
-    (title, "title", None, "vignette_expected_texture_class",
-     "CompressedTexture2D"),
-    (title, "title", None, "vignette_texture_unique_id", "wrong_vignette"),
-    (title, "title", None, "vignette_expected_texture_unique_id",
-     "wrong_vignette"),
-    (title, "title", None, "beacon_scene_path",
-     "res://scenes/gameplay/night_forest.tscn"),
-    (title, "title", None, "beacon_expected_scene_path",
-     "res://scenes/gameplay/night_forest.tscn"),
-    (title, "title", None, "beacon_clearing_resource_path",
-     "res://assets/custom/world/storybook/title.png"),
-    (title, "title", None, "beacon_expected_clearing_resource_path",
-     "res://assets/custom/world/storybook/title.png"),
-    (title, "title", None, "night_forest_effective_alpha", 0.98),
-    (title, "title", None, "night_forest_effective_alpha", float("inf")),
-    (title, "title", None, "night_forest_drawable_effective_alpha", 0.0),
-    (title, "title", None, "night_forest_drawable_effective_alpha",
-     float("inf")),
-    (title, "title", None, "vignette_effective_alpha", 0.0),
-    (title, "title", None, "vignette_effective_alpha", float("inf")),
-    (title, "title", None, "beacon_effective_alpha", 0.0),
-    (title, "title", None, "beacon_effective_alpha", float("inf")),
-    (title, "title", None, "beacon_drawable_effective_alpha", 0.0),
-    (title, "title", None, "beacon_drawable_effective_alpha", float("inf")),
+    (title, "title", None, "stage_script_path",
+     "res://scripts/ui/title_menu.gd"),
+    (title, "title", None, "stage_heroes_shown", 5),
+    (title, "title", None, "stage_heroes_on_screen", 5),
     (arena, "arena_ready", None, "observation", 0),
     (arena, "arena_ready", None, "observation_after", 17),
     (arena, "arena_ready", None, "over", True),
     (barrage, "moonlight_barrage", None, "missile_volley", 7),
     (barrage, "moonlight_barrage", None, "time_key", "TIME_DAY"),
     (barrage, "moonlight_barrage", None, "missile_visual_probe_count", 0),
-    (barrage, "moonlight_barrage", None, "visible_enemy_sprite_count", 2),
-    (barrage, "moonlight_barrage", None, "visible_enemy_sprite_count", 3.5),
+    (barrage, "moonlight_barrage", None, "visible_enemy_count", 2),
+    (barrage, "moonlight_barrage", None, "visible_enemy_count", 3.5),
     (barrage, "moonlight_barrage", None, "missile_effective_alpha", 0.0),
     (barrage, "moonlight_barrage", None, "missile_effective_alpha", float("inf")),
     (barrage, "moonlight_barrage", None, "missile_draw_after_launch", False),
@@ -1650,9 +1570,9 @@ invalid = [
     (preview, "hero_preview", None, "portrait_visible_rect_ready", False),
     (preview, "hero_preview", None, "body_opaque", False),
     (preview, "hero_preview", None, "portrait_resource_path",
-     "res://assets/custom/actors/heroes/dancer/portrait.png"),
+     "res://assets/custom/ui/portraits/dancer.png"),
     (preview, "hero_preview", None, "portrait_expected_resource_path",
-     "res://assets/custom/actors/heroes/dancer/portrait.png"),
+     "res://assets/custom/ui/portraits/dancer.png"),
     (preview, "hero_preview", None, "portrait_resource_matches", False),
     (preview, "hero_preview", None, "body_resource_path",
      "res://assets/custom/actors/heroes/dancer/idle.png"),
@@ -1683,13 +1603,10 @@ invalid = [
     (guardian, "field_guardian", None, "applied_time_tone", [1.18001, 1.15, 1.08, 1]),
     (guardian, "field_guardian", None, "applied_time_tone", [float("nan"), 1.15, 1.08, 1]),
     (guardian, "field_guardian", None, "applied_time_tone", ["1.18", 1.15, 1.08, 1]),
-    (guardian, "field_guardian", None, "guardian_visual_node_class", "Sprite2D"),
     (guardian, "field_guardian", None, "guardian_root_effective_alpha", 0.0),
-    (guardian, "field_guardian", None, "guardian_sprite_effective_alpha", float("inf")),
-    (guardian, "field_guardian", None, "guardian_current_animation", ""),
-    (guardian, "field_guardian", None, "guardian_current_frame", -1),
-    (guardian, "field_guardian", None, "guardian_frame_texture_path",
-     "res://assets/custom/actors/guardians/wisp.png"),
+    (guardian, "field_guardian", None, "guardian_body_effective_alpha", float("inf")),
+    (guardian, "field_guardian", None, "guardian_model",
+     "wisp"),
     (guardian, "field_guardian", None, "guardian_capture_active", False),
     (guardian, "field_guardian", None, "friendly_projectile_count", 1),
     (guardian, "field_guardian", None, "friendly_projectile_count", 0.5),
@@ -1810,34 +1727,11 @@ invalid.extend(
         "store_button_text_nonempty",
         "store_button_font_size_positive",
         "store_button_font_alpha_readable",
-        "night_forest_node_present",
-        "night_forest_scene_matches",
-        "night_forest_visible_in_tree",
-        "night_forest_opaque",
-        "night_forest_ground_resource_matches",
-        "night_forest_drawable_visible_in_tree",
-        "night_forest_drawable_opaque",
-        "night_forest_draw_rect_positive",
-        "night_forest_draw_rect_intersects_viewport",
-        "night_forest_visual_ready",
-        "vignette_node_present",
-        "vignette_texture_dimensions_match",
-        "vignette_texture_matches",
-        "vignette_visible_in_tree",
-        "vignette_opaque",
-        "vignette_draw_rect_positive",
-        "vignette_draw_rect_intersects_viewport",
-        "vignette_visual_ready",
-        "beacon_node_present",
-        "beacon_scene_matches",
-        "beacon_visible_in_tree",
-        "beacon_opaque",
-        "beacon_clearing_resource_matches",
-        "beacon_drawable_visible_in_tree",
-        "beacon_drawable_opaque",
-        "beacon_draw_rect_positive",
-        "beacon_draw_rect_intersects_viewport",
-        "beacon_visual_ready",
+        "stage_visible_in_tree",
+        "stage_camera_current",
+        "stage_hearth_on_screen",
+        "stage_fire_lit",
+        "stage_ready",
     )
 )
 invalid.extend(
@@ -1875,13 +1769,12 @@ invalid.extend(
 invalid.extend(
     (guardian, "field_guardian", None, field, False)
     for field in (
-        "guardian_visual_node_present",
+        "guardian_body_present",
         "guardian_root_visible_in_tree",
-        "guardian_sprite_visible_in_tree",
+        "guardian_body_visible_in_tree",
         "guardian_root_opaque",
-        "guardian_sprite_opaque",
-        "guardian_frame_texture_present",
-        "guardian_frame_texture_matches_field",
+        "guardian_body_opaque",
+        "guardian_model_matches_field",
         "guardian_draw_rect_positive",
         "guardian_draw_rect_intersects_viewport",
         "guardian_visual_ready",
@@ -1933,28 +1826,6 @@ invalid.extend((
     (hero_iap, "iap_review", hero_product,
      "price_expected_text", "$9.99"),
 ))
-# Independent title literals still reject when actual/expected are both set to the same wrong value.
-for actual_field, expected_field, wrong_value in (
-    ("night_forest_scene_path", "night_forest_expected_scene_path",
-     "res://same-wrong/forest.tscn"),
-    ("night_forest_ground_resource_path",
-     "night_forest_expected_ground_resource_path",
-     "res://same-wrong/ground.png"),
-    ("vignette_texture_class", "vignette_expected_texture_class",
-     "SameWrongTexture2D"),
-    ("vignette_texture_unique_id", "vignette_expected_texture_unique_id",
-     "same_wrong_vignette"),
-    ("beacon_scene_path", "beacon_expected_scene_path",
-     "res://same-wrong/beacon.tscn"),
-    ("beacon_clearing_resource_path",
-     "beacon_expected_clearing_resource_path",
-     "res://same-wrong/clearing.png"),
-):
-    shared_wrong_title_art = copy.deepcopy(title)
-    shared_wrong_title_art[actual_field] = wrong_value
-    shared_wrong_title_art[expected_field] = wrong_value
-    invalid.append((shared_wrong_title_art, "title", None,
-                    actual_field, wrong_value))
 # Independent SKU literals still reject when actual and expected are both set to the same wrong value.
 shared_wrong_title = copy.deepcopy(hero_iap)
 shared_wrong_title["title_text"] = "같이 틀린 이름"

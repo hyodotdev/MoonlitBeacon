@@ -35,7 +35,8 @@ void fragment() {
 		discard;
 	}
 	vec4 ink = vec4(0.62, 0.62, 0.62, 1.0);
-	if (part.a > 0.5) {
+	// Cards of leaves are 1, the dark hearts of a crown 0.75 and wood 0. The models carry no alpha.
+	if (part.r > 0.9) {
 		ink = leafy;
 		if (ink.a < 0.45) {
 			discard;

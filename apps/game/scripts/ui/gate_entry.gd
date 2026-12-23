@@ -15,8 +15,8 @@ extends Control
 ## providers at all, the card says sign-in is off and guest entry stays
 ## usable; nothing here hardcodes a successful login. `show_title_rest`
 ## parks the surface with the card hidden while the title holds the
-## screen; `set_backdrop_visible` hides the painted backdrop (but never
-## the hero forecourt) so the title diorama shows through.
+## screen. It paints no backdrop of its own: the hill of the title
+## (`TitleStage`) is always what is seen behind the card.
 ##
 ## Music stays the host's player: this surface only announces its intent
 ## (`music_intent`, `sync_music`), never touches audio streams. Loading is
@@ -60,7 +60,6 @@ signal loading_retry_requested(scene_path: String)
 signal loading_return_requested
 signal music_intent(intent: StringName)
 
-const ART: Texture2D = preload("res://assets/gate/moon_gate_title.png")
 const ACCOUNT_SCENE: PackedScene = preload("res://scenes/ui/gate_account_panel.tscn")
 const CONFLICT_SCENE: PackedScene = preload("res://scenes/ui/gate_conflict_panel.tscn")
 const HALL_SCENE: PackedScene = preload("res://scenes/ui/gate_hall_panel.tscn")
@@ -113,52 +112,20 @@ const TERMS_SCROLL_MAX: float = 220.0
 ## up; a tap on it only ever closes the selection, never busy, error or
 ## ready, which each keep their explicit buttons.
 const SCRIM_COLOR: Color = Color(0.02, 0.04, 0.09, 0.35)
-## Art overscan so the slow drift never shows an edge.
-const ART_OVERSCAN: float = 16.0
-## Motion budget: everything below loops on a sine, nothing travels far.
-const DRIFT_X: float = 8.0
-const DRIFT_Y: float = 5.0
-const DRIFT_SECONDS_X: float = 16.0
-const DRIFT_SECONDS_Y: float = 13.0
-const DUST_COUNT: int = 20
-const DUST_LIFETIME: float = 7.0
 
 var _auth_mode: StringName = AUTH_LOGGED_OUT
 var _providers: Array = []
 var _busy_provider_id: String = ""
 var _busy_provider_label: String = ""
 var _offline: bool = false
-var _backdrop_visible: bool = true
 var _has_save: bool = false
-var _reduced_motion: bool = false
-var _effect_time: float = 0.0
 var _music: StringName = MUSIC_PLAY
 
-var _mist_a_base: float = 0.0
-var _mist_b_base: float = 0.0
 ## Autowrap labels inside the status card. Their minimum widths are bound
 ## to the card content width every layout: unbounded, an autowrap label
 ## reports a 1px column and a matching giant height, which would clamp the
 ## card size up and off-center it.
 var _wrapped_labels: Array[Label] = []
-var _art_layer: Control
-var _art: TextureRect
-var _shade: TextureRect
-var _gate_glow: TextureRect
-var _hearth_glow: TextureRect
-var _mist_a: TextureRect
-var _mist_b: TextureRect
-var _dust: CPUParticles2D
-var _flash: TextureRect
-var _flash_tween: Tween = null
-var _forecourt: GateHeroForecourt
-## The production title's screen chrome, when this surface is hosted
-## beside the original title. Its visibility is the title-modal
-## signal: every title door parks it, every close restores it.
-## World staging needs that same host: only beside a real title is
-## there a forest to walk, so a standalone surface keeps its
-## formation even with its own backdrop hidden.
-var _title_screen: Control = null
 var _scrim: ColorRect
 var _content: Control
 var _status_card: PanelContainer
@@ -205,13 +172,9 @@ var _loader: GateLoadingOverlay
 
 func _ready() -> void:
 	GateEntryStrings.ensure_loaded()
-	_build_layers()
 	_build_content()
 	_build_panels()
-	_watch_modal_visibility()
-	_isolate_modal_light()
 	_refresh_auth()
-	_refresh_motion()
 	_relayout()
 	resized.connect(_relayout)
 	# Hosts connect in their own `_ready`, which runs after this one but
@@ -225,20 +188,6 @@ func _notification(what: int) -> void:
 		_relayout()
 
 
-func _process(delta: float) -> void:
-	if _reduced_motion:
-		return
-	_effect_time += delta
-	var time: float = _effect_time
-	_art_layer.position = Vector2(
-		sin(time * TAU / DRIFT_SECONDS_X) * DRIFT_X,
-		cos(time * TAU / DRIFT_SECONDS_Y) * DRIFT_Y)
-	_gate_glow.modulate.a = 0.30 + 0.08 * sin(time * TAU / 6.0)
-	_hearth_glow.modulate.a = 0.20 + 0.06 * sin(time * TAU / 7.3 + 1.7)
-	_mist_a.position.x = _mist_a_base + sin(time * TAU / 19.0) * 36.0
-	_mist_b.position.x = _mist_b_base + sin(time * TAU / 23.0 + 2.1) * -30.0
-
-
 ## Providers the host really supports: [{id, label, ready, draining}].
 ## Omitted providers stay hidden; `ready == false` shows disabled with its
 ## honest note. Never invents success: an empty list is a valid state.
@@ -250,7 +199,7 @@ func set_providers(providers: Array) -> void:
 
 
 ## Park the surface while the original title holds the screen: card and
-## scrim hide, the forecourt keeps standing over the title diorama.
+## scrim hide, the hill of the title is all that is left.
 func show_title_rest() -> void:
 	_auth_mode = AUTH_TITLE_REST
 	_reset_save_faces()
@@ -268,64 +217,6 @@ func is_selection_open() -> bool:
 ## must not pop it open; only the tap opens it.
 func is_title_rest() -> bool:
 	return _auth_mode == AUTH_TITLE_REST
-
-
-## Hide the painted backdrop (art, shade, glows, mist, dust, flash) so
-## the original title shows through. The hero forecourt switches to
-## world staging; modal content may conceal it while covered.
-func set_backdrop_visible(visible: bool) -> void:
-	_backdrop_visible = visible
-	if _art == null:
-		return
-	_art.visible = visible
-	_shade.visible = visible
-	_gate_glow.visible = visible
-	_hearth_glow.visible = visible
-	_mist_a.visible = visible
-	_mist_b.visible = visible
-	_dust.visible = visible
-	_flash.visible = visible
-	_refresh_forecourt_presentation()
-
-
-## Watch the two visibility signals the auth refresh cannot see: the
-## loader veil and the production title's screen chrome. Both park and
-## restore without passing through the auth modes.
-func _watch_modal_visibility() -> void:
-	if _loader != null:
-		_loader.visibility_changed.connect(_refresh_forecourt_presentation)
-	var host_parent: Node = get_parent()
-	if host_parent == null:
-		return
-	var title_node: Node = host_parent.get_node_or_null("Title")
-	if title_node == null:
-		return
-	_title_screen = title_node.get_node_or_null("Ui/Screen") as Control
-	if _title_screen != null:
-		_title_screen.visibility_changed.connect(
-			_refresh_forecourt_presentation)
-
-
-## Narrow presentation context for the hero forecourt: world staging
-## over the production forest, formation staging over the standalone
-## backdrop. While world-staged, any centered content over the
-## clearing — the status card, the loader, a gate dialog, or a title
-## modal — quietly conceals the decorative party; the patrol keeps
-## simulating underneath, so the return never teleports.
-func _refresh_forecourt_presentation() -> void:
-	if _forecourt == null or _status_card == null:
-		return
-	var world := not _backdrop_visible and _title_screen != null
-	var covered := _status_card.visible
-	if _loader != null and _loader.visible:
-		covered = true
-	for panel in [_account_panel, _conflict_panel, _hall_panel,
-			_exit_panel, _terms_panel]:
-		if panel != null and (panel as Control).visible:
-			covered = true
-	if _title_screen != null and not _title_screen.visible:
-		covered = true
-	_forecourt.set_presentation(world, world and covered)
 
 
 func show_logged_out() -> void:
@@ -421,57 +312,24 @@ func set_offline(offline: bool) -> void:
 	_refresh_auth()
 
 
-## Reduced motion freezes drift, glow travel, dust and the hero
-## forecourt, and skips the readiness flash. Status text, progress and
-## buttons keep working.
-func set_reduced_motion(enabled: bool) -> void:
-	_reduced_motion = enabled
-	if _forecourt != null:
-		_forecourt.set_reduced_motion(enabled)
-	_refresh_motion()
-
-
-func is_reduced_motion() -> bool:
-	return _reduced_motion
-
-
-## True while the ambient layers are allowed to move. Tests read this.
-func is_motion_active() -> bool:
-	return not _reduced_motion and _dust.emitting \
-		and _forecourt.is_motion_active()
-
-
-## The decorative hero lineup, for tests and the shot harness.
-func get_forecourt() -> GateHeroForecourt:
-	return _forecourt
-
-
 func open_account(data: Dictionary) -> void:
 	close_panels()
 	_account_panel.show_account(data)
-	_isolate_modal_light()
-	_refresh_forecourt_presentation()
 
 
 func open_conflict(local: Dictionary, cloud: Dictionary) -> void:
 	close_panels()
 	_conflict_panel.show_conflict(local, cloud)
-	_isolate_modal_light()
-	_refresh_forecourt_presentation()
 
 
 func open_hall(rows: Array, meta: Dictionary = {}) -> void:
 	close_panels()
 	_hall_panel.show_rows(rows, meta)
-	_isolate_modal_light()
-	_refresh_forecourt_presentation()
 
 
 func open_exit() -> void:
 	close_panels()
 	_exit_panel.open()
-	_isolate_modal_light()
-	_refresh_forecourt_presentation()
 
 
 ## The in-app Terms sheet over the selection. It starts nothing: Close
@@ -483,15 +341,12 @@ func open_terms() -> void:
 	_relayout_terms()
 	_terms_panel.visible = true
 	_terms_close.grab_focus()
-	_isolate_modal_light()
-	_refresh_forecourt_presentation()
 
 
 func close_panels() -> void:
 	for panel in [_account_panel, _conflict_panel, _hall_panel,
 			_exit_panel, _terms_panel]:
 		(panel as Control).visible = false
-	_refresh_forecourt_presentation()
 
 
 ## Hand a scene path to the embedded loader. See GateLoadingOverlay for the
@@ -669,21 +524,7 @@ func _on_copy_id() -> void:
 
 
 func _on_loader_finished(path: String, packed: PackedScene, token: int) -> void:
-	_flash_gate_light()
 	loading_finished.emit(path, packed, token)
-
-
-## A short gate-light answer to readiness. It never blocks input: the flash
-## ignores the mouse and the overlay is already gone when it plays.
-func _flash_gate_light() -> void:
-	if _reduced_motion or _flash == null:
-		return
-	if _flash_tween != null and _flash_tween.is_valid():
-		_flash_tween.kill()
-	_flash.modulate.a = 0.0
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_flash, "modulate:a", 0.45, 0.18)
-	_flash_tween.tween_property(_flash, "modulate:a", 0.0, 0.45)
 
 
 func _refresh_auth() -> void:
@@ -712,118 +553,6 @@ func _refresh_auth() -> void:
 		GateEntryStyle.apply_kind(_start_button, "primary")
 	else:
 		GateEntryStyle.apply_kind(_start_button, "normal")
-	_refresh_forecourt_presentation()
-
-
-## Modal UI ignores scene light: every canvas item under the card,
-## the dialogs, Terms and the loader sits on light mask 0, so the title
-## beacon's idle glow and tap flare can never tint card fills, text,
-## logos or the loading paint. The art layer and hero forecourt keep
-## mask 1 with their world ambience. Draw order, input and coordinates
-## never move: masks only decide what the lights touch. Re-applied when
-## provider doors rebuild and when a dialog opens, the only modal
-## structure that ever changes after build.
-func _isolate_modal_light() -> void:
-	for root in [_content, _account_panel, _conflict_panel,
-			_hall_panel, _exit_panel, _terms_panel, _loader]:
-		_unlight_tree(root)
-
-
-func _unlight_tree(node: Node) -> void:
-	if node == null:
-		return
-	var item: CanvasItem = node as CanvasItem
-	if item != null:
-		item.light_mask = 0
-	for child in node.get_children():
-		_unlight_tree(child)
-
-
-func _refresh_motion() -> void:
-	if _dust == null:
-		return
-	if _reduced_motion:
-		if _flash_tween != null and _flash_tween.is_valid():
-			_flash_tween.kill()
-		_flash.modulate.a = 0.0
-		_art_layer.position = Vector2.ZERO
-		_gate_glow.modulate.a = 0.30
-		_hearth_glow.modulate.a = 0.20
-		_mist_a.position.x = _mist_a_base
-		_mist_b.position.x = _mist_b_base
-		_dust.emitting = false
-	else:
-		_dust.emitting = true
-
-
-func _build_layers() -> void:
-	_art_layer = Control.new()
-	_art_layer.name = &"ArtLayer"
-	_art_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_art_layer)
-	_art = TextureRect.new()
-	_art.name = &"Art"
-	_art.texture = ART
-	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art.offset_left = -ART_OVERSCAN
-	_art.offset_top = -ART_OVERSCAN
-	_art.offset_right = ART_OVERSCAN
-	_art.offset_bottom = ART_OVERSCAN
-	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_layer.add_child(_art)
-	_shade = TextureRect.new()
-	_shade.name = &"Shade"
-	_shade.texture = _legibility_shade()
-	_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_shade.stretch_mode = TextureRect.STRETCH_SCALE
-	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_layer.add_child(_shade)
-	_gate_glow = _glow_rect(
-		&"GateGlow", Color(1.0, 0.75, 0.40, 0.30), Vector2(280.0, 280.0))
-	_hearth_glow = _glow_rect(
-		&"HearthGlow", Color(0.45, 0.85, 0.82, 0.20), Vector2(200.0, 200.0))
-	_mist_a = _glow_rect(
-		&"MistA", Color(0.60, 0.75, 0.90, 0.10), Vector2(560.0, 120.0))
-	_mist_b = _glow_rect(
-		&"MistB", Color(0.60, 0.75, 0.90, 0.08), Vector2(640.0, 140.0))
-	_dust = CPUParticles2D.new()
-	_dust.name = &"Dust"
-	_dust.amount = DUST_COUNT
-	_dust.lifetime = DUST_LIFETIME
-	_dust.explosiveness = 0.0
-	_dust.direction = Vector2(0.0, -1.0)
-	_dust.spread = 35.0
-	_dust.initial_velocity_min = 5.0
-	_dust.initial_velocity_max = 13.0
-	_dust.gravity = Vector2.ZERO
-	_dust.scale_amount_min = 0.5
-	_dust.scale_amount_max = 1.2
-	_dust.color = Color(0.82, 0.90, 1.0, 0.32)
-	_dust.texture = GateEntryStyle.radial_glow(
-		16, Color(1, 1, 1, 1), Color(1, 1, 1, 0))
-	_dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_dust.local_coords = false
-	_art_layer.add_child(_dust)
-	_forecourt = GateHeroForecourt.new()
-	_forecourt.name = &"Forecourt"
-	_forecourt.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_art_layer.add_child(_forecourt)
-	_flash = TextureRect.new()
-	_flash.name = &"Flash"
-	_flash.texture = GateEntryStyle.radial_glow(
-		256, Color(1.0, 0.88, 0.62, 0.85), Color(1.0, 0.88, 0.62, 0.0))
-	_flash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_flash.stretch_mode = TextureRect.STRETCH_SCALE
-	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_flash.modulate.a = 0.0
-	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_layer.add_child(_flash)
-	set_backdrop_visible(_backdrop_visible)
 
 
 func _build_content() -> void:
@@ -1179,8 +908,6 @@ func _rebuild_provider_buttons() -> void:
 				"gate.auth.not_ready")])
 	_provider_note.text = "\n".join(notes)
 	_provider_note.visible = not notes.is_empty()
-	# Rebuilt doors spawn on light mask 1; the modal boundary owns them.
-	_isolate_modal_light()
 
 
 func _relayout() -> void:
@@ -1212,17 +939,7 @@ func _relayout() -> void:
 	_status_card.position = (view - _status_card.size) * 0.5
 	_offline_badge.position = Vector2(EDGE_MARGIN, EDGE_MARGIN)
 	_offline_badge.size = Vector2(280.0, 18.0)
-	_gate_glow.position = Vector2(view.x - 140.0 - 140.0, view.y * 0.42 - 140.0)
-	_hearth_glow.position = Vector2(50.0, view.y - 160.0)
-	_mist_a_base = view.x * 0.25 - 280.0
-	_mist_b_base = view.x * 0.55 - 320.0
-	_mist_a.position = Vector2(_mist_a_base, view.y * 0.55)
-	_mist_b.position = Vector2(_mist_b_base, view.y * 0.28)
-	_dust.position = view * 0.5
-	_dust.emission_rect_extents = view * 0.5
 	_relayout_terms()
-	if _reduced_motion:
-		_refresh_motion()
 
 
 ## Terms sheet geometry: fixed width, explicit height from the title,
@@ -1372,33 +1089,3 @@ func _footer_button(
 	button.pressed.connect(on_press)
 	return button
 
-
-func _glow_rect(glow_name: StringName, color: Color, rect_size: Vector2) -> TextureRect:
-	var glow := TextureRect.new()
-	glow.name = glow_name
-	glow.texture = GateEntryStyle.radial_glow(
-		128, color, Color(color.r, color.g, color.b, 0.0))
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.stretch_mode = TextureRect.STRETCH_SCALE
-	glow.custom_minimum_size = rect_size
-	glow.size = rect_size
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_art_layer.add_child(glow)
-	return glow
-
-
-## Dark-to-clear scrim over the art so card type stays legible on
-## every framing without touching the painting.
-func _legibility_shade() -> GradientTexture2D:
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.02, 0.04, 0.09, 0.78))
-	gradient.set_color(1, Color(0.02, 0.04, 0.09, 0.0))
-	gradient.set_offset(1, 0.62)
-	var shade := GradientTexture2D.new()
-	shade.gradient = gradient
-	shade.fill = GradientTexture2D.FILL_LINEAR
-	shade.fill_from = Vector2(0.0, 0.5)
-	shade.fill_to = Vector2(1.0, 0.5)
-	shade.width = 256
-	shade.height = 8
-	return shade

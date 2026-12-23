@@ -19,29 +19,11 @@ signal escaped(kind: Kind)
 enum Kind { CHEST, MIMIC, TABLE, CART, RABBIT }
 enum Stage { WAITING, STARTLED, RUNNING, SPENT }
 
-const TREASURES: Texture2D = preload("res://assets/custom/world/storybook/treasures.png")
-const RABBIT: Texture2D = preload("res://assets/custom/world/storybook/moon_rabbit.png")
-const SHADOW: Texture2D = preload("res://assets/derived/player/shadow.png")
-const CELL: int = 160
-const COLUMNS: int = 4
-const DRAW_SCALE: float = 0.36
 const FEET: float = 12.0
 
-## Frames of `treasures.png`.
-const CHEST_SHUT: int = 0
-const CHEST_OPEN: int = 1
-const CHEST_EMPTY: int = 2
-const CHEST_MIMIC: int = 3
-const TABLE_COLD: int = 4
-const TABLE_READY: int = 5
-const TABLE_BURNING: int = 6
-const CART: int = 7
-## Frames of `moon_rabbit.png`: four of a hop, then sitting, startled, caught, waving.
-const HOP: int = 0
-const SITTING: int = 4
-const STARTLED: int = 5
-const CAUGHT: int = 6
-const WAVING: int = 7
+## How it looks just now. The stage picks the figure and what it does from this.
+enum Look { CHEST_SHUT, CHEST_OPEN, CHEST_EMPTY, CHEST_MIMIC, TABLE_READY, TABLE_BURNING, CART,
+	HOPPING, SITTING, STARTLED, CAUGHT, WAVING }
 
 const REACH: float = 38.0
 const NOTICE: float = 190.0
@@ -66,8 +48,9 @@ var kind: Kind = Kind.CHEST
 var stage: Stage = Stage.WAITING
 
 var _player: Node2D = null
-var _picture: Sprite2D = null
-var _shadow: Sprite2D = null
+var look: Look = Look.CHEST_SHUT
+## Where the body stands, tips and stretches.
+var _pose: Node2D = null
 var _hold: float = 0.0
 var _clock: float = 0.0
 var _spill: float = 0.0
@@ -98,17 +81,10 @@ static func roll(run_seed: int, place_number: int) -> Kind:
 
 func _init() -> void:
 	name = "Detour"
-	_shadow = Sprite2D.new()
-	_shadow.texture = SHADOW
-	_shadow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	add_child(_shadow)
-	_picture = Sprite2D.new()
-	_picture.name = "Picture"
-	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_picture.region_enabled = true
-	_picture.offset = Vector2(0.0, -float(CELL) * 0.5)
-	_picture.position.y = FEET
-	add_child(_picture)
+	_pose = Node2D.new()
+	_pose.name = "Pose"
+	_pose.position.y = FEET
+	add_child(_pose)
 
 
 func stand(new_kind: Kind, at: Vector2, player: Node2D) -> void:
@@ -120,22 +96,17 @@ func stand(new_kind: Kind, at: Vector2, player: Node2D) -> void:
 	_seen = false
 	_refused = false
 	_heading = Vector2.RIGHT
-	_picture.flip_h = false
 	visible = true
 	modulate = Color.WHITE
 	position = at
 	reset_physics_interpolation()
 	if _tween != null:
 		_tween.kill()
-	var runs: bool = kind == Kind.RABBIT
-	_picture.texture = RABBIT if runs else TREASURES
-	_picture.scale = Vector2.ONE * DRAW_SCALE
-	_picture.position = Vector2(0.0, FEET)
-	_shadow.position = Vector2(0.0, FEET - 2.0)
-	_shadow.scale = Vector2(1.3, 1.1) if runs else Vector2(2.6, 1.9)
+	_pose.scale = Vector2.ONE
+	_pose.position = Vector2(0.0, FEET)
 	# The one before may have been caught mid-hop.
 	_settle()
-	_show(_resting_frame())
+	look = _resting_look()
 	set_physics_process(true)
 	queue_redraw()
 
@@ -145,15 +116,15 @@ func hold_still(value: bool) -> void:
 	set_physics_process(not value and stage != Stage.SPENT)
 
 
-func _resting_frame() -> int:
+func _resting_look() -> Look:
 	match kind:
 		Kind.RABBIT:
-			return SITTING
+			return Look.SITTING
 		Kind.TABLE:
-			return TABLE_READY
+			return Look.TABLE_READY
 		Kind.CART:
-			return CART
-	return CHEST_SHUT
+			return Look.CART
+	return Look.CHEST_SHUT
 
 
 func clear_away() -> void:
@@ -203,9 +174,9 @@ func _physics_process(delta: float) -> void:
 func _wait(delta: float, gap: float) -> void:
 	if kind == Kind.RABBIT:
 		# Ears twitch: a small breath, so it reads as alive from afar.
-		_picture.scale.y = DRAW_SCALE * (1.0 + 0.03 * sin(_clock * 5.0))
+		_pose.scale.y = (1.0 + 0.03 * sin(_clock * 5.0))
 		if gap < NOTICE * 0.62:
-			_startle(STARTLED)
+			_startle(Look.STARTLED)
 		return
 	var seconds: float = TABLE_SECONDS if kind == Kind.TABLE else HOLD_SECONDS
 	var before: float = _hold
@@ -214,24 +185,28 @@ func _wait(delta: float, gap: float) -> void:
 	_hold = clampf(_hold + (delta if gap < REACH and not _refused else -delta * 2.0) / seconds, 0.0, 1.0)
 	if not is_equal_approx(before, _hold) or fmod(_clock, 0.1) < delta:
 		queue_redraw()
+	# It rattles harder and harder until it gives in.
+	_pose.rotation = sin(_clock * 34.0) * 0.09 * _hold
+	_pose.position.y = FEET - 5.0 * _hold * absf(sin(_clock * 17.0))
 	if _hold >= 1.0:
 		_open()
 
 
 func _open() -> void:
 	_hold = 0.0
+	_settle()
 	if kind == Kind.MIMIC:
-		_startle(CHEST_MIMIC)
+		_startle(Look.CHEST_MIMIC)
 		return
 	stage = Stage.SPENT
 	if kind != Kind.CART:
-		_show(TABLE_BURNING if kind == Kind.TABLE else CHEST_OPEN)
+		look = Look.TABLE_BURNING if kind == Kind.TABLE else Look.CHEST_OPEN
 	_squash()
 	queue_redraw()
 	resolved.emit(kind, position)
 	if kind == Kind.CHEST:
 		_tween.tween_interval(1.4)
-		_tween.tween_callback(_show.bind(CHEST_EMPTY))
+		_tween.tween_callback(_look_like.bind(Look.CHEST_EMPTY))
 
 
 ## The table was asked and the arena said no: it stays ready for later.
@@ -239,14 +214,14 @@ func refuse() -> void:
 	stage = Stage.WAITING
 	_hold = 0.0
 	_refused = true
-	_show(TABLE_READY)
+	look = Look.TABLE_READY
 	queue_redraw()
 
 
-func _startle(frame: int) -> void:
+func _startle(as_what: Look) -> void:
 	stage = Stage.STARTLED
 	_clock = 0.0
-	_show(frame)
+	look = as_what
 	_squash()
 	queue_redraw()
 
@@ -272,14 +247,11 @@ func _run(delta: float, gap: float) -> void:
 	position += _heading * (LEAP_SPEED if leaping else RUN_SPEED) * delta
 	position = position.clamp(Room.PLAY.position, Room.PLAY.end)
 	var beat: float = fmod(_clock, HOP_SECONDS) / HOP_SECONDS
-	_picture.position.y = FEET - 13.0 * sin(beat * PI)
-	_shadow.modulate.a = 1.0 - 0.45 * sin(beat * PI)
-	if absf(_heading.x) > 0.15:
-		_picture.flip_h = _heading.x < 0.0
+	_pose.position.y = FEET - 13.0 * sin(beat * PI)
 	if kind == Kind.RABBIT:
-		_show(HOP + mini(int(beat * 4.0), 3))
+		look = Look.HOPPING
 	else:
-		_picture.rotation = 0.14 * sin(beat * TAU)
+		_pose.rotation = 0.14 * sin(beat * TAU)
 	_spill += delta
 	if _spill >= SPILL_SECONDS:
 		_spill = 0.0
@@ -305,23 +277,23 @@ func _best_heading() -> Vector2:
 func _caught() -> void:
 	stage = Stage.SPENT
 	_settle()
-	_show(CAUGHT if kind == Kind.RABBIT else CHEST_OPEN)
+	look = Look.CAUGHT if kind == Kind.RABBIT else Look.CHEST_OPEN
 	_squash()
 	resolved.emit(kind, position)
 	_tween.tween_interval(1.0)
 	if kind == Kind.RABBIT:
-		_tween.tween_callback(_show.bind(WAVING))
+		_tween.tween_callback(_look_like.bind(Look.WAVING))
 		_tween.tween_interval(0.9)
 		_tween.tween_property(self, "modulate:a", 0.0, 0.5)
 		_tween.tween_callback(clear_away)
 	else:
-		_tween.tween_callback(_show.bind(CHEST_EMPTY))
+		_tween.tween_callback(_look_like.bind(Look.CHEST_EMPTY))
 
 
 func _slip_away() -> void:
 	stage = Stage.SPENT
 	_settle()
-	_show(WAVING if kind == Kind.RABBIT else CHEST_MIMIC)
+	look = Look.WAVING if kind == Kind.RABBIT else Look.CHEST_MIMIC
 	_squash()
 	escaped.emit(kind)
 	_tween.tween_interval(0.8)
@@ -330,34 +302,26 @@ func _slip_away() -> void:
 
 
 func _settle() -> void:
-	_picture.position.y = FEET
-	_picture.rotation = 0.0
-	_shadow.modulate.a = 1.0
+	_pose.position.y = FEET
+	_pose.rotation = 0.0
 
 
-func _show(frame: int) -> void:
-	_picture.region_rect = Rect2(
-		float(frame % COLUMNS * CELL), float(frame / COLUMNS * CELL), float(CELL), float(CELL))
+func _look_like(as_what: Look) -> void:
+	look = as_what
 
 
 func _squash() -> void:
 	if _tween != null:
 		_tween.kill()
-	_picture.scale = Vector2(DRAW_SCALE * 1.28, DRAW_SCALE * 0.74)
+	_pose.scale = Vector2(1.28, 0.74)
 	_tween = create_tween()
-	_tween.tween_property(_picture, "scale", Vector2.ONE * DRAW_SCALE, 0.42) \
+	_tween.tween_property(_pose, "scale", Vector2.ONE, 0.42) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-## The ring on the ground: how far to stand, and how much longer.
+## A little light round it that warms up while the hero stands near.
 func _draw() -> void:
 	if kind == Kind.RABBIT or stage != Stage.WAITING:
 		return
-	var centre: Vector2 = Vector2(0.0, FEET - 4.0)
-	var color: Color = tint()
-	draw_set_transform(centre, 0.0, Vector2(1.0, 0.62))
-	draw_circle(Vector2.ZERO, REACH, Color(color, 0.07 + 0.03 * sin(_clock * 3.0)))
-	draw_arc(Vector2.ZERO, REACH, 0.0, TAU, 36, Color(color, 0.35), 1.5, true)
-	if _hold > 0.0:
-		draw_arc(Vector2.ZERO, REACH, -PI * 0.5, -PI * 0.5 + TAU * _hold, 36,
-			Color(color.lightened(0.3), 0.95), 4.0, true)
+	MoonLight.glow(self, Vector2(0.0, FEET - 4.0), REACH * (1.15 + 0.35 * _hold),
+		Color(tint(), 0.16 + 0.04 * sin(_clock * 3.0) + 0.6 * _hold), 0.62)

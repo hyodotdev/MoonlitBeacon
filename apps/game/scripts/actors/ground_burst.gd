@@ -1,10 +1,10 @@
 class_name GroundBurst
 extends Node2D
 
-## A circle marked on the floor that bursts after a moment.
+## A place on the floor that is hit after a moment.
 ##
-## The whole fairness of it is the mark: the ring says **where**, the filling disc says **when**, and
-## nothing hurts until it is full. One `_draw()` node, no child nodes, freed a moment after the
+## The whole fairness of it is the shadow of what comes down: where it lies says **where**, how dark it has
+## grown says **when**, and nothing hurts until it is there. One `_draw()` node, no child nodes, freed a moment after the
 ## burst, and never more than `LIMIT` alive, so a guardian's meteors cost the mobile budget almost
 ## nothing.
 ##
@@ -45,6 +45,9 @@ var owner_id: int = 0
 ## Called with the place once it has burst, whoever stood there: what flies on from it.
 var splash: Callable = Callable()
 
+const SHADOW: Color = Color(0.03, 0.03, 0.1)
+const DUST: Color = Color(0.86, 0.8, 0.72)
+const PUFFS: int = 7
 const SKY: float = 250.0
 const SKY_SHARE: float = 0.5
 
@@ -80,6 +83,7 @@ static func toss(
 		burst.thrown_from = from
 		burst.owner_id = thrower
 		burst.shape = what
+		parent.get_tree().call_group(&"moonlit_combat_sfx", "lob_cue", false)
 	return burst
 
 
@@ -124,6 +128,7 @@ func falling(ahead: float = 0.0) -> Vector3:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	texture_filter = TEXTURE_FILTER_LINEAR
 
 
 func _physics_process(delta: float) -> void:
@@ -146,6 +151,8 @@ func covers(point: Vector2) -> bool:
 
 func _detonate() -> void:
 	_burst = true
+	if not shape.is_empty():
+		get_tree().call_group(&"moonlit_combat_sfx", "lob_cue", true)
 	if splash.is_valid():
 		splash.call(global_position)
 	if _friendly:
@@ -160,22 +167,22 @@ func _detonate() -> void:
 
 func _draw() -> void:
 	if _burst:
-		# The burst: a bright disc that fades as it opens, and a ring that runs outward.
-		var flash: float = clampf(1.0 + _left / FLASH_SECONDS, 0.0, 1.0)
-		TelegraphArt.soft_disc(self, Vector2.ZERO, radius * (1.0 + 0.25 * (1.0 - flash)),
-			TelegraphArt.HOT, 0.85 * flash, SQUASH)
-		TelegraphArt.glow_ring(self, Vector2.ZERO, radius * (1.0 + 0.5 * (1.0 - flash)),
-			color.lerp(Color.WHITE, 0.5), flash, 1.6, SQUASH)
+		# Dust, and the light of the blow going out.
+		var gone: float = clampf(-_left / FLASH_SECONDS, 0.0, 1.0)
+		if _friendly or shape.is_empty():
+			MoonLight.glow(self, Vector2.ZERO, radius * (0.9 + 0.5 * gone),
+				Color(color.lerp(Color.WHITE, 0.4), 0.5 * (1.0 - gone)), SQUASH)
+		for index in PUFFS:
+			var way: Vector2 = Vector2.from_angle(TAU * (float(index) + 0.3 * float(index % 3)) / float(PUFFS))
+			MoonLight.glow(self, way * Vector2(1.0, SQUASH) * radius * (0.35 + 0.75 * sqrt(gone)),
+				radius * (0.42 + 0.3 * gone), Color(DUST, 0.42 * (1.0 - gone)), SQUASH)
 		return
 	var done: float = progress()
-	# The last stretch blinks faster: the eye reads "now".
-	var pulse: float = 0.5 + 0.5 * sin(done * TAU * (2.0 + 4.0 * done))
-	# The whole circle is faintly lit from the start, so the reach is honest; the bright disc
-	# inside grows to fill it, and that is the time left.
-	# What is thrown is watched from the floor, so its mark speaks up.
-	var loud: float = 0.14 if thrown_from != Vector2.INF else 0.0
-	TelegraphArt.soft_disc(self, Vector2.ZERO, radius, color, 0.16 + loud, SQUASH)
-	TelegraphArt.soft_disc(self, Vector2.ZERO, radius * done, color.lerp(TelegraphArt.HOT, 0.4),
-		0.22 + loud + 0.34 * done, SQUASH)
-	TelegraphArt.glow_ring(self, Vector2.ZERO, radius, color.lerp(Color.WHITE, 0.25),
-		minf(0.5 + loud * 2.0 + 0.4 * pulse, 1.0), 1.3 + loud * 6.0, SQUASH)
+	if _friendly:
+		MoonLight.glow(self, Vector2.ZERO, radius * 1.2, Color(color, 0.1 + 0.2 * done), SQUASH)
+		return
+	# Nothing is painted on the floor. What comes down sends its shadow ahead: faint and wide while
+	# it is high, dark and as large as the blow when it is near.
+	var near: float = done * done
+	MoonLight.glow(self, Vector2.ZERO, radius * lerpf(1.7, 1.3, near), Color(SHADOW, 0.35 + 0.3 * near), SQUASH)
+	MoonLight.glow(self, Vector2.ZERO, radius * lerpf(0.5, 1.15, near), Color(SHADOW, 0.5 + 0.4 * near), SQUASH)

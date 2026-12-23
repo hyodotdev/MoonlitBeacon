@@ -9,11 +9,11 @@ const BEAM := Vector2(2.2, 15.0)
 const LINE: float = 0.016
 ## How much is left of a thing the hero stands in.
 const THIN: float = 0.42
-## The picture of a beacon that was held against a raid.
-const GOLDEN_FRAME: int = preload("res://scripts/objectives/beacon.gd").FRAME_GOLDEN
 const GOLD: Color = Color(1.0, 0.72, 0.16)
 const BEACON_SIZE: float = 2.6
 const GATE_SIZE: float = 3.5
+## Seconds from one jump of the running rabbit to the next.
+const RABBIT_HOP: float = 0.46
 const FINDS: Dictionary = {
 	Detour.Kind.CHEST: ["props/chest", 1.35], Detour.Kind.MIMIC: ["props/chest", 1.35],
 	Detour.Kind.TABLE: ["props/altar", 1.7], Detour.Kind.CART: ["props/cart", 2.1],
@@ -39,6 +39,8 @@ var _found: StageModel = null
 var _found_model: String = ""
 var _found_flame: MeshInstance3D = null
 var _found_yaw: float = 0.0
+var _found_leap: float = 0.0
+var _found_up: float = 0.0
 var _found_before: Vector2 = Vector2.ZERO
 var _found_now: Vector2 = Vector2.ZERO
 
@@ -50,9 +52,6 @@ func add_beacon(beacon: Node2D) -> void:
 	add_child(figure)
 	var flame: MeshInstance3D = _flame(1.5)
 	add_child(flame)
-	for child: String in ["Hearth", "Kindle", "Burn", "Glow"]:
-		StageCast.put_away(beacon.get_node(child) as CanvasItem)
-	(beacon.get_node("Light") as PointLight2D).enabled = false
 	StageFloor.lay(beacon.get_node("Ground") as CanvasItem)
 	var beam: MeshInstance3D = _beam()
 	add_child(beam)
@@ -71,16 +70,13 @@ func add_gate(gate: Node2D) -> void:
 	var paint := portal.material_override as ShaderMaterial
 	portal.position = Vector3(0.0, 0.43 * GATE_SIZE, 0.0)
 	figure._lean.add_child(portal)
-	for child: String in ["Halo", "Sprite"]:
-		StageCast.put_away(gate.get_node(child) as CanvasItem)
-	(gate.get_node("Light") as PointLight2D).enabled = false
 	_gates.append({"node": gate, "figure": figure, "paint": paint})
 
 
 ## The painted memory beside a beacon stands up as a card, so the hero can walk round it.
 func add_motif(motif: PlaceMotif) -> void:
 	_motif = motif
-	StageCast.put_away(motif._sprite)
+	motif._sprite.visibility_layer = 0
 	_card = Sprite3D.new()
 	_card.texture = PlaceMotif.SHEET
 	_card.region_enabled = true
@@ -113,8 +109,6 @@ func warm_up(left: int, at: Vector2) -> void:
 func add_find(find: Detour) -> void:
 	_find = find
 	StageFloor.lay(find)
-	StageCast.put_away(find._picture)
-	StageCast.put_away(find._shadow)
 	_found_flame = _flame(0.9)
 	add_child(_found_flame)
 
@@ -211,16 +205,16 @@ func _follow_beacon(one: Dictionary, delta: float) -> void:
 	figure.settle_lean()
 	var thin: float = _thin(one, beacon.global_position, 30.0 * large, 58.0 * large, delta)
 	figure.set_shown(beacon.modulate.a * thin if beacon.is_visible_in_tree() else 0.0)
-	var kindled: float = (beacon.get_node("Kindle") as CanvasItem).modulate.a
+	var kindled: float = beacon.get("kindled")
 	var lit: bool = beacon.get("lit")
 	var wanted: float = 1.0 if lit else kindled * 0.6
 	one["size"] = move_toward(float(one["size"]), wanted, delta * 3.0)
 	# A beacon that was held against a raid burns larger, and golden.
-	var golden: bool = lit and (beacon.get_node("Burn") as Sprite2D).frame == GOLDEN_FRAME
+	var golden: bool = lit and bool(beacon.get("golden"))
 	var size: float = float(one["size"]) * (1.35 if golden else 1.0)
 	flame.visible = figure.visible and size > 0.02
 	flame.position = figure.position + Vector3(0.0, BEACON_SIZE * 0.6 * large, 0.25)
-	var color: Color = (beacon.get_node("Glow") as CanvasItem).modulate
+	var color: Color = beacon.get("glow_color")
 	var paint: ShaderMaterial = flame.material_override
 	paint.set_shader_parameter("size", size * large)
 	paint.set_shader_parameter("warm", GOLD if golden else Color(color.r, color.g, color.b).lerp(Color(1.0, 0.42, 0.14), 0.45))
@@ -245,7 +239,7 @@ func _follow_gate(one: Dictionary, delta: float) -> void:
 	figure.position = StageSpace.place(gate.global_position)
 	figure.settle_lean()
 	figure.set_shown(open * lerpf(1.0, _thin(one, gate.global_position, 46.0, 84.0, delta), 0.8))
-	var color: Color = (gate.get_node("Light") as PointLight2D).color
+	var color: Color = gate.get("accent_color")
 	var paint: ShaderMaterial = one["paint"]
 	paint.set_shader_parameter("open", open)
 	paint.set_shader_parameter("color", color)
@@ -254,12 +248,11 @@ func _follow_gate(one: Dictionary, delta: float) -> void:
 
 
 func _follow_find(delta: float) -> void:
-	var picture: Sprite2D = _find._picture
-	var frame: int = roundi(picture.region_rect.position.x / Detour.CELL) \
-		+ roundi(picture.region_rect.position.y / Detour.CELL) * Detour.COLUMNS
+	var pose: Node2D = _find._pose
+	var look: Detour.Look = _find.look
 	var entry: Array = FINDS[_find.kind]
 	var model: String = entry[0]
-	if _find.kind == Detour.Kind.MIMIC and frame == Detour.CHEST_MIMIC:
+	if _find.kind == Detour.Kind.MIMIC and look == Detour.Look.CHEST_MIMIC:
 		model = "props/mimic"
 	if model != _found_model:
 		if _found != null:
@@ -271,23 +264,33 @@ func _follow_find(delta: float) -> void:
 	var shown: bool = _find.is_visible_in_tree()
 	# A chest that has given everything away sinks out of the night.
 	var empty: bool = _find.kind in [Detour.Kind.CHEST, Detour.Kind.MIMIC] \
-		and frame in [Detour.CHEST_OPEN, Detour.CHEST_EMPTY]
+		and look in [Detour.Look.CHEST_OPEN, Detour.Look.CHEST_EMPTY]
 	_spent = move_toward(_spent, 1.0, delta * 1.6) if empty else 0.0
 	var thin: float = _thin(_found_thin, _find.global_position, 24.0, 34.0, delta) \
 		if _find.kind != Detour.Kind.RABBIT else 1.0
 	_found.set_shown(_find.modulate.a * thin * (1.0 - _spent) if shown else 0.0)
-	_found_flame.visible = shown and _find.kind == Detour.Kind.TABLE and frame == Detour.TABLE_BURNING
+	_found_flame.visible = shown and _find.kind == Detour.Kind.TABLE and look == Detour.Look.TABLE_BURNING
 	if not shown:
 		return
 	var at: Vector2 = _found_before.lerp(_found_now, Engine.get_physics_interpolation_fraction())
-	var shape: Vector2 = picture.scale / Detour.DRAW_SCALE
+	var shape: Vector2 = pose.scale
 	_found.scale = Vector3(shape.x, shape.y, shape.x) * (1.0 + 0.25 * sin(minf(_spent * 2.0, 1.0) * PI))
 	if _find.stage == Detour.Stage.RUNNING:
 		_found_yaw = StageSpace.turn(_find._heading)
 	elif _find.stage == Detour.Stage.WAITING:
 		_found_yaw = 0.0
 	_found.face(_found_yaw, delta * 12.0)
-	_found.position = StageSpace.place(at, maxf(Detour.FEET - picture.position.y, 0.0))
-	_found.settle_lean(picture.rotation)
+	var up: float = maxf(Detour.FEET - pose.position.y, 0.0)
+	if _found.has_joints():
+		if _find.stage == Detour.Stage.RUNNING:
+			_found_leap = fposmod(_found_leap + delta / RABBIT_HOP, 1.0)
+			up = StageModel.leap_height(_found_leap) * 12.0
+			_found.leap(_found_leap)
+		else:
+			_found_leap = 0.0
+			_found.leap_after(up - _found_up, up > 2.0, delta)
+		_found_up = up
+	_found.position = StageSpace.place(at, up)
+	_found.settle_lean(pose.rotation)
 	_found.cast_shade(shadows)
 	_found_flame.position = _found.position + Vector3(0.0, 0.8, 0.2)

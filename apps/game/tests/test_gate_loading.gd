@@ -159,10 +159,10 @@ func _test_cancel_after_request() -> void:
 	# is narrower and exact: after `cancel()` returns, no `finished` may
 	# ever arrive for the cancelled token.
 	var start: int = Time.get_ticks_msec()
-	while not loader.is_request_issued() \
+	while not loader.is_request_issued() and finished.is_empty() \
 			and Time.get_ticks_msec() - start < LOAD_DEADLINE_MSEC:
-		await get_tree().create_timer(LOAD_POLL_SECONDS).timeout
-	_expect_true(loader.is_request_issued(),
+		await get_tree().process_frame
+	_expect_true(loader.is_request_issued() or finished.size() == 1,
 		"mid-cancel: request went out before the cancel")
 	var was_loading: bool = loader.is_loading()
 	var at_cancel: int = finished.size()

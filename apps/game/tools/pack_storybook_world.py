@@ -8,7 +8,6 @@ Every place has these source pictures in ``notes/workflow/muse/art/5-0-0/world``
 * ``<place>_extra`` — for some places, 4 x 2 more large objects,
 * ``<place>_ground`` — three panels side by side: ground, road, water.
 
-``shared_beacon`` holds the hearth and the gate, ``title`` the view behind the title.
 
 This tool lifts the objects off the magenta, scales each one to the height it has in
 the world, packs them into one atlas per place, makes the three grounds repeat without
@@ -457,49 +456,27 @@ def bake(place: str) -> dict[Path, bytes]:
     return files
 
 
-# Shared by every place: `shared_beacon` holds the hearth in four states and the gate in
-# two. States of one thing must lie exactly on top of each other, so they are cut with one
-# box per cell and not by their own outline.
-# name, first cell, cells, box inside a 445 x 500 cell, height in world pixels.
-TITLE_ROWS = 900
-SHARED = [
-    ("beacon", 0, 4, (20, 40, 425, 470), 105),
-    ("gate", 4, 2, (25, 30, 435, 470), 96),
-]
+def unsign(sheet: Image.Image) -> None:
+    """Paint out the pale star the generator leaves in the lower right of the backdrop."""
+    pixels = sheet.load()
+    for y in range(890, 956):
+        for x in range(1670, 1734):
+            red, _, blue = pixels[x, y]
+            if red > 232 and blue > 232:
+                pixels[x, y] = (255, 0, 255)
 
 
-def cool_glow(image: Image.Image) -> Image.Image:
-    """A thin teal flame over magenta comes off the backdrop violet; make it teal again."""
-    pixels = image.load()
-    for y in range(image.height):
-        for x in range(image.width):
-            red, green, blue, alpha = pixels[x, y]
-            violet = min(max(blue - green - 22, 0) / 40.0, 1.0)
-            if alpha and violet:
-                pixels[x, y] = (round(red - violet * max(red - blue * 0.45, 0)),
-                                round(green + violet * max(blue * 0.9 - green, 0)), blue, alpha)
-    return image
-
-
-def bake_shared(_place: str = "shared") -> dict[Path, bytes]:
-    sheet = objects("shared", "beacon")
-    width, height = sheet.width // 4, sheet.height // 2
-    files: dict[Path, bytes] = {}
-    for name, first, count, box, world_height in SHARED:
-        frames = []
-        for cell in range(first, first + count):
-            left, top = cell % 4 * width, cell // 4 * height
-            frame = scaled(sheet.crop((left + box[0], top + box[1],
-                                       left + box[2], top + box[3])), world_height)
-            frames.append(cool_glow(frame) if name == "beacon" else frame)
-        strip = Image.new("RGBA", (frames[0].width * count, frames[0].height))
-        for index, frame in enumerate(frames):
-            strip.paste(frame, (frame.width * index, 0))
-        files[ART / f"{name}.png"] = png(strip)
-    # The sky and the hill, down to where the grass stops being interesting.
-    view = Image.open(SOURCE / "title.webp").convert("RGB")
-    files[ART / "title.png"] = png(view.crop((0, 0, view.width, TITLE_ROWS)))
-    return files
+def unstain(pose: Image.Image) -> Image.Image:
+    """Take the backdrop's violet out of smoke, glow and glass that let it through."""
+    data = []
+    for red, green, blue, alpha in pose.getdata():
+        stain = min(red, blue) - green
+        if alpha and stain > 0:
+            red -= round(stain * min(1.0, (blue - green) / (red - green)))
+            blue -= stain
+        data.append((red, green, blue, alpha))
+    pose.putdata(data)
+    return pose
 
 
 def num(value: float) -> str:
@@ -510,10 +487,6 @@ def png(image: Image.Image) -> bytes:
     buffer = io.BytesIO()
     image.convert("RGBA").save(buffer, "PNG", optimize=True)
     return buffer.getvalue()
-
-
-def bake_one(place: str) -> dict[Path, bytes]:
-    return bake_shared() if place == "shared" else bake(place)
 
 
 def same(path: Path, data: bytes) -> bool:
@@ -540,9 +513,9 @@ def main() -> None:
     check = "--check" in sys.argv
     only = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
     wrong = []
-    places = only or [*LARGE, "shared"]
+    places = only or [*LARGE]
     with Pool(min(len(places), 4)) as pool:
-        baked = pool.map(bake_one, places)
+        baked = pool.map(bake, places)
     for place, files in zip(places, baked):
         for path, data in files.items():
             if check:

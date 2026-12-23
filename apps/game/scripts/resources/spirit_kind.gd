@@ -150,31 +150,14 @@ static func guardian_toughness_scale(cycle: int) -> float:
 @export var barrage_source: int = BulletField.Source.WEAVER
 @export_group("")
 
-## Sprite sheet.
-##
-## Two layouts. **With facing, columns = facing, rows = frames.** A guardian has no facing: its
-## sheet is eight poses, four across and two down (`Spirit.Pose`).
-@export var sheet: Texture2D = null
+## Which figure of the stage it is (`StageCast.SPIRITS` and `GUARDIANS`, and its shape in `Flight`).
+@export var model: String = ""
 
-## Cell size. Painted regular spirits are 144, guardians 384, both drawn at visual_scale 1/3.
+## The box the body is measured in, and how large that box stands: with `lift` they say how high its
+## middle is, how far its feet are below it and how much room it takes on screen.
 @export var cell: int = 16
-## Sprite-node scale for the sheets. Default 1.0 keeps compatibility resources.
 @export var visual_scale: float = 1.0
-
-## Facing count. 1 means no facing — the same picture from every side.
-@export var facings: int = 4
-
-## Frames per facing.
-@export var frames: int = 4
-
-## Rows drawn below the movement rows on a sheet with facings: the first is how it looks
-## struck, the second how it looks beaten. 0 for a sheet that has neither.
-@export_range(0, 2, 1) var reaction_rows: int = 0
-
-## Extra lift on the sprite.
-##
-## The hover VFX in `spirit.tscn`'s `Hover` is tuned for a 16px cell.
-## Larger cells need more lift so the feet sit on the shadow.
+## How far the middle of the body sits above (below zero) the point it stands on.
 @export var lift: float = 0.0
 
 @export var speed: float = 62.0
@@ -202,7 +185,5 @@ static func guardian_toughness_scale(cycle: int) -> float:
 @export var tint: Color = Color(0.315, 0.35, 0.57, 1)
 
 ## Colour of the sparks that burst where this spirit dies. A guardian bursts in its
-## `boss_accent` instead. Pick the colour the sprite is remembered by, not its average.
+## `boss_accent` instead. Pick the colour it is remembered by, not its average.
 @export var spark_color: Color = Color(0.78, 0.9, 1.0, 1)
-## Animation playback speed (fps).
-@export var anim_fps: float = 5.0

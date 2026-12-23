@@ -1339,7 +1339,7 @@ func _telegraph_cost(spirit: Node2D, at: Vector2) -> float:
 			1:
 				# A single shot does not stop where its line is drawn to: it goes on through whoever is on it. A
 				# caster's fan is several lanes, each drawn.
-				var aim: float = float(spirit.call("aim_reach")) if spirit.has_method("aim_reach") else 130.0
+				var aim: float = clampf(spirit.global_position.distance_to(at) + 40.0, 118.0, 260.0)
 				var lanes: Array = spirit.call("aim_angles") if spirit.has_method("aim_angles") else [direction.angle()]
 				for lane_angle in lanes:
 					if _in_lane(offset, Vector2.RIGHT.rotated(float(lane_angle)), aim + 30.0, 14.0):

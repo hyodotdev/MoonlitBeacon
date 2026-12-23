@@ -44,5 +44,15 @@ func put(at: Vector3, wide: Vector2, color: Color) -> void:
 	_used += 1
 
 
+## The same on ground that is not flat.
+func lay(at: Transform3D, wide: Vector2, color: Color) -> void:
+	if _used >= MOST or color.a <= 0.01:
+		return
+	multimesh.set_instance_transform(_used, at * Transform3D(
+		Basis.from_scale(Vector3(wide.x, 1.0, wide.y)), Vector3.ZERO))
+	multimesh.set_instance_color(_used, color)
+	_used += 1
+
+
 func finish() -> void:
 	multimesh.visible_instance_count = _used

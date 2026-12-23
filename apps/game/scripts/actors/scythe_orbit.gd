@@ -140,7 +140,7 @@ func _draw() -> void:
 	if _pulse_age < PULSE_SECONDS:
 		var progress: float = _pulse_age / PULSE_SECONDS
 		var ring: float = radius * (0.6 + 0.55 * progress)
-		MoonLight.ring(self, Vector2.ZERO, ring, Color(_primary.lightened(0.3), 0.8 * (1.0 - progress)))
+		MoonLight.swell(self, Vector2.ZERO, ring, Color(_primary.lightened(0.3), 0.8 * (1.0 - progress)))
 	if sweep_live():
 		var head: float = sweep_head_now()
 		var fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)

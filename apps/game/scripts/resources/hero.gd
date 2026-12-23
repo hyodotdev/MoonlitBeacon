@@ -74,29 +74,8 @@ enum AttackProfile {
 @export var projectile_primary: Color = Color(0.42, 0.72, 1.0, 1.0)
 @export var projectile_secondary: Color = Color(0.88, 0.96, 1.0, 1.0)
 
-## Character art. Facing is four columns `down · up · left · right`, and animation frames run
-## top to bottom. `tools/stage/bake_heroes.gd` bakes the six heroes from their 3D models: 192x192
-## cells, the soles on one line, the weapon in the hand. The defaults still load the small
-## sheets of the early lessons.
-##
-## Keep the sheet and layout on the character resource so adding custom art
-## does not require cloning the Player scene per character. Portrait is one
-## card image, separate from combat animation.
+## The hero itself is a 3D figure (`StageHero.HEROES`, by `id`). Here is only the one picture that
+## stands in for it where a figure would be too small: shrine and shop cards, the voice.
+## It is cut from the calm face of the story (`tools/pack_faces.py`).
 @export_group("Visuals")
-@export var walk_sheet: Texture2D = null
-@export var idle_sheet: Texture2D = null
-## One row: dashing left, dashing right, cheering, hurt, worn out. Optional.
-@export var poses_sheet: Texture2D = null
-## Head and shoulders, for every small icon: shrine and shop cards, the detail header, the voice.
 @export var portrait: Texture2D = null
-## The whole hero standing, for a stage: the preview and the journey record.
-@export var figure: Texture2D = null
-@export var sprite_cell: Vector2i = Vector2i(16, 16)
-## The standing figure inside its cell. Screens that place a hero by its feet or height use it.
-@export var body_rect: Rect2i = Rect2i()
-## World pixels per sheet pixel.
-@export var visual_scale: float = 0.765
-@export_range(1, 12, 1) var walk_frames: int = 4
-@export_range(1, 12, 1) var idle_frames: int = 1
-@export_range(1.0, 24.0, 0.5) var walk_fps: float = 9.0
-@export_range(1.0, 24.0, 0.5) var idle_fps: float = 1.0

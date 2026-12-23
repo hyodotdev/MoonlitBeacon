@@ -121,8 +121,8 @@ static func apply_card(card: PanelContainer) -> void:
 	card.add_theme_stylebox_override(&"panel", _card)
 
 
-## Read-only ID field look: quiet well, mono-friendly spacing, full text kept.
-static func apply_id_field(field: LineEdit) -> void:
+## The well a line is written in.
+static func apply_field(field: LineEdit) -> void:
 	if _field == null:
 		_field = GateFrameStyle.new(
 			GateFrameStyle.Kind.FIELD, GateFrameStyle.Accent.STEEL,
@@ -131,6 +131,12 @@ static func apply_id_field(field: LineEdit) -> void:
 	field.add_theme_stylebox_override(&"normal", _field)
 	field.add_theme_stylebox_override(&"read_only", _field)
 	field.add_theme_stylebox_override(&"focus", _field)
+	field.add_theme_color_override(&"caret_color", TEXT_MAIN)
+
+
+## Read-only ID field look: quiet well, mono-friendly spacing, full text kept.
+static func apply_id_field(field: LineEdit) -> void:
+	apply_field(field)
 	field.add_theme_font_override(&"font", body_font())
 	field.add_theme_font_size_override(&"font_size", FONT_SMALL)
 	field.add_theme_color_override(&"font_color", TEXT_MAIN)

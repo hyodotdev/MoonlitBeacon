@@ -417,25 +417,24 @@ func _draw() -> void:
 	if _ward_stacks > 0:
 		if _ward_ready:
 			var breathe: float = 0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.004)
-			MoonLight.ring(self, centre, 17.0, Color(0.72, 0.92, 1.0, 0.5 + 0.25 * breathe))
+			MoonLight.glow(self, centre, 26.0, Color(0.72, 0.92, 1.0, 0.3 + 0.16 * breathe))
 		elif _ward_pop > 0.0:
-			MoonLight.burst(self, centre, 17.0 + 16.0 * (1.0 - _ward_pop),
+			MoonLight.glow(self, centre, 26.0 + 22.0 * (1.0 - _ward_pop),
 				Color(0.8, 0.96, 1.0, _ward_pop))
 	if _thorn_pop > 0.0:
 		var grown: float = THORN_RADIUS * (1.0 - _thorn_pop * 0.6)
 		var thorn_centre: Vector2 = to_local(_thorn_at)
-		MoonLight.ring(self, thorn_centre, grown, Color(1.0, 0.62, 0.72, 0.85 * _thorn_pop))
+		MoonLight.swell(self, thorn_centre, grown, Color(1.0, 0.62, 0.72, 0.85 * _thorn_pop))
 		MoonLight.burst(self, thorn_centre, grown, Color(1.0, 0.8, 0.86, 0.9 * _thorn_pop))
 	if _burst_pop > 0.0:
 		var burst_centre: Vector2 = to_local(_burst_at)
 		var reach: float = _burst_reach * (1.0 - _burst_pop * _burst_pop)
-		MoonLight.ring(self, burst_centre, reach, Color(1.0, 0.9, 0.62, 0.9 * _burst_pop))
+		MoonLight.swell(self, burst_centre, reach, Color(1.0, 0.9, 0.62, 0.9 * _burst_pop))
 		MoonLight.burst(self, burst_centre, reach, Color(1.0, 0.96, 0.78, 0.9 * _burst_pop))
 	if _bell_pop > 0.0:
 		var bell_centre: Vector2 = to_local(_bell_at)
 		var rolled: float = BELL_RADIUS * (1.0 - _bell_pop * _bell_pop)
-		MoonLight.ring(self, bell_centre, rolled, Color(0.78, 0.94, 1.0, 0.85 * _bell_pop))
-		MoonLight.burst(self, bell_centre, rolled, Color(0.92, 0.98, 1.0, 0.7 * _bell_pop), 0.3)
+		MoonLight.swell(self, bell_centre, rolled, Color(0.78, 0.94, 1.0, 0.85 * _bell_pop))
 	for index in _familiars:
 		_draw_familiar(to_local(_familiar_position(index, player)), index)
 	for spark in _sparks:

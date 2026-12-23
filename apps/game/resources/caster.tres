@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="SpiritKind" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/spirits/caster.png" id="sheet"]
 
 [resource]
 script = ExtResource("script")
@@ -14,11 +13,8 @@ barrage_speed = 84.0
 barrage_count = 3
 barrage_spread = 0.7
 barrage_tint = 0
-sheet = ExtResource("sheet")
+model = "caster"
 cell = 144
-facings = 4
-frames = 4
-reaction_rows = 2
 lift = -8.0
 visual_scale = 0.3333333333333333
 speed = 66.0
@@ -29,4 +25,3 @@ stagger_seconds = 0.1
 body_scale = 1.0
 tint = Color(1, 1, 1, 1)
 spark_color = Color(0.45, 0.78, 1, 1)
-anim_fps = 7.0

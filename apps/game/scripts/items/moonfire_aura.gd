@@ -1,11 +1,8 @@
 class_name MoonfireAura
 extends Node2D
 
-## Marker that orbits the player while moonfire is awake.
-##
-## The blue ring is the current power; the gold ring and embers show that a
-## beacon has locked that power in. Drawn on integer coordinates with no
-## texture so it stays sharp on a small screen.
+## Embers that keep the player company while moonfire is awake: blue for the power of the moment,
+## more of them and golden once a beacon has locked it in.
 
 const INNER_RADIUS: float = 17.0
 const OUTER_RADIUS: float = 23.0
@@ -50,25 +47,16 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## Two rings flowing opposite ways, plus embers on the orbit.
+## Embers that drift round the body, each at its own height and pace. No ring.
 func _draw() -> void:
 	if not _active:
 		return
 
-	var beat: float = 0.5 + 0.5 * sin(_pulse)
-	MoonLight.curl(self, Vector2.ZERO, INNER_RADIUS, _spin,
-		Color(MOON_BLUE, 0.62 + 0.2 * beat))
-	MoonLight.curl(self, Vector2.ZERO, OUTER_RADIUS, -_spin,
-		Color(MOON_GOLD, (0.78 + 0.22 * beat) if _locked else 0.55), -1.0)
-	if _locked:
-		MoonLight.ring(self, Vector2.ZERO, OUTER_RADIUS + 3.0,
-			Color(MOON_GOLD, 0.2 + 0.14 * beat))
-
-	# Small stars on the outer circle, opening and closing in turn.
 	var ember_count: int = 6 if _locked else 4
 	for i in ember_count:
 		var angle: float = _spin * 0.6 + TAU * float(i) / float(ember_count)
-		var at: Vector2 = Vector2.RIGHT.rotated(angle) * (OUTER_RADIUS + (3.0 if i % 2 == 0 else 0.0))
+		var out: float = lerpf(INNER_RADIUS, OUTER_RADIUS, 0.5 + 0.5 * sin(_pulse * 0.31 + float(i) * 2.1))
+		var at := Vector2(cos(angle) * out, sin(angle) * out * 0.62 - 6.0 * sin(_pulse * 0.4 + float(i) * 1.7))
 		var frame: int = posmod(roundi(_pulse * 1.5) + i * 2, STAR_FRAMES)
 		draw_texture_rect_region(STAR, Rect2(at - STAR_SIZE * 0.5, STAR_SIZE),
 			Rect2(float(frame) * 40.0, 0.0, 40.0, 32.0),

@@ -20,16 +20,15 @@ def top_of(view, across, down, back=0.0):
     return hit or Vector((x, y, z))
 
 
+# Nothing is laid on the face of a hero: they are seen from near, on the title and in Lumi's room,
+# and a mouth of its own shape floats on a painted face.
 # --- the six heroes -------------------------------------------------------------
 
 
 def warden(view):
-    """An eager beginner: a gap in the teeth, a plaster on the nose, one hair that will not lie down."""
+    """An eager beginner: one hair that will not lie down."""
     s = view.side
-    middle, right, up, out = view.seat(0.5, 0.645, 0.04, 0.02)
-    view.box(middle + out * 0.012 * s, (right, up, out), (0.085 * s, 0.032 * s, 0.022 * s), "skin")
-    view.box(middle + out * 0.016 * s, (right, up, out), (0.030 * s, 0.026 * s, 0.022 * s), "white")
-    view.grin(0.5, 0.715, 0.062, 0.042, "gap")
+    view.warmth = 0.8
     foot = top_of(view, 0.5, 0.12, 0.13) - UP * 0.02 * s
     path = [foot + UP * z * s + OUT * y * s + RIGHT * x * s for x, y, z in (
         (0, 0, 0), (0.01, -0.03, 0.07), (0.03, -0.02, 0.14), (0.06, 0.05, 0.17), (0.075, 0.12, 0.14),
@@ -37,12 +36,17 @@ def warden(view):
     view.tube(path, [n * s for n in (0.026, 0.024, 0.021, 0.018, 0.012, 0.003)], "silver", 7)
 
 
+def rosy(across, down):
+    """Red cheeks, soft at the rim."""
+    reach = min(math.hypot((across - middle) / 0.055, (down - 0.60) / 0.036) for middle in (0.335, 0.665))
+    return "red", 0.34 * max(0.0, 1.0 - reach * reach)
+
+
 def dancer(view):
-    """Never impressed: a cat's mouth and two pompoms."""
+    """Never impressed: two pompoms."""
     s = view.side
-    view.blush(0.27, 0.60, 0.042)
-    view.blush(0.73, 0.60, 0.042)
-    view.smirk(0.5, 0.605, 0.046, cat=True, bend=0.8)
+    view.warmth, view.hair = 1.0, (0.88, 0.82, 0.94)
+    view.paint((0.24, 0.52, 0.76, 0.68), rosy)
     for across in (0.12, 0.88):
         x, z = view.place(across, 0.06)
         at = top_of(view, across, 0.1, 0.1)
@@ -50,9 +54,8 @@ def dancer(view):
 
 
 def keeper(view):
-    """Everything he builds almost works: two teeth and a propeller."""
+    """Everything he builds almost works: a propeller."""
     s = view.side
-    view.grin(0.5, 0.665, 0.075, 0.036, "two", tongue=False)
     foot = top_of(view, 0.5, 0.06, 0.25)
     view.drum(foot + UP * 0.005 * s, UP, 0.10 * s, 0.05 * s, 0.05 * s, "steel", 12)
     view.drum(foot + UP * 0.07 * s, UP, 0.012 * s, 0.012 * s, 0.12 * s, "brown", 6)
@@ -66,11 +69,6 @@ def keeper(view):
 def knight(view):
     """Nobody has the heart to say that the helmet is a saucepan."""
     s = view.side
-    view.grin(0.5, 0.655, 0.058, 0.032, "two", tongue=False)
-    middle, right, up, out = view.seat(0.725, 0.60, 0.03, 0.02)
-    for turn in (0.6, -0.6):
-        axis = right * math.cos(turn) + up * math.sin(turn)
-        view.box(middle + out * 0.008 * s, (axis, out.cross(axis), out), (0.075 * s, 0.024 * s, 0.014 * s), "white")
     tilt = Vector((0.16, 0.05, 1.0)).normalized()
     x, z = view.place(0.5, 0.17)
     seat = Vector((x, view.depth(x, z) + 0.40 * s, z + 0.02 * s))
@@ -84,15 +82,32 @@ def knight(view):
     view.ball(seat + tilt * 0.20 * s, (0.04 * s,) * 3, "red", None, (8, 5))
 
 
+def eyepatch(across, down):
+    """Black cloth with a gold star, and the string that holds it."""
+    x, y = (across - 0.605) / 0.088, (down - 0.525) / 0.092
+    turn, reach = math.atan2(x, -y), math.hypot(x, y)
+    # Straighter at the top than below, like a real one.
+    edge = math.hypot(x, y * (1.22 if y < 0 else 1.0))
+    wave = abs((turn / math.tau * 5 + 0.5) % 1.0 - 0.5) * 2
+    star = min(max((0.56 - 0.30 * wave - reach) * 14, 0.0), 1.0)
+    if star > 0.4:
+        return "gold", 1.0
+    if edge < 1.0:
+        return "coal", min((1.0 - edge) * 16, 1.0)
+    for (ax, ay), (bx, by) in (((0.545, 0.47), (0.40, 0.375)), ((0.675, 0.47), (0.80, 0.41))):
+        part = min(max(((across - ax) * (bx - ax) + (down - ay) * (by - ay))
+                       / ((bx - ax) ** 2 + (by - ay) ** 2), 0.0), 1.0)
+        off = math.hypot(across - ax - (bx - ax) * part, down - ay - (by - ay) * part)
+        if off < 0.009:
+            return "coal", min((0.009 - off) * 500, 1.0)
+    return "coal", 0.0
+
+
 def eclipse(view):
-    """Believes in the darkness within: a star on the eyepatch, one fang, two stars on springs."""
+    """Believes in the darkness within: a star on the eyepatch, two stars on springs."""
     s = view.side
-    middle, right, up, out = view.seat(0.385, 0.525, 0.08, 0.08)
-    view.ball(middle, (0.092 * s, 0.10 * s, 0.03 * s), "coal", (right, up, out), (14, 6))
-    view.star(middle + out * 0.034 * s, right, up, 0.060 * s, "gold")
-    view.tube([middle + right * x * s + up * y * s + out * d * s for x, y, d in (
-        (0.06, 0.07, 0.02), (0.14, 0.12, 0.03), (0.2, 0.16, 0.01))], 0.010 * s, "coal", 5)
-    view.grin(0.51, 0.655, 0.058, 0.032, "fang")
+    view.warmth = 0.9
+    view.paint((0.36, 0.34, 0.82, 0.66), eyepatch)
     for sign in (-1, 1):
         foot = top_of(view, 0.5 + sign * 0.12, 0.12, 0.22) - UP * 0.015 * s
         end = view.spring(foot, UP, 0.15 * s, 0.022 * s, 0.009 * s, "coal", 3, Vector((sign * 0.07 * s, -0.02 * s, 0)))
@@ -102,9 +117,6 @@ def eclipse(view):
 def sage(view):
     """Has read every star and wears the best one."""
     s = view.side
-    view.grin(0.455, 0.685, 0.034, 0.022, "")
-    view.blush(0.26, 0.61, 0.036)
-    view.blush(0.70, 0.61, 0.036)
     foot = top_of(view, 0.49, 0.2, 0.12)
     view.star(foot + UP * 0.05 * s, RIGHT, UP, 0.10 * s, "gold", deep=0.42)
 
@@ -157,25 +169,11 @@ def forest(view):
     view.ball(Vector((x, view.depth(x, z) - 0.012 * s, z)), (0.042 * s, 0.036 * s, 0.036 * s), "red", None, (12, 7))
 
 
-def field(view):
-    view.grin(0.5, 0.485, 0.036, 0.022, "two", tongue=False)
-
-
-def camp(view):
-    """One tooth left, and proud of it."""
-    view.grin(0.5, 0.61, 0.06, 0.024, "one", tongue=False)
-
-
 def frost(view):
     """Never got over its cold."""
     s = view.side
     middle, right, up, out = view.seat(0.57, 0.33, 0.02, 0.02)
     view.ball(middle + out * 0.05 * s + right * 0.045 * s, (0.05 * s, 0.054 * s, 0.05 * s), "sky", None, (12, 8))
-
-
-def marsh(view):
-    """Too lazy to put its tongue back."""
-    view.grin(0.5, 0.365, 0.13, 0.034, "", out_tongue=0.13)
 
 
 def ruins(view):
@@ -199,8 +197,7 @@ JOKES = {
     "mob_stalker": (stalker, 0.0, 0.0), "mob_swarm": (swarm, 0.0, 0.0), "mob_ember": (ember, 0.0, 0.0),
     "mob_wisp": (wisp, 0.0, 0.0), "mob_weaver": (weaver, 0.0, 0.0), "mob_wraith": (wraith, 0.0, 0.0),
     "mob_sprite": (sprite, 0.0, 0.0),
-    "guard_forest": (forest, 0.0, math.pi / 2), "guard_field": (field, 0.0, 0.0),
-    "guard_camp": (camp, 0.0, 0.0), "guard_frost": (frost, 0.0, 0.0), "guard_marsh": (marsh, 0.0, 0.0),
+    "guard_forest": (forest, 0.0, math.pi / 2), "guard_frost": (frost, 0.0, 0.0),
     "guard_ruins": (ruins, 0.0, 0.0),
 }
 

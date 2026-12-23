@@ -8,7 +8,6 @@ extends StageModel
 const HERO_SHADER: Shader = preload("res://shaders/stage/actor_hero.gdshader")
 const HERO_EDGE_SHADER: Shader = preload("res://shaders/stage/actor_hero_edge.gdshader")
 const BEHIND_SHADER: Shader = preload("res://shaders/stage/actor_behind.gdshader")
-const RING_SHADER: Shader = preload("res://shaders/stage/ring.gdshader")
 const SIZE: float = 0.95
 const LINE: float = 0.024
 const LEGS: PackedStringArray = ["UpLeg", "Leg", "Foot", "Toe", "Hips"]
@@ -19,25 +18,31 @@ const SWING_FROM: float = 0.36
 ## A gun never hangs lower than this: the mouth of it would sink into the ground.
 const GUN_LEAST: float = 0.3
 
+## Those who are met but never played.
+const PEOPLE: PackedStringArray = ["lumi"]
+
 var gun: bool = false
 ## The same weapon in the left hand too.
 var two_handed: bool = false
 
 var _tree: AnimationTree = null
 var _player: AnimationPlayer = null
+var _more: PackedStringArray = []
 var _state: String = ""
 var _aim: float = 0.0
-var _ring: MeshInstance3D = null
 var _weapon: MeshInstance3D = null
 
 
-static func for_hero(id: String, holds_gun: bool, accent: Color) -> StageHero:
+## `more` are clips beside standing, running and falling that `move` can turn to: a stroll, a talk.
+static func for_hero(id: String, holds_gun: bool, accent: Color,
+		more: PackedStringArray = []) -> StageHero:
 	var hero := StageHero.new()
 	hero.gun = holds_gun
+	hero._more = more
 	hero.paint_shader = HERO_SHADER
 	hero.edge_shader = HERO_EDGE_SHADER
 	hero.two_handed = id == "dancer"
-	hero.dress("heroes/" + id, SIZE, 0.0, {"lift": 1.16}, LINE)
+	hero.dress(("people/" if id in PEOPLE else "heroes/") + id, SIZE, 0.0, {"lift": 1.16}, LINE)
 	hero._build_tree()
 	# Drawn after everything solid, so a mark is left only where the hero is really seen.
 	for material: ShaderMaterial in hero._paints + hero._edges:
@@ -47,7 +52,6 @@ static func for_hero(id: String, holds_gun: bool, accent: Color) -> StageHero:
 	behind.render_priority = 5
 	behind.set_shader_parameter("color", Color(accent.lerp(Color.WHITE, 0.25), 0.6))
 	hero.add_pass(behind)
-	hero._add_ring(accent)
 	return hero
 
 
@@ -92,15 +96,8 @@ func muzzle() -> Vector3:
 	return _weapon.global_transform * Vector3(box.end.x, box.get_center().y, box.get_center().z)
 
 
-## How full the ring of near misses is, and how hot the hands are from them (`Weave`).
-func set_ring(filled: float, heat: float) -> void:
-	_ring.material_override.set_shader_parameter("filled", filled)
-	_ring.material_override.set_shader_parameter("heat", heat)
-
-
-## Only the figure: no ring at its feet and no mark behind trees.
+## Only the figure: no mark behind trees.
 func set_plain() -> void:
-	_ring.visible = false
 	add_pass(null)
 
 
@@ -132,23 +129,9 @@ func _stand_at(clip: String, part: float) -> void:
 	_player.pause()
 
 
-func _add_ring(accent: Color) -> void:
-	var ring := MeshInstance3D.new()
-	_ring = ring
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1.7, 1.7)
-	ring.mesh = plane
-	var material := ShaderMaterial.new()
-	material.shader = RING_SHADER
-	material.set_shader_parameter("color", Color(accent, 0.85))
-	ring.material_override = material
-	ring.position.y = 0.05
-	add_child(ring)
-
-
 func _build_tree() -> void:
 	_player = body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	for clip: String in ["idle", "run", "attack_run", "talk"]:
+	for clip: String in ["idle", "run", "walk", "attack_run", "talk"]:
 		if _player.has_animation(clip):
 			_player.get_animation(clip).loop_mode = Animation.LOOP_PINGPONG \
 				if clip == "idle" else Animation.LOOP_LINEAR
@@ -156,7 +139,7 @@ func _build_tree() -> void:
 	var legs := AnimationNodeTransition.new()
 	legs.xfade_time = 0.12
 	var states: PackedStringArray = PackedStringArray()
-	for clip: String in ["idle", "run", "dead"]:
+	for clip: String in PackedStringArray(["idle", "run", "dead"]) + _more:
 		if _player.has_animation(clip):
 			states.append(clip)
 	for index in states.size():
@@ -225,14 +208,19 @@ func _upper_body_only(node: AnimationNode, clip: String) -> void:
 			node.set_filter_path(NodePath(path), true)
 
 
-## `idle`, `run` or `dead`.
+## `idle`, `run`, `dead` or one of the clips asked for at the start.
 func move(state: String, pace: float = 1.0) -> void:
-	if state == "run":
-		_tree.set("parameters/run_pace/scale", pace)
+	if state != "idle":
+		_tree.set("parameters/%s_pace/scale" % state, pace)
 	if state == _state:
 		return
 	_state = state
 	_tree.set("parameters/legs/transition_request", state)
+
+
+## Freeze, or go on from where it stood.
+func hold_still(still: bool) -> void:
+	_tree.active = not still
 
 
 ## Bring the gun up to the shoulder, or let it down.

@@ -81,27 +81,13 @@ func _test_hero_visual_assets() -> void:
 		if hero == null:
 			continue
 		var hero_id: String = path.get_file().get_basename()
-		var custom_root: String = "res://assets/custom/actors/heroes/" + hero_id + "/"
-		_expect_equal(hero.sprite_cell, Vector2i(192, 192), hero_id + " cell spec")
-		_expect_equal(hero.walk_frames, 4, hero_id + " walk frames")
-		_expect_equal(hero.idle_frames, 4, hero_id + " idle frames")
-		_expect_true(hero.walk_sheet != null, hero_id + " walk sheet")
-		_expect_true(hero.idle_sheet != null, hero_id + " idle sheet")
+		_expect_true(ResourceLoader.exists(StageModel.FOLDER + "heroes/%s.glb" % hero_id),
+			hero_id + " has a figure")
 		_expect_true(hero.portrait != null, hero_id + " portrait")
-		if hero.walk_sheet != null:
-			_expect_equal(
-				hero.walk_sheet.resource_path,
-				custom_root + "walk.png",
-				hero_id + " custom walk path")
-		if hero.idle_sheet != null:
-			_expect_equal(
-				hero.idle_sheet.resource_path,
-				custom_root + "idle.png",
-				hero_id + " custom idle path")
 		if hero.portrait != null:
 			_expect_equal(
 				hero.portrait.resource_path,
-				custom_root + "portrait.png",
+				"res://assets/custom/ui/portraits/%s.png" % hero_id,
 				hero_id + " custom portrait path")
 
 

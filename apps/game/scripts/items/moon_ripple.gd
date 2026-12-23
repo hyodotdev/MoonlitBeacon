@@ -111,10 +111,7 @@ func _burst() -> void:
 		Impact.strike(body, damage, global_position, Impact.Weight.SOLID)
 
 
-## The spreading ring.
-##
-## Drawn in two layers — inner is packed light, outer is a thin rim. One layer
-## vanishes in a dark forest; a full fill covers the screen.
+## The spreading wave: light that is spent where it ends, with no line round it.
 func _draw() -> void:
 	if _wave < 0.0:
 		return
@@ -123,10 +120,7 @@ func _draw() -> void:
 	var reach: float = radius() * eased
 	var fade: float = 1.0 - _wave * _wave
 
-	# **Do not draw a filled circle.** Max radius 120 world px is 160px on a
-	# 4/3 camera, so an alpha fill alone covers ~28% of 808×360. A ring
-	# already reads as "spreading," and no fill keeps the view clear.
 	var light: Color = tone.lerp(Color.WHITE, 0.35)
-	MoonLight.ring(self, Vector2.ZERO, reach, Color(light, (0.8 if evolved else 0.7) * fade))
+	MoonLight.swell(self, Vector2.ZERO, reach, Color(light, (0.8 if evolved else 0.7) * fade))
 	if evolved:
-		MoonLight.ring(self, Vector2.ZERO, reach * 0.72, Color(light, 0.45 * fade))
+		MoonLight.swell(self, Vector2.ZERO, reach * 0.72, Color(light, 0.45 * fade))

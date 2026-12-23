@@ -2,7 +2,7 @@ extends Control
 
 ## Title screen.
 ##
-## Tap the screen and the beacon flares once, then `start_requested` fires.
+## Tap the screen and the fire leaps up once, then `start_requested` fires.
 ## That signal is what goes to the arena.
 
 signal start_requested
@@ -21,21 +21,6 @@ const OPEN_SHRINE_META: StringName = &"moonlit_open_shrine"
 const OPEN_STORE_META: StringName = &"moonlit_open_store"
 const CAPTURE_DRAW_FRAME_UNSET: int = -2
 const CAPTURE_TEXT_READABLE_ALPHA: float = 0.35
-const CAPTURE_ART_OPAQUE_ALPHA: float = 0.99
-const CAPTURE_ART_MIN_DRAW_SIZE: float = 32.0
-const CAPTURE_ART_MIN_VISIBLE_EDGE: float = 12.0
-const CAPTURE_ART_MIN_VISIBLE_FRACTION: float = 0.35
-const CAPTURE_NIGHT_FOREST_SCENE: String = \
-	"res://scenes/gameplay/night_forest.tscn"
-const CAPTURE_FOREST_GROUND_TEXTURE: String = \
-	"res://assets/custom/world/storybook/title.png"
-const CAPTURE_BEACON_SCENE: String = "res://scenes/objectives/beacon.tscn"
-const CAPTURE_BEACON_CLEARING_TEXTURE: String = \
-	"res://assets/custom/world/storybook/beacon.png"
-const CAPTURE_VIGNETTE_TEXTURE_CLASS: String = "GradientTexture2D"
-const CAPTURE_VIGNETTE_TEXTURE_UNIQUE_ID: String = "GradientTexture2D_vignette"
-const CAPTURE_VIGNETTE_TEXTURE_WIDTH: int = 512
-const CAPTURE_VIGNETTE_TEXTURE_HEIGHT: int = 512
 
 ## Label auto-translation draws the translated string on screen but keeps the
 ## source key in the `text` property. Store-capture proof does not mix those
@@ -89,7 +74,7 @@ const CAPTURE_TITLE_COPY_BY_LOCALE: Dictionary = {
 	},
 }
 
-## Length of the beacon flare. Matched to the "flare" Animation length.
+## How long the fire leaps up (`TitleStage.flare`).
 const FLARE_SECONDS: float = 0.85
 
 ## Bound on a deferred pointer open. A tap releases far sooner; only a
@@ -113,32 +98,25 @@ const BGM_START_DELAY_SECONDS: float = 0.15
 const BGM_FADE_IN_SECONDS: float = 0.9
 
 ## Where the beacon stands. Coords inside the base resolution (`Screen.BASE_SIZE`).
-## Centering math is the same as the arena, so it lives in `Screen`.
-## Where the round paved spot of the painted view is, and how big the hearth stands on it.
-const BEACON_POSITION: Vector2 = Vector2(333, 345)
-const BEACON_ZOOM: float = 1.1
-
-## Time for music to fade after a tap. Finish shorter than the beacon flare
+## Time for music to fade after a tap. Finish shorter than the flare
 ## (0.85s) so the audio thread has a mix. Then swapping scenes does not stall
 ## the screen.
 const BGM_FADE_OUT_SECONDS: float = 0.55
 
 ## Cover a slow arena load so the screen never hangs on dead black.
 ##
-## The load overlaps the beacon flare for free; the veil only appears when
+## The load overlaps the flare for free; the veil only appears when
 ## the load outlasts the flare. Fast devices see no change.
 const VEIL_FADE_SECONDS: float = 0.3
 
-@onready var _forest: Node2D = $NightForest
-@onready var _vignette: Sprite2D = $NightForest/Vignette
-@onready var _beacon: Node2D = $Beacon
-@onready var _beacon_player: AnimationPlayer = $BeaconFx
+@onready var _stage: TitleStage = $Stage
 @onready var _screen: Control = $Ui/Screen
 @onready var _prompt: Label = $Ui/Screen/TapPrompt
 @onready var _prompt_player: AnimationPlayer = $Ui/Screen/PromptBlink
 @onready var _version: Label = $Ui/Screen/Version
 @onready var _bgm: AudioStreamPlayer = $Bgm
 @onready var _sfx: AudioStreamPlayer = $Sfx
+@onready var _frog_voice: AudioStreamPlayer = $FrogVoice
 @onready var _settings: Control = $Ui/Settings
 @onready var _credits: Control = $Ui/Credits
 @onready var _quit: Control = $Ui/Quit
@@ -194,9 +172,11 @@ func _ready() -> void:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_version.text = "v" + version
 
-	get_viewport().size_changed.connect(_recenter_diorama)
-	_recenter_diorama()
+	get_viewport().size_changed.connect(_fit_safe_area)
+	_fit_safe_area()
 
+	_stage.set_still(bool(Settings.reduced_motion))
+	_stage.frog_spoke.connect(_croak)
 	start_requested.connect(_enter_arena)
 
 	$Ui/Screen/SettingsButton.pressed.connect(_open_settings)
@@ -235,6 +215,7 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.modulate.a = 0.0
 	_veil.visible = false
+	_veil.add_child(NightVeil.sheet())
 	$Ui.add_child(_veil)
 	_build_journey_ui()
 	_refresh_journey_ui()
@@ -268,7 +249,7 @@ func is_external_start() -> bool:
 
 
 ## Park the screen chrome (logo, subtitle, prompt, menu doors) while a
-## managed overlay sits above this title. The diorama and the gate's
+## managed overlay sits above this title. The stage and the gate's
 ## forecourt stay visible; only the chrome that would paint over the
 ## modal or steal its taps steps aside. Restored by the matching
 ## cancel/close calls below, never left parked.
@@ -618,92 +599,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 		var tap_prompt_capture_locked: bool = _debug_title_capture_active \
 			and tap_prompt_blink_stopped and tap_prompt_modulate_white \
 			and tap_prompt_full_alpha
-		var forest_ground: Sprite2D = _forest.get_node_or_null("Ground") as Sprite2D
-		var forest_ground_path: String = ""
-		var forest_ground_visible: bool = false
-		var forest_ground_alpha: float = 0.0
-		var forest_draw_rect: Rect2 = Rect2()
-		if forest_ground != null:
-			forest_ground_visible = forest_ground.is_visible_in_tree()
-			forest_ground_alpha = _debug_effective_alpha(forest_ground)
-			forest_draw_rect = _debug_sprite_draw_rect(forest_ground)
-			if forest_ground.texture != null:
-				forest_ground_path = forest_ground.texture.resource_path
-		var forest_scene_matches: bool = _forest.scene_file_path \
-			== CAPTURE_NIGHT_FOREST_SCENE
-		var forest_ground_matches: bool = forest_ground_path \
-			== CAPTURE_FOREST_GROUND_TEXTURE
-		var forest_visible: bool = _forest.is_visible_in_tree()
-		var forest_alpha: float = _debug_effective_alpha(_forest)
-		var forest_draw_rect_positive: bool = _debug_rect_meaningful(
-			forest_draw_rect)
-		var forest_draw_rect_intersects: bool = \
-			_debug_rect_meaningfully_intersects_viewport(
-				forest_draw_rect, viewport_rect)
-		var forest_visual_ready: bool = forest_scene_matches \
-			and forest_ground_matches and forest_visible and forest_ground_visible \
-			and forest_alpha >= CAPTURE_ART_OPAQUE_ALPHA \
-			and forest_ground_alpha >= CAPTURE_ART_OPAQUE_ALPHA \
-			and forest_draw_rect_positive and forest_draw_rect_intersects
-
-		var vignette_texture: Texture2D = _vignette.texture
-		var vignette_texture_class: String = ""
-		var vignette_texture_unique_id: String = ""
-		var vignette_dimensions_match: bool = false
-		if vignette_texture != null:
-			vignette_texture_class = vignette_texture.get_class()
-			vignette_texture_unique_id = vignette_texture.resource_scene_unique_id
-			if vignette_texture is GradientTexture2D:
-				var gradient_texture: GradientTexture2D = \
-					vignette_texture as GradientTexture2D
-				vignette_dimensions_match = gradient_texture.width \
-					== CAPTURE_VIGNETTE_TEXTURE_WIDTH \
-					and gradient_texture.height == CAPTURE_VIGNETTE_TEXTURE_HEIGHT
-		var vignette_texture_matches: bool = vignette_texture_class \
-			== CAPTURE_VIGNETTE_TEXTURE_CLASS \
-			and vignette_texture_unique_id == CAPTURE_VIGNETTE_TEXTURE_UNIQUE_ID \
-			and vignette_dimensions_match
-		var vignette_visible: bool = _vignette.is_visible_in_tree()
-		var vignette_alpha: float = _debug_effective_alpha(_vignette)
-		var vignette_draw_rect: Rect2 = _debug_sprite_draw_rect(_vignette)
-		var vignette_draw_rect_positive: bool = _debug_rect_meaningful(
-			vignette_draw_rect)
-		var vignette_draw_rect_intersects: bool = \
-			_debug_rect_meaningfully_intersects_viewport(
-				vignette_draw_rect, viewport_rect)
-		var vignette_visual_ready: bool = forest_scene_matches \
-			and vignette_texture_matches and vignette_visible \
-			and vignette_alpha >= CAPTURE_ART_OPAQUE_ALPHA \
-			and vignette_draw_rect_positive and vignette_draw_rect_intersects
-
-		var beacon_clearing: Sprite2D = _beacon.get_node_or_null(
-			"Hearth") as Sprite2D
-		var beacon_clearing_path: String = ""
-		var beacon_clearing_visible: bool = false
-		var beacon_clearing_alpha: float = 0.0
-		var beacon_draw_rect: Rect2 = Rect2()
-		if beacon_clearing != null:
-			beacon_clearing_visible = beacon_clearing.is_visible_in_tree()
-			beacon_clearing_alpha = _debug_effective_alpha(beacon_clearing)
-			beacon_draw_rect = _debug_sprite_draw_rect(beacon_clearing)
-			if beacon_clearing.texture != null:
-				beacon_clearing_path = beacon_clearing.texture.resource_path
-		var beacon_scene_matches: bool = _beacon.scene_file_path \
-			== CAPTURE_BEACON_SCENE
-		var beacon_clearing_matches: bool = beacon_clearing_path \
-			== CAPTURE_BEACON_CLEARING_TEXTURE
-		var beacon_visible: bool = _beacon.is_visible_in_tree()
-		var beacon_alpha: float = _debug_effective_alpha(_beacon)
-		var beacon_draw_rect_positive: bool = _debug_rect_meaningful(beacon_draw_rect)
-		var beacon_draw_rect_intersects: bool = \
-			_debug_rect_meaningfully_intersects_viewport(
-				beacon_draw_rect, viewport_rect)
-		var beacon_visual_ready: bool = beacon_scene_matches \
-			and beacon_clearing_matches and beacon_visible \
-			and beacon_clearing_visible \
-			and beacon_alpha >= CAPTURE_ART_OPAQUE_ALPHA \
-			and beacon_clearing_alpha >= CAPTURE_ART_OPAQUE_ALPHA \
-			and beacon_draw_rect_positive and beacon_draw_rect_intersects
+		var on_stage: Dictionary = _stage.evidence()
 		var panels_closed: bool = not _settings.visible \
 			and not _credits.visible and not _quit.visible \
 			and not _shrine.visible and not _ladder.visible \
@@ -839,59 +735,6 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			"store_button_font_alpha_readable": store_font_alpha_readable,
 			"store_button_rendered_text_ready": store_rendered_text_ready,
 			"store_button_opaque": store_opaque,
-			"night_forest_node_present": _forest != null,
-			"night_forest_scene_path": _forest.scene_file_path,
-			"night_forest_expected_scene_path": CAPTURE_NIGHT_FOREST_SCENE,
-			"night_forest_scene_matches": forest_scene_matches,
-			"night_forest_visible_in_tree": forest_visible,
-			"night_forest_effective_alpha": forest_alpha,
-			"night_forest_opaque": forest_alpha >= CAPTURE_ART_OPAQUE_ALPHA,
-			"night_forest_ground_resource_path": forest_ground_path,
-			"night_forest_expected_ground_resource_path": \
-				CAPTURE_FOREST_GROUND_TEXTURE,
-			"night_forest_ground_resource_matches": forest_ground_matches,
-			"night_forest_drawable_visible_in_tree": forest_ground_visible,
-			"night_forest_drawable_effective_alpha": forest_ground_alpha,
-			"night_forest_drawable_opaque": forest_ground_alpha \
-				>= CAPTURE_ART_OPAQUE_ALPHA,
-			"night_forest_draw_rect_positive": forest_draw_rect_positive,
-			"night_forest_draw_rect_intersects_viewport": \
-				forest_draw_rect_intersects,
-			"night_forest_visual_ready": forest_visual_ready,
-			"vignette_node_present": _vignette != null,
-			"vignette_node_class": _vignette.get_class(),
-			"vignette_texture_class": vignette_texture_class,
-			"vignette_expected_texture_class": CAPTURE_VIGNETTE_TEXTURE_CLASS,
-			"vignette_texture_unique_id": vignette_texture_unique_id,
-			"vignette_expected_texture_unique_id": \
-				CAPTURE_VIGNETTE_TEXTURE_UNIQUE_ID,
-			"vignette_texture_dimensions_match": vignette_dimensions_match,
-			"vignette_texture_matches": vignette_texture_matches,
-			"vignette_visible_in_tree": vignette_visible,
-			"vignette_effective_alpha": vignette_alpha,
-			"vignette_opaque": vignette_alpha >= CAPTURE_ART_OPAQUE_ALPHA,
-			"vignette_draw_rect_positive": vignette_draw_rect_positive,
-			"vignette_draw_rect_intersects_viewport": \
-				vignette_draw_rect_intersects,
-			"vignette_visual_ready": vignette_visual_ready,
-			"beacon_node_present": _beacon != null,
-			"beacon_scene_path": _beacon.scene_file_path,
-			"beacon_expected_scene_path": CAPTURE_BEACON_SCENE,
-			"beacon_scene_matches": beacon_scene_matches,
-			"beacon_visible_in_tree": beacon_visible,
-			"beacon_effective_alpha": beacon_alpha,
-			"beacon_opaque": beacon_alpha >= CAPTURE_ART_OPAQUE_ALPHA,
-			"beacon_clearing_resource_path": beacon_clearing_path,
-			"beacon_expected_clearing_resource_path": \
-				CAPTURE_BEACON_CLEARING_TEXTURE,
-			"beacon_clearing_resource_matches": beacon_clearing_matches,
-			"beacon_drawable_visible_in_tree": beacon_clearing_visible,
-			"beacon_drawable_effective_alpha": beacon_clearing_alpha,
-			"beacon_drawable_opaque": beacon_clearing_alpha \
-				>= CAPTURE_ART_OPAQUE_ALPHA,
-			"beacon_draw_rect_positive": beacon_draw_rect_positive,
-			"beacon_draw_rect_intersects_viewport": beacon_draw_rect_intersects,
-			"beacon_visual_ready": beacon_visual_ready,
 			"panels_closed": panels_closed,
 			"accepting_input": _accepting,
 			"screen_inside_viewport": screen_rect.size.x > 0.0 \
@@ -900,6 +743,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			"drawn_after_ready": _ready_draw_frame != CAPTURE_DRAW_FRAME_UNSET \
 				and Engine.get_frames_drawn() > _ready_draw_frame,
 		}
+		title_state.merge(on_stage)
 		title_state["ready"] = bool(title_state["screen_visible"]) \
 			and bool(title_state["title_visible"]) \
 			and bool(title_state["subtitle_visible"]) \
@@ -934,12 +778,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and store_enabled_matches_storefront \
 			and (not storefront_enabled or (store_inside and store_copy_valid \
 				and store_rendered_text_ready and store_opaque)) \
-			and bool(title_state["night_forest_node_present"]) \
-			and forest_visual_ready \
-			and bool(title_state["vignette_node_present"]) \
-			and vignette_visual_ready \
-			and bool(title_state["beacon_node_present"]) \
-			and beacon_visual_ready \
+			and bool(title_state["stage_ready"]) \
 			and bool(title_state["panels_closed"]) \
 			and bool(title_state["accepting_input"]) \
 			and bool(title_state["screen_inside_viewport"]) \
@@ -965,46 +804,6 @@ func _debug_rect_fully_inside(inner: Rect2, outer: Rect2) -> bool:
 
 func _debug_rect_values(rect: Rect2) -> Array[float]:
 	return [rect.position.x, rect.position.y, rect.size.x, rect.size.y]
-
-
-func _debug_rect_meaningful(rect: Rect2) -> bool:
-	return rect.size.x >= CAPTURE_ART_MIN_DRAW_SIZE \
-		and rect.size.y >= CAPTURE_ART_MIN_DRAW_SIZE
-
-
-func _debug_rect_meaningfully_intersects_viewport(
-		draw_rect: Rect2, viewport_rect: Rect2) -> bool:
-	if not _debug_rect_meaningful(draw_rect) or not viewport_rect.has_area():
-		return false
-	var visible_rect: Rect2 = draw_rect.intersection(viewport_rect)
-	var reference_area: float = minf(
-		draw_rect.get_area(), viewport_rect.get_area())
-	var visible_fraction: float = visible_rect.get_area() / reference_area \
-		if reference_area > 0.0 else 0.0
-	return visible_rect.size.x >= CAPTURE_ART_MIN_VISIBLE_EDGE \
-		and visible_rect.size.y >= CAPTURE_ART_MIN_VISIBLE_EDGE \
-		and visible_fraction >= CAPTURE_ART_MIN_VISIBLE_FRACTION
-
-
-func _debug_sprite_draw_rect(sprite: Sprite2D) -> Rect2:
-	if sprite.texture == null:
-		return Rect2()
-	var local_rect: Rect2 = sprite.get_rect()
-	if local_rect.size.x <= 0.0 or local_rect.size.y <= 0.0:
-		return Rect2()
-	var transform: Transform2D = sprite.get_global_transform_with_canvas()
-	var corners: PackedVector2Array = PackedVector2Array([
-		transform * local_rect.position,
-		transform * Vector2(local_rect.end.x, local_rect.position.y),
-		transform * local_rect.end,
-		transform * Vector2(local_rect.position.x, local_rect.end.y),
-	])
-	var minimum: Vector2 = corners[0]
-	var maximum: Vector2 = corners[0]
-	for corner in corners:
-		minimum = minimum.min(corner)
-		maximum = maximum.max(corner)
-	return Rect2(minimum, maximum - minimum)
 
 
 func _debug_effective_alpha(item: CanvasItem) -> float:
@@ -1065,6 +864,7 @@ func _on_credits_closed() -> void:
 func _on_panel_closed() -> void:
 	$Ui/Screen.visible = true
 	_accepting = true
+	_stage.set_still(bool(Settings.reduced_motion))
 	_refresh_shrine_badge()
 	_refresh_journey_ui()
 
@@ -1353,15 +1153,9 @@ func _notification(what: int) -> void:
 		_quit.open()
 
 
-func _recenter_diorama() -> void:
+func _fit_safe_area() -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var viewport_size: Vector2 = viewport_rect.size
-	var frame: Transform2D = Screen.title_frame(viewport_size)
-	_forest.transform = frame
-	_beacon.position = frame * BEACON_POSITION
-	_beacon.scale = frame.get_scale() * BEACON_ZOOM
-	_vignette.position = frame.affine_inverse() * (viewport_size * 0.5)
-	_vignette.scale = Screen.vignette_scale(viewport_size) / frame.get_scale()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
 	Screen.apply_safe_area(_screen, safe_rect, viewport_rect)
 	for modal: Control in [
@@ -1421,7 +1215,7 @@ func request_start(opening_event: InputEvent = null) -> void:
 		_accepting = false
 		get_viewport().set_input_as_handled()
 		_sfx.play()
-		_beacon_player.play(&"flare")
+		_stage.flare()
 		if _is_pointer_press(opening_event):
 			# The card opens on release, not on press. Opening
 			# synchronously lets the gesture's own tail — the release
@@ -1453,7 +1247,7 @@ func request_start(opening_event: InputEvent = null) -> void:
 
 	_sfx.play()
 
-	# Fade music first. Sound is fully down before the beacon flare ends, so
+	# Fade music first. Sound is fully down before the flare ends, so
 	# `music_player.gd`'s wait does not stall a scene swap.
 	_fade_out_music()
 
@@ -1461,11 +1255,7 @@ func request_start(opening_event: InputEvent = null) -> void:
 	_prompt_player.stop()
 	_prompt.modulate = Color.WHITE
 
-	# The beacon flares once.
-	# Wobble is still run by `beacon.tscn`'s own AnimationPlayer.
-	# This overwrites it briefly; when playback ends it returns on its own.
-	# `BeaconFx` sits later than the beacon in the tree, so this wins while they overlap.
-	_beacon_player.play(&"flare")
+	_stage.flare()
 
 	# Load the arena on a worker thread while the flare plays. The swap below
 	# then rarely waits; the veil covers only the leftover.
@@ -1477,6 +1267,13 @@ func request_start(opening_event: InputEvent = null) -> void:
 	if not is_inside_tree():
 		return
 	start_requested.emit()
+
+
+## The frog behind the runners. It keeps quiet while a panel is read or the journey begins.
+func _croak() -> void:
+	if _accepting and is_visible_in_tree():
+		_frog_voice.pitch_scale = randf_range(0.9, 1.05)
+		_frog_voice.play()
 
 
 ## True for a pointer press carrying a gesture tail: mouse or touch
@@ -1567,6 +1364,7 @@ func _enter_arena() -> void:
 		return
 	if not _threaded_arena:
 		# Threaded request failed (dev-only bad path): today's sync swap.
+		NightVeil.cover(get_tree())
 		get_tree().change_scene_to_file(ARENA_SCENE)
 		return
 	_awaiting_arena = true
@@ -1586,6 +1384,7 @@ func _swap_if_arena_ready() -> bool:
 		ResourceLoader.load_threaded_get(ARENA_SCENE) as PackedScene
 	if packed == null:
 		return false
+	NightVeil.cover(get_tree())
 	get_tree().change_scene_to_packed(packed)
 	return true
 
@@ -1604,11 +1403,14 @@ func _poll_arena_load() -> void:
 			ResourceLoader.load_threaded_get(ARENA_SCENE) as PackedScene
 		if packed == null:
 			push_warning("title_menu: arena load returned null; sync swap")
+			NightVeil.cover(get_tree())
 			get_tree().change_scene_to_file(ARENA_SCENE)
 			return
+		NightVeil.cover(get_tree())
 		get_tree().change_scene_to_packed(packed)
 	elif status == ResourceLoader.THREAD_LOAD_FAILED \
 			or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		_awaiting_arena = false
 		push_warning("title_menu: threaded arena load failed; sync swap")
+		NightVeil.cover(get_tree())
 		get_tree().change_scene_to_file(ARENA_SCENE)

@@ -87,12 +87,10 @@ func _check_surface(framing: Vector2i, locale: String) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check_tree(entry, tag)
-	_check_forecourt(entry, tag)
 	# Geometry must hold after it settles, not just on the first frames.
 	for _index in 5:
 		await get_tree().process_frame
 	_check_tree(entry, tag + "/settled")
-	_check_forecourt(entry, tag + "/settled")
 	# The login selection in its capable and unready shapes: guest,
 	# provider stack, notes, consent and footer must all fit too.
 	entry.show_logged_out()
@@ -103,7 +101,6 @@ func _check_surface(framing: Vector2i, locale: String) -> void:
 	_check_official_pair(entry, tag + "/selection")
 	_check_status_rim(entry, tag + "/selection")
 	_check_apple_clearspace(entry, tag + "/selection")
-	_check_forecourt(entry, tag + "/selection")
 	entry.set_providers(TEST_PROVIDERS_UNREADY)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -112,7 +109,6 @@ func _check_surface(framing: Vector2i, locale: String) -> void:
 	_check_official_pair(entry, tag + "/selection-unready")
 	_check_status_rim(entry, tag + "/selection-unready")
 	_check_apple_clearspace(entry, tag + "/selection-unready")
-	_check_forecourt(entry, tag + "/selection-unready")
 	entry.set_providers(TEST_PROVIDERS_ALL_DRAINING)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -121,7 +117,6 @@ func _check_surface(framing: Vector2i, locale: String) -> void:
 	_check_official_pair(entry, tag + "/selection-draining")
 	_check_status_rim(entry, tag + "/selection-draining")
 	_check_apple_clearspace(entry, tag + "/selection-draining")
-	_check_forecourt(entry, tag + "/selection-draining")
 	# Production-default empty shape: guest plus two honestly disabled
 	# ordinary doors and the footer still inside 808x360 (Brief 107).
 	entry.set_providers([])
@@ -132,7 +127,6 @@ func _check_surface(framing: Vector2i, locale: String) -> void:
 	_check_official_pair(entry, tag + "/selection-empty")
 	_check_status_rim(entry, tag + "/selection-empty")
 	_check_apple_clearspace(entry, tag + "/selection-empty")
-	_check_forecourt(entry, tag + "/selection-empty")
 	var empty_doors: VBoxContainer = entry.get_node(
 		"Content/StatusCard/LoggedOut/Providers") as VBoxContainer
 	_expect_true(empty_doors.get_child_count() == 2,
@@ -643,7 +637,6 @@ func _check_settled_composition() -> void:
 		{"stable_id": _long_id(1), "hero": load(KNIGHT_PATH) as Hero},
 		{"has_save": true, "title": TEST_SAVE, "detail": ""})
 	await get_tree().create_timer(2.0).timeout
-	_check_forecourt(entry, "settled/ko/808x360")
 	entry.queue_free()
 	await get_tree().process_frame
 
@@ -1002,40 +995,6 @@ func _check_official_faces(button: Button, where: String) -> void:
 	_expect_true(button.custom_minimum_size.y == 44.0,
 		"%s keeps 44px prominence" % where)
 	_check_official_group_rects(button, group, logo, title, where)
-
-
-## All six heroes stand fully on screen at readable paint heights,
-## clear of the centered card, the offline badge and the gate mouth, at
-## every framing and locale. Bounds use visible paint (bodies plus held
-## weapons), never the transparent atlas cells. (The gate's own title
-## block and menu bar are retired: the original title owns them now.)
-func _check_forecourt(entry: GateEntry, tag: String) -> void:
-	var viewport: Rect2 = Rect2(Vector2.ZERO, get_tree().root.size)
-	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(forecourt.actor_count() == 6,
-		"%s: six heroes in the lineup" % tag)
-	var clear: Array[Rect2] = [
-		(entry.get_node("Content/StatusCard") as Control).get_global_rect(),
-		(entry.get_node("Content/OfflineBadge") as Control).get_global_rect(),
-		forecourt.gate_mouth_rect(),
-	]
-	for index in forecourt.actor_count():
-		var info: Dictionary = forecourt.actor_info(index)
-		var paint: Vector2 = info["paint_size"]
-		var back_row: bool = index < 3
-		var low: float = GateHeroForecourt.BACK_PAINT_MIN if back_row \
-			else GateHeroForecourt.FRONT_PAINT_MIN
-		var high: float = GateHeroForecourt.BACK_PAINT_MAX if back_row \
-			else GateHeroForecourt.FRONT_PAINT_MAX
-		_expect_true(paint.y >= low and paint.y <= high,
-			"%s: hero %d paint height %d in %d-%d" % [
-				tag, index, int(paint.y), int(low), int(high)])
-		var rect: Rect2 = info["paint_rect"]
-		_expect_true(viewport.encloses(rect.grow(-0.5)),
-			"%s: hero %d inside %s" % [tag, index, rect])
-		for zone in clear:
-			_expect_true(not rect.grow(-1.0).intersects(zone.grow(-1.0)),
-				"%s: hero %d clears %s" % [tag, index, zone])
 
 
 ## Guest keeps 40px touch height below the provider column, the two

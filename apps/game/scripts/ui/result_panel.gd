@@ -44,6 +44,8 @@ const ROAD_HALF_GAP: float = 152.0
 @onready var _stamp: Label = $Stamp
 @onready var _hero_body: TextureRect = $HeroBody
 @onready var _hero_name: Label = $HeroName
+## The hero of the run as the night showed them, live.
+var _figure: FigureView = null
 @onready var _window: TextureRect = $Window
 @onready var _road: Label = $Road
 @onready var _hint: Label = $Hint
@@ -163,7 +165,7 @@ func show_result(
 	# cleared gate, pale for a defeat. Same layout either way.
 	_seal.texture = WorldChrome.SEAL_WIN if won else WorldChrome.SEAL_LOSE
 	_dim.color = DIM_WIN if won else DIM_LOSE
-	_refresh_hero(hero_path)
+	_refresh_hero(hero_path, won)
 
 	_refresh_persistence_summary()
 	_refresh_purchase_goal()
@@ -260,14 +262,20 @@ func _story_line() -> String:
 ## a dais, with the hero's name in its accent. `hero_path` is the arena's
 ## run-start snapshot, never a fresh vault read, so a later shrine selection
 ## cannot rewrite who fought this run. Empty hides the plate.
-func _refresh_hero(hero_path: String) -> void:
+func _refresh_hero(hero_path: String, won: bool) -> void:
 	var hero: Hero = load(hero_path) as Hero \
 		if not hero_path.is_empty() else null
-	if hero == null or hero.figure == null:
+	if hero == null:
 		_hero_body.visible = false
 		_hero_name.visible = false
 		return
-	_hero_body.texture = hero.figure
+	if _figure == null:
+		_figure = FigureView.new(Vector2(132.0, 128.0), 0.8)
+		_figure.yaw = 0.35
+		_hero_body.add_child(_figure)
+		_hero_body.texture = _figure.get_texture()
+	_figure.show_hero(hero)
+	_figure.show_every = 4.2 if won else 0.0
 	_hero_body.visible = true
 	_hero_name.text = tr(hero.display_name)
 	_hero_name.add_theme_color_override("font_color", Paper.ink_of(hero.accent))

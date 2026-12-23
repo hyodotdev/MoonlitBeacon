@@ -60,7 +60,7 @@ function gameCases() {
     }));
   if (cases.length < 50) throw new Error(`only ${cases.length} regression cases were read`);
   // The long ones first, so that nobody waits for one at the end.
-  const long = /production_host|combat_audio|place_memories|hero_weapons|forecourt|gate_entry|story_structure|journey/;
+  const long = /production_host|combat_audio|place_memories|hero_weapons|gate_entry|story_structure|journey/;
   return cases.sort((a, b) => long.test(b.words.at(-1)) - long.test(a.words.at(-1)));
 }
 

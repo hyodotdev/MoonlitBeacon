@@ -1,13 +1,12 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=26 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/gameplay/night_forest.tscn" id="forest"]
-[ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
-[ext_resource type="AudioStream" path="res://assets/third_party/ninja_adventure/audio/music/title_theme.ogg" id="bgm"]
+[ext_resource type="Script" path="res://scripts/stage/title_stage.gd" id="stage"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/music/title_theme.wav" id="bgm"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Multilingual.tres" id="font"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font_bold"]
 [ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_confirm.ogg" id="sfx_confirm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/title_start.wav" id="sfx_confirm"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="credits"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quit_panel.tscn" id="quit"]
@@ -16,12 +15,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ladder_panel.tscn" id="ladderpanel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/iap_shop_panel.tscn" id="iapshop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/chronicle_panel.tscn" id="chronicle"]
-[ext_resource type="Script" path="res://scripts/ui/world_button.gd" id="world_button"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/cog.png" id="icon_cog"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/shrine.png" id="icon_shrine"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/trophy.png" id="icon_trophy"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/book.png" id="icon_book"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/pouch.png" id="icon_pouch"]
+[ext_resource type="Script" path="res://scripts/ui/menu_charm.gd" id="menu_charm"]
+[ext_resource type="Script" path="res://scripts/ui/menu_cord.gd" id="menu_cord"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_settings.svg" id="charm_settings"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_shrine.svg" id="charm_shrine"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_ladder.svg" id="charm_ladder"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_chronicle.svg" id="charm_chronicle"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_store.svg" id="charm_store"]
+
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/frog_croak.wav" id="sfx_frog"]
 
 [sub_resource type="Animation" id="Animation_blink"]
 resource_name = "blink"
@@ -38,39 +40,6 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.65), Color(1, 1, 1, 1)]
-}
-
-[sub_resource type="Animation" id="Animation_flare"]
-resource_name = "flare"
-length = 0.85
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Beacon/Light:energy")
-tracks/0/interp = 2
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.85),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [0.8, 2.2, 0.8]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Beacon/Glow:scale")
-tracks/1/interp = 2
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.12, 0.85),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [Vector2(0.42, 0.37), Vector2(0.88, 0.78), Vector2(0.42, 0.37)]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_beacon"]
-_data = {
-&"flare": SubResource("Animation_flare")
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_prompt"]
@@ -99,15 +68,8 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("script")
 
-[node name="NightForest" parent="." instance=ExtResource("forest")]
-
-[node name="Beacon" parent="." instance=ExtResource("beacon")]
-position = Vector2(333, 297)
-
-[node name="BeaconFx" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_beacon")
-}
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("stage")
 
 [node name="Ui" type="CanvasLayer" parent="."]
 layer = 0
@@ -129,9 +91,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = 0.0
-offset_top = -106.0
+offset_top = -146.0
 offset_right = 0.0
-offset_bottom = -38.0
+offset_bottom = -78.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 0.957, 0.878, 1)
@@ -154,9 +116,9 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = 0.0
-offset_top = -32.0
+offset_top = -72.0
 offset_right = 0.0
-offset_bottom = -8.0
+offset_bottom = -48.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0.976, 0.749, 0.408, 1)
@@ -212,24 +174,36 @@ text = ""
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SettingsButton" type="Button" parent="Ui/Screen"]
-script = ExtResource("world_button")
+[node name="MenuCord" type="Control" parent="Ui/Screen"]
+script = ExtResource("menu_cord")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
+offset_left = -124.0
+offset_right = -8.0
+offset_bottom = 240.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="SettingsButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
 offset_top = 10.0
-offset_right = -10.0
-offset_bottom = 42.0
+offset_right = -8.0
+offset_bottom = 44.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 14
 text = "SETTINGS_TITLE"
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 6
-icon = ExtResource("icon_cog")
 alignment = 0
+charm = ExtResource("charm_settings")
+dye = Color(0.985, 0.94, 0.838, 1)
+ending = 0
 
 [node name="TestLauncher" type="HBoxContainer" parent="Ui/Screen"]
 layout_mode = 1
@@ -244,32 +218,32 @@ grow_vertical = 0
 script = ExtResource("testlauncher")
 
 [node name="ShrineButton" type="Button" parent="Ui/Screen"]
-script = ExtResource("world_button")
+script = ExtResource("menu_charm")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
-offset_top = 46.0
-offset_right = -10.0
-offset_bottom = 78.0
+offset_left = -124.0
+offset_top = 48.0
+offset_right = -8.0
+offset_bottom = 82.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 14
 text = "SHRINE_OPEN"
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 6
-icon = ExtResource("icon_shrine")
 alignment = 0
+charm = ExtResource("charm_shrine")
+dye = Color(0.231, 0.51, 0.427, 1)
+ending = 1
 
 [node name="PurchaseBadge" type="Label" parent="Ui/Screen/ShrineButton"]
 visible = false
 layout_mode = 1
 anchors_preset = 0
-offset_left = -13.0
-offset_top = 3.0
-offset_right = 7.0
-offset_bottom = 23.0
+offset_left = -7.0
+offset_top = -3.0
+offset_right = 13.0
+offset_bottom = 17.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.12, 0.08, 0.12, 1)
 theme_override_fonts/font = ExtResource("font_bold")
@@ -280,61 +254,61 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LadderButton" type="Button" parent="Ui/Screen"]
-script = ExtResource("world_button")
+script = ExtResource("menu_charm")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
-offset_top = 82.0
-offset_right = -10.0
-offset_bottom = 114.0
+offset_left = -124.0
+offset_top = 86.0
+offset_right = -8.0
+offset_bottom = 120.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 14
 text = "LADDER_OPEN"
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 6
-icon = ExtResource("icon_trophy")
 alignment = 0
+charm = ExtResource("charm_ladder")
+dye = Color(0.945, 0.694, 0.259, 1)
+ending = 2
 
 [node name="ChronicleButton" type="Button" parent="Ui/Screen"]
-script = ExtResource("world_button")
+script = ExtResource("menu_charm")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
-offset_top = 118.0
-offset_right = -10.0
-offset_bottom = 150.0
+offset_left = -124.0
+offset_top = 124.0
+offset_right = -8.0
+offset_bottom = 158.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 14
 text = "CHRONICLE_OPEN"
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 6
-icon = ExtResource("icon_book")
 alignment = 0
+charm = ExtResource("charm_chronicle")
+dye = Color(0.302, 0.4, 0.647, 1)
+ending = 3
 
 [node name="StoreButton" type="Button" parent="Ui/Screen"]
-script = ExtResource("world_button")
+script = ExtResource("menu_charm")
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -118.0
-offset_top = 154.0
-offset_right = -10.0
-offset_bottom = 186.0
+offset_left = -124.0
+offset_top = 162.0
+offset_right = -8.0
+offset_bottom = 196.0
 grow_horizontal = 0
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 14
 text = "IAP_OPEN"
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 6
-icon = ExtResource("icon_pouch")
 alignment = 0
+charm = ExtResource("charm_store")
+dye = Color(0.835, 0.275, 0.18, 1)
+ending = 4
 
 [node name="PromptBlink" type="AnimationPlayer" parent="Ui/Screen"]
 libraries = {
@@ -366,4 +340,10 @@ bus = &"Music"
 script = ExtResource("music")
 stream = ExtResource("sfx_confirm")
 volume_db = -4.0
+bus = &"Sfx"
+
+[node name="FrogVoice" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("sfx_frog")
+volume_db = -15.0
 bus = &"Sfx"

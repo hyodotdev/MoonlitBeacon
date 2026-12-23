@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Bake original kinetic combat audio. Writes WAV with no external library.
+"""Bake the music and the effects of the game. Standard library only.
 
-A driving night-motif arena loop, an escalating guardian loop, six weapon
-sounds, and impact/kill/growth/core/overcharge cues — all synthesized here, so
-no license-notice target grows and no network fetch is ever needed. Same rule
-as `build_dialogue_sfx.py`: bake it, do not fetch it.
+A village band plays through the night: eleven loops in Korean folk metres (the title, one for
+each of the six places, the road between them, three for the guardians) and every effect made
+with the same instruments. `folk_band.py` holds the instruments; here is what they play.
 
-    python3 apps/game/tools/build_combat_audio.py            # bake
-    python3 apps/game/tools/build_combat_audio.py --check    # is output current
-    python3 apps/game/tools/build_combat_audio.py --audition # montage + stats
+    python3 apps/game/tools/build_combat_audio.py              # bake
+    python3 apps/game/tools/build_combat_audio.py --only a,b   # bake some
+    python3 apps/game/tools/build_combat_audio.py --check      # is output current
+    python3 apps/game/tools/build_combat_audio.py --audition   # everything in one WAV, with levels
 
-Loops are musically exact (whole bars) with short raised-cosine edge fades so
-the boundary is exact zero and cannot click. Noise comes from a fixed-seed LCG,
-never `random`, so every bake is byte-identical.
+Noise comes from a fixed-seed generator, never `random`, so every bake is byte-identical. Loops
+are whole bars on a circle: the ring of the last bar is already in the first.
 """
 
 from __future__ import annotations
@@ -21,633 +20,657 @@ import argparse
 import math
 import struct
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import folk_band as fb  # noqa: E402
+from folk_band import GYEMYEON, PYEONG, Score, Wave, hertz, lay, silence  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 MUSIC_DIR = REPO_ROOT / "apps/game/assets/custom/audio/music"
 SFX_DIR = REPO_ROOT / "apps/game/assets/custom/audio/sfx"
 
-SAMPLE_RATE = 22050
-
-# Fixed-seed LCG for every noise source. Deterministic across runs/platforms.
-_LCG_STATE = 0x12345678
-
-
-def _reset_noise() -> None:
-    global _LCG_STATE
-    _LCG_STATE = 0x12345678
+# Semitones from A4.
+D3, E3, G3, A3, B3 = -19, -17, -14, -12, -10
+D4, E4, G4, A4 = -7, -5, -2, 0
+D5 = 5
 
 
-def _noise() -> float:
-    global _LCG_STATE
-    _LCG_STATE = (1103515245 * _LCG_STATE + 12345) & 0x7FFFFFFF
-    return (_LCG_STATE / 1073741823.5) - 1.0
+# --- the tune of the game ---------------------------------------------------------
+
+#: Eight bars and their answer. The title sings it, the road hurries it, the night won ends on it.
+TUNE_A = ["5-56-54-34--", "3-34-32-12--", "5-56-58-65--", "4-32-10-----"]
+TUNE_A2 = ["5-56-54-34--", "3-34-32-12--", "5-56-87-65--", "6-54-35-----"]
+TUNE_B = ["8--87-65-67-", "6--65-43-45-", "8--87-89-87-", "6-54-34-----"]
 
 
-def _note_freq(semitones_from_a4: float) -> float:
-    return 440.0 * (2.0 ** (semitones_from_a4 / 12.0))
+def title_theme() -> Wave:
+    """Jajinmori at a stroll: come out, the moon is up."""
+    s = Score(16, 12, 60 / 112 / 3, 11)
+    s.beat(["O..o..O.xo.."] * 3 + ["O..o..O.xox."] + ["O..O..O.xox."] * 3 + ["O..O.xo.xoxx"]
+           + ["O.xo.xO.xox."] * 3 + ["O..O..r..x.."] + ["O..O.xO.xox."] * 3 + ["O..O..r.xO.."], 0.44)
+    s.beat([""] * 4 + ["K..k..K.kk.."] * 3 + ["K..k..K.kkk."] + [""] * 4 + ["K..k.kK.kk.k"] * 3 + ["K..k..K....."], 0.13)
+    s.beat(["J..........."] + [""] * 7 + ["J..........."] + [""] * 3 + ["J..........."] + [""] * 3, 0.20, 0.3)
+    s.beat(["......w.....", "", "..........v.", ""] * 4, 0.10, 0.6)
+    s.beat(["z...........", "", "......z.....", ""] * 4, 0.05, 0.4)
+    s.tune("geomungo", ["0-----3--0--", "2-----0-----", "0-----3--0--", "2--1--0-----"] * 2
+           + ["2-----5--2--", "3-----1--3--", "2-----5--2--", "3--1--0-----"]
+           + ["0-----3--0--", "2-----0-----", "0-----3--0--", "2--1--0-----"], D3, PYEONG, 0.42)
+    s.tune("gayageum", TUNE_A + TUNE_A2, D4, PYEONG, 0.50, 0.3, 0.5)
+    s.tune("gayageum", [""] * 8 + ["2.45.42.45.4", "1.34.31.34.3", "2.45.42.45.4", "3.14.30.....",
+                                   "0.35.30.35.3", "2.45.42.45.4", "0.35.30.35.3", "2.41.30-----"],
+           D4, PYEONG, 0.30, 0.3, 0.6)
+    s.tune("daegeum", [""] * 4 + TUNE_A2 + [""] * 4 + TUNE_A2, D4, PYEONG, 0.24, 0.45)
+    s.tune("haegeum", [""] * 8 + TUNE_B + ["5-----4-----", "3-----2-----", "5-----6-----", "6-54-35-----"],
+           D4, PYEONG, 0.21, 0.4)
+    return s.finish(0.55)
 
 
-def _adsr(
-    length: int,
-    attack: float = 0.005,
-    decay: float = 0.05,
-    sustain: float = 0.7,
-    release: float = 0.08,
-) -> list[float]:
-    attack_n = max(int(length * attack), 1)
-    decay_n = max(int(length * decay), 1)
-    release_n = max(int(length * release), 1)
-    sustain_n = max(length - attack_n - decay_n - release_n, 0)
-    env: list[float] = []
-    for i in range(attack_n):
-        env.append(i / attack_n)
-    for i in range(decay_n):
-        env.append(1.0 - (1.0 - sustain) * (i / decay_n))
-    env.extend([sustain] * sustain_n)
-    for i in range(release_n):
-        env.append(sustain * (1.0 - i / release_n))
-    return (env + [0.0] * length)[:length]
+def arena_forest() -> Wave:
+    """Gutgeori under old trees. A flute knows something and does not say it."""
+    s = Score(12, 12, 60 / 104 / 3, 21)
+    s.beat(["O.xor.o.xor.", "O.xor.o.xo.x"] * 6, 0.46)
+    s.beat(["......n.....", "...m......n."] * 6, 0.12, 0.4)
+    s.beat(["z...........", "", ".....z......", "........v..."] * 3, 0.07, 0.5)
+    s.beat(["J...........", "", "", "", "", ""] * 2, 0.20, 0.3)
+    a, b, c = "0.35.32.35.4", "1.36.35.36.3", "2.47.43.45.2"
+    s.tune("gayageum", [a, a, b, a, c, a, b, a, a, b, c, a], A3, GYEMYEON, 0.40, 0.3, 0.5)
+    s.tune("geomungo", ["0-----0--3--", "0-----2--0--", "1-----1--3--", "0-----------",
+                        "2-----2--4--", "0-----3--0--"] * 2, A3 - 12, GYEMYEON, 0.42)
+    s.tune("daegeum", ["5-----4^-3---", "2--3--0-----", "0-12--3-4-3-", "3-----......",
+                       "5--6--5-4-3-", "4-3-2-0-----", "0-23--4-3-2-", "0-----......"], A4, GYEMYEON, 0.27, 0.5)
+    s.tune("haegeum", [""] * 8 + ["7---6^-5-----", "6---5-4-3---", "3-45--4-3-2-", "0-------~...."], A3, GYEMYEON, 0.24, 0.45)
+    return s.finish(0.65)
 
 
-def _tone(
-    freq: float,
-    seconds: float,
-    overtone_mix: float = 0.25,
-    attack: float = 0.005,
-    decay: float = 0.1,
-    sustain: float = 0.6,
-    release: float = 0.15,
-) -> list[float]:
-    total = int(SAMPLE_RATE * seconds)
-    env = _adsr(total, attack, decay, sustain, release)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        value = math.sin(2.0 * math.pi * freq * t)
-        value += overtone_mix * math.sin(2.0 * math.pi * freq * 2.0 * t)
-        value += 0.08 * math.sin(2.0 * math.pi * freq * 3.0 * t)
-        out.append(value * env[i] / 1.33)
+def arena_field() -> Wave:
+    """Jajinmori between the rice fields: the farmers' band, a day early."""
+    s = Score(16, 12, 60 / 124 / 3, 31)
+    s.beat(["O..O..O.xox.", "O..O.xo.xox."] * 7 + ["O.xO.xO.xox.", "r..r..O.xO.."], 0.48)
+    s.beat(["K..k..K.kk..", "K..k.kK.kk.k"] * 8, 0.16)
+    s.beat(["B.....b.....", "B.....b..b.."] * 8, 0.26)
+    s.beat(["J...........", "", "", ""] * 4, 0.20, 0.3)
+    tune = ["5-54-32-34--", "5-54-32-----", "2-23-45-43--", "3-21-20-----"]
+    turn = ["7-76-56-54--", "5-65-43-----", "4-45-43-21--", "2-10-12-----"]
+    s.tune("haegeum", tune + turn + [""] * 4 + turn, G4 - 12, PYEONG, 0.28, 0.35)
+    s.tune("piri", [""] * 8 + tune + [""] * 4, G4 - 12, PYEONG, 0.19, 0.4)
+    s.tune("gayageum", ["0.23.52.35.3", "0.23.52.3...", "1.34.61.34.3", "2.45.75.42.."] * 4,
+           G3, PYEONG, 0.34, 0.25, 0.4)
+    s.tune("geomungo", ["0-----0--3--", "0-----2--0--", "1-----3-----", "2-----0-----"] * 4, G3 - 12, PYEONG, 0.40)
+    return s.finish(0.45)
+
+
+def arena_camp() -> Wave:
+    """A swagger past the tents: everybody here thinks he is the captain."""
+    s = Score(12, 12, 60 / 108 / 3, 41)
+    s.beat(["B..b.iB..i.i", "B..b.iB.bb.i"] * 6, 0.46)
+    s.beat(["O..x.to..x.t"] * 8 + ["O..x........", "O..x.....x.t", "O..x........", "O.xO.xr..O.."], 0.34)
+    s.beat(["", "......k..k..", "", "k..k..K....."] * 3, 0.15)
+    s.beat(["J..........."] + [""] * 3 + ["J..........."] + [""] * 3 + ["J..........."] + [""] * 3, 0.22, 0.3)
+    s.tune("geomungo", ["0..0.23..2.0", "0..0.24..3.2"] * 6, D3, GYEMYEON, 0.60, 0.2)
+    s.tune("geomungo", ["0-----3-----", "0-----2-----"] * 6, D3 - 12, GYEMYEON, 0.36, 0.1)
+    s.tune("piri", ["5-----4-3^-4-", "3--2--0-----", "0-0-2-3-4-3-", "2-----......",
+                    "7--6--5-4-5-", "4--3--2-----", "3-4-3-2-1-2-", "0-----~......"], D4, GYEMYEON, 0.24, 0.35)
+    s.tune("haegeum", [""] * 8 + ["......5.4.5.", "......3.2.0.", "......5.4.5.", "7-5-4-5-----"], D4, GYEMYEON, 0.22, 0.35)
+    return s.finish(0.40)
+
+
+def arena_frost() -> Wave:
+    """Semachi over the pass: bells on a sledge, breath in the air."""
+    s = Score(16, 9, 60 / 104 / 3, 51)
+    s.beat(["O..o.xox.", "O..o..o.x"] * 8, 0.32)
+    s.beat(["w..v..v..", "w..v.v..."] * 8, 0.20, 0.6)
+    s.beat(["J........"] + [""] * 7 + ["J........"] + [""] * 7, 0.20, 0.4)
+    s.tune("gayageum", ["0.35.38.5", "1.36.36.3", "0.35.38.5", "2.47.45.4"] * 4, E4, PYEONG, 0.30, 0.45, 0.6)
+    s.tune("geomungo", ["0-----3--", "1-----3--", "0-----3--", "2-----4--"] * 4, E3, PYEONG, 0.34)
+    s.tune("daegeum", ["5-----4-5", "3--------", "3-5-4-3-2", "3--------",
+                       "2-----3-2", "1--0-----", "0-1-2-3-4", "3--------"], E4, PYEONG, 0.27, 0.55)
+    s.tune("gayageum", [""] * 8 + ["8--7--5--", "6--5--3--", "5-6-5-4-3", "5--------",
+                                   "8-7-5-7--", "6-5-3-5--", "3-4-5-4-3", "5--------"], E4, PYEONG, 0.48, 0.5, 0.8)
+    s.tune("haegeum", [""] * 8 + ["3--------", "1--------", "3-----4--", "5--------",
+                                  "5-----4--", "3--------", "2-----1--", "0--------"], E4, PYEONG, 0.15, 0.6)
+    return s.finish(0.75)
+
+
+def arena_marsh() -> Wave:
+    """Eotmori, five that will not sit still, with the frogs keeping time."""
+    s = Score(18, 10, 0.156, 61)
+    s.beat(["O.xo.o.xo.", "O.xox.o.xx"] * 9, 0.44)
+    s.beat(["m..m.n..m.", "m..m.n.n.."] * 9, 0.20, 0.3)
+    s.beat(["q.........", ".....Q....", "", "...q......", "", ".....q...."] * 3, 0.16, 0.4)
+    s.beat(["J........."] + [""] * 8 + ["J........."] + [""] * 8, 0.20, 0.3)
+    s.tune("geomungo", ["0..2.0..3.", "0..3.2..0."] * 9, B3 - 12, GYEMYEON, 0.52, 0.2)
+    s.tune("haegeum", [""] * 2 + ["5--4-5--3-", "2--3-0----", "5--6-7--6-", "5--4-3~----",
+                                  "7--6-5--4-", "3--4-2----", "0--2-3--2-", "0-----~...."]
+           + [""] * 2 + ["5_-----4-3-", "2--0-2----", "3_-----4-5-", "4--3-2----", "0--2-3--2-", "0-----~...."],
+           B3, GYEMYEON, 0.27, 0.4)
+    s.tune("gayageum", [""] * 10 + ["5.75.75.42", "3.53.53.20"] * 4, B3, GYEMYEON, 0.32, 0.35, 0.4)
+    return s.finish(0.60)
+
+
+def arena_ruins() -> Wave:
+    """A long breath between fallen pillars, and somebody drumming twice as fast behind them."""
+    s = Score(10, 12, 60 / 84 / 3, 71)
+    s.beat(["O.tx.to.tx.t", "o.tx.to.tr.."] * 5, 0.38)
+    s.beat(["J...........", ""] * 5, 0.28, 0.5)
+    s.beat(["......v.....", "...w........"] * 5, 0.13, 0.7)
+    s.beat(["m.....m.....", "m.....m..m.."] * 5, 0.13, 0.5)
+    s.tune("geomungo", ["0--0.3--2-0-", "0--0.4--3-2-", "2--2.4--3-2-", "0--0.3--2-0-", "3--3.5--4-3-"] * 2,
+           G3 - 12, GYEMYEON, 0.54, 0.35)
+    s.tune("daegeum", ["5--------4^-3", "4-----3-----", "3--2--0-1-2-", "3-----------", "7-----6^--5--",
+                       "6--5--4-----", "4-5-4-3-2-3-", "0-----------", "2--3--4--3--", "0-----~......"],
+           G4 - 12, GYEMYEON, 0.30, 0.6)
+    s.tune("gayageum", [""] * 4 + ["0.35.57.5.3.", "1.46.68.6.4.", "2.47.75.4.2.", "0.35.53.2.0."] + [""] * 2,
+           G3, GYEMYEON, 0.32, 0.5, 0.8)
+    return s.finish(0.80)
+
+
+def arena_road() -> Wave:
+    """The tune of the title with its sleeves rolled up."""
+    s = Score(16, 12, 60 / 128 / 3, 81)
+    s.beat(["O.xO.xO.xox.", "O..O.xo.xoxx"] * 7 + ["O.xO.xO.xox.", "r..r..O.xO.."], 0.46)
+    s.beat(["K..k.kK.kk..", "K..k.kK.kk.k"] * 8, 0.16)
+    s.beat(["B..b..B..b..", "B..b..B.bb.."] * 8, 0.32)
+    s.beat(["J...........", "", "", ""] * 4, 0.22, 0.3)
+    s.tune("geomungo", ["0..0..3..0.3", "2..2..0..2.0", "0..0..3..0.3", "2..1..0....."] * 2
+           + ["2..2..5..2.5", "3..3..1..3.1", "2..2..5..2.5", "3..1..0....."]
+           + ["0..0..3..0.3", "2..2..0..2.0", "0..0..3..0.3", "2..1..0....."], D3, PYEONG, 0.50, 0.2)
+    s.tune("piri", TUNE_A + [""] * 4 + TUNE_B + [""] * 4, D4, PYEONG, 0.22, 0.35)
+    s.tune("haegeum", [""] * 4 + TUNE_A2 + ["5-----4-----", "3-----1-----", "5-----6-----", "6-54-34-----"] + TUNE_A2,
+           D4, PYEONG, 0.25, 0.35)
+    s.tune("gayageum", ["0.35.30.35.3", "2.45.42.45.4", "0.35.30.35.3", "2.41.30....."] * 4, D4, PYEONG, 0.30, 0.25, 0.4)
+    return s.finish(0.42)
+
+
+def guardian_assault() -> Wave:
+    """Hwimori, as fast as the band can run. The shawm calls everybody out."""
+    s = Score(18, 8, 60 / 152 / 2, 91)
+    s.beat(["O.xxoxo.", "O.xxoxox"] * 8 + ["O.xxoxo.", "r.r.O.O."], 0.50)
+    s.beat(["K.kkK.k.", "K.kkK.kk"] * 9, 0.19)
+    s.beat(["B.b.B.b.", "B.b.B.bb"] * 9, 0.40)
+    s.beat(["J.......", "", "", ""] * 4 + ["J.......", ""], 0.26, 0.3)
+    s.tune("geomungo", ["0.0.3.0.", "0.0.2.3.", "0.0.3.0.", "2.2.1.0."] * 4 + ["0.0.3.0.", "0.0.0..."], D3, GYEMYEON, 0.55, 0.2)
+    s.tune("taepyeongso", ["5-5654--", "3-4-5---", "7-7654--", "5-----~..", "7-8-7654", "5-4-3---", "2-3-4-3-", "0-----.."],
+           D4, GYEMYEON, 0.22, 0.4)
+    s.tune("haegeum", [""] * 8 + ["0-0232--", "3-2-0---", "5-5434--", "3-----..", "5-6-5432", "3-2-0---", "2-3-4-5-",
+                                  "7-------", "8-7-5-7-", "5-----~.."], D4, GYEMYEON, 0.27, 0.35)
+    return s.finish(0.40)
+
+
+def guardian_hunt() -> Wave:
+    """Eotmori at a run: something large is right behind, and limps."""
+    s = Score(24, 10, 0.118, 101)
+    s.beat(["O.xo.O.xox", "O.xoxo.xo."] * 12, 0.50)
+    s.beat(["B..B.B..B.", "B..B.B.bB."] * 12, 0.42)
+    s.beat(["i.ii.i.ii.", "i.ii.iiii."] * 12, 0.16)
+    s.beat(["J.........", "", "", "", "", "", "", ""] * 3, 0.26, 0.3)
+    s.beat([""] * 8 + ["K..k.K..k.", "K..k.k.kk."] * 8, 0.16)
+    s.tune("geomungo", ["0..0.3..2.", "0..0.4..3.", "0..0.3..2.", "2..1.0...."] * 6, A3 - 12, GYEMYEON, 0.66, 0.2)
+    s.tune("geomungo", ["5..5.8..7.", "5..5.9..8.", "5..5.8..7.", "7..6.5...."] * 6, A3 - 12, GYEMYEON, 0.34, 0.2)
+    s.tune("haegeum", [""] * 4 + ["5--4-5--7-", "5--4-3----", "2--3-4--3-", "2--1-0----",
+                                  "5--4-5--7-", "8--7-5----", "7--5-4--3-", "0-----~...."]
+           + [""] * 4 + ["7--8-a--8-", "7--5-7----", "5--7-8--7-", "5--4-3----", "2--3-4--5-", "7--5-4----", "3--2-3--1-",
+                         "0-----~...."], A3, GYEMYEON, 0.28, 0.35)
+    return s.finish(0.40)
+
+
+def guardian_storm() -> Wave:
+    """The whole band in the rain."""
+    s = Score(18, 12, 60 / 156 / 3, 111)
+    s.beat(["O.xO.xO.xoxx", "OxxOxxO.xox."] * 8 + ["O.xO.xO.xoxx", "r..r..r..O.."], 0.48)
+    s.beat(["K.kK.kK.kk.k", "K.kKk.K.kkkk"] * 9, 0.18)
+    s.beat(["B..b..B..b..", "B..b..B.bB.b"] * 9, 0.44)
+    s.beat(["J...........", ""] * 9, 0.24, 0.3)
+    s.tune("geomungo", ["0.00.03.32.2", "0.00.04.43.3", "2.22.24.43.3", "0.00.03.22.0"] * 4
+           + ["0.00.03.32.2", "0..0..0....."], E3, GYEMYEON, 0.50, 0.2)
+    s.tune("taepyeongso", ["5-----7-5-4-", "5-4-3-------", "3-45--7-5-4-", "5-------~....", "8-----7-5-7-", "8-7-5-------",
+                           "4-54-32-3---", "0-----~......"], E4, GYEMYEON, 0.22, 0.4)
+    s.tune("haegeum", [""] * 8 + ["0-02-34--3--", "2-23-45-----", "3-34-57--5--", "4-32-3------",
+                                  "5-57-87--5--", "4-45-75-----", "8-75-47-54--", "3-23-20-----", "5-----7-----", "8-----5~....."],
+           E4, GYEMYEON, 0.26, 0.35)
+    s.tune("piri", [""] * 12 + ["0-----2-----", "1-----3-----", "4-----2-----", "0-----------", "0-----2-----", "3-----0....."],
+           E4, GYEMYEON, 0.14, 0.4)
+    return s.finish(0.42)
+
+
+MUSIC = {one.__name__: one for one in (
+    title_theme, arena_forest, arena_field, arena_camp, arena_frost, arena_marsh, arena_ruins, arena_road,
+    guardian_assault, guardian_hunt, guardian_storm)}
+
+
+# --- effects: weapons ---------------------------------------------------------------
+
+def weapon_sword() -> Wave:
+    """Paper parts in the air, and the small gong is touched."""
+    out = silence(0.24)
+    lay(out, fb.level(fb.rush(0.17, 0.95, 0.35, 201, 0.3)), 0.0, 0.9)
+    lay(out, fb.partials(0.2, [(921.0, 0.5, 26.0), (1874.0, 0.4, 30.0), (2590.0, 0.24, 40.0)]), 0.025, 0.42)
     return out
 
 
-def _mix_into(track: list[float], part: list[float], at: int, gain: float = 1.0) -> None:
-    for i, sample in enumerate(part):
-        pos = at + i
-        if 0 <= pos < len(track):
-            track[pos] += sample * gain
-
-
-def _kick() -> list[float]:
-    total = int(SAMPLE_RATE * 0.22)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        freq = 45.0 + 110.0 * math.exp(-t * 30.0)
-        angle = 2.0 * math.pi * (45.0 * t + 110.0 * (1.0 - math.exp(-t * 30.0)) / 30.0)
-        body = math.sin(angle) * math.exp(-t * 14.0)
-        click = _noise() * math.exp(-t * 220.0) * 0.5
-        out.append(body * 0.9 + click)
+def weapon_twin() -> Wave:
+    out = silence(0.2)
+    lay(out, fb.snip(211), 0.0, 0.8)
+    lay(out, fb.zither(hertz(24), 0.12, 212, 0.8, 0.02, wood=0.0), 0.0, 0.3)
+    lay(out, fb.snip(213), 0.075, 1.0)
+    lay(out, fb.zither(hertz(29), 0.12, 214, 0.8, 0.02, wood=0.0), 0.075, 0.3)
     return out
 
 
-def _snare() -> list[float]:
-    total = int(SAMPLE_RATE * 0.16)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        tone = math.sin(2.0 * math.pi * 185.0 * t) * math.exp(-t * 26.0)
-        snap = _noise() * math.exp(-t * 40.0) * 0.7
-        out.append(tone * 0.6 + snap)
+def weapon_rifle() -> Wave:
+    """A temple block shot through a reed."""
+    out = silence(0.24)
+    lay(out, fb.moktak(760.0), 0.0, 0.9)
+    lay(out, fb.level(fb.rush(0.2, 1.0, 0.2, 221, 0.08)), 0.0, 0.7)
+    lay(out, fb.slide(1500.0, 420.0, 0.12, 0.5, 0.1), 0.004, 0.4)
     return out
 
 
-def _hat(open: bool = False) -> list[float]:
-    total = int(SAMPLE_RATE * (0.16 if open else 0.05))
-    out: list[float] = []
-    prev = 0.0
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        raw = _noise()
-        high = raw - prev  # crude highpass: only the sizzle survives
-        prev = raw
-        out.append(high * math.exp(-t * (28.0 if open else 110.0)) * 0.5)
+def weapon_shotgun() -> Wave:
+    out = silence(0.34)
+    lay(out, fb.deok(231), 0.0, 1.0)
+    lay(out, fb.deok(232), 0.018, 0.7)
+    lay(out, fb.gung(), 0.0, 0.9)
+    lay(out, fb.level(fb.rush(0.3, 0.8, 0.1, 233, 0.06)), 0.0, 0.7)
     return out
 
 
-def _tom(freq: float) -> list[float]:
-    total = int(SAMPLE_RATE * 0.24)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        slide = freq * (0.55 + 0.45 * math.exp(-t * 18.0))
-        out.append(math.sin(2.0 * math.pi * slide * t) * math.exp(-t * 13.0))
+def weapon_cannon() -> Wave:
+    out = silence(0.55)
+    lay(out, fb.buk(), 0.0, 1.0)
+    lay(out, fb.slide(150.0, 58.0, 0.5, 0.4, 0.3), 0.0, 0.9)
+    lay(out, fb.level(fb.rush(0.45, 0.6, 0.05, 241, 0.05)), 0.0, 0.5)
+    lay(out, fb.jing(0.5, 210.0), 0.02, 0.16)
     return out
 
 
-def _bass_note(freq: float, seconds: float) -> list[float]:
-    total = int(SAMPLE_RATE * seconds)
-    env = _adsr(total, 0.004, 0.05, 0.85, 0.1)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        value = math.sin(2.0 * math.pi * freq * t)
-        value += 0.35 * math.sin(2.0 * math.pi * freq * 2.0 * t)
-        value += 0.12 * math.sin(2.0 * math.pi * freq * 0.5 * t)
-        out.append(value * env[i] / 1.47)
+def weapon_scythe() -> Wave:
+    """A long sleeve through the dark, a gong at the end of it."""
+    out = silence(0.42)
+    lay(out, fb.level(fb.rush(0.3, 0.15, 0.85, 251, 0.72)), 0.0, 0.9)
+    lay(out, fb.jing(0.36, 352.0), 0.06, 0.34)
+    lay(out, fb.blown("haegeum", hertz(-5), 0.16, 252, 3.0, 1.0, 0.0, -4.0), 0.04, 0.12)
     return out
 
 
-# The lantern motif: A-minor pentatonic, semitones from A4. Both loops share it
-# so the guardian escalation sounds like the same night turning dangerous.
-MOTIF: list[float] = [0.0, 3.0, 5.0, 7.0, 10.0, 12.0, 10.0, 7.0]
-# Am — F — C — G roots for the bass, semitones from A2 (110 Hz).
-PROGRESSION: list[float] = [0.0, -4.0, 3.0, -2.0]
-
-
-def _render_arena_loop() -> list[float]:
-    _reset_noise()
-    bpm = 132.0
-    beat = 60.0 / bpm
-    bars = 8
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    open_hat = _hat(open=True)
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)]
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.75)
-            _mix_into(track, snare, at, 0.55 if pulse % 2 == 1 else 0.0)
-            _mix_into(track, hat, at, 0.5)
-            _mix_into(track, open_hat, at + int(beat * SAMPLE_RATE / 2), 0.35)
-            bass = _bass_note(_note_freq(root - 24.0), beat * 0.9)
-            _mix_into(track, bass, at, 0.6)
-        # Motif lead on top, two notes per bar, answered in the second half.
-        for slot in range(2):
-            degree = MOTIF[(bar * 2 + slot) % len(MOTIF)]
-            lead = _tone(_note_freq(degree), beat * 1.6, 0.3, 0.01, 0.2, 0.5, 0.3)
-            _mix_into(track, lead, bar_at + int(slot * 2 * beat * SAMPLE_RATE), 0.42)
-    return _loop_fade(track)
-
-
-def _render_guardian_loop() -> list[float]:
-    _reset_noise()
-    bpm = 140.0
-    beat = 60.0 / bpm
-    bars = 10
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)]
-        heat = bar / max(bars - 1, 1)  # escalation across the loop, still seamless
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.8)
-            _mix_into(track, kick, at + int(beat * SAMPLE_RATE * 0.75), 0.4 * heat)
-            _mix_into(track, snare, at, 0.6 if pulse % 2 == 1 else 0.0)
-            _mix_into(track, hat, at, 0.45)
-            _mix_into(track, _tom(_note_freq(root - 12.0)), at, 0.35 * heat)
-            bass = _bass_note(_note_freq(root - 24.0), beat * 0.85)
-            _mix_into(track, bass, at, 0.62)
-        # Motif in doubling rhythm as the loop heats: halves, then quarters.
-        slots = 2 if bar < 5 else 4
-        for slot in range(slots):
-            degree = MOTIF[(bar * slots + slot) % len(MOTIF)] + 12.0
-            lead = _tone(_note_freq(degree), beat * 0.9, 0.35, 0.008, 0.15, 0.5, 0.25)
-            when = bar_at + int(slot * (4.0 / slots) * beat * SAMPLE_RATE)
-            _mix_into(track, lead, when, 0.34 + 0.14 * heat)
-    return _loop_fade(track)
-
-
-def _render_arena_ember() -> list[float]:
-    """Arena track 2: shuffling triplet hats at 126 BPM, motif answered in thirds."""
-    _reset_noise()
-    bpm = 126.0
-    beat = 60.0 / bpm
-    bars = 8
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)]
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.75 if pulse % 2 == 0 else 0.0)
-            _mix_into(track, snare, at, 0.55 if pulse % 2 == 1 else 0.0)
-            for tick in range(3):  # shuffle triplet under the backbeat
-                _mix_into(track, hat, at + int(tick * beat * SAMPLE_RATE / 3.0), 0.35)
-            bass = _bass_note(_note_freq(root - 24.0 + (12.0 if pulse == 3 else 0.0)), beat * 0.8)
-            _mix_into(track, bass, at, 0.6)
-        for slot in range(2):
-            degree = MOTIF[(bar * 2 + slot) % len(MOTIF)]
-            when = bar_at + int(slot * 2 * beat * SAMPLE_RATE)
-            _mix_into(track, _tone(_note_freq(degree), beat * 1.6, 0.3, 0.01, 0.2, 0.5, 0.3), when, 0.38)
-            _mix_into(track, _tone(_note_freq(degree + 4.0), beat * 1.6, 0.3, 0.01, 0.2, 0.5, 0.3), when, 0.24)
-    return _loop_fade(track)
-
-
-def _render_arena_watch() -> list[float]:
-    """Arena track 3: half-time watchfulness at 138 BPM, eighth-note arps over low toms."""
-    _reset_noise()
-    bpm = 138.0
-    beat = 60.0 / bpm
-    bars = 8
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)]
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.7 if pulse in (0, 2) else 0.0)
-            _mix_into(track, snare, at, 0.6 if pulse == 2 else 0.0)  # half-time: beat 3 only
-            _mix_into(track, _tom(_note_freq(root - 12.0)), bar_at, 0.3 if pulse == 0 else 0.0)
-            bass = _bass_note(_note_freq(root - 24.0), beat * 1.6)
-            _mix_into(track, bass, at, 0.5 if pulse in (0, 2) else 0.0)
-        for slot in range(8):  # eighth-note arpeggio walks the motif up the bar
-            degree = MOTIF[slot % len(MOTIF)] + 12.0
-            _mix_into(track, _tone(_note_freq(degree), beat * 0.4, 0.35, 0.005, 0.2, 0.4, 0.2),
-                      bar_at + int(slot * beat * SAMPLE_RATE / 2.0), 0.26)
-        for pulse in range(4):
-            _mix_into(track, hat, bar_at + int(pulse * beat * SAMPLE_RATE), 0.3)
-    return _loop_fade(track)
-
-
-def _render_guardian_hunt() -> list[float]:
-    """Guardian track 2: four-on-the-floor pursuit at 152 BPM, motif as brass stabs."""
-    _reset_noise()
-    bpm = 152.0
-    beat = 60.0 / bpm
-    bars = 8
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)]
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.8)
-            _mix_into(track, snare, at, 0.6 if pulse in (1, 3) else 0.0)
-            _mix_into(track, hat, at, 0.45)
-            _mix_into(track, hat, at + int(beat * SAMPLE_RATE / 2), 0.3)
-            _mix_into(track, _tom(_note_freq(root - 12.0 + pulse * 2.0)), at, 0.3)
-            bass = _bass_note(_note_freq(root - 24.0), beat * 0.7)
-            _mix_into(track, bass, at, 0.62)
-        for slot in range(4):  # short stabs, an octave up: the motif hunting you
-            degree = MOTIF[(bar + slot * 2) % len(MOTIF)] + 12.0
-            _mix_into(track, _tone(_note_freq(degree), beat * 0.5, 0.4, 0.004, 0.1, 0.6, 0.2),
-                      bar_at + int(slot * beat * SAMPLE_RATE), 0.4)
-    return _loop_fade(track)
-
-
-def _render_guardian_storm() -> list[float]:
-    """Guardian track 3: 160 BPM storm, double kicks and the motif in racing 8ths."""
-    _reset_noise()
-    bpm = 160.0
-    beat = 60.0 / bpm
-    bars = 10
-    total = int(SAMPLE_RATE * beat * 4 * bars)
-    track = [0.0] * total
-    kick = _kick()
-    snare = _snare()
-    hat = _hat()
-    for bar in range(bars):
-        bar_at = int(bar * 4 * beat * SAMPLE_RATE)
-        root = PROGRESSION[bar % len(PROGRESSION)] - (bar % 4)  # chromatic descent
-        for pulse in range(4):
-            at = bar_at + int(pulse * beat * SAMPLE_RATE)
-            _mix_into(track, kick, at, 0.8)
-            _mix_into(track, kick, at + int(beat * SAMPLE_RATE / 2), 0.55)  # double kick
-            _mix_into(track, snare, at, 0.62 if pulse in (1, 3) else 0.0)
-            for tick in range(4):  # 16th hats keep the storm moving
-                _mix_into(track, hat, at + int(tick * beat * SAMPLE_RATE / 4.0), 0.3)
-            bass = _bass_note(_note_freq(root - 24.0), beat * 0.6)
-            _mix_into(track, bass, at, 0.62)
-        for slot in range(8):
-            degree = MOTIF[slot % len(MOTIF)] + 12.0
-            _mix_into(track, _tone(_note_freq(degree), beat * 0.4, 0.38, 0.005, 0.15, 0.5, 0.2),
-                      bar_at + int(slot * beat * SAMPLE_RATE / 2.0), 0.3)
-    return _loop_fade(track)
-
-
-# Music catalog: three arena tracks (pools 0) and three faster guardian tracks.
-MUSIC_TRACKS: list[tuple[str, object, float]] = [
-    ("arena_kinetic", _render_arena_loop, 0.62),
-    ("arena_ember", _render_arena_ember, 0.62),
-    ("arena_watch", _render_arena_watch, 0.62),
-    ("guardian_assault", _render_guardian_loop, 0.62),
-    ("guardian_hunt", _render_guardian_hunt, 0.62),
-    ("guardian_storm", _render_guardian_storm, 0.62),
-]
-
-
-def _loop_fade(track: list[float]) -> list[float]:
-    """Short raised-cosine fades at both edges so the loop boundary is exact zero.
-
-    A tail-to-head crossfade only moves the step: the last sample must equal the
-    first, and only a shared zero guarantees that for a dense mix. 4.4 ms dips
-    once per ~15 s loop — inaudible under drums — and the boundary step is 0.
-    """
-    width = 96
-    total = len(track)
-    for i in range(width):
-        gain = 0.5 - 0.5 * math.cos(math.pi * i / width)
-        track[i] *= gain
-        track[total - 1 - i] *= gain
-    return track
-
-
-def _sweep_noise(seconds: float, up: bool, brightness: float = 1.0) -> list[float]:
-    total = int(SAMPLE_RATE * seconds)
-    out: list[float] = []
-    prev = 0.0
-    for i in range(total):
-        pos = i / total
-        cutoff = pos if up else 1.0 - pos
-        raw = _noise()
-        # One-pole toward the sweep direction: darker one end, brighter the other.
-        prev = prev + (0.04 + 0.5 * cutoff * brightness) * (raw - prev)
-        edge = math.sin(math.pi * pos)  # zero at both ends: no click
-        out.append(prev * edge * 1.6)
+def impact_hit() -> Wave:
+    out = silence(0.1)
+    lay(out, fb.deok(261, True), 0.0, 1.0)
+    lay(out, fb.slide(300.0, 130.0, 0.08, 0.6), 0.0, 0.7)
     return out
 
 
-def _render_sfx() -> dict[str, list[float]]:
-    _reset_noise()
-    sfx: dict[str, list[float]] = {}
-    # Sword: bright downward swipe plus a moon-metal ping.
-    sword = _sweep_noise(0.18, up=False)
-    _mix_into(sword, _tone(_note_freq(12.0), 0.18, 0.4, 0.002, 0.3, 0.2, 0.4), 0, 0.5)
-    sfx["weapon_sword"] = sword
-    # Twin blades: two staggered ticks, left-right-left in 140 ms.
-    twin = [0.0] * int(SAMPLE_RATE * 0.16)
-    _mix_into(twin, _tone(_note_freq(15.0), 0.07, 0.3), 0, 0.8)
-    _mix_into(twin, _tone(_note_freq(19.0), 0.07, 0.3), int(SAMPLE_RATE * 0.055), 0.8)
-    sfx["weapon_twin"] = twin
-    # Rifle: restrained crack — snap first, small body, no tail.
-    rifle = [0.0] * int(SAMPLE_RATE * 0.22)
-    snap = _sweep_noise(0.05, up=True)
-    _mix_into(rifle, snap, 0, 1.2)
-    _mix_into(rifle, _tone(_note_freq(-24.0), 0.2, 0.2, 0.002, 0.4, 0.1, 0.5), 0, 0.7)
-    sfx["weapon_rifle"] = rifle
-    # Shotgun: broad close boom.
-    scatter = _sweep_noise(0.3, up=False, brightness=0.6)
-    _mix_into(scatter, _tone(_note_freq(-31.0), 0.3, 0.15, 0.002, 0.3, 0.2, 0.4), 0, 0.9)
-    sfx["weapon_shotgun"] = scatter
-    # Cannon: deep boom with a sub tail.
-    cannon = [0.0] * int(SAMPLE_RATE * 0.5)
-    _mix_into(cannon, _kick(), 0, 1.4)
-    _mix_into(cannon, _tone(_note_freq(-36.0), 0.5, 0.1, 0.002, 0.2, 0.4, 0.5), 0, 0.8)
-    sfx["weapon_cannon"] = cannon
-    # Scythe: airy rising whoosh with shimmer.
-    scythe = _sweep_noise(0.25, up=True)
-    _mix_into(scythe, _tone(_note_freq(22.0), 0.25, 0.4, 0.05, 0.3, 0.3, 0.4), 0, 0.3)
-    sfx["weapon_scythe"] = scythe
-    # Impact knock: short and crisp, rate-limited in code, never a wall.
-    impact = [0.0] * int(SAMPLE_RATE * 0.09)
-    _mix_into(impact, _tone(_note_freq(-5.0), 0.09, 0.2, 0.001, 0.5, 0.1, 0.4), 0, 0.9)
-    sfx["impact_hit"] = impact
-    # Kill pop: pitch-up blip with sparkle — the dopamine tick.
-    kill = [0.0] * int(SAMPLE_RATE * 0.16)
-    total = len(kill)
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        freq = 400.0 + 900.0 * (t / 0.16)
-        kill[i] = math.sin(2.0 * math.pi * freq * t) * math.sin(math.pi * i / total)
-    _mix_into(kill, _tone(_note_freq(24.0), 0.1, 0.3), int(SAMPLE_RATE * 0.05), 0.4)
-    sfx["kill_pop"] = kill
-    # Level surge: rising arpeggio A–C–E–A.
-    level = [0.0] * int(SAMPLE_RATE * 0.5)
-    for slot, degree in enumerate([0.0, 3.0, 7.0, 12.0]):
-        _mix_into(level, _tone(_note_freq(degree + 12.0), 0.22, 0.3), int(slot * 0.07 * SAMPLE_RATE), 0.7)
-    sfx["level_up"] = level
-    # Core chime: warm fifth.
-    core = [0.0] * int(SAMPLE_RATE * 0.35)
-    _mix_into(core, _tone(_note_freq(7.0), 0.35, 0.3, 0.004, 0.2, 0.4, 0.4), 0, 0.7)
-    _mix_into(core, _tone(_note_freq(12.0), 0.3, 0.3, 0.004, 0.2, 0.4, 0.4), int(0.02 * SAMPLE_RATE), 0.5)
-    sfx["core_pickup"] = core
-    # Overcharge triumph: chord plus rise.
-    win = [0.0] * int(SAMPLE_RATE * 0.8)
-    for degree in [0.0, 4.0, 7.0, 12.0]:
-        _mix_into(win, _tone(_note_freq(degree), 0.8, 0.25, 0.01, 0.2, 0.5, 0.4), 0, 0.4)
-    rise = [0.0] * int(SAMPLE_RATE * 0.5)
-    for i in range(len(rise)):
-        t = i / SAMPLE_RATE
-        freq = 220.0 + 660.0 * (t / 0.5)
-        rise[i] = math.sin(2.0 * math.pi * freq * t) * math.sin(math.pi * i / len(rise)) * 0.4
-    _mix_into(win, rise, int(0.25 * SAMPLE_RATE), 0.8)
-    sfx["overcharge_win"] = win
-    return sfx
+def kill_pop() -> Wave:
+    """A string let go and a paper bag that bursts. It climbs a scale in the game."""
+    out = silence(0.32)
+    lay(out, fb.zither(hertz(5), 0.3, 271, 0.75, 0.03, press=2.0, wood=0.2), 0.0, 1.0)
+    lay(out, fb.zither(hertz(17), 0.2, 272, 0.8, 0.02, wood=0.0), 0.012, 0.4)
+    lay(out, fb.slide(420.0, 1150.0, 0.06, 1.0, 0.1), 0.0, 0.34)
+    lay(out, fb.airy(fb.hiss(0.02, 200.0, 273), 0.4), 0.0, 0.3)
+    return out
 
 
-def _glide(low: float, high: float, seconds: float, curve: float = 1.0,
-           overtone: float = 0.2) -> list[float]:
-    """One voice that slides from one pitch to another and fades out."""
-    total = int(SAMPLE_RATE * seconds)
-    out: list[float] = []
+# --- effects: growing ----------------------------------------------------------------
+
+def _run_of(steps: tuple, base: float, scale: tuple, gap: float, ring: float, seed: int, soft: float = 0.7) -> Wave:
+    out = silence(gap * (len(steps) - 1) + ring)
+    for n, step in enumerate(steps):
+        note = base + scale[step % 5] + 12 * (step // 5)
+        lay(out, fb.zither(hertz(note), ring, seed + n, soft, 0.10, wood=0.12), gap * n, 0.7 + 0.3 * n / len(steps))
+    return out
+
+
+def level_up() -> Wave:
+    """The hand runs over all the strings, the gong says yes."""
+    out = silence(1.0)
+    lay(out, _run_of((0, 1, 2, 3, 4, 5, 7, 8, 10), D4, PYEONG, 0.042, 0.6, 301), 0.0, 0.8)
+    lay(out, fb.kkwaenggwari(), 0.34, 0.16)
+    lay(out, fb.wind_bell(hertz(17), 0.6), 0.34, 0.4)
+    lay(out, fb.gung(), 0.34, 0.5)
+    return out
+
+
+def core_pickup() -> Wave:
+    out = silence(0.6)
+    lay(out, fb.wind_bell(hertz(12), 0.55), 0.0, 0.8)
+    lay(out, fb.wind_bell(hertz(19), 0.45), 0.055, 0.55)
+    lay(out, fb.zither(hertz(0), 0.4, 311, 0.7), 0.0, 0.4)
+    return out
+
+
+def overcharge_win() -> Wave:
+    """Three strokes and a call: something is awake now."""
+    out = silence(1.25)
+    for at in (0.0, 0.11, 0.22):
+        lay(out, fb.buk(), at, 0.5 + at)
+        lay(out, fb.kkwaenggwari(at < 0.2), at, 0.24)
+    lay(out, _run_of((0, 2, 3, 5, 7, 8), D4, PYEONG, 0.05, 0.6, 321), 0.0, 0.5)
+    for note, loud in ((5, 0.5), (12, 0.34)):
+        lay(out, fb.blown("taepyeongso", hertz(note), 0.62, 322 + note, -2.0), 0.24, loud * 0.6)
+    lay(out, fb.jing(0.95, 196.0), 0.24, 0.34)
+    return out
+
+
+def hero_hurt() -> Wave:
+    """A bump on the drum and a fiddle whose bow slips."""
+    out = silence(0.52)
+    lay(out, fb.buk(), 0.0, 1.0)
+    lay(out, fb.deok(331), 0.0, 0.4)
+    lay(out, fb.blown("haegeum", hertz(3), 0.3, 332, 0.0, 1.0, 0.0, -7.0), 0.05, 0.42)
+    return out
+
+
+def hero_dash() -> Wave:
+    """A sleeve of paper snapped open."""
+    out = silence(0.26)
+    lay(out, fb.level(fb.rush(0.22, 0.2, 0.9, 341, 0.35)), 0.0, 1.0)
+    lay(out, fb.airy(fb.hiss(0.03, 130.0, 342), 0.35), 0.03, 0.35)
+    lay(out, fb.slide(330.0, 720.0, 0.14, 1.0, 0.1), 0.0, 0.14)
+    return out
+
+
+def moonstep() -> Wave:
+    out = silence(1.0)
+    for n, note in enumerate((12, 17, 19, 24, 29)):
+        lay(out, fb.wind_bell(hertz(note), 0.75), 0.045 * n, 0.5)
+    lay(out, fb.level(fb.rush(0.3, 0.1, 0.8, 351, 0.7)), 0.0, 0.22)
+    return out
+
+
+def hero_heal() -> Wave:
+    out = silence(0.7)
+    lay(out, fb.blown("daegeum", hertz(5), 0.16, 361), 0.0, 0.5)
+    lay(out, fb.blown("daegeum", hertz(12), 0.34, 362, -3.0), 0.17, 0.6)
+    lay(out, fb.wind_bell(hertz(24), 0.4), 0.2, 0.22)
+    return out
+
+
+# --- effects: guardians and the road ----------------------------------------------------
+
+def guardian_breath() -> Wave:
+    """It draws breath: a low reed that rises, long enough to act on."""
+    total = int(0.5 * fb.RATE)
+    out = []
     turn = 0.0
+    table = fb._table("piri", 120.0)
     for i in range(total):
         pos = i / total
-        turn += 2.0 * math.pi * (low + (high - low) * pos ** curve) / SAMPLE_RATE
-        body = math.sin(turn) + overtone * math.sin(2.0 * turn)
-        out.append(body * min(1.0, i / 60.0) * (1.0 - pos) ** 1.4)
+        turn += (88.0 + 120.0 * pos * pos) / fb.RATE * 1024.0
+        flutter = 0.72 + 0.28 * math.sin(fb.TAU * 19.0 * i / fb.RATE)
+        out.append(table[int(turn) % 1024] * flutter * math.sin(math.pi * pos) ** 1.2)
+    out = fb.mellow(out, 0.3)
+    lay(out, fb.level(fb.rush(0.5, 0.1, 0.6, 371, 0.8)), 0.0, 0.25)
     return out
 
 
-def _bell(semitones: float, seconds: float) -> list[float]:
-    """A small glass bell: overtones that are not whole multiples, gone at different speeds."""
-    total = int(SAMPLE_RATE * seconds)
-    freq = _note_freq(semitones)
-    out: list[float] = []
-    for i in range(total):
-        t = i / SAMPLE_RATE
-        value = math.sin(2.0 * math.pi * freq * t) * math.exp(-5.0 * t / seconds)
-        value += 0.42 * math.sin(2.0 * math.pi * freq * 2.76 * t) * math.exp(-9.0 * t / seconds)
-        value += 0.16 * math.sin(2.0 * math.pi * freq * 5.4 * t) * math.exp(-15.0 * t / seconds)
-        out.append(value * min(1.0, i / 40.0))
+def guardian_slam() -> Wave:
+    out = silence(0.8)
+    lay(out, fb.buk(), 0.0, 1.0)
+    lay(out, fb.slide(160.0, 42.0, 0.5, 0.45, 0.2), 0.0, 1.0)
+    lay(out, fb.jing(0.75, 132.0), 0.0, 0.40)
+    lay(out, fb.level(fb.rush(0.4, 0.5, 0.05, 381, 0.05)), 0.0, 0.5)
     return out
 
 
-def _render_moments() -> dict[str, list[float]]:
-    """What happens to the hero, to a guardian and beside the road."""
-    _reset_noise()
-    at = lambda seconds: int(seconds * SAMPLE_RATE)  # noqa: E731
-    cues: dict[str, list[float]] = {}
-    # A heart lost: a round bonk and two notes that sink. Clear, never harsh.
-    hurt = [0.0] * at(0.42)
-    _mix_into(hurt, _glide(250.0, 82.0, 0.26, 0.5), 0, 1.1)
-    _mix_into(hurt, _sweep_noise(0.09, up=False, brightness=0.5), 0, 0.7)
-    _mix_into(hurt, _tone(_note_freq(1.0), 0.16, 0.2), at(0.05), 0.3)
-    _mix_into(hurt, _tone(_note_freq(-3.0), 0.26, 0.2), at(0.14), 0.36)
-    cues["hero_hurt"] = hurt
-    # A dash: cloth and air.
-    dash = _sweep_noise(0.2, up=True, brightness=0.8)
-    _mix_into(dash, _glide(320.0, 760.0, 0.16, 1.0, 0.1), 0, 0.22)
-    cues["hero_dash"] = dash
-    # A moonstep: the breath before a hit, held in glass.
-    step = [0.0] * at(0.75)
-    for slot, note in enumerate((12.0, 19.0, 24.0, 28.0)):
-        _mix_into(step, _bell(note, 0.6), at(0.035 * slot), 0.5)
-    _mix_into(step, _sweep_noise(0.22, up=True, brightness=0.6), 0, 0.3)
-    cues["moonstep"] = step
-    # A heart returned: two soft notes up.
-    heal = [0.0] * at(0.42)
-    _mix_into(heal, _tone(_note_freq(3.0), 0.24, 0.15, 0.03, 0.2, 0.5, 0.5), 0, 0.6)
-    _mix_into(heal, _tone(_note_freq(10.0), 0.3, 0.15, 0.03, 0.2, 0.5, 0.5), at(0.1), 0.7)
-    cues["hero_heal"] = heal
-    # A guardian draws breath: low, rising, long enough to act on.
-    breath = [0.0] * at(0.46)
-    total = len(breath)
-    turn = 0.0
-    for i in range(total):
-        pos = i / total
-        turn += 2.0 * math.pi * (92.0 + 118.0 * pos * pos) / SAMPLE_RATE
-        wobble = 0.72 + 0.28 * math.sin(2.0 * math.pi * 17.0 * i / SAMPLE_RATE)
-        breath[i] = (math.sin(turn) + 0.34 * math.sin(2.0 * turn)) * wobble * math.sin(math.pi * pos)
-    cues["guardian_breath"] = breath
-    # It lands: weight, dirt and a tail.
-    slam = [0.0] * at(0.6)
-    _mix_into(slam, _glide(150.0, 38.0, 0.5, 0.45, 0.12), 0, 1.3)
-    _mix_into(slam, _kick(), 0, 0.9)
-    _mix_into(slam, _sweep_noise(0.34, up=False, brightness=0.35), 0, 0.8)
-    cues["guardian_slam"] = slam
-    # It falls asleep: a yawn downward, a soft bump, and the bells of the place.
-    down = [0.0] * at(1.3)
-    _mix_into(down, _glide(420.0, 96.0, 0.6, 0.8, 0.3), 0, 0.7)
-    _mix_into(down, _glide(120.0, 44.0, 0.4, 0.5), at(0.5), 1.0)
-    for slot, note in enumerate((0.0, 7.0, 12.0, 16.0)):
-        _mix_into(down, _bell(note, 0.6), at(0.62 + 0.07 * slot), 0.42)
-    cues["guardian_down"] = down
-    # A lid: wood knocks, then glitter runs up out of it.
-    chest = [0.0] * at(0.8)
-    _mix_into(chest, _glide(210.0, 120.0, 0.08, 0.6, 0.5), 0, 0.9)
-    _mix_into(chest, _glide(260.0, 170.0, 0.09, 0.6, 0.5), at(0.09), 0.7)
-    for slot, note in enumerate((7.0, 11.0, 14.0, 19.0, 23.0, 26.0)):
-        _mix_into(chest, _bell(note, 0.38), at(0.16 + 0.05 * slot), 0.42)
-    cues["chest_open"] = chest
-    # A rabbit that has been seen.
-    squeak = [0.0] * at(0.3)
-    _mix_into(squeak, _glide(820.0, 1500.0, 0.09, 1.0, 0.1), 0, 0.8)
-    _mix_into(squeak, _glide(980.0, 1760.0, 0.12, 1.0, 0.1), at(0.12), 0.9)
-    cues["rabbit_squeak"] = squeak
-    # The moon gate: an open fifth that swells.
-    gate = [0.0] * at(1.1)
-    for note, gain in ((-12.0, 0.5), (-5.0, 0.45), (0.0, 0.4), (7.0, 0.3)):
-        _mix_into(gate, _tone(_note_freq(note), 1.1, 0.25, 0.35, 0.1, 0.8, 0.45), 0, gain)
-    _mix_into(gate, _bell(19.0, 0.7), at(0.36), 0.35)
-    cues["gate_open"] = gate
-    return cues
-
-
-def _all_cues() -> dict[str, list[float]]:
-    return {**_render_sfx(), **_render_moments()}
-
-
-def _normalize(track: list[float], peak: float) -> list[float]:
-    loudest = max(max(track), -min(track), 1e-6)
-    gain = peak / loudest
-    out = [sample * gain for sample in track]
-    # 32-sample fade-out insurance: every cue ends at exact zero, no stop click.
-    for i in range(32):
-        out[len(out) - 1 - i] *= i / 32.0
+def guardian_down() -> Wave:
+    """It falls asleep: a yawn on the fiddle, a soft bump, bells."""
+    out = silence(1.7)
+    lay(out, fb.blown("haegeum", hertz(-2), 0.55, 391, 5.0, 1.0, 0.4, -14.0), 0.0, 0.5)
+    lay(out, fb.gung(), 0.56, 0.9)
+    lay(out, fb.jing(1.1, 147.0), 0.56, 0.34)
+    for n, note in enumerate((5, 10, 12, 17)):
+        lay(out, fb.wind_bell(hertz(note), 0.8), 0.68 + 0.08 * n, 0.36)
     return out
 
 
-def _to_frames(track: list[float]) -> bytes:
-    frames = bytearray()
-    for sample in track:
-        clamped = max(-1.0, min(1.0, sample))
-        frames += struct.pack("<h", int(clamped * 32767.0))
-    return bytes(frames)
+def chest_open() -> Wave:
+    out = silence(1.1)
+    lay(out, fb.moktak(420.0), 0.0, 0.9)
+    lay(out, fb.moktak(520.0), 0.10, 0.8)
+    lay(out, _run_of((5, 6, 7, 8, 9, 10, 12, 13), D4, PYEONG, 0.045, 0.45, 401, 0.85), 0.20, 0.6)
+    lay(out, fb.wind_bell(hertz(29), 0.5), 0.54, 0.25)
+    return out
 
 
-def wav_bytes(frames: bytes) -> bytes:
-    header = b"RIFF" + struct.pack("<I", 36 + len(frames)) + b"WAVE"
-    header += b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, SAMPLE_RATE, SAMPLE_RATE * 2, 2, 16)
-    header += b"data" + struct.pack("<I", len(frames))
-    return header + frames
+def rabbit_squeak() -> Wave:
+    out = silence(0.3)
+    lay(out, fb.slide(820.0, 1500.0, 0.09, 1.0, 0.1), 0.0, 0.8)
+    lay(out, fb.slide(980.0, 1760.0, 0.12, 1.0, 0.1), 0.12, 0.9)
+    return out
 
 
-def _stats(track: list[float]) -> tuple[float, float, float]:
-    peak = max(max(track), -min(track))
-    mean_sq = sum(s * s for s in track) / max(len(track), 1)
-    rms = math.sqrt(mean_sq)
-    headroom_db = -20.0 * math.log10(max(peak, 1e-6))
-    return peak, rms, headroom_db
+def gate_open() -> Wave:
+    """The moon gate: the great gong swells and two flutes stand on it."""
+    out = silence(1.9)
+    lay(out, fb.jing(1.8, 147.0), 0.0, 0.6)
+    lay(out, fb.blown("daegeum", hertz(-7), 1.0, 411), 0.1, 0.34)
+    lay(out, fb.blown("daegeum", hertz(0), 0.9, 412), 0.22, 0.30)
+    lay(out, fb.wind_bell(hertz(17), 1.0), 0.5, 0.25)
+    return out
 
 
-def build_all() -> dict[Path, bytes]:
-    outputs: dict[Path, bytes] = {}
-    for name, render, peak in MUSIC_TRACKS:
-        outputs[MUSIC_DIR / (name + ".wav")] = wav_bytes(_to_frames(_normalize(render(), peak)))
-    for name, track in _all_cues().items():
-        peak_target = 0.80 if name.startswith("weapon_") or name in ("impact_hit", "kill_pop") else 0.72
-        outputs[SFX_DIR / (name + ".wav")] = wav_bytes(_to_frames(_normalize(track, peak_target)))
-    return outputs
+def beacon_ignite() -> Wave:
+    """Fire takes the wood: a breath, a crackle, and the drum of the watch."""
+    out = silence(1.5)
+    lay(out, fb.level(fb.rush(1.0, 0.1, 0.55, 421, 0.25)), 0.0, 0.9)
+    dice = fb.Dice(422)
+    at = 0.12
+    while at < 1.25:
+        lay(out, fb.airy(fb.hiss(0.014, 420.0, int(at * 9000)), 0.3), at, 0.55 * (1.3 - at) * abs(dice.noise()) + 0.08)
+        at += 0.018 + 0.06 * abs(dice.noise())
+    lay(out, fb.buk(), 0.05, 0.9)
+    lay(out, fb.jing(1.3, 220.0), 0.06, 0.34)
+    lay(out, _run_of((0, 3, 5, 8), D4, PYEONG, 0.07, 0.8, 423), 0.16, 0.4)
+    return out
+
+
+# --- effects: near misses and the finisher -------------------------------------------------
+
+def graze() -> Wave:
+    """A bullet passes close enough to ring the bell on the belt."""
+    out = silence(0.3)
+    lay(out, fb.wind_bell(hertz(24), 0.28), 0.0, 0.8)
+    lay(out, fb.level(fb.rush(0.09, 0.9, 0.5, 501, 0.3)), 0.0, 0.3)
+    return out
+
+
+def bullet_cut() -> Wave:
+    return fb.snip(511)
+
+
+def lob_whistle() -> Wave:
+    """Something has been thrown high and is coming down."""
+    out = silence(0.75)
+    lay(out, fb.slide(620.0, 1240.0, 0.28, 0.6, 0.05, 0.3), 0.0, 0.35)
+    lay(out, fb.slide(1260.0, 480.0, 0.5, 1.5, 0.05, 0.5), 0.24, 0.55)
+    return out
+
+
+def finisher_ready() -> Wave:
+    """The roll before the big blow."""
+    out = silence(0.8)
+    lay(out, fb.roll(0.16, 521), 0.0, 0.6)
+    lay(out, fb.kkwaenggwari(), 0.36, 0.34)
+    lay(out, fb.wind_bell(hertz(17), 0.42), 0.36, 0.6)
+    lay(out, fb.wind_bell(hertz(24), 0.36), 0.40, 0.4)
+    return out
+
+
+def finisher() -> Wave:
+    """All blades leave at once: gathering, silence for an eyeblink, everything."""
+    out = silence(1.9)
+    lay(out, fb.level(fb.rush(0.42, 0.05, 1.0, 531, 0.9)), 0.0, 0.7)
+    lay(out, _run_of((0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), D4, GYEMYEON, 0.032, 0.35, 532), 0.04, 0.45)
+    lay(out, fb.buk(), 0.46, 1.0)
+    lay(out, fb.slide(170.0, 46.0, 0.6, 0.4, 0.2), 0.46, 0.8)
+    lay(out, fb.jing(1.4, 165.0), 0.46, 0.6)
+    lay(out, fb.kkwaenggwari(), 0.46, 0.34)
+    for n in range(5):
+        lay(out, fb.snip(540 + n), 0.50 + 0.055 * n, 0.4 - 0.05 * n)
+    return out
+
+
+# --- effects: paper and wood of the menus -----------------------------------------------------
+
+def ui_focus() -> Wave:
+    """A finger on paper."""
+    out = silence(0.07)
+    lay(out, fb.moktak(980.0), 0.0, 0.5)
+    lay(out, fb.airy(fb.hiss(0.02, 240.0, 601), 0.3), 0.0, 0.3)
+    return out
+
+
+def ui_confirm() -> Wave:
+    """A wooden seal set down on the page."""
+    out = silence(0.24)
+    lay(out, fb.moktak(430.0), 0.0, 0.9)
+    lay(out, fb.slide(210.0, 120.0, 0.08, 0.5), 0.0, 0.7)
+    lay(out, fb.airy(fb.hiss(0.035, 120.0, 611), 0.4), 0.005, 0.3)
+    lay(out, fb.zither(hertz(5), 0.2, 612, 0.6, 0.02, wood=0.0), 0.02, 0.35)
+    return out
+
+
+def title_start() -> Wave:
+    """Off we go: the leader strikes, the band answers."""
+    out = silence(1.5)
+    lay(out, fb.kkwaenggwari(), 0.0, 0.34)
+    for at, loud in ((0.0, 0.7), (0.17, 0.6), (0.34, 1.0)):
+        lay(out, fb.gung(), at, loud)
+        lay(out, fb.deok(621), at, loud * 0.6)
+    lay(out, _run_of((0, 2, 3, 5, 7, 8, 10), D4, PYEONG, 0.05, 0.8, 622), 0.02, 0.6)
+    lay(out, fb.jing(1.1, 147.0), 0.34, 0.42)
+    lay(out, fb.wind_bell(hertz(17), 0.8), 0.36, 0.3)
+    return out
+
+
+def _ending(line: list, voice: str, scale: tuple, cell: float, seconds: float, seed: int) -> Wave:
+    out = silence(seconds)
+    at = 0
+    for step, cells in line:
+        note = D4 + scale[step % 5] + 12 * (step // 5)
+        lay(out, fb.zither(hertz(note), cells * cell + 0.6, seed + at, 0.7), at * cell, 0.55)
+        lay(out, fb.blown(voice, hertz(note), cells * cell * 0.95, seed + 50 + at), at * cell, 0.24)
+        at += cells
+    return out
+
+
+def night_won() -> Wave:
+    """The last bars of the tune, and the gong that ends a village play."""
+    out = _ending([(6, 2), (5, 1), (4, 2), (3, 1), (5, 5)], "taepyeongso", PYEONG, 0.16, 3.0, 641)
+    for at, mark in ((0, 1.0), (3, 0.8), (6, 1.0), (7, 0.5), (8, 0.5)):
+        lay(out, fb.gung(), at * 0.16, 0.6 * mark)
+        lay(out, fb.deok(642), at * 0.16, 0.4 * mark)
+        lay(out, fb.kkwaenggwari(at != 6), at * 0.16, 0.2)
+    lay(out, fb.jing(2.0, 147.0), 0.96, 0.5)
+    return out
+
+
+def night_lost() -> Wave:
+    """The flute goes home first."""
+    out = _ending([(5, 3), (4, 2), (3, 1), (2, 2), (0, 5)], "daegeum", GYEMYEON, 0.2, 3.2, 651)
+    lay(out, fb.gung(), 0.0, 0.5)
+    lay(out, fb.gung(), 1.6, 0.6)
+    lay(out, fb.jing(1.5, 131.0), 1.6, 0.34)
+    return out
+
+
+def frog_croak() -> Wave:
+    out = silence(0.62)
+    lay(out, fb.croak(44.0, 0.22, 661), 0.0, 0.8)
+    lay(out, fb.croak(39.0, 0.3, 662), 0.27, 1.0)
+    return out
+
+
+SFX = {one.__name__: one for one in (
+    weapon_sword, weapon_twin, weapon_rifle, weapon_shotgun, weapon_cannon, weapon_scythe, impact_hit, kill_pop,
+    level_up, core_pickup, overcharge_win, hero_hurt, hero_dash, moonstep, hero_heal,
+    guardian_breath, guardian_slam, guardian_down, chest_open, rabbit_squeak, gate_open, beacon_ignite,
+    graze, bullet_cut, lob_whistle, finisher_ready, finisher,
+    ui_focus, ui_confirm, title_start, night_won, night_lost, frog_croak)}
+
+#: How loud a piece is on the whole (root mean square): the road under a fight stays below the
+#: effects, a guardian is a little nearer, the title has the stage to itself.
+TITLE_BODY = 0.165
+PLACE_BODY = 0.098
+GUARDIAN_BODY = 0.110
+LOUD_PEAK = 0.80
+SFX_PEAK = 0.72
+
+
+def peak_of(name: str) -> float:
+    return LOUD_PEAK if name.startswith("weapon_") or name in ("impact_hit", "kill_pop") else SFX_PEAK
+
+
+def path_of(name: str) -> Path:
+    return (MUSIC_DIR if name in MUSIC else SFX_DIR) / (name + ".wav")
+
+
+def play(name: str) -> Wave:
+    if name in MUSIC:
+        wave = MUSIC[name]()
+        body = math.sqrt(math.fsum(one * one for one in wave) / len(wave))
+        want = TITLE_BODY if name == "title_theme" else GUARDIAN_BODY if name.startswith("guardian_") else PLACE_BODY
+        return [one * want / body for one in wave]
+    wave = fb.level(SFX[name](), peak_of(name))
+    # An effect starts and ends at nothing, so stopping it never clicks.
+    wave[0] = 0.0
+    return fb.closed(wave, 0.004)
+
+
+def wav(name: str) -> bytes:
+    frames = b"".join(struct.pack("<h", int(max(-1.0, min(1.0, one)) * 32767.0)) for one in play(name))
+    head = b"RIFF" + struct.pack("<I", 36 + len(frames)) + b"WAVE"
+    head += b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, fb.RATE, fb.RATE * 2, 2, 16)
+    return head + b"data" + struct.pack("<I", len(frames)) + frames
+
+
+def bake(names: list) -> dict:
+    # The long ones first, so that no worker is left alone with one at the end.
+    names = sorted(names, key=lambda name: name not in MUSIC)
+    with ProcessPoolExecutor(max_workers=6) as crew:
+        return dict(zip(names, crew.map(wav, names)))
+
+
+def audition(names: list, out: Path) -> None:
+    print(f"{'sound':>18} {'seconds':>8} {'peak':>6} {'rms':>6}")
+    sheet = bytearray()
+    for name, data in bake(names).items():
+        frames = data[44:]
+        heard = struct.unpack(f"<{len(frames) // 2}h", frames)
+        rms = math.sqrt(sum(one * one for one in heard) / len(heard)) / 32767.0
+        print(f"{name:>18} {len(heard) / fb.RATE:8.2f} {max(map(abs, heard)) / 32767.0:6.3f} {rms:6.3f}")
+        sheet += frames + bytes(2 * int(0.3 * fb.RATE))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(b"RIFF" + struct.pack("<I", 36 + len(sheet)) + b"WAVEfmt "
+                    + struct.pack("<IHHIIHH", 16, 1, 1, fb.RATE, fb.RATE * 2, 2, 16)
+                    + b"data" + struct.pack("<I", len(sheet)) + bytes(sheet))
+    print(f"{out} ({len(sheet) / 2 / fb.RATE:.0f} s)")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="do not rebake; only check outputs are current")
-    parser.add_argument("--audition", nargs="?", const="",
-                        help="write a montage WAV of every cue for listening (default: builds/audio/audition.wav)")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="do not write; say whether the files are current")
+    parser.add_argument("--only", default="", help="names, separated by commas")
+    parser.add_argument("--audition", nargs="?", const="", help="one WAV of everything (default: builds/audio/audition.wav)")
     args = parser.parse_args()
-
+    names = [name for name in args.only.split(",") if name] or [*MUSIC, *SFX]
     if args.audition is not None:
-        out = Path(args.audition) if args.audition else REPO_ROOT / "builds/audio/audition.wav"
-        montage: list[float] = []
-        gap = [0.0] * int(SAMPLE_RATE * 0.15)
-        print(f"{'cue':>16} {'seconds':>8} {'peak':>6} {'rms':>6} {'headroom':>9}")
-        for name, track in [
-            (name, _normalize(render(), peak)) for name, render, peak in MUSIC_TRACKS
-        ] + [(k, _normalize(v, 0.80 if k.startswith("weapon_") or k in ("impact_hit", "kill_pop") else 0.72))
-             for k, v in _all_cues().items()]:
-            peak, rms, headroom = _stats(track)
-            seconds = len(track) / SAMPLE_RATE
-            print(f"{name:>16} {seconds:8.2f} {peak:6.3f} {rms:6.3f} {headroom:8.2f}dB")
-            montage.extend(track)
-            montage.extend(gap)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(wav_bytes(_to_frames(montage)))
-        print(f"audition montage: {out} ({len(montage) / SAMPLE_RATE:.1f}s)")
+        audition(names, Path(args.audition) if args.audition else REPO_ROOT / "builds/audio/audition.wav")
         return 0
-
-    outputs = build_all()
-    if args.check:
-        for path, payload in outputs.items():
-            rel = path.relative_to(REPO_ROOT)
-            if not path.exists():
-                print(f"missing: {rel}", file=sys.stderr)
-                return 1
-            if path.read_bytes() != payload:
-                print(f"stale: {rel}", file=sys.stderr)
-                return 1
-        print(f"combat audio current — {len(outputs)} files")
-        return 0
-
-    for path, payload in outputs.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(payload)
-        print(f"baked {path.relative_to(REPO_ROOT)} ({len(payload)} bytes)")
-    return 0
+    stale = 0
+    for name, data in bake(names).items():
+        path = path_of(name)
+        if not args.check:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            print(f"baked {path.relative_to(REPO_ROOT)} ({len(data)} bytes)")
+        elif not path.exists() or path.read_bytes() != data:
+            print(f"{'stale' if path.exists() else 'missing'}: {path.relative_to(REPO_ROOT)}", file=sys.stderr)
+            stale += 1
+    if args.check and not stale:
+        print(f"combat audio current, {len(names)} files")
+    return 1 if stale else 0
 
 
 if __name__ == "__main__":

@@ -159,8 +159,8 @@ func _check_first_paint(production: ProductionEntry) -> void:
 		"first: title screen shows")
 	_expect_true((title.get_node("Ui/Screen/TapPrompt") as Control
 		).is_visible_in_tree(), "first: tap prompt shows")
-	_expect_true(gate.get_forecourt().actor_count() == 6,
-		"first: six heroes over the title")
+	_expect_true((title.get_node("Stage") as TitleStage).heroes_shown() == 6,
+		"first: six heroes on the hill of the title")
 	_expect_true(gate.is_title_rest(),
 		"first: gate card parked for the title")
 	_expect_true(not gate.is_selection_open(),
@@ -185,9 +185,6 @@ func _check_hit_pins(production: ProductionEntry) -> void:
 		"pins: title screen keeps its original pass-through")
 	_expect_true(gate.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"pins: gate root keeps its original pass-through")
-	_expect_true(gate.get_forecourt().mouse_filter \
-			== Control.MOUSE_FILTER_IGNORE,
-		"pins: hero forecourt never takes taps")
 	_expect_true(not (gate.get_node("Content/Scrim") as Control
 		).is_visible_in_tree(), "pins: no scrim over the title at rest")
 	_expect_true(not (gate.get_node("Content/StatusCard") as Control

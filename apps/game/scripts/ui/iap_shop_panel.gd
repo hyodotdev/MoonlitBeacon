@@ -55,15 +55,15 @@ const CAPTURE_HERO_RESOURCE_BY_PRODUCT: Dictionary = {
 }
 const CAPTURE_HERO_PORTRAIT_BY_PRODUCT: Dictionary = {
 	"com.crossplatformkorea.moonlitbeacon.hero_dancer":
-		"res://assets/custom/actors/heroes/dancer/portrait.png",
+		"res://assets/custom/ui/portraits/dancer.png",
 	"com.crossplatformkorea.moonlitbeacon.hero_keeper":
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 	"com.crossplatformkorea.moonlitbeacon.hero_knight":
-		"res://assets/custom/actors/heroes/knight/portrait.png",
+		"res://assets/custom/ui/portraits/knight.png",
 	"com.crossplatformkorea.moonlitbeacon.hero_eclipse":
-		"res://assets/custom/actors/heroes/eclipse/portrait.png",
+		"res://assets/custom/ui/portraits/eclipse.png",
 	"com.crossplatformkorea.moonlitbeacon.hero_sage":
-		"res://assets/custom/actors/heroes/sage/portrait.png",
+		"res://assets/custom/ui/portraits/sage.png",
 }
 ## IAP review masters are shot in Korean. If live cards and expected values
 ## both read the same StoreKit/catalog result, a wrong product name moves

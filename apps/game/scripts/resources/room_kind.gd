@@ -6,10 +6,8 @@ extends Resource
 ## Same idea as `SpiritKind` — **one scene, many settings.**
 ## Growing the map set needs neither code nor scenes.
 ##
-## There is a reason the room background is not a whole scene file. The title
-## forest (`night_forest.tscn`) is 1,294 nodes and 295KB. Do a map set that way
-## and the repo gains 30,000 lines, and moving one tree means editing those
-## lines. **Bake from a seed.** The same seed always yields the same room.
+## A place is not a scene file. **It is baked from a seed**, and the same seed always yields the
+## same room; a scene a place would be thousands of nodes that nobody can move a tree in.
 
 ## Raid formation used on this terrain.
 ##

@@ -268,10 +268,10 @@ STORE_CAPTURE_HERO_PATH = "res://resources/heroes/keeper.tres"
 # Detail screen header icon scales the portrait smooth into the 48 cell; the large slot (96x96) hangs
 # the 288x288 full-body figure, 1:1 on a 3x screen.
 STORE_CAPTURE_HERO_PORTRAIT_PATH = (
-    "res://assets/custom/actors/heroes/keeper/portrait.png"
+    "res://assets/custom/ui/portraits/keeper.png"
 )
 STORE_CAPTURE_HERO_BODY_PATH = (
-    "res://assets/custom/actors/heroes/keeper/figure.png"
+    "res://assets/custom/models/heroes/keeper.glb"
 )
 STORE_CAPTURE_HERO_NAME_SOURCE_KEY = "HERO_KEEPER_NAME"
 STORE_CAPTURE_HERO_DESCRIPTION_SOURCE_KEY = "HERO_KEEPER_DESC"
@@ -348,9 +348,9 @@ STORE_CAPTURE_FIELD_GUARDIAN_PATHS = (
     "res://resources/guardian_field.tres",
     "res://resources/guardian_field_storm.tres",
 )
-STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS = (
-    "res://assets/custom/actors/guardians/field.png",
-    "res://assets/custom/actors/guardians/field_storm.png",
+STORE_CAPTURE_FIELD_GUARDIAN_MODELS = (
+    "field",
+    "field_storm",
 )
 STORE_CAPTURE_TITLE_COPY = {
     "ko": {
@@ -379,39 +379,27 @@ STORE_CAPTURE_TITLE_COPY = {
         "shrine": "祭壇", "ladder": "排名", "store": "商店",
     },
 }
-STORE_CAPTURE_TITLE_FOREST_SCENE_PATH = (
-    "res://scenes/gameplay/night_forest.tscn"
-)
-STORE_CAPTURE_TITLE_FOREST_GROUND_PATH = (
-    "res://assets/custom/world/storybook/title.png"
-)
-STORE_CAPTURE_TITLE_VIGNETTE_NODE_CLASS = "Sprite2D"
-STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS = "GradientTexture2D"
-STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID = "GradientTexture2D_vignette"
-STORE_CAPTURE_TITLE_BEACON_SCENE_PATH = "res://scenes/objectives/beacon.tscn"
-STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH = (
-    "res://assets/custom/world/storybook/beacon.png"
-)
+STORE_CAPTURE_TITLE_STAGE_SCRIPT_PATH = "res://scripts/stage/title_stage.gd"
 STORE_CAPTURE_IAP_HERO_VISUALS = {
     "com.crossplatformkorea.moonlitbeacon.hero_dancer": (
         "res://resources/heroes/dancer.tres",
-        "res://assets/custom/actors/heroes/dancer/portrait.png",
+        "res://assets/custom/ui/portraits/dancer.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_keeper": (
         "res://resources/heroes/keeper.tres",
-        "res://assets/custom/actors/heroes/keeper/portrait.png",
+        "res://assets/custom/ui/portraits/keeper.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_knight": (
         "res://resources/heroes/knight.tres",
-        "res://assets/custom/actors/heroes/knight/portrait.png",
+        "res://assets/custom/ui/portraits/knight.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_eclipse": (
         "res://resources/heroes/eclipse.tres",
-        "res://assets/custom/actors/heroes/eclipse/portrait.png",
+        "res://assets/custom/ui/portraits/eclipse.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_sage": (
         "res://resources/heroes/sage.tres",
-        "res://assets/custom/actors/heroes/sage/portrait.png",
+        "res://assets/custom/ui/portraits/sage.png",
     ),
 }
 STORE_CAPTURE_NIGHT_TONE = [0.9, 0.93, 1.04, 1.0]
@@ -660,35 +648,35 @@ JADE: RGBA = (116, 218, 159, 255)
 
 IAP_HERO_ART: dict[str, dict[str, object]] = {
     "dancer": {
-        "portrait": "assets/custom/actors/heroes/dancer/portrait.png",
+        "portrait": "assets/custom/ui/portraits/dancer.png",
         "panel": (75, 34, 78, 255),
         "accent": (239, 157, 182, 255),
         "secondary": (147, 231, 198, 255),
         "motif": "ribbons",
     },
     "keeper": {
-        "portrait": "assets/custom/actors/heroes/keeper/portrait.png",
+        "portrait": "assets/custom/ui/portraits/keeper.png",
         "panel": (28, 62, 51, 255),
         "accent": (245, 166, 71, 255),
         "secondary": (255, 224, 138, 255),
         "motif": "lantern",
     },
     "knight": {
-        "portrait": "assets/custom/actors/heroes/knight/portrait.png",
+        "portrait": "assets/custom/ui/portraits/knight.png",
         "panel": (61, 76, 107, 255),
         "accent": (195, 232, 255, 255),
         "secondary": (239, 243, 239, 255),
         "motif": "crescent",
     },
     "eclipse": {
-        "portrait": "assets/custom/actors/heroes/eclipse/portrait.png",
+        "portrait": "assets/custom/ui/portraits/eclipse.png",
         "panel": (44, 14, 29, 255),
         "accent": (255, 53, 52, 255),
         "secondary": (255, 126, 72, 255),
         "motif": "eclipse",
     },
     "sage": {
-        "portrait": "assets/custom/actors/heroes/sage/portrait.png",
+        "portrait": "assets/custom/ui/portraits/sage.png",
         "panel": (8, 70, 79, 255),
         "accent": (245, 187, 55, 255),
         "secondary": (55, 205, 185, 255),
@@ -905,8 +893,8 @@ def _build_supporter_icon(foreground: Canvas) -> Canvas:
 def _build_hero_bundle_icon() -> Canvas:
     canvas = _branded_background(512, 512, MOON_MID)
     portraits = (
-        GAME_ROOT / "assets/custom/actors/heroes/dancer/portrait.png",
-        GAME_ROOT / "assets/custom/actors/heroes/keeper/portrait.png",
+        GAME_ROOT / "assets/custom/ui/portraits/dancer.png",
+        GAME_ROOT / "assets/custom/ui/portraits/keeper.png",
     )
     panel_colors = ((75, 58, 119, 255), (48, 77, 93, 255))
     accents = (VIOLET, GOLD)
@@ -1912,21 +1900,6 @@ def _validate_store_capture_state_guard(
                 f"title app version string is invalid: {source}"
             )
         title_copy = STORE_CAPTURE_TITLE_COPY[game_locale]
-        for alpha_field in (
-            "night_forest_effective_alpha",
-            "night_forest_drawable_effective_alpha",
-            "vignette_effective_alpha",
-            "beacon_effective_alpha",
-            "beacon_drawable_effective_alpha",
-        ):
-            alpha = guard.get(alpha_field)
-            if type(alpha) not in (int, float) \
-                    or not math.isfinite(alpha) \
-                    or alpha < 0.99:
-                raise RuntimeError(
-                    f"title art {alpha_field} proof is invalid: "
-                    f"{source}"
-                )
         tap_prompt_effective_alpha = guard.get(
             "tap_prompt_effective_alpha"
         )
@@ -2041,71 +2014,16 @@ def _validate_store_capture_state_guard(
                 "store_button_font_alpha_readable": True,
                 "store_button_rendered_text_ready": storefront_enabled,
                 "store_button_opaque": storefront_enabled,
-                "night_forest_node_present": True,
-                "night_forest_scene_path": (
-                    STORE_CAPTURE_TITLE_FOREST_SCENE_PATH
+                "stage_script_path": (
+                    STORE_CAPTURE_TITLE_STAGE_SCRIPT_PATH
                 ),
-                "night_forest_expected_scene_path": (
-                    STORE_CAPTURE_TITLE_FOREST_SCENE_PATH
-                ),
-                "night_forest_scene_matches": True,
-                "night_forest_visible_in_tree": True,
-                "night_forest_opaque": True,
-                "night_forest_ground_resource_path": (
-                    STORE_CAPTURE_TITLE_FOREST_GROUND_PATH
-                ),
-                "night_forest_expected_ground_resource_path": (
-                    STORE_CAPTURE_TITLE_FOREST_GROUND_PATH
-                ),
-                "night_forest_ground_resource_matches": True,
-                "night_forest_drawable_visible_in_tree": True,
-                "night_forest_drawable_opaque": True,
-                "night_forest_draw_rect_positive": True,
-                "night_forest_draw_rect_intersects_viewport": True,
-                "night_forest_visual_ready": True,
-                "vignette_node_present": True,
-                "vignette_node_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_NODE_CLASS
-                ),
-                "vignette_texture_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS
-                ),
-                "vignette_expected_texture_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS
-                ),
-                "vignette_texture_unique_id": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID
-                ),
-                "vignette_expected_texture_unique_id": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID
-                ),
-                "vignette_texture_dimensions_match": True,
-                "vignette_texture_matches": True,
-                "vignette_visible_in_tree": True,
-                "vignette_opaque": True,
-                "vignette_draw_rect_positive": True,
-                "vignette_draw_rect_intersects_viewport": True,
-                "vignette_visual_ready": True,
-                "beacon_node_present": True,
-                "beacon_scene_path": STORE_CAPTURE_TITLE_BEACON_SCENE_PATH,
-                "beacon_expected_scene_path": (
-                    STORE_CAPTURE_TITLE_BEACON_SCENE_PATH
-                ),
-                "beacon_scene_matches": True,
-                "beacon_visible_in_tree": True,
-                "beacon_opaque": True,
-                "beacon_clearing_resource_path": (
-                    STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH
-                ),
-                "beacon_expected_clearing_resource_path": (
-                    STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH
-                ),
-                "beacon_clearing_resource_matches": True,
-                "beacon_drawable_visible_in_tree": True,
-                "beacon_drawable_opaque": True,
-                "beacon_draw_rect_positive": True,
-                "beacon_draw_rect_intersects_viewport": True,
-                "beacon_visual_ready": True,
+                "stage_visible_in_tree": True,
+                "stage_camera_current": True,
+                "stage_heroes_shown": 6,
+                "stage_heroes_on_screen": 6,
+                "stage_hearth_on_screen": True,
+                "stage_fire_lit": True,
+                "stage_ready": True,
                 "panels_closed": True,
                 "accepting_input": True,
                 "screen_inside_viewport": True,
@@ -2128,13 +2046,13 @@ def _validate_store_capture_state_guard(
     if state_kind == "moonlight_barrage":
         probe_count = guard.get("missile_visual_probe_count")
         missile_alpha = guard.get("missile_effective_alpha")
-        visible_enemy_sprite_count = guard.get("visible_enemy_sprite_count")
+        visible_enemy_count = guard.get("visible_enemy_count")
         if not _is_javascript_safe_integer(probe_count, 1) \
                 or type(missile_alpha) not in (int, float) \
                 or not math.isfinite(missile_alpha) \
                 or missile_alpha < 0.99 \
                 or not _is_javascript_safe_integer(
-                    visible_enemy_sprite_count, 3
+                    visible_enemy_count, 3
                 ):
             raise RuntimeError(
                 f"moonlight barrage physical missile proof is invalid: {source}"
@@ -2289,10 +2207,8 @@ def _validate_store_capture_state_guard(
         cycle = guard.get("cycle")
         guardian_name = guard.get("guardian_name")
         root_alpha = guard.get("guardian_root_effective_alpha")
-        sprite_alpha = guard.get("guardian_sprite_effective_alpha")
-        current_animation = guard.get("guardian_current_animation")
-        current_frame = guard.get("guardian_current_frame")
-        frame_texture_path = guard.get("guardian_frame_texture_path")
+        body_alpha = guard.get("guardian_body_effective_alpha")
+        guardian_model = guard.get("guardian_model")
         if not _is_javascript_safe_integer(cycle, 1):
             raise RuntimeError(f"guardian capture cycle count is invalid: {source}")
         if not isinstance(guardian_name, str) or not guardian_name.strip():
@@ -2300,24 +2216,15 @@ def _validate_store_capture_state_guard(
         if type(root_alpha) not in (int, float) \
                 or not math.isfinite(root_alpha) \
                 or root_alpha < 0.99 \
-                or type(sprite_alpha) not in (int, float) \
-                or not math.isfinite(sprite_alpha) \
-                or sprite_alpha < 0.99:
+                or type(body_alpha) not in (int, float) \
+                or not math.isfinite(body_alpha) \
+                or body_alpha < 0.99:
             raise RuntimeError(
-                f"guardian real sprite is transparent: {source}"
+                f"guardian real body is transparent: {source}"
             )
-        if not isinstance(current_animation, str) \
-                or not current_animation.strip():
+        if guardian_model not in STORE_CAPTURE_FIELD_GUARDIAN_MODELS:
             raise RuntimeError(
-                f"guardian current animation is empty: {source}"
-            )
-        if not _is_javascript_safe_integer(current_frame, 0):
-            raise RuntimeError(
-                f"guardian current animation frame is invalid: {source}"
-            )
-        if frame_texture_path not in STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS:
-            raise RuntimeError(
-                f"guardian current frame is not a field-guardian asset: {source}"
+                f"guardian model is not a field-guardian model: {source}"
             )
         if guard.get("guardian_kind_path") \
                 not in STORE_CAPTURE_FIELD_GUARDIAN_PATHS:
@@ -2353,14 +2260,12 @@ def _validate_store_capture_state_guard(
                 "guardian_visible": True,
                 "guardian_on_screen": True,
                 "hud_boss_visible": True,
-                "guardian_visual_node_present": True,
-                "guardian_visual_node_class": "AnimatedSprite2D",
+                "guardian_body_present": True,
                 "guardian_root_visible_in_tree": True,
-                "guardian_sprite_visible_in_tree": True,
+                "guardian_body_visible_in_tree": True,
                 "guardian_root_opaque": True,
-                "guardian_sprite_opaque": True,
-                "guardian_frame_texture_present": True,
-                "guardian_frame_texture_matches_field": True,
+                "guardian_body_opaque": True,
+                "guardian_model_matches_field": True,
                 "guardian_draw_rect_positive": True,
                 "guardian_draw_rect_intersects_viewport": True,
                 "guardian_visual_ready": True,

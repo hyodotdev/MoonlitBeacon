@@ -3,7 +3,7 @@ extends Control
 
 ## The production main entry: original title first, gate over it.
 ##
-## First paint is the original title scene (diorama, tap prompt, small
+## First paint is the original title scene (the 3D stage, tap prompt, small
 ## menu doors, all its own). A tap opens the GateEntry login selection
 ## over that same title; ProductionHost answers with real work. This
 ## scene only wires the two, plus the approved title BGM flow, the
@@ -75,12 +75,9 @@ func _ready() -> void:
 	_wire_entry()
 	_wire_panels()
 	_build_confirm()
-	# First paint is the title at rest: the gate parks its card and its
-	# painted backdrop, keeping only the hero forecourt over the title
-	# diorama. A tap opens the selection (or the restored identity card)
+	# First paint is the title at rest: the gate parks its card. A tap opens the selection (or the restored identity card)
 	# through `_on_title_start`. The title consumes open-shop/shrine
 	# handoff requests natively in its own `_ready`, which ran first.
-	_entry.set_backdrop_visible(false)
 	_entry.show_title_rest()
 	_title.set_external_start(true)
 	_title.external_start_requested.connect(_on_title_start)
@@ -91,7 +88,6 @@ func _ready() -> void:
 		return
 	host.startup()
 	_wire_host(host)
-	_entry.set_reduced_motion(bool(Settings.reduced_motion))
 	# Provider data loads at boot so the doors exist before the tap;
 	# the parked guard inside keeps the first paint title-only.
 	_refresh_identity()
@@ -422,6 +418,7 @@ func _on_loading_finished(path: String, packed: PackedScene,
 		_refresh_identity()
 		return
 	_swapping = true
+	NightVeil.cover(get_tree())
 	# The loader owns cancelled worker results until they are claimed;
 	# the swap that frees it waits out that drain first.
 	var waited: int = 0

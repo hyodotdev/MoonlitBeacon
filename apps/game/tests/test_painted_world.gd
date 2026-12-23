@@ -1,38 +1,13 @@
 extends SceneTree
 
-## Painted-world resource contract: every production sheet from pack_painted_world.py.
+## The painted ground and kit of every place: each piece lies inside its atlas, stands on its own
+## picture and blocks no more than it shows, and the three grounds repeat without a seam.
 ##
-## The pack tool byte-verifies its own output, but nothing else pins the layout
-## the game reads: cell grids, facing columns, state sheets, room rects, shader
-## uniforms. This test loads the production resources and re-checks each rect
-## against the real texture bounds, confirms every direction holds distinct
-## true art (no mirrored front posing as a back), and confirms the world-space
-## contract (art_zoom/visual_scale/filter) the rooms and actors render with.
-##
-## Direct-callable: `pnpm godot:isolated --script res://tests/test_painted_world.gd`.
-## Registration in run_regression_tests.mjs belongs to another round.
+##     pnpm godot:isolated --script res://tests/test_painted_world.gd
 
-const PLAYER_SCENE: PackedScene = preload("res://scenes/actors/player.tscn")
-const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
 const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
-const BEACON_SCENE: PackedScene = preload("res://scenes/objectives/beacon.tscn")
-
-const HERO_IDS: Array[String] = ["warden", "dancer", "keeper", "knight", "eclipse", "sage"]
-const HERO_CELL: Vector2i = Vector2i(192, 192)
-const HERO_SHEET_SIZE: Vector2i = Vector2i(768, 768)
-const HERO_VISUAL_SCALE: float = 0.225
-
-const SPIRIT_IDS: Array[String] = [
-	"drifter", "ember", "caster", "weaver", "stalker", "swarm", "wisp",
-]
-## Four movement rows, then how each facing takes a blow and how it falls.
-const SPIRIT_SHEET_SIZE: Vector2i = Vector2i(576, 864)
-const SPIRIT_CELL: int = 144
-const SPIRIT_VISUAL_SCALE: float = 1.0 / 3.0
-
 
 const ROOM_IDS: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
-const ART_ZOOM: float = 3.0
 const FLOOR_TILE: int = 512
 
 var _failed: int = 0
@@ -45,11 +20,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_global_filter()
-	_test_heroes()
-	_test_spirits()
 	_test_rooms()
-	_test_beacon_and_gate()
-	_test_polish_materials()
 	_test_floor_repeats()
 	_finish()
 
@@ -61,26 +32,6 @@ func _test_global_filter() -> void:
 			"rendering/textures/canvas_textures/default_texture_filter"),
 		0,
 		"global canvas filter stays Nearest")
-	var player: Player = PLAYER_SCENE.instantiate() as Player
-	# Physics interpolation is on project-wide, so Godot would override the
-	# idle-fallback camera and warn. Match the override up front instead.
-	(player.get_node("Cam") as Camera2D).process_callback = \
-		Camera2D.CAMERA2D_PROCESS_PHYSICS
-	root.add_child(player)
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	_expect_equal(
-		sprite.texture_filter,
-		CanvasItem.TEXTURE_FILTER_LINEAR,
-		"player Sprite smooth filter")
-	player.queue_free()
-	var spirit: Node2D = SPIRIT_SCENE.instantiate() as Node2D
-	root.add_child(spirit)
-	var body: AnimatedSprite2D = spirit.get_node("Sprite") as AnimatedSprite2D
-	_expect_equal(
-		body.texture_filter,
-		CanvasItem.TEXTURE_FILTER_LINEAR,
-		"spirit Sprite smooth filter")
-	spirit.queue_free()
 	var room: Room = ROOM_SCENE.instantiate() as Room
 	root.add_child(room)
 	var ground: Sprite2D = room.get_node("Ground") as Sprite2D
@@ -89,109 +40,6 @@ func _test_global_filter() -> void:
 		CanvasItem.TEXTURE_FILTER_LINEAR,
 		"room Ground smooth filter")
 	room.queue_free()
-
-
-func _test_heroes() -> void:
-	for hero_id in HERO_IDS:
-		var hero: Hero = load(
-			"res://resources/heroes/%s.tres" % hero_id) as Hero
-		_expect_true(hero != null, "%s Hero resource" % hero_id)
-		if hero == null:
-			continue
-		_expect_equal(hero.sprite_cell, HERO_CELL, "%s cell" % hero_id)
-		_expect_equal(
-			hero.visual_scale, HERO_VISUAL_SCALE, "%s visual scale" % hero_id)
-		for state in ["walk", "idle"]:
-			var sheet: Texture2D = hero.get(state + "_sheet") as Texture2D
-			_expect_true(sheet != null, "%s %s sheet" % [hero_id, state])
-			if sheet == null:
-				continue
-			_expect_equal(
-				Vector2i(sheet.get_size()),
-				HERO_SHEET_SIZE,
-				"%s %s sheet size" % [hero_id, state])
-			_test_facing_columns(
-				sheet, HERO_CELL, 4, 4, "%s %s" % [hero_id, state])
-
-
-func _test_spirits() -> void:
-	for spirit_id in SPIRIT_IDS:
-		var kind: SpiritKind = load(
-			"res://resources/%s.tres" % spirit_id) as SpiritKind
-		_expect_true(kind != null, "%s SpiritKind" % spirit_id)
-		if kind == null:
-			continue
-		_expect_equal(kind.cell, SPIRIT_CELL, "%s cell" % spirit_id)
-		_expect_approx(
-			kind.visual_scale, SPIRIT_VISUAL_SCALE, 0.000001,
-			"%s visual scale" % spirit_id)
-		_expect_equal(kind.facings, 4, "%s facing count" % spirit_id)
-		_expect_equal(kind.frames, 4, "%s frame count" % spirit_id)
-		_expect_true(kind.sheet != null, "%s sheet" % spirit_id)
-		if kind.sheet == null:
-			continue
-		_expect_equal(
-			Vector2i(kind.sheet.get_size()),
-			SPIRIT_SHEET_SIZE,
-			"%s sheet size" % spirit_id)
-		_test_facing_columns(
-			kind.sheet,
-			Vector2i(SPIRIT_CELL, SPIRIT_CELL),
-			4,
-			6,
-			spirit_id,
-			true)
-
-
-func _test_facing_columns(
-	sheet: Texture2D,
-	cell: Vector2i,
-	columns: int,
-	rows: int,
-	label: String,
-	mirrored_sides: bool = false,
-) -> void:
-	var image: Image = sheet.get_image()
-	if image == null:
-		_expect_true(false, "%s readable sheet" % label)
-		return
-	if image.is_compressed():
-		image.decompress()
-	var frames: Array[Rect2i] = []
-	for column in columns:
-		for row in rows:
-			var frame := Rect2i(
-				column * cell.x, row * cell.y, cell.x, cell.y)
-			frames.append(frame)
-			_expect_true(
-				_has_ink(image, frame),
-				"%s frame %d,%d holds ink" % [label, column, row])
-	var first_frames: Array[Rect2i] = []
-	for column in columns:
-		first_frames.append(Rect2i(column * cell.x, 0, cell.x, cell.y))
-	for first in columns:
-		for second in range(first + 1, columns):
-			_expect_false(
-				_regions_equal(
-					image, first_frames[first], image, first_frames[second]),
-				"%s directions %d and %d distinct" % [label, first, second])
-	# Columns are down, up, left, right. A mirrored front is not a back
-	# view. A spirit's sides are one painting and its exact mirror. A hero's two sides
-	# differ: hair, belts and lamps stay on their own side.
-	_expect_false(
-		_regions_equal_flipped(
-			image, first_frames[0], image, first_frames[1]),
-		"%s back is not a mirrored front" % label)
-	if mirrored_sides:
-		_expect_true(
-			_regions_mirror_matched(
-				image, first_frames[2], image, first_frames[3]),
-			"%s sides mirror exactly" % label)
-	else:
-		_expect_false(
-			_regions_equal_flipped(
-				image, first_frames[2], image, first_frames[3]),
-			"%s sides are true turnarounds" % label)
 
 
 ## Each place's kit: every piece lies inside the atlas, holds ink down to the point it stands
@@ -232,51 +80,11 @@ func _test_rooms() -> void:
 				_expect_true(_has_ink(image, low), "%s %s reaches the floor" % [room_id, piece])
 
 
-## The hearth and the gate: states in one strip, each drawn on the same stones.
-func _test_beacon_and_gate() -> void:
-	for sheet: Array in [["beacon", 4], ["gate", 2]]:
-		var texture: Texture2D = load(
-			"res://assets/custom/world/storybook/%s.png" % sheet[0]) as Texture2D
-		var frames: int = sheet[1]
-		var image: Image = _readable(texture)
-		_expect_equal(image.get_width() % frames, 0, "%s frames are equally wide" % sheet[0])
-		var cell := Vector2i(image.get_width() / frames, image.get_height())
-		for frame in frames:
-			_expect_true(_has_ink(image, Rect2i(Vector2i(cell.x * frame, 0), cell)),
-				"%s frame %d holds ink" % [sheet[0], frame])
-			# The bottom rows are bare stone in every state, so the thing never jumps.
-			var moved: int = 0
-			for x in cell.x:
-				var here: float = image.get_pixel(cell.x * frame + x, cell.y - 24).a
-				moved += int(absf(here - image.get_pixel(x, cell.y - 24).a) > 0.5)
-			_expect_true(moved <= 6, "%s frame %d stands still (%d)" % [sheet[0], frame, moved])
-	var beacon: Node2D = BEACON_SCENE.instantiate() as Node2D
-	root.add_child(beacon)
-	for part: String in ["Hearth", "Kindle", "Burn"]:
-		var sprite: Sprite2D = beacon.get_node(part) as Sprite2D
-		_expect_true(sprite != null and sprite.hframes == 4
-			and sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "beacon %s" % part)
-	beacon.queue_free()
-
-
 func _readable(texture: Texture2D) -> Image:
 	var image: Image = texture.get_image()
 	if image.is_compressed():
 		image.decompress()
 	return image
-
-
-## The polish shaders sample neighbours in sheet pixels; the painted 3x sheets
-## carry their zoom in the shared materials.
-func _test_polish_materials() -> void:
-	var actor_material: ShaderMaterial = load(
-		"res://resources/fx/actor_polish.tres") as ShaderMaterial
-	_expect_true(actor_material != null, "actor polish material")
-	if actor_material != null:
-		_expect_equal(
-			float(actor_material.get_shader_parameter("tap_radius")),
-			ART_ZOOM,
-			"actor polish tap radius matches art zoom")
 
 
 ## The three grounds of a place repeat without a seam: the pairs beside the seam step no
@@ -424,56 +232,6 @@ func _has_ink(image: Image, region: Rect2i) -> bool:
 	return false
 
 
-func _regions_equal(a: Image, a_rect: Rect2i, b: Image, b_rect: Rect2i) -> bool:
-	if a_rect.size != b_rect.size:
-		return false
-	for y in a_rect.size.y:
-		for x in a_rect.size.x:
-			if a.get_pixel(a_rect.position.x + x, a_rect.position.y + y) \
-					!= b.get_pixel(b_rect.position.x + x, b_rect.position.y + y):
-				return false
-	return true
-
-
-func _regions_equal_flipped(a: Image, a_rect: Rect2i, b: Image, b_rect: Rect2i) -> bool:
-	if a_rect.size != b_rect.size:
-		return false
-	for y in a_rect.size.y:
-		for x in a_rect.size.x:
-			if a.get_pixel(a_rect.position.x + x, a_rect.position.y + y) \
-					!= b.get_pixel(
-						b_rect.position.x + b_rect.size.x - 1 - x,
-						b_rect.position.y + y):
-				return false
-	return true
-
-
-## Mirror match on imported textures: every visible pixel (alpha 32
-## and up) must agree exactly. Fully transparent and faint-halo pixels
-## are exempt: the importer's alpha-border fix fills their RGB from
-## whichever opaque neighbour its scan meets first, a directional
-## tie-break that reads differently at mirrored positions (a handful of
-## pixels per sheet, all below alpha 20). The gait suite pins the
-## byte-exact mirror on the source PNGs; here the visible art agrees.
-func _regions_mirror_matched(
-	a: Image, a_rect: Rect2i, b: Image, b_rect: Rect2i
-) -> bool:
-	if a_rect.size != b_rect.size:
-		return false
-	for y in a_rect.size.y:
-		for x in a_rect.size.x:
-			var left: Color = a.get_pixel(
-				a_rect.position.x + x, a_rect.position.y + y)
-			var right: Color = b.get_pixel(
-				b_rect.position.x + b_rect.size.x - 1 - x,
-				b_rect.position.y + y)
-			if left.a < 32.0 / 255.0 and right.a < 32.0 / 255.0:
-				continue
-			if left != right:
-				return false
-	return true
-
-
 func _finish() -> void:
 	if _failed > 0:
 		printerr("painted-world test failed — ", _failed, "/", _checked, " case(s)")
@@ -489,14 +247,6 @@ func _expect_equal(actual: Variant, expected: Variant, label: String) -> void:
 		return
 	_failed += 1
 	printerr("  FAIL ", label, " — expected=", expected, " actual=", actual)
-
-
-func _expect_approx(actual: float, expected: float, tolerance: float, label: String) -> void:
-	_checked += 1
-	if absf(actual - expected) <= tolerance:
-		return
-	_failed += 1
-	printerr("  FAIL ", label, " — expected~", expected, " actual=", actual)
 
 
 func _expect_true(actual: bool, label: String) -> void:

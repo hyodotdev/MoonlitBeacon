@@ -866,7 +866,6 @@ func _draw() -> void:
 		var radius: float = lerpf(4.0, BLAST, 1.0 - fade * fade)
 		var center: Vector2 = to_local(_flash_positions[i])
 		MoonLight.glow(self, center, radius, Color(outer, 0.5 * fade))
-		MoonLight.ring(self, center, radius, Color(core, 0.85 * fade))
 		MoonLight.burst(self, center, radius * 0.92, Color(core, 0.8 * fade), float(i))
 
 

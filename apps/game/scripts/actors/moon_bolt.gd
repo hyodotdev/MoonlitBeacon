@@ -64,6 +64,11 @@ func shown() -> float:
 	return _sprite.modulate.a * modulate.a
 
 
+## Seconds since it was fired.
+func age() -> float:
+	return LIFETIME - _left
+
+
 ## The spirit sets direction as it fires.
 func set_direction(direction: Vector2) -> void:
 	_direction = direction.normalized()

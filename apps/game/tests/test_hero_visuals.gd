@@ -1,10 +1,9 @@
 extends SceneTree
 
-## Confirm runtime sheet assembly for all six player heroes, plus the Player safety fallback.
+## The six heroes as they are met in a run: the 3D figure and what it holds, the pose the flat rules
+## give it, the accent, the shop's words, the cast cue and the weapon rig.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/actors/player.tscn")
-const CELL: Vector2i = Vector2i(192, 192)
-const DIRECTIONS: Array[StringName] = [&"down", &"up", &"left", &"right"]
 const HERO_CASES: Array[Dictionary] = [
 	{
 		"id": "warden",
@@ -64,17 +63,19 @@ func _run() -> void:
 	root.add_child(player)
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	_expect_true(sprite != null, "Player Sprite node")
-	if sprite == null:
+	var pose: Node2D = player.get_node("Pose") as Node2D
+	_expect_true(pose != null, "Player Pose node")
+	if pose == null:
 		player.queue_free()
 		await process_frame
 		_finish()
 		return
 
-	_test_fallback(sprite)
+	_expect_false(player.apply_hero_visual(null), "no hero changes nothing")
+	_expect_equal(pose.position, Vector2(0.0, Player.FEET_Y), "a hero stands on the ground line")
 	for hero_case in HERO_CASES:
-		_test_applied_hero(player, sprite, hero_case)
+		_test_applied_hero(player, pose, hero_case)
+	_test_figures()
 	_test_distinct_accents()
 	_test_paid_hero_descriptions()
 	_test_moonlight_cast(player)
@@ -85,92 +86,52 @@ func _run() -> void:
 	_finish()
 
 
-func _test_fallback(sprite: AnimatedSprite2D) -> void:
-	_expect_equal(sprite.position.y, Player.FEET_Y, "Player fallback stands on its soles")
-	var frames: SpriteFrames = sprite.sprite_frames
-	_expect_true(frames != null, "Player fallback SpriteFrames")
-	if frames == null:
-		return
-	_expect_equal(frames.get_animation_names().size(), 8, "Player fallback 8 animations")
-
-	for state in [&"walk", &"idle"]:
-		var expected_path: String = (
-			"res://assets/custom/actors/heroes/warden/%s.png" % state)
-		var expected_count: int = 4 if state == &"walk" else 1
-		for direction in DIRECTIONS:
-			var animation := StringName("%s_%s" % [state, direction])
-			_expect_true(
-				frames.has_animation(animation),
-				"Player fallback %s exists" % animation)
-			if not frames.has_animation(animation):
-				continue
-			_expect_equal(
-				frames.get_frame_count(animation),
-				expected_count,
-				"Player fallback %s frame count" % animation)
-			for frame_index in frames.get_frame_count(animation):
-				_expect_atlas(
-					frames.get_frame_texture(animation, frame_index),
-					expected_path,
-					CELL,
-					"Player fallback %s[%d]" % [animation, frame_index])
-
-
-func _test_applied_hero(
-		player: Player,
-		sprite: AnimatedSprite2D,
-		hero_case: Dictionary,
-	) -> void:
+func _test_applied_hero(player: Player, pose: Node2D, hero_case: Dictionary) -> void:
 	var hero_id: String = str(hero_case["id"])
 	var hero: Hero = load(str(hero_case["resource"])) as Hero
 	_expect_true(hero != null, "%s Hero resource" % hero_id)
 	if hero == null:
 		return
-	_expect_true(player.apply_hero_visual(hero), "%s sheet applied" % hero_id)
-	# Turned and squashed about the soles: the sprite's own point is the ground line.
-	_expect_equal(sprite.position, Vector2(0.0, Player.FEET_Y), "%s stands on its soles" % hero_id)
-	_expect_equal(sprite.offset.y + CELL.y * 0.5, Player.SOLE_TEXELS,
-		"%s cell ends just under the soles" % hero_id)
-	_expect_equal(sprite.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR,
-		"%s painted sheet is smooth" % hero_id)
+	_expect_equal(hero.id, hero_id, "%s id names its model" % hero_id)
+	# Whatever the hero before was doing does not carry over.
+	pose.rotation = 0.4
+	pose.scale = Vector2(1.3, 0.7)
+	_expect_true(player.apply_hero_visual(hero), "%s is taken over" % hero_id)
+	_expect_equal(pose.position, Vector2(0.0, Player.FEET_Y), "%s stands on its soles" % hero_id)
+	_expect_equal(pose.rotation, 0.0, "%s starts upright" % hero_id)
+	_expect_equal(pose.scale, Vector2.ONE, "%s starts unsquashed" % hero_id)
 	_expect_equal(hero.accent, hero_case["accent"], "%s role accent color" % hero_id)
-	_expect_equal(
-		sprite.self_modulate,
-		Player.HERO_READABILITY_TINT,
-		"%s night-readability tint" % hero_id)
 
-	var frames: SpriteFrames = sprite.sprite_frames
-	_expect_true(frames != null, "%s SpriteFrames" % hero_id)
-	if frames == null:
-		return
-	_expect_equal(frames.get_animation_names().size(), 13,
-		"%s 8 animations and 5 poses" % hero_id)
 
-	for state in [&"walk", &"idle"]:
-		var expected_path: String = (
-			"res://assets/custom/actors/heroes/%s/%s.png" % [hero_id, state])
-		for direction_index in DIRECTIONS.size():
-			var direction: StringName = DIRECTIONS[direction_index]
-			var animation := StringName("%s_%s" % [state, direction])
-			_expect_true(
-				frames.has_animation(animation),
-				"%s %s exists" % [hero_id, animation])
-			if not frames.has_animation(animation):
-				continue
-			_expect_equal(
-				frames.get_frame_count(animation),
-				4,
-				"%s %s frame count" % [hero_id, animation])
-			for frame_index in 4:
-				_expect_atlas(
-					frames.get_frame_texture(animation, frame_index),
-					expected_path,
-					Rect2(
-						direction_index * CELL.x,
-						frame_index * CELL.y,
-						CELL.x,
-						CELL.y),
-					"%s %s[%d]" % [hero_id, animation, frame_index])
+## Every hero is its own figure, stands on the ground, can move, and holds its weapon.
+func _test_figures() -> void:
+	var shapes: Dictionary = {}
+	for hero_case in HERO_CASES:
+		var hero_id: String = str(hero_case["id"])
+		var hero: Hero = load(str(hero_case["resource"])) as Hero
+		var gun: bool = WeaponRig.is_gun(hero.attack_profile)
+		var figure: StageHero = StageHero.for_hero(hero_id, gun, hero.projectile_primary)
+		root.add_child(figure)
+		var weapons: int = 0
+		var corners: int = 0
+		for mesh: MeshInstance3D in figure.meshes:
+			if mesh.name.begins_with("Weapon"):
+				weapons += 1
+			else:
+				for surface in mesh.mesh.get_surface_count():
+					corners += (mesh.mesh as ArrayMesh).surface_get_array_len(surface)
+			var paint := mesh.material_override as ShaderMaterial
+			_expect_true(paint != null and paint.get_shader_parameter("paint") is Texture2D,
+				"%s %s is painted" % [hero_id, mesh.name])
+		_expect_true(weapons >= 1, "%s holds a weapon" % hero_id)
+		_expect_false(shapes.has(corners), "%s has a body of its own" % hero_id)
+		shapes[corners] = true
+		_expect_true(figure.middle > 0.4 and figure.middle < 1.6,
+			"%s is as tall as a person of this world (%.2f)" % [hero_id, figure.middle])
+		for state: String in ["idle", "run", "dead"]:
+			figure.move(state)
+			_expect_equal(figure.get("_state"), state, "%s can %s" % [hero_id, state])
+		figure.free()
 
 
 func _test_distinct_accents() -> void:
@@ -275,13 +236,13 @@ func _health_marker(locale: String, health: int) -> String:
 ## still leaves a short cast cue with no separate attack sheet.
 func _test_moonlight_cast(player: Player) -> void:
 	player.position = Vector2(180.0, 100.0)
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
+	var pose: Node2D = player.get_node("Pose") as Node2D
 	var cast: MoonlightCast = player.get_node("MoonlightCast") as MoonlightCast
 	_expect_true(cast != null, "moonlight-cast dedicated node")
 	if cast == null:
 		return
 	_expect_true(
-		sprite.get_index() < cast.get_index() and not cast.show_behind_parent,
+		pose.get_index() < cast.get_index() and not cast.show_behind_parent,
 		"moonlight cast node renders in front of the character")
 	_expect_equal(cast.position, Player.MOONLIGHT_ORIGIN, "moonlight cast node at chest position")
 	_expect_equal(
@@ -418,36 +379,12 @@ func _test_weapon_rig(player: Player) -> void:
 		"sidearm bash never moves the held rifle")
 
 
-## Open a live Shrine card and confirm Hero.portrait is consumed by Buy/select UI.
-func _expect_atlas(
-		texture: Texture2D,
-		expected_path: String,
-		expected_region: Variant,
-		label: String,
-	) -> void:
-	var atlas_texture: AtlasTexture = texture as AtlasTexture
-	_expect_true(atlas_texture != null, label + " AtlasTexture")
-	if atlas_texture == null:
-		return
-	_expect_true(atlas_texture.atlas != null, label + " atlas")
-	if atlas_texture.atlas == null:
-		return
-	_expect_equal(atlas_texture.atlas.resource_path, expected_path, label + " path")
-	if expected_region is Rect2:
-		_expect_equal(atlas_texture.region, expected_region, label + " region")
-	else:
-		_expect_equal(
-			Vector2i(atlas_texture.region.size),
-			expected_region,
-			label + " cell size")
-
-
 func _finish() -> void:
 	if _failed > 0:
-		printerr("hero-sheet test failed — ", _failed, "/", _checked, " case(s)")
+		printerr("hero-visuals test failed — ", _failed, "/", _checked, " case(s)")
 		quit(1)
 		return
-	print("hero-sheet test passed — ", _checked, " case(s)")
+	print("hero-visuals test passed — ", _checked, " case(s)")
 	quit(0)
 
 

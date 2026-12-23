@@ -34,18 +34,6 @@ static func center_offset(viewport_size: Vector2) -> Vector2:
 	return ((viewport_size - BASE_SIZE) * 0.5).floor()
 
 
-## The title view is one painted picture, this big in base pixels.
-const TITLE_VIEW: Vector2 = Vector2(808.0, 408.5)
-
-
-## Where the title view lies on a screen of this size: it covers the screen, stands on the
-## bottom edge and keeps its middle in the middle.
-static func title_frame(viewport_size: Vector2) -> Transform2D:
-	var zoom: float = maxf(viewport_size.x / TITLE_VIEW.x, viewport_size.y / TITLE_VIEW.y)
-	return Transform2D(0.0, Vector2(zoom, zoom), 0.0, Vector2(
-		(viewport_size.x - TITLE_VIEW.x * zoom) * 0.5, viewport_size.y - TITLE_VIEW.y * zoom))
-
-
 ## Vignette scale that covers the widened screen to the edges.
 static func vignette_scale(viewport_size: Vector2) -> Vector2:
 	return VIGNETTE_BASE_SCALE * (viewport_size / BASE_SIZE)

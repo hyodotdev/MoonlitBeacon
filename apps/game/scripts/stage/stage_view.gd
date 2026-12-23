@@ -203,8 +203,8 @@ func _follow_shots(delta: float) -> void:
 		_shots.follow_storm(storm as BladeStorm)
 	for burst: Node in get_tree().get_nodes_in_group(GroundBurst.GROUP):
 		_shots.follow_burst(burst as GroundBurst)
-	for one: Vector4 in _cast.charging:
-		_shots.charge(Vector2(one.x, one.y), Vector2.from_angle(one.z), one.w)
+	for one: Array in _cast.charging:
+		_shots.bud(one[0], one[1], one[2], one[3], one[4], one[5])
 	_shots.finish(delta)
 	if _place != null:
 		_place.hush(_shots.pressure)

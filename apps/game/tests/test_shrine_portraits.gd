@@ -203,7 +203,7 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	_expect_true(portrait.texture_normal != null, "%s shrine portrait texture" % hero_id)
 	_expect_equal(
 		portrait.texture_normal.resource_path,
-		"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
+		"res://assets/custom/ui/portraits/%s.png" % hero_id,
 		"%s shrine portrait path" % hero_id)
 
 	var before_shards: int = Vault.shards
@@ -218,8 +218,8 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		Control.MOUSE_FILTER_STOP,
 		"%s detail blocks lower input" % hero_id)
 
-	# The painted pictures render smooth: the 288×288 figure and the
-	# head scales into the 48 cell, both with a Linear filter.
+	# The figure's sheet is 288×288 for its 96 cell and the head scales into the 48 cell, both
+	# with a Linear filter.
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	_expect_equal(body.custom_minimum_size, Vector2(96, 96), "%s full-body cell 96x96" % hero_id)
@@ -227,16 +227,11 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		body.texture_filter,
 		CanvasItem.TEXTURE_FILTER_LINEAR,
 		"%s full-body Linear filter" % hero_id)
-	_expect_true(body.texture != null, "%s full-body texture" % hero_id)
-	if body.texture != null:
-		_expect_equal(
-			body.texture.resource_path,
-			"res://assets/custom/actors/heroes/%s/figure.png" % hero_id,
-			"%s full-body portrait path" % hero_id)
-		_expect_equal(
-			Vector2i(body.texture.get_size()),
-			Vector2i(288, 288),
-			"%s full-body portrait is large enough" % hero_id)
+	_expect_true(body.texture != null, "%s full-body picture" % hero_id)
+	var figure: FigureView = preview.get("_figure") as FigureView
+	_expect_equal(figure.model_path(), StageModel.FOLDER + "heroes/%s.glb" % hero_id,
+		"%s full body is the hero's own figure" % hero_id)
+	_expect_equal(figure.size, Vector2i(288, 288), "%s full-body picture is large enough" % hero_id)
 	# The exhibition: a dais under the body, the weapon already in the hand.
 	var dais: TextureRect = body.get_node_or_null("Dais") as TextureRect
 	_expect_true(dais != null and dais.show_behind_parent,
@@ -253,7 +248,7 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		"%s icon Linear filter" % hero_id)
 	_expect_equal(
 		icon.texture.resource_path,
-		"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
+		"res://assets/custom/ui/portraits/%s.png" % hero_id,
 		"%s icon is the picture of the card" % hero_id)
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label
@@ -452,19 +447,19 @@ func _test_capture_visual_guards() -> void:
 		_expect_true(bool(state.get(field, false)), "06 hero detail " + field)
 	_expect_equal(
 		state.get("portrait_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"06 Keeper actual portrait resource")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"06 Keeper independent expected portrait resource")
 	_expect_equal(
 		state.get("body_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/figure.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"06 Keeper actual full-body resource")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/figure.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"06 Keeper independent expected full-body resource")
 	for field in [
 		"name_source_matches", "name_copy_valid", "name_text_nonempty",
@@ -594,15 +589,15 @@ func _test_capture_visual_guards() -> void:
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
 	var original_portrait_texture: Texture2D = portrait.texture
 	portrait.texture = load(
-		"res://assets/custom/actors/heroes/warden/portrait.png") as Texture2D
+		"res://assets/custom/ui/portraits/warden.png") as Texture2D
 	state = _shrine.call("debug_store_capture_state", preview_request)
 	_expect_equal(
 		state.get("portrait_resource_path"),
-		"res://assets/custom/actors/heroes/warden/portrait.png",
+		"res://assets/custom/ui/portraits/warden.png",
 		"reproduces the counterexample of swapping another hero's live portrait")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"Keeper expected values stay unchanged after a portrait swap")
 	_expect_true(
 		not bool(state.get("portrait_resource_matches", true)),
@@ -630,29 +625,26 @@ func _test_capture_visual_guards() -> void:
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	var original_body_texture: Texture2D = body.texture
-	var swapped_body: AtlasTexture = AtlasTexture.new()
-	swapped_body.atlas = load(
-		"res://assets/custom/actors/heroes/dancer/idle.png") as Texture2D
-	swapped_body.region = Rect2(36, 18, 120, 120)
-	body.texture = swapped_body
+	var figure: FigureView = preview.get("_figure") as FigureView
+	figure.show_hero(load("res://resources/heroes/dancer.tres") as Hero)
 	state = _shrine.call("debug_store_capture_state", preview_request)
 	_expect_equal(
 		state.get("body_resource_path"),
-		"res://assets/custom/actors/heroes/dancer/idle.png",
+		"res://assets/custom/models/heroes/dancer.glb",
 		"reproduces the counterexample of swapping another hero's live full-body")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/figure.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"Keeper expected values stay unchanged after a full-body swap")
 	_expect_true(
 		not bool(state.get("body_resource_matches", true)),
-		"rejects swapping in another hero's live full-body resource")
-	_expect_true(not bool(state.get("ready", true)), "rejects ready after swapping a full-body resource")
-	body.texture = original_body_texture
+		"rejects swapping in another hero's live full-body")
+	_expect_true(not bool(state.get("ready", true)), "rejects ready after swapping a full body")
+	figure.show_hero(load("res://resources/heroes/keeper.tres") as Hero)
 
 	body.texture = null
 	state = _shrine.call("debug_store_capture_state", preview_request)
-	_expect_true(not bool(state.get("body_texture_ready", true)), "rejects an empty detail full-body texture")
+	_expect_true(not bool(state.get("body_visible", true)), "rejects an empty detail full-body picture")
 	_expect_true(not bool(state.get("ready", true)), "rejects ready for an empty detail full-body")
 	body.texture = original_body_texture
 

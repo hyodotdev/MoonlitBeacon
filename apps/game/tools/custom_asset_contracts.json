@@ -9,185 +9,6 @@
   },
   "assets": [
     {
-      "id": "atmosphere.night_mist",
-      "category": "atmosphere",
-      "status": "final",
-      "path": "assets/custom/world/atmosphere/night_mist.png",
-      "width": 1024,
-      "height": 420,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1,
-      "max_alpha_levels": 104
-    },
-    {
-      "id": "enemy.caster",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/caster.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 32028,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.drifter",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/drifter.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 29294,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.ember",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/ember.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 30310,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.stalker",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/stalker.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18968,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.swarm",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/swarm.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 15187,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.weaver",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/weaver.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 38171,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "enemy.wisp",
-      "category": "enemy",
-      "status": "final",
-      "path": "assets/custom/actors/spirits/wisp.png",
-      "width": 576,
-      "height": 864,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 27774,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 6,
-        "cell_width": 144,
-        "cell_height": 144,
-        "allow_blank_frames": false,
-        "edge_padding": {
-          "left": 1,
-          "right": 1,
-          "top": 1,
-          "bottom": 0
-        }
-      },
-      "max_alpha_levels": 256
-    },
-    {
       "id": "fx.beacon_flame",
       "category": "fx",
       "status": "final",
@@ -228,28 +49,10 @@
       }
     },
     {
-      "id": "hero.dancer.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/dancer/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62064,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.dancer.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/dancer/portrait.png",
+      "path": "assets/custom/ui/portraits/dancer.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
@@ -257,46 +60,10 @@
       "max_alpha_levels": 256
     },
     {
-      "id": "hero.dancer.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/dancer/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 65775,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "hero.eclipse.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/eclipse/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 52383,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.eclipse.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/eclipse/portrait.png",
+      "path": "assets/custom/ui/portraits/eclipse.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
@@ -304,46 +71,10 @@
       "max_alpha_levels": 256
     },
     {
-      "id": "hero.eclipse.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/eclipse/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 53626,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "hero.keeper.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/keeper/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 78820,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.keeper.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/keeper/portrait.png",
+      "path": "assets/custom/ui/portraits/keeper.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
@@ -351,46 +82,10 @@
       "max_alpha_levels": 256
     },
     {
-      "id": "hero.keeper.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/keeper/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 76301,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "hero.knight.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/knight/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 58285,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.knight.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/knight/portrait.png",
+      "path": "assets/custom/ui/portraits/knight.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
@@ -398,46 +93,10 @@
       "max_alpha_levels": 256
     },
     {
-      "id": "hero.knight.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/knight/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 57092,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "hero.sage.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/sage/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54840,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.sage.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/sage/portrait.png",
+      "path": "assets/custom/ui/portraits/sage.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
@@ -445,69 +104,15 @@
       "max_alpha_levels": 256
     },
     {
-      "id": "hero.sage.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/sage/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 53322,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "hero.warden.idle",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/warden/idle.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 59995,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "hero.warden.portrait",
       "category": "hero",
       "status": "final",
-      "path": "assets/custom/actors/heroes/warden/portrait.png",
+      "path": "assets/custom/ui/portraits/warden.png",
       "width": 160,
       "height": 160,
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 12500,
       "max_alpha_levels": 256
-    },
-    {
-      "id": "hero.warden.walk",
-      "category": "hero",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/warden/walk.png",
-      "width": 768,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 62403,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 4,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
     },
     {
       "id": "pickup.moon_dew",
@@ -952,72 +557,6 @@
       }
     },
     {
-      "id": "weapon.warden",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/warden.png",
-      "width": 99,
-      "height": 37,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1593,
-      "max_alpha_levels": 214
-    },
-    {
-      "id": "weapon.dancer",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/dancer.png",
-      "width": 73,
-      "height": 28,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 848,
-      "max_alpha_levels": 169
-    },
-    {
-      "id": "weapon.keeper",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/keeper.png",
-      "width": 88,
-      "height": 47,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1813,
-      "max_alpha_levels": 238
-    },
-    {
-      "id": "weapon.knight",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/knight.png",
-      "width": 84,
-      "height": 54,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1823,
-      "max_alpha_levels": 188
-    },
-    {
-      "id": "weapon.eclipse",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/eclipse.png",
-      "width": 140,
-      "height": 86,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1846,
-      "max_alpha_levels": 217
-    },
-    {
-      "id": "weapon.sage",
-      "category": "weapon",
-      "status": "final",
-      "path": "assets/custom/items/weapons/sage.png",
-      "width": 119,
-      "height": 42,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 1773,
-      "max_alpha_levels": 236
-    },
-    {
       "id": "lodge.room.wide",
       "category": "lodge",
       "status": "final",
@@ -1040,77 +579,15 @@
       "max_alpha_levels": 1
     },
     {
-      "id": "lodge.lumi.front",
-      "category": "lodge",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/front.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28670,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "lodge.lumi.rear",
-      "category": "lodge",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/rear.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 21522,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "lodge.lumi.left",
-      "category": "lodge",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/left.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26241,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "lodge.lumi.right",
-      "category": "lodge",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/right.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 26241,
-      "max_alpha_levels": 256
-    },
-    {
       "id": "lodge.lumi.bust",
       "category": "lodge",
       "status": "final",
-      "path": "assets/custom/actors/lumi/bust.png",
+      "path": "assets/custom/ui/portraits/lumi.png",
       "width": 300,
       "height": 300,
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 32589,
       "max_alpha_levels": 256
-    },
-    {
-      "id": "storybook.beacon",
-      "category": "world",
-      "status": "final",
-      "path": "assets/custom/world/storybook/beacon.png",
-      "width": 1188,
-      "height": 315,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 99268,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 1,
-        "cell_width": 297,
-        "cell_height": 315,
-        "allow_blank_frames": false
-      }
     },
     {
       "id": "storybook.camp",
@@ -1277,24 +754,6 @@
       "max_visible_rgb_colors": 17671
     },
     {
-      "id": "storybook.gate",
-      "category": "world",
-      "status": "final",
-      "path": "assets/custom/world/storybook/gate.png",
-      "width": 536,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 54615,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 2,
-        "rows": 1,
-        "cell_width": 268,
-        "cell_height": 288,
-        "allow_blank_frames": false
-      }
-    },
-    {
       "id": "storybook.marsh",
       "category": "world",
       "status": "final",
@@ -1375,450 +834,6 @@
       "height": 512,
       "alpha_mode": "opaque",
       "max_visible_rgb_colors": 11041
-    },
-    {
-      "id": "storybook.title",
-      "category": "world",
-      "status": "final",
-      "path": "assets/custom/world/storybook/title.png",
-      "width": 1780,
-      "height": 900,
-      "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 114198
-    },
-    {
-      "id": "boss.camp",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 191734,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.camp_siege",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/camp_siege.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 205175,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.field",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 195362,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.field_storm",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/field_storm.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 144200,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.forest",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 150532,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.forest_thorn",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/forest_thorn.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 145462,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.frost",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 139203,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.frost_rime",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/frost_rime.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 139302,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.marsh",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 156910,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.marsh_glow",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/marsh_glow.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 152020,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.ruins",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 164406,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "boss.ruins_halo",
-      "category": "boss",
-      "status": "final",
-      "path": "assets/custom/actors/guardians/ruins_halo.png",
-      "width": 1536,
-      "height": 768,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 141579,
-      "max_alpha_levels": 251,
-      "frame_grid": {
-        "columns": 4,
-        "rows": 2,
-        "cell_width": 384,
-        "cell_height": 384,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.dancer.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/dancer/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17875,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.dancer.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/dancer/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25736,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.eclipse.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/eclipse/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 14077,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.eclipse.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/eclipse/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 21946,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.keeper.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/keeper/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 23230,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.keeper.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/keeper/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 31789,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.knight.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/knight/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 15744,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.knight.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/knight/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 24064,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.sage.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/sage/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 18546,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.sage.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/sage/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 22933,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.heroes.warden.figure",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/warden/figure.png",
-      "width": 288,
-      "height": 288,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 17803,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.heroes.warden.poses",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/heroes/warden/poses.png",
-      "width": 960,
-      "height": 192,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 25572,
-      "max_alpha_levels": 256,
-      "frame_grid": {
-        "columns": 5,
-        "rows": 1,
-        "cell_width": 192,
-        "cell_height": 192,
-        "allow_blank_frames": false
-      }
-    },
-    {
-      "id": "actors.lumi.happy",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/happy.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28037,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.lumi.point",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/point.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 29150,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.lumi.talk",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/talk.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 29418,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "actors.lumi.worried",
-      "category": "actors",
-      "status": "final",
-      "path": "assets/custom/actors/lumi/worried.png",
-      "width": 320,
-      "height": 296,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 28554,
-      "max_alpha_levels": 256
     },
     {
       "id": "items.fx.shot_burst",
@@ -1905,17 +920,6 @@
       "max_alpha_levels": 241
     },
     {
-      "id": "ui.menu.coin",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/menu/coin.png",
-      "width": 96,
-      "height": 96,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 5754,
-      "max_alpha_levels": 201
-    },
-    {
       "id": "ui.menu.cottage",
       "category": "ui",
       "status": "final",
@@ -1949,17 +953,6 @@
       "max_alpha_levels": 249
     },
     {
-      "id": "ui.menu.lock",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/menu/lock.png",
-      "width": 96,
-      "height": 96,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 4277,
-      "max_alpha_levels": 207
-    },
-    {
       "id": "ui.menu.map",
       "category": "ui",
       "status": "final",
@@ -1980,17 +973,6 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 4808,
       "max_alpha_levels": 195
-    },
-    {
-      "id": "ui.menu.shard",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/menu/shard.png",
-      "width": 96,
-      "height": 96,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 4771,
-      "max_alpha_levels": 253
     },
     {
       "id": "ui.menu.shrine",
@@ -2035,39 +1017,6 @@
       "alpha_mode": "graded",
       "max_visible_rgb_colors": 4461,
       "max_alpha_levels": 225
-    },
-    {
-      "id": "ui.menu.watch",
-      "category": "ui",
-      "status": "final",
-      "path": "assets/custom/ui/menu/watch.png",
-      "width": 96,
-      "height": 96,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 3826,
-      "max_alpha_levels": 205
-    },
-    {
-      "id": "world.storybook.moon_rabbit",
-      "category": "world",
-      "status": "final",
-      "path": "assets/custom/world/storybook/moon_rabbit.png",
-      "width": 640,
-      "height": 320,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 56400,
-      "max_alpha_levels": 256
-    },
-    {
-      "id": "world.storybook.treasures",
-      "category": "world",
-      "status": "final",
-      "path": "assets/custom/world/storybook/treasures.png",
-      "width": 640,
-      "height": 320,
-      "alpha_mode": "graded",
-      "max_visible_rgb_colors": 75725,
-      "max_alpha_levels": 256
     },
     {
       "id": "items.fx.moon_light",

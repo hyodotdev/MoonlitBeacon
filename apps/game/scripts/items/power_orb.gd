@@ -159,5 +159,5 @@ func _draw() -> void:
 	# Fade the whole orb when time is almost up. Blink alone does not say it is urgent.
 	var urgency: float = 1.0 if _left > URGENT_AT else 0.45 + 0.55 * pulse
 
-	MoonLight.ring(self, Vector2.ZERO, 8.6 + 1.6 * pulse, Color(tone, 0.8 * urgency))
+	MoonLight.glow(self, Vector2.ZERO, 14.0 + 3.0 * pulse, Color(tone, 0.6 * urgency))
 	MoonLight.orb(self, Vector2.ZERO, 5.4, Color(tone.lightened(0.45), urgency))

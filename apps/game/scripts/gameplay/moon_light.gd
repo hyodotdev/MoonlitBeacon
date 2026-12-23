@@ -35,6 +35,12 @@ static func curl(
 	_stamp(canvas, Shape.CURL, at, radius / EDGE, angle, tint, Vector2(1.0, turn))
 
 
+## Light that swells out to `radius` and is spent there: no line round it.
+static func swell(canvas: CanvasItem, at: Vector2, radius: float, tint: Color) -> void:
+	glow(canvas, at, radius * 1.3, Color(tint, tint.a * 0.5))
+	ring(canvas, at, radius, Color(tint, tint.a * 0.22))
+
+
 ## Twelve rays that end at `radius`.
 static func burst(
 	canvas: CanvasItem, at: Vector2, radius: float, tint: Color, angle: float = 0.0
@@ -53,9 +59,9 @@ static func streak(
 		Vector2(1.0, width / along.length()))
 
 
-## A soft round of light that is gone at `radius`.
-static func glow(canvas: CanvasItem, at: Vector2, radius: float, tint: Color) -> void:
-	_stamp(canvas, Shape.GLOW, at, radius, 0.0, tint)
+## A soft round of light that is gone at `radius`, or of shadow if the tint is dark. `flat` lays it on the floor.
+static func glow(canvas: CanvasItem, at: Vector2, radius: float, tint: Color, flat: float = 1.0) -> void:
+	_stamp(canvas, Shape.GLOW, at, radius, 0.0, tint, Vector2(1.0, flat))
 
 
 ## The small ink-rimmed shape of a hero's own light: a drop, a crescent, a gem, shot, a sun, a star.

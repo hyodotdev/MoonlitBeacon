@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Pack the full pictures: Lumi's lodge (wide and tall), the terrace before the moon gate,
-the start-up picture, the app icon in its four sizes and the shop window: the six heroes
-before the title's hills, which `build_store_graphics.py` turns into the Play feature graphic.
+"""Pack the full pictures: Lumi's lodge (wide and tall), the start-up picture (the moon of the title alone,
+`tools/shot_title.tscn -- 1.05 1024x576 moon`), the app icon in
+its four sizes and the shop window: the hill of the title with everybody on it
+(`tools/shot_title.tscn -- 3 2048x1000 still`), which `build_store_graphics.py` turns into the Play
+feature graphic.
 
     node scripts/python.mjs -B apps/game/tools/pack_storybook_pictures.py [--check | --letters]
 
@@ -19,18 +21,16 @@ import random
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pack_storybook_guardians import unstain  # noqa: E402
-from pack_storybook_world import lift, same  # noqa: E402
+from pack_storybook_world import lift, same, unstain  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[1]
 SOURCES = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/pictures"
 PICTURES = {
     "room-wide": ("assets/custom/world/lodge/room_wide.png", (1881, 836)),
     "room-tall": ("assets/custom/world/lodge/room_tablet.png", (1448, 1086)),
-    "gate": ("assets/gate/moon_gate_title.png", (1672, 941)),
     "splash": ("assets/custom/ui/boot_splash.png", (2048, 1152)),
 }
 ICON = "assets/custom/ui/app_icon_"
@@ -112,9 +112,6 @@ def icons() -> dict[str, bytes]:
     }
 
 
-# Who stands where in the shop window, back row first: name, middle, feet, height in 1024x500.
-WINDOW = (("sage", 262, 410, 150), ("eclipse", 770, 410, 150), ("knight", 350, 440, 166),
-          ("dancer", 684, 440, 166), ("keeper", 596, 470, 172), ("warden", 468, 484, 226))
 WINDOW_TARGET = "../../notes/release/store-assets/source/feature-painted.png"
 INK, IVORY, GOLD = (30, 32, 74), (255, 250, 232), (255, 212, 96)
 LETTERS = SOURCES / "window-letters.png"
@@ -139,21 +136,7 @@ def draw_letters() -> Image.Image:
 
 def shop_window() -> Image.Image:
     """Drawn at twice the size and brought down, so every edge is soft."""
-    hills = Image.open(GAME / "assets/custom/world/storybook/title.png").convert("RGB")
-    tall = round(hills.width * 500 / 1024)
-    hills = hills.crop((0, hills.height - tall, hills.width, hills.height))
-    art = ImageEnhance.Brightness(
-        hills.resize((2048, 1000), Image.Resampling.LANCZOS)).enhance(1.12).convert("RGBA")
-    for name, x, y, height in WINDOW:
-        figure = Image.open(GAME / f"assets/custom/actors/heroes/{name}/figure.png").convert("RGBA")
-        figure = figure.crop(figure.getbbox())
-        wide = round(figure.width * height * 2 / figure.height)
-        figure = figure.resize((wide, height * 2), Image.Resampling.LANCZOS)
-        shadow = Image.new("L", art.size)
-        ImageDraw.Draw(shadow).ellipse(
-            [2 * x - wide * 0.36, 2 * y - 12, 2 * x + wide * 0.36, 2 * y + 12], fill=130)
-        art.paste((6, 14, 30), mask=shadow.filter(ImageFilter.GaussianBlur(6)))
-        art.alpha_composite(figure, (round(2 * x - wide / 2), 2 * y - figure.height))
+    art = Image.open(SOURCES / "window.webp").convert("RGB")
     *inks, letters = Image.open(LETTERS).convert("RGB").split()
     for ink, (_, y, colour) in zip(inks, WORDS):
         # Both words' letters share a layer; each takes its own half.
@@ -166,7 +149,7 @@ def shop_window() -> Image.Image:
         art.paste(INK, (0, 6), mask=ink)
         art.paste(INK, mask=ink)
         art.paste(colour, mask=half)
-    return art.convert("RGB").resize((1024, 500), Image.Resampling.LANCZOS)
+    return art.resize((1024, 500), Image.Resampling.LANCZOS)
 
 
 def bake() -> dict[str, bytes]:

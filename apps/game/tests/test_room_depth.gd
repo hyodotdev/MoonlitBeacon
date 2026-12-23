@@ -10,7 +10,6 @@ extends SceneTree
 
 const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
-const PLAYER_SCENE: PackedScene = preload("res://scenes/actors/player.tscn")
 const ARENA_SCENE_PATH: String = "res://scenes/gameplay/arena.tscn"
 const KIND_PATHS: Array[String] = [
 	"res://resources/rooms/forest.tres",
@@ -20,8 +19,6 @@ const KIND_PATHS: Array[String] = [
 	"res://resources/rooms/marsh.tres",
 	"res://resources/rooms/ruins.tres",
 ]
-const HEROES: Array[String] = [
-	"warden", "knight", "keeper", "dancer", "sage", "eclipse"]
 const SEED: int = 730_421
 ## A dodge game has to keep reading its enemies through all of this, so no effect
 ## colour may carry more opacity than this. Raising it needs a look at a screen.
@@ -38,9 +35,6 @@ func _init() -> void:
 func _run() -> void:
 	for path in KIND_PATHS:
 		await _test_room(load(path) as RoomKind)
-	_test_actor_lighting()
-	_test_sheet_margins()
-	_test_margin_check_can_fail()
 	await _test_sparks()
 	_test_scene_wiring()
 	_test_soft_disc()
@@ -163,101 +157,6 @@ func _cast_count_for(kind: RoomKind, seed_value: int) -> int:
 	var count: int = (fresh.get_node("Shadows") as RoomShadows).cast_count()
 	fresh.queue_free()
 	return count
-
-
-func _test_actor_lighting() -> void:
-	var player: Player = PLAYER_SCENE.instantiate() as Player
-	var player_sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	_expect_true(player_sprite.material is ShaderMaterial, "the hero is lit by the actor shader")
-	var spirit: Node2D = SPIRIT_SCENE.instantiate() as Node2D
-	var spirit_sprite: AnimatedSprite2D = spirit.get_node("Sprite") as AnimatedSprite2D
-	_expect_true(spirit_sprite.material is ShaderMaterial, "a spirit is lit by the actor shader")
-	_expect_true(player_sprite.material == spirit_sprite.material,
-		"hero and spirits share one material, so they batch")
-	var polish: ShaderMaterial = player_sprite.material as ShaderMaterial
-	_expect_true(polish.shader != null and polish.shader.code.contains("shader_type canvas_item"),
-		"the actor shader is a canvas item shader")
-	# The shadow sits at the feet and leans the way the world's shadows do.
-	var hero_shadow: Sprite2D = player.get_node("Shadow") as Sprite2D
-	_expect_true(hero_shadow.position.x > 0.0, "the hero's shadow leans away from the moon")
-	_expect_true(player.get_node("MoonPool") != null, "the hero stands in a small pool of moonlight")
-	player.free()
-	spirit.free()
-
-
-## The outline shader draws into the clear pixel beside the art, and reads one pixel
-## further to find it. Every frame therefore needs a clear pixel down its left, right
-## and top edges, or it would draw a line on the frame's own edge and pick up the
-## neighbouring frame's. The bottom row is exempt: feet touch it and nothing is drawn
-## below them.
-func _test_sheet_margins() -> void:
-	for path in _spirit_paths():
-		var kind: SpiritKind = load(path) as SpiritKind
-		if kind == null or kind.sheet == null:
-			continue
-		var cell: Vector2i = Vector2i(kind.cell, kind.cell)
-		var columns: int = maxi(kind.facings, 1)
-		var rows: int = maxi(kind.frames, 1)
-		if kind.behavior == SpiritKind.Behavior.GUARDIAN:
-			# Eight poses, four across and two down.
-			columns = 4
-			rows = 2
-		_check_margin(kind.sheet, cell, columns, rows, path.get_file())
-	for hero_id in HEROES:
-		var hero: Hero = load("res://resources/heroes/%s.tres" % hero_id) as Hero
-		_check_margin(hero.walk_sheet, hero.sprite_cell, 4, hero.walk_frames, "%s walk" % hero_id)
-		_check_margin(hero.idle_sheet, hero.sprite_cell, 4, hero.idle_frames, "%s idle" % hero_id)
-
-
-func _spirit_paths() -> PackedStringArray:
-	var paths := PackedStringArray()
-	for file in DirAccess.get_files_at("res://resources"):
-		if file.ends_with(".tres"):
-			paths.append("res://resources/%s" % file)
-	return paths
-
-
-func _check_margin(texture: Texture2D, cell: Vector2i, columns: int, rows: int, label: String) -> void:
-	var image: Image = texture.get_image()
-	if image == null or image.is_empty():
-		_expect_true(false, "%s sheet can be read" % label)
-		return
-	if image.is_compressed():
-		image.decompress()
-	_expect_equal(_dirty_edge_pixels(image, cell, columns, rows), 0,
-		"%s frames keep a clear pixel on the left, right and top" % label)
-
-
-## Opaque pixels on the left, right or top edge of any frame.
-func _dirty_edge_pixels(image: Image, cell: Vector2i, columns: int, rows: int) -> int:
-	var dirty: int = 0
-	for column in columns:
-		for row in rows:
-			var origin: Vector2i = Vector2i(column * cell.x, row * cell.y)
-			for x in cell.x:
-				if image.get_pixel(origin.x + x, origin.y).a > 0.0:
-					dirty += 1
-			for y in cell.y:
-				if image.get_pixel(origin.x, origin.y + y).a > 0.0 \
-						or image.get_pixel(origin.x + cell.x - 1, origin.y + y).a > 0.0:
-					dirty += 1
-	return dirty
-
-
-## The margin check has to be able to fail, or a green run proves nothing.
-func _test_margin_check_can_fail() -> void:
-	var clean: Image = Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	clean.set_pixel(8, 8, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(clean, Vector2i(16, 16), 1, 1), 0, "art inside the frame is clean")
-	var left: Image = clean.duplicate() as Image
-	left.set_pixel(0, 5, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(left, Vector2i(16, 16), 1, 1), 1, "art on the left edge is caught")
-	var top: Image = clean.duplicate() as Image
-	top.set_pixel(7, 0, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(top, Vector2i(16, 16), 1, 1), 1, "art on the top edge is caught")
-	var bottom: Image = clean.duplicate() as Image
-	bottom.set_pixel(7, 15, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(bottom, Vector2i(16, 16), 1, 1), 0, "feet on the bottom row are allowed")
 
 
 func _test_sparks() -> void:

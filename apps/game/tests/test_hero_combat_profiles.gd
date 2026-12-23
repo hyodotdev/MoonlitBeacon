@@ -374,24 +374,16 @@ func _test_resource(hero: Hero, expected: Dictionary, index: int) -> void:
 
 
 func _test_assets(hero: Hero, id: String) -> void:
-	var root_path: String = "res://assets/custom/actors/heroes/%s/" % id
-	_expect_true(hero.walk_sheet != null, id + " walk sheet")
-	_expect_true(hero.idle_sheet != null, id + " idle sheet")
+	_expect_true(ResourceLoader.exists(StageModel.FOLDER + "heroes/%s.glb" % id), id + " figure")
 	_expect_true(hero.portrait != null, id + " portrait")
-	if hero.walk_sheet != null:
-		_expect_equal(hero.walk_sheet.resource_path, root_path + "walk.png", id + " walk path")
-		_expect_equal(Vector2i(hero.walk_sheet.get_size()), Vector2i(768, 768), id + " walk 768x768")
-	if hero.idle_sheet != null:
-		_expect_equal(hero.idle_sheet.resource_path, root_path + "idle.png", id + " idle path")
-		_expect_equal(Vector2i(hero.idle_sheet.get_size()), Vector2i(768, 768), id + " idle 768x768")
 	if hero.portrait != null:
-		_expect_equal(hero.portrait.resource_path, root_path + "portrait.png", id + " portrait path")
+		_expect_equal(hero.portrait.resource_path, "res://assets/custom/ui/portraits/%s.png" % id, id + " portrait path")
 		_expect_equal(Vector2i(hero.portrait.get_size()), Vector2i(160, 160), id + " portrait 160x160")
 
 
 func _test_player_profile(player: Player, hero: Hero, expected: Dictionary) -> void:
 	var id: String = str(expected["id"])
-	_expect_true(player.apply_hero_visual(hero), id + " Player sheet applied")
+	_expect_true(player.apply_hero_visual(hero), id + " is taken over by the Player")
 	_expect_equal(player.attack_profile_id(), int(hero.attack_profile), id + " Player profile")
 	_expect_equal(player.hero_vfx_tier(), hero.vfx_tier, id + " Player VFX tier")
 	var cast: MoonlightCast = player.get_node("MoonlightCast") as MoonlightCast

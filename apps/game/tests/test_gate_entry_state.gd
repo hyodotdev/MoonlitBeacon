@@ -87,7 +87,6 @@ func _ready() -> void:
 	await _test_busy_and_error()
 	await _test_identity()
 	await _test_title_rest()
-	await _test_backdrop()
 	await _test_terms()
 	await _test_doors_and_account()
 	await _test_account_links()
@@ -95,12 +94,8 @@ func _ready() -> void:
 	await _test_conflict()
 	await _test_hall()
 	await _test_exit()
-	await _test_reduced_motion()
 	await _test_music()
 	await _test_button_faces()
-	await _test_forecourt_identity()
-	await _test_forecourt_transparency()
-	await _test_forecourt_motion()
 	await _test_production_launcher()
 	await _test_production_title_first()
 	await _test_note_glyphs()
@@ -109,7 +104,6 @@ func _ready() -> void:
 	await _test_consent_links_exact()
 	await _test_google_glyph_truth()
 	await _test_apple_artwork_centering()
-	await _test_light_isolation()
 	TranslationServer.set_locale(original_locale)
 	if _failed > 0:
 		printerr("gate-entry-state test failed — ",
@@ -416,8 +410,6 @@ func _test_title_rest() -> void:
 		_expect_true(not (entry.get_node(
 			"Content/StatusCard/" + box_name) as Control).visible,
 			"rest: no %s box" % box_name.to_lower())
-	_expect_true(entry.get_forecourt().actor_count() == 6,
-		"rest: the lineup keeps standing")
 	entry.show_logged_out()
 	await _frames(2)
 	_expect_true(entry.is_selection_open(),
@@ -442,29 +434,6 @@ func _test_title_rest() -> void:
 	entry._on_scrim_input(tap)
 	_expect_true(_fired["closed"] == [true],
 		"rest: scrim tap never dismisses ready")
-	entry.queue_free()
-	await _frames(2)
-
-
-func _test_backdrop() -> void:
-	var entry: GateEntry = _make_entry()
-	await _frames(3)
-	entry.set_backdrop_visible(false)
-	await _frames(1)
-	for layer_name in ["Art", "Shade", "GateGlow", "HearthGlow", "MistA",
-			"MistB", "Dust", "Flash"]:
-		_expect_true(not (entry.get_node("ArtLayer/" + layer_name
-			) as CanvasItem).visible,
-			"backdrop: %s hidden for the title" % layer_name)
-	_expect_true((entry.get_node("ArtLayer/Forecourt") as Control).visible,
-		"backdrop: the lineup stays over the title")
-	entry.set_backdrop_visible(true)
-	await _frames(1)
-	for layer_name in ["Art", "Shade", "GateGlow", "HearthGlow", "MistA",
-			"MistB", "Dust", "Flash"]:
-		_expect_true((entry.get_node("ArtLayer/" + layer_name
-			) as CanvasItem).visible,
-			"backdrop: %s restored" % layer_name)
 	entry.queue_free()
 	await _frames(2)
 
@@ -879,36 +848,6 @@ func _test_exit() -> void:
 	await _frames(2)
 
 
-func _test_reduced_motion() -> void:
-	var entry: GateEntry = _make_entry()
-	await _frames(3)
-	_expect_true(entry.is_motion_active(), "motion: ambient runs by default")
-	var layer: Control = entry.get_node("ArtLayer") as Control
-	var before: Vector2 = layer.position
-	await _frames(MOTION_FRAMES)
-	_expect_true(layer.position != before,
-		"motion: art drifts with motion on")
-	entry.set_reduced_motion(true)
-	await _frames(2)
-	_expect_true(not entry.is_motion_active(),
-		"motion: reduced motion stops the ambient layers")
-	_expect_true((entry.get_node("ArtLayer/Dust") as CPUParticles2D) \
-		.emitting == false, "motion: dust stops")
-	var frozen: Vector2 = layer.position
-	await _frames(MOTION_FRAMES)
-	_expect_true(layer.position == frozen,
-		"motion: art holds still with reduced motion")
-	_expect_true(entry.get_node(
-		"Content/StatusCard/LoggedOut/Guest").visible,
-		"motion: status and buttons stay readable")
-	entry.set_reduced_motion(false)
-	await _frames(2)
-	_expect_true(entry.is_motion_active(),
-		"motion: hospitality returns when re-enabled")
-	entry.queue_free()
-	await _frames(2)
-
-
 func _test_music() -> void:
 	var entry: GateEntry = _make_entry()
 	_watch(entry)
@@ -1003,110 +942,6 @@ func _test_button_faces() -> void:
 	field.free()
 	bar.free()
 	await _frames(1)
-
-
-func _test_forecourt_identity() -> void:
-	var entry: GateEntry = _make_entry()
-	await _frames(3)
-	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(forecourt.actor_count() == 6,
-		"forecourt: all six heroes stand in the lineup")
-	var seen: Dictionary = {}
-	for index in forecourt.actor_count():
-		var info: Dictionary = forecourt.actor_info(index)
-		var hero: Hero = load(str(info["hero_path"])) as Hero
-		_expect_true(hero != null \
-			and str(info["hero_path"]) in FORECOURT_HEROES,
-			"forecourt: actor %d is a real game hero" % index)
-		seen[str(info["hero_path"])] = true
-		_expect_true(int(info["frame_count"]) == maxi(hero.idle_frames, 1) \
-			and int(info["frame_count"]) == 4,
-			"forecourt: actor %d animates all four idle frames" % index)
-		_expect_true(int(info["facing"]) == 0 or int(info["facing"]) == 2,
-			"forecourt: actor %d faces the viewer or the gate" % index)
-		var body: Sprite2D = forecourt.get_node(
-			"HeroActor%d/Body" % index) as Sprite2D
-		var atlas: AtlasTexture = body.texture as AtlasTexture
-		_expect_true(atlas != null and atlas.atlas == hero.idle_sheet,
-			"forecourt: actor %d frames its own idle sheet" % index)
-		if atlas != null:
-			_expect_true(atlas.region.size == Vector2(hero.sprite_cell),
-				"forecourt: actor %d keeps its cell" % index)
-			var sheet_rect := Rect2(Vector2.ZERO, hero.idle_sheet.get_size())
-			_expect_true(sheet_rect.encloses(atlas.region),
-				"forecourt: actor %d region sits inside the sheet" % index)
-		_expect_true(forecourt.get_node("HeroActor%d" % index).get_child_count() == 2,
-			"forecourt: actor %d is one picture, weapon in hand, and a shadow" % index)
-	_expect_true(seen.size() == 6, "forecourt: no hero repeats")
-	entry.queue_free()
-	await _frames(2)
-
-
-func _test_forecourt_transparency() -> void:
-	var entry: GateEntry = _make_entry()
-	await _frames(3)
-	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(forecourt.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"forecourt: the layer never takes input")
-	var stack: Array[Node] = [forecourt]
-	var interactive: int = 0
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		if node is Control:
-			var control: Control = node as Control
-			if control.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-				interactive += 1
-		if node is Button or node is LineEdit or node is ScrollContainer:
-			interactive += 1
-		stack.append_array(node.get_children())
-	_expect_true(interactive == 0,
-		"forecourt: no actor or descendant intercepts taps")
-	entry.queue_free()
-	await _frames(2)
-
-
-func _test_forecourt_motion() -> void:
-	var entry: GateEntry = _make_entry()
-	await _frames(3)
-	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(forecourt.is_motion_active(),
-		"forecourt: idle clocks run by default")
-	# Actor 5 still dwells at 0.8s (its opening stop runs 2.3s); actor 0
-	# steps off at exactly 0.8s, so its second sample would read the walk
-	# sheet's opening stride row instead of the idle breath.
-	var first: int = int(forecourt.actor_info(5)["frame"])
-	# Wall time, not frames: headless frames run faster than real time and
-	# the idle clocks integrate delta, so only elapsed seconds move them.
-	await get_tree().create_timer(0.5).timeout
-	var later: int = int(forecourt.actor_info(5)["frame"])
-	_expect_true(first != later, "forecourt: idle frames advance")
-	entry.set_reduced_motion(true)
-	await _frames(2)
-	_expect_true(not forecourt.is_motion_active(),
-		"forecourt: reduced motion stops the idle clocks")
-	_expect_true(not entry.is_motion_active(),
-		"forecourt: the entry reports the frozen lineup")
-	var frozen: int = int(forecourt.actor_info(0)["frame"])
-	var frozen_feet: Vector2 = forecourt.actor_info(0)["feet"]
-	var frozen_body: Vector2 = (forecourt.get_node("HeroActor0/Body") \
-		as Sprite2D).position
-	await _frames(MOTION_FRAMES)
-	_expect_true(int(forecourt.actor_info(0)["frame"]) == frozen,
-		"forecourt: frames hold still with reduced motion")
-	_expect_true(forecourt.actor_info(0)["feet"] == frozen_feet,
-		"forecourt: feet hold still with reduced motion")
-	_expect_true((forecourt.get_node("HeroActor0/Body") as Sprite2D) \
-		.position == frozen_body,
-		"forecourt: bob holds still with reduced motion")
-	_expect_true(forecourt.actor_count() == 6 \
-		and (forecourt.get_node("HeroActor5") as Node2D).modulate.a >= 0.99,
-		"forecourt: the frozen lineup stays complete")
-	entry.set_reduced_motion(false)
-	await _frames(2)
-	_expect_true(forecourt.is_motion_active(),
-		"forecourt: the clocks resume when re-enabled")
-	entry.queue_free()
-	await _frames(2)
 
 
 func _test_production_launcher() -> void:
@@ -1227,10 +1062,8 @@ func _test_production_title_first() -> void:
 		).visible, "first: no auth card on first paint")
 	_expect_true(not gate.is_selection_open(),
 		"first: no selection on first paint")
-	_expect_true(not (gate.get_node("ArtLayer/Art") as CanvasItem).visible,
-		"first: gate backdrop hidden for the title diorama")
-	_expect_true(gate.get_forecourt().actor_count() == 6,
-		"first: six heroes over the title")
+	_expect_true((title.get_node("Stage") as TitleStage).heroes_shown() == 6,
+		"first: six heroes on the hill of the title")
 	_expect_true(not (title.get_node("Ui/Screen/JourneyPanel") as Control
 		).visible, "first: no title journey panel under the host")
 	var title_launcher: TestLauncher = title.get_node(
@@ -2302,153 +2135,6 @@ func _test_apple_artwork_centering() -> void:
 		tag + ": glyph pads symmetric %d vs %d" % [pad_l, pad_r])
 
 
-## The modal boundary ignores the real title beacon at its real flare
-## peak: every canvas item under the card, dialogs, Terms and loader
-## sits on light mask 0 while the art layer keeps mask 1, the beacon
-## itself is untouched, and no UI color keys off the light's energy.
-## Headless cannot render pixels, so this pins the engine-level
-## isolation the render proves; the director screenshots the pixels.
-func _test_light_isolation() -> void:
-	var production: ProductionEntry = PRODUCTION_SCENE.instantiate() \
-		as ProductionEntry
-	var stub := StubProductionHost.new()
-	add_child(stub)
-	production.set_host_override(stub)
-	add_child(production)
-	await _frames(3)
-	var title: Variant = production.get_node("Title")
-	var gate: GateEntry = production.get_node("Gate") as GateEntry
-	_expect_true(_flare_peak(title) == 2.2,
-		"light: flare peak reads the real 2.2")
-	var light: PointLight2D = title.get_node(
-		"Beacon/Light") as PointLight2D
-	_expect_true(light.range_item_cull_mask == 1,
-		"light: the title beacon keeps its own cull mask")
-	light.energy = 2.2
-	title.request_start()
-	await _frames(3)
-	gate.set_providers(NOTE_PROVIDERS_UNREADY)
-	await _frames(2)
-	gate.open_terms()
-	await _frames(1)
-	# The beacon's own flicker drives energy every frame, so the peak
-	# is set synchronously with each walk: no frame lands between.
-	light.energy = 2.2
-	_expect_true(absf(light.energy - 2.2) <= 0.001,
-		"light: peak holds for the terms walk")
-	_check_modal_dark(gate, "light/terms")
-	gate.close_panels()
-	var warden: Hero = load(WARDEN_PATH) as Hero
-	gate.open_hall([
-		{"rank": 1, "score": 300, "id": "TEST-HALL-1",
-			"hero": warden},
-	], {"cached": true, "offline": true})
-	await _frames(1)
-	light.energy = 2.2
-	_expect_true(absf(light.energy - 2.2) <= 0.001,
-		"light: peak holds for the hall walk")
-	_check_modal_dark(gate, "light/hall")
-	var keeper: Hero = load(KEEPER_PATH) as Hero
-	gate.open_account({"stable_id": TEST_ID, "hero": keeper,
-		"provider_label": "Google", "saved_title": "TEST Gate 2",
-		"saved_detail": "", "analytics_opt_in": false,
-		"show_links": true,
-		"link_providers": NOTE_PROVIDERS_READY})
-	await _frames(1)
-	light.energy = 2.2
-	_expect_true(absf(light.energy - 2.2) <= 0.001,
-		"light: peak holds for the account walk")
-	_check_modal_dark(gate, "light/account")
-	gate.open_conflict(
-		{"title": "TEST local 3", "detail": "TEST 1",
-			"updated": "TEST u1"},
-		{"title": "TEST cloud 5", "detail": "TEST 2",
-			"updated": "TEST u2"})
-	await _frames(1)
-	light.energy = 2.2
-	_expect_true(absf(light.energy - 2.2) <= 0.001,
-		"light: peak holds for the conflict walk")
-	_check_modal_dark(gate, "light/conflict")
-	_expect_true(light.range_item_cull_mask == 1,
-		"light: UI work never reconfigures the beacon")
-	light.energy = 4.64
-	await _frames(1)
-	var idle: Array = _ui_colors(gate)
-	light.energy = 2.2
-	await _frames(1)
-	_expect_true(_ui_colors(gate) == idle,
-		"light: UI colors stable from idle to flare")
-	production.queue_free()
-	stub.queue_free()
-	await _frames(2)
-
-
-## Flare peak of the real title beacon animation: the energy the tap
-## flash drives the beacon's light to, read from the shipped track.
-func _flare_peak(title: Node) -> float:
-	var player: AnimationPlayer = title.get_node(
-		"BeaconFx") as AnimationPlayer
-	var anim: Animation = player.get_animation("flare")
-	var peak: float = 0.0
-	for track in anim.get_track_count():
-		if str(anim.track_get_path(track)) != "Beacon/Light:energy":
-			continue
-		for key in anim.track_get_key_count(track):
-			peak = maxf(peak,
-				float(anim.track_get_key_value(track, key)))
-	return peak
-
-
-## Every modal canvas item unlit, every art item lit-eligible.
-func _check_modal_dark(gate: GateEntry, tag: String) -> void:
-	var modal: Array = []
-	for path in ["Content", "GateAccountPanel", "GateConflictPanel",
-			"GateHallPanel", "GateExitPanel", "GateTermsPanel"]:
-		_collect_light_items(gate.get_node(path), modal)
-	_collect_light_items(gate.get_loader(), modal)
-	_expect_true(modal.size() > 0, tag + ": modal tree found")
-	for raw in modal:
-		var item: CanvasItem = raw as CanvasItem
-		_expect_true(item.light_mask == 0,
-			tag + ": %s unlit" % item.name)
-	var art: Array = []
-	_collect_light_items(gate.get_node("ArtLayer"), art)
-	_expect_true(art.size() > 0, tag + ": art tree found")
-	for raw in art:
-		var item: CanvasItem = raw as CanvasItem
-		_expect_true(item.light_mask == 1,
-			tag + ": %s keeps world light" % item.name)
-
-
-func _collect_light_items(node: Node, out: Array) -> void:
-	if node is CanvasItem:
-		out.append(node)
-	for child in node.get_children():
-		_collect_light_items(child, out)
-
-
-## Brand fills and inks plus the note text color: the UI palette the
-## flare must not move.
-func _ui_colors(entry: GateEntry) -> Array:
-	var google: Button = entry.get_node(
-		"Content/StatusCard/LoggedOut/Providers/ProviderGoogle"
-		) as Button
-	var apple: Button = entry.get_node(
-		"Content/StatusCard/LoggedOut/Providers/ProviderApple"
-		) as Button
-	var note: Label = entry.get_node(
-		"Content/StatusCard/LoggedOut/ProviderNote") as Label
-	return [
-		(google.get_theme_stylebox("normal") as StyleBoxFlat).bg_color,
-		(apple.get_theme_stylebox("normal") as StyleBoxFlat).bg_color,
-		GateProviderButtons.title_node(google).get_theme_color(
-			"font_color"),
-		GateProviderButtons.title_node(apple).get_theme_color(
-			"font_color"),
-		note.get_theme_color("font_color"),
-	]
-
-
 ## Every hero paint rect stays inside the viewport and clear of the tap
 ## prompt glyphs (measured rendered text, not the full-width label), the
 ## visible title doors and the version tag.
@@ -2472,14 +2158,14 @@ func _check_title_clearance(production: ProductionEntry, tag: String) -> void:
 		var door: Button = title.get_node("Ui/Screen/" + door_name) as Button
 		if door.is_visible_in_tree():
 			clear.append(door.get_global_rect())
-	var forecourt: GateHeroForecourt = gate.get_forecourt()
-	for index in forecourt.actor_count():
-		var rect: Rect2 = forecourt.paint_global_rect(index)
+	var stage: TitleStage = title.get_node("Stage") as TitleStage
+	for id in TitleStage.HERO_IDS:
+		var rect: Rect2 = stage.seen_rect(id)
 		_expect_true(viewport.encloses(rect.grow(-0.5)),
-			"%s: hero %d inside %s" % [tag, index, rect])
+			"%s: %s inside %s" % [tag, id, rect])
 		for zone in clear:
 			_expect_true(not rect.grow(-1.0).intersects(zone.grow(-1.0)),
-				"%s: hero %d clears %s" % [tag, index, zone])
+				"%s: %s %s clears %s" % [tag, id, rect, zone])
 
 
 func _expect_true(value: bool, message: String) -> void:

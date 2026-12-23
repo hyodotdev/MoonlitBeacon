@@ -1,13 +1,10 @@
 class_name WeaponRig
 extends Node2D
 
-## The weapon in the hero's hand, and the flash each blow or shot leaves on it.
+## How the hero's weapon moves, and the flash each blow or shot leaves on it.
 ##
-## Every hero is shown with the weapon already in the hand, by the 3D figure as well as by the
-## sheets baked from it. This node keeps the aim, the timing of every blow and the place a shot
-## leaves from, and draws the flashes. With `painted` on it also draws the weapon by itself, from
-## a sheet that has a fist on the grip (`tools/pack_storybook_heroes.py`), for a body without one.
-## The Player puts this node beside the body and tells it where to aim.
+## The hero's figure holds the weapon itself. This node keeps the aim, the timing of every blow and
+## the place a shot leaves from, and draws the flashes. The Player puts it where the hand is.
 ##
 ## * A **swing** cocks back, sweeps through the aim in the first half of its span and drifts
 ##   home. Damage lands on the frame it starts, so the wind-up is a snap and not a wait.
@@ -17,10 +14,8 @@ extends Node2D
 ## The Dancer carries one dagger in each hand and swings them in turn.
 ##
 ## The weapon turns about its seat: the handle of a blade, or, for a gun, the point on the
-## barrel line above the hand. That keeps the painted muzzle on the line of fire, exactly
-## `muzzle_length` from the node, which is also where the projectile starts.
+## barrel line above the hand. A projectile starts exactly `muzzle_length` from the node.
 ##
-## Aims to the left mirror the sheet, so sights and lamps never hang upside down.
 ## Flashes and motions run out by themselves and freeze with the tree.
 
 ## Flash kinds. Cut ticks ride melee swings; muzzle kinds ride ranged volleys.
@@ -35,31 +30,15 @@ const MUZZLE_SPARK: StringName = &"muzzle_spark"
 const FLASH_SECONDS: float = 0.16
 const CANNON_FLASH_SECONDS: float = 0.22
 
-## Sheet texels per world pixel. `HELD` in the baker.
-const TEXTURE_SCALE: float = 4.0
-const DRAW_SCALE: float = 1.0 / TEXTURE_SCALE
-
-const SHEET_WARDEN: Texture2D = preload("res://assets/custom/items/weapons/warden.png")
-const SHEET_DANCER: Texture2D = preload("res://assets/custom/items/weapons/dancer.png")
-const SHEET_KEEPER: Texture2D = preload("res://assets/custom/items/weapons/keeper.png")
-const SHEET_KNIGHT: Texture2D = preload("res://assets/custom/items/weapons/knight.png")
-const SHEET_ECLIPSE: Texture2D = preload("res://assets/custom/items/weapons/eclipse.png")
-const SHEET_SAGE: Texture2D = preload("res://assets/custom/items/weapons/sage.png")
-
-## Middle of the painted fist and the business end, in sheet texels. The baker prints them
-## (`--points`); `test_painted_weapons` finds both in the pictures again.
-const GRIP: Dictionary = {
-	"warden": Vector2(19, 18), "dancer": Vector2(18, 14), "eclipse": Vector2(50, 59),
-	"keeper": Vector2(18, 21), "knight": Vector2(13, 35), "sage": Vector2(36, 24),
-}
-const TIP: Dictionary = {
-	"warden": Vector2(95, 18), "dancer": Vector2(69, 14), "eclipse": Vector2(135, 59),
-	"keeper": Vector2(84, 14), "knight": Vector2(76, 24), "sage": Vector2(112, 18),
+## World pixels from the seat to the end of each hero's weapon.
+const REACH: Dictionary = {
+	Hero.AttackProfile.WARDEN: 19.0, Hero.AttackProfile.DANCER: 12.75, Hero.AttackProfile.ECLIPSE: 21.25,
+	Hero.AttackProfile.KEEPER: 16.5, Hero.AttackProfile.KNIGHT: 15.75, Hero.AttackProfile.SAGE: 19.0,
 }
 ## Where the spark of a hero without a gun starts, past the candle.
 const SPARK_SEAT: float = 9.0
 
-## Same as `Player.HERO_READABILITY_TINT`: the sheet shows as it was painted.
+## Undoes the Player root's night tint (0.315, 0.35, 0.57), so light round the hero keeps its colour.
 const PAINT_TINT: Color = Color(3.175, 2.857, 1.754, 1.0)
 ## Flames are drawn brighter than the night tint they sit under.
 const FLASH_BOOST: Vector3 = Vector3(2.4, 2.4, 2.5)
@@ -113,22 +92,8 @@ var _attack_sign: float = 1.0
 var _swing_sign: float = 1.0
 ## The Dancer's other hand, from this node. The Player sets it with the seat.
 var off_hand: Vector2 = Vector2.ZERO
-## Draw the weapon too. Off, because every hero already holds it. The flashes stay either way.
-var painted: bool = false
 ## Where the gun of the 3D figure ends, from this node; not finite without such a figure.
 var seen_mouth: Vector2 = Vector2.INF
-## Both hands are busy cheering or holding up a tired head.
-var put_away: bool = false:
-	set(value):
-		if put_away != value:
-			put_away = value
-			queue_redraw()
-## Rises and falls with the step.
-var bob: float = 0.0:
-	set(value):
-		if bob != value:
-			bob = value
-			queue_redraw()
 ## Pictures without effects: flashes stay dark, the weapon still moves.
 var _vfx_suppressed: bool = false
 
@@ -161,55 +126,13 @@ func rest_toward(direction: Vector2) -> void:
 		queue_redraw()
 
 
-static func painted_name(profile: Hero.AttackProfile) -> String:
-	match profile:
-		Hero.AttackProfile.DANCER:
-			return "dancer"
-		Hero.AttackProfile.KEEPER:
-			return "keeper"
-		Hero.AttackProfile.KNIGHT:
-			return "knight"
-		Hero.AttackProfile.ECLIPSE:
-			return "eclipse"
-		Hero.AttackProfile.SAGE:
-			return "sage"
-	return "warden"
-
-
-static func painted_sheet(profile: Hero.AttackProfile) -> Texture2D:
-	match profile:
-		Hero.AttackProfile.DANCER:
-			return SHEET_DANCER
-		Hero.AttackProfile.KEEPER:
-			return SHEET_KEEPER
-		Hero.AttackProfile.KNIGHT:
-			return SHEET_KNIGHT
-		Hero.AttackProfile.ECLIPSE:
-			return SHEET_ECLIPSE
-		Hero.AttackProfile.SAGE:
-			return SHEET_SAGE
-	return SHEET_WARDEN
-
-
 static func is_gun(profile: Hero.AttackProfile) -> bool:
 	return HeroWeapons.primary_side(profile) == HeroWeapons.Side.RANGED
 
 
-## The texel the weapon turns about.
-static func texture_pivot(profile: Hero.AttackProfile) -> Vector2:
-	var grip: Vector2 = GRIP[painted_name(profile)]
-	if is_gun(profile):
-		return Vector2(grip.x, (TIP[painted_name(profile)] as Vector2).y)
-	return grip
-
-
-static func texture_tip(profile: Hero.AttackProfile) -> Vector2:
-	return TIP[painted_name(profile)]
-
-
 ## World pixels from the seat to the end of the weapon.
 static func reach_of(profile: Hero.AttackProfile) -> float:
-	return (texture_tip(profile).x - texture_pivot(profile).x) / TEXTURE_SCALE
+	return REACH.get(profile, REACH[Hero.AttackProfile.WARDEN])
 
 
 ## From the seat to where one kind of shot starts.
@@ -427,8 +350,6 @@ func set_vfx_suppressed(value: bool) -> void:
 
 
 func _draw() -> void:
-	if painted and not put_away:
-		_draw_held()
 	if _vfx_suppressed or _kind == &"" or _age >= _span:
 		return
 	var fade: float = 1.0 - _age / _span
@@ -439,28 +360,6 @@ func _draw() -> void:
 			_draw_ring_flash(fade)
 		_:
 			_draw_muzzle_flash(fade)
-
-
-func _draw_held() -> void:
-	var step := Vector2(0.0, bob)
-	var angle: float = draw_angle_now()
-	if _profile != Hero.AttackProfile.DANCER:
-		_draw_sheet(step + draw_shift_now(), angle, _stretch_now())
-		return
-	var still: float = _aim.angle() + rest_lean(_profile, _aim)
-	if off_hand_cuts():
-		_draw_sheet(step, still, 1.0)
-		_draw_sheet(step + off_hand + draw_shift_now(), angle, _stretch_now())
-	else:
-		_draw_sheet(step + off_hand, still, 1.0)
-		_draw_sheet(step + draw_shift_now(), angle, _stretch_now())
-
-
-func _draw_sheet(at: Vector2, angle: float, stretch: float) -> void:
-	var size := Vector2(stretch, 1.0 if _aim.x >= 0.0 else -1.0) * DRAW_SCALE
-	draw_set_transform(at, angle, size)
-	draw_texture(painted_sheet(_profile), -texture_pivot(_profile), PAINT_TINT)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _lit(color: Color) -> Color:
@@ -480,7 +379,7 @@ func _draw_cut_flash(fade: float) -> void:
 
 
 func _draw_ring_flash(fade: float) -> void:
-	MoonLight.ring(self, Vector2.ZERO, 20.0 + (1.0 - fade) * 26.0,
+	MoonLight.swell(self, Vector2.ZERO, 20.0 + (1.0 - fade) * 26.0,
 		_lit(Color(_primary.r, _primary.g, _primary.b, 0.7 * fade)))
 
 
@@ -505,4 +404,4 @@ func _draw_muzzle_flash(fade: float) -> void:
 			MoonLight.streak(self, mouth + along * 19.0, mouth - along * 2.0, 14.0, hot)
 		_:
 			MoonLight.glow(self, mouth, 8.0, hot)
-			MoonLight.ring(self, mouth, 5.0 + 4.0 * (1.0 - fade), warm)
+			MoonLight.glow(self, mouth, 9.0 + 7.0 * (1.0 - fade), warm)

@@ -9,7 +9,7 @@ extends CharacterBody2D
 ## That way Lesson 8 enemies reuse the same body (they have no stick), and Lesson 12 can
 ## layer dash without touching the input side.
 
-## Facing. Matches the sprite-sheet column order.
+## Facing, for what follows the body: the rules, a moon ring, a capture.
 enum Facing { DOWN, UP, LEFT, RIGHT }
 
 ## Walk speed. World pixels per second.
@@ -103,13 +103,7 @@ const SLASH_PIVOT: Vector2 = Vector2(0, -6)
 ## and fire from the muzzle instead (see `muzzle_origin`).
 const MOONLIGHT_ORIGIN: Vector2 = Vector2(0, -20)
 const MOONLIGHT_CAST_SECONDS: float = MoonlightCast.CAST_SECONDS
-## Hero art is already painted as if lit by moonlight. Undo the Player root night tint
-## (0.315, 0.35, 0.57) on the sprite only so the face does not die into a purple blotch.
-## Brightening the root overexposes Slash and MoonfireAura.
-const HERO_READABILITY_TINT: Color = Color(3.175, 2.857, 1.754, 1)
-## The soles stand this far above the floor of a sheet cell (`SOLE` in the baker) ...
-const SOLE_TEXELS: float = 8.0
-## ... and this far above the node's own point, inside the shadow.
+## The soles stand this far above the node's own point, inside the shadow.
 const FEET_Y: float = -2.0
 ## Where the weapon hand hangs: this far beside the middle of the body, this far up.
 const HAND_SIDE: float = 8.5
@@ -130,8 +124,6 @@ const LAND_SQUASH: float = 0.16
 ## How long a hero jumps for joy when a beacon catches.
 const CHEER_SECONDS: float = 0.9
 const CHEER_HOP: float = 5.0
-## The step lifts the body this much on every other walk frame; the hand goes with it.
-const WALK_RISE: float = 1.1
 
 ## Bounds that keep the player inside the arena. Coordinates in the base resolution.
 ## Held inward of the dense tree edge.
@@ -150,14 +142,14 @@ var _terrain_room: Room = null
 ## from anywhere on screen, not only near the gate. That really happened.
 var gate_path: Rect2 = Rect2()
 
-## Columns of a hero's `poses_sheet`.
-const POSES: Array[StringName] = [&"dash_left", &"dash_right", &"cheer", &"hurt", &"tired"]
+## The room the body takes up around `Pose`, for whoever checks what a camera would see.
+const BODY_BOX: Rect2 = Rect2(-21.6, -41.4, 43.2, 43.2)
 const FACING_NAMES: Array[StringName] = [&"down", &"up", &"left", &"right"]
 
-@export var facing: Facing = Facing.DOWN:
-	set = _set_facing
+@export var facing: Facing = Facing.DOWN
 
-@onready var _sprite: AnimatedSprite2D = $Sprite
+## Where the body stands, leans and stretches. The stage dresses the hero's figure from this.
+@onready var _pose: Node2D = $Pose
 @onready var _moonlight_cast: MoonlightCast = $MoonlightCast
 @onready var _ring: Node2D = $ChargeRing
 @onready var _slash: Sprite2D = $Slash
@@ -170,7 +162,6 @@ var _scythe: ScytheOrbit = null
 ## Moon-ember aura marker. Created on the first awakening; runs that never wake
 ## moonfire never pay its node. Seated exactly where the old scene node sat.
 var _moonfire: MoonfireAura = null
-var _hero_scale: float = 0.225
 var _hero: Hero = null
 ## A primary attack faces its target until the weapon settles, while the feet keep walking.
 var _face_hold: float = 0.0
@@ -178,7 +169,6 @@ var _face_hold: float = 0.0
 var _since_aim: float = 999.0
 var _land_left: float = 0.0
 var _cheer_left: float = 0.0
-var _was_cheering: bool = false
 var _won: bool = false
 ## Pictures without effects: cues stay dark while body and weapon move as in play.
 var _vfx_suppressed: bool = false
@@ -191,11 +181,6 @@ var _slash_back: Sprite2D = null
 var _full_wave: float = -1.0
 var _starfall_preview: float = -1.0
 var _starfall_preview_count: int = 1
-## One to three short fan afterimages left by an empowered slash.
-var _slash_echo_wave: float = -1.0
-var _slash_echo_angle: float = 0.0
-var _slash_echo_half_arc: float = 0.0
-var _slash_echo_reach: float = 0.0
 ## Desired direction this frame. Arena fills it every frame.
 var _wish: Vector2 = Vector2.ZERO
 var _knock_left: float = 0.0
@@ -219,8 +204,6 @@ var _debug_direction_capture_vfx_suppressed: bool = false
 
 func _ready() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR
-	_seat_sprite(_sprite.scale.x, 192)
-	_set_facing(facing)
 	_slash.visible = false
 	_slash.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_rig = WeaponRig.new()
@@ -230,14 +213,6 @@ func _ready() -> void:
 	# The far crescent, orbit and aura join on first need (`_ensure_*`); heroes that never
 	# need one never pay its node.
 	_seat_weapon()
-
-
-## Turn the sprite about the soles: a lean or a squash must not lift the feet.
-func _seat_sprite(art_scale: float, cell_height: int) -> void:
-	_hero_scale = art_scale
-	_sprite.scale = Vector2.ONE * art_scale
-	_sprite.offset = Vector2(0.0, SOLE_TEXELS - float(cell_height) * 0.5)
-	_sprite.position = Vector2(0.0, FEET_Y)
 
 
 func _ensure_slash_back() -> Sprite2D:
@@ -274,16 +249,10 @@ func _ensure_moonfire() -> MoonfireAura:
 	return _moonfire
 
 
-## Build eight animations from the chosen hero's sheets.
-##
-## If the resource is empty or the sheet is smaller than declared cells, return false and
-## keep the Player scene's default animations. One missing custom asset must not make the
-## character invisible or stop the run.
+## Take over the chosen hero's weapon, light and trail. False without a hero: the run then goes on
+## as it was instead of stopping over one missing resource.
 func apply_hero_visual(hero: Hero) -> bool:
-	if hero == null or _sprite == null:
-		return false
-	var frames: SpriteFrames = _build_hero_frames(hero)
-	if frames == null:
+	if hero == null:
 		return false
 	_hero = hero
 	_hero_profile = hero.attack_profile
@@ -302,12 +271,8 @@ func apply_hero_visual(hero: Hero) -> bool:
 	elif _scythe != null:
 		_scythe.configure(_hero_primary, _hero_secondary)
 		_scythe.set_active(false)
-	_sprite.sprite_frames = frames
-	_sprite.self_modulate = HERO_READABILITY_TINT
-	_seat_sprite(hero.visual_scale, hero.sprite_cell.y)
 	# A fresh hero starts settled: no blow or shot carries across the swap.
 	_settle_weapon()
-	_play_current()
 	return true
 
 
@@ -317,62 +282,6 @@ func attack_profile_id() -> int:
 
 func hero_vfx_tier() -> int:
 	return _hero_vfx_tier
-
-
-func _build_hero_frames(hero: Hero) -> SpriteFrames:
-	if hero.walk_sheet == null or hero.idle_sheet == null:
-		return null
-	if hero.sprite_cell.x <= 0 or hero.sprite_cell.y <= 0:
-		return null
-	if hero.walk_frames <= 0 or hero.idle_frames <= 0:
-		return null
-
-	var directions: int = FACING_NAMES.size()
-	var required_width: int = hero.sprite_cell.x * directions
-	var required_walk_height: int = hero.sprite_cell.y * hero.walk_frames
-	var required_idle_height: int = hero.sprite_cell.y * hero.idle_frames
-	var walk_size: Vector2 = hero.walk_sheet.get_size()
-	var idle_size: Vector2 = hero.idle_sheet.get_size()
-	if walk_size.x < required_width or walk_size.y < required_walk_height:
-		return null
-	if idle_size.x < required_width or idle_size.y < required_idle_height:
-		return null
-
-	var result := SpriteFrames.new()
-	result.remove_animation(&"default")
-	for direction in directions:
-		_add_sheet_animation(result, &"walk_" + FACING_NAMES[direction],
-			hero.walk_sheet, direction, hero.walk_frames,
-			hero.sprite_cell, hero.walk_fps)
-		_add_sheet_animation(result, &"idle_" + FACING_NAMES[direction],
-			hero.idle_sheet, direction, hero.idle_frames,
-			hero.sprite_cell, hero.idle_fps)
-	if hero.poses_sheet != null \
-			and hero.poses_sheet.get_width() >= hero.sprite_cell.x * POSES.size():
-		for column in POSES.size():
-			_add_sheet_animation(result, POSES[column], hero.poses_sheet,
-				column, 1, hero.sprite_cell, 1.0)
-	return result
-
-
-func _add_sheet_animation(
-		frames: SpriteFrames,
-		animation: StringName,
-		sheet: Texture2D,
-		direction: int,
-		frame_count: int,
-		cell: Vector2i,
-		fps: float,
-	) -> void:
-	frames.add_animation(animation)
-	frames.set_animation_loop(animation, true)
-	frames.set_animation_speed(animation, maxf(fps, 1.0))
-	for frame_index in frame_count:
-		var texture := AtlasTexture.new()
-		texture.atlas = sheet
-		texture.region = Rect2(
-			direction * cell.x, frame_index * cell.y, cell.x, cell.y)
-		frames.add_frame(animation, texture)
 
 
 ## Can the moonlight blade fire right now.
@@ -474,17 +383,6 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 		slash_light.r * (3.2 + 1.2 * heat),
 		slash_light.g * (3.2 + 1.0 * heat),
 		slash_light.b * (3.2 + 0.8 * heat), SLASH_ALPHA)
-	if slash_rank > 0:
-		# Afterimages store a smaller angle and radius than Arena's real fan.
-		# `_draw` below also origins at zero so it never looks like it cut an out-of-hit enemy.
-		_slash_echo_wave = 0.0
-		_slash_echo_angle = angle
-		_slash_echo_half_arc = PI if full_moon \
-			else deg_to_rad(attack_arc) * 0.5
-		_slash_echo_reach = attack_range * (1.15 if full_moon else 1.0)
-		queue_redraw()
-	else:
-		_slash_echo_wave = -1.0
 	if full_moon:
 		# Two crescents and a spreading ring. Arena also switches the hit to 360°.
 		_ensure_slash_back()
@@ -667,7 +565,7 @@ func _muzzle_kind() -> StringName:
 ## which faces, seats, and poses; a lone call without a live kick starts one
 ## defensively through the same path. Never faces on its own.
 func recoil(direction: Vector2) -> void:
-	if _sprite == null or direction.length() < 0.01:
+	if direction.length() < 0.01:
 		return
 	if _debug_direction_capture_vfx_suppressed:
 		return
@@ -716,22 +614,19 @@ func _pose_body(delta: float) -> void:
 		stretch = Vector2(1.0 + squash, 1.0 - squash)
 	if _cheering():
 		step.y -= absf(sin(_cheer_left / CHEER_SECONDS * TAU)) * CHEER_HOP
-	_sprite.rotation = lean
-	_sprite.position = Vector2(0.0, FEET_Y) + step
-	_sprite.scale = stretch * _hero_scale
+	_pose.rotation = lean
+	_pose.position = Vector2(0.0, FEET_Y) + step
+	_pose.scale = stretch
 	if _rig == null:
 		return
 	if _since_aim > AIM_MEMORY and not _rig.attack_live():
 		_rig.rest_toward(facing_vector())
 		_seat_weapon()
-	_rig.bob = step.y - (WALK_RISE if _walking and _sprite.frame % 2 == 1 else 0.0)
-	_rig.put_away = _stopped_for_result or _cheering()
 
 
 ## A beacon caught, or the road is won: jump for joy, unless there is something to do.
 func cheer() -> void:
 	_cheer_left = CHEER_SECONDS
-	_play_current()
 
 
 func _cheering() -> bool:
@@ -805,7 +700,6 @@ func dash(direction: Vector2) -> bool:
 	# A live primary keeps facing its target through the dash.
 	if _face_hold <= 0.0 and not _weapon_live():
 		face_toward(direction)
-	_play_current()
 	if not (OS.is_debug_build() and _debug_direction_capture_vfx_suppressed):
 		_dash_streak_direction = direction.normalized()
 		_dash_streak_left = DASH_STREAK_SECONDS
@@ -846,7 +740,6 @@ func debug_set_direction_capture_vfx_suppressed(value: bool) -> void:
 		_slash_back.visible = false
 	_full_wave = -1.0
 	_starfall_preview = -1.0
-	_slash_echo_wave = -1.0
 	_moonlight_cast.stop()
 	_moonlight_cast.visible = false
 	_ring.set_progress(0.0)
@@ -879,7 +772,6 @@ func set_vfx_suppressed(value: bool) -> void:
 			_slash_back.visible = false
 		_full_wave = -1.0
 		_starfall_preview = -1.0
-		_slash_echo_wave = -1.0
 		_ring.visible = false
 		if _moonfire != null:
 			_moonfire.visible = false
@@ -900,7 +792,7 @@ func debug_direction_capture_vfx_hidden() -> bool:
 		and (_moonfire == null or not _moonfire.visible) \
 		and not _slash.visible and slash_back_hidden \
 		and _full_wave < 0.0 and _starfall_preview < 0.0 \
-		and _slash_echo_wave < 0.0 and _dash_streak_left <= 0.0
+		and _dash_streak_left <= 0.0
 
 
 ## Knock back on hit. Away from where the spirit was.
@@ -914,7 +806,6 @@ func knock_back(from_position: Vector2) -> void:
 	velocity = away * KNOCKBACK_SPEED
 	_knock_left = KNOCKBACK_SECONDS
 	_cheer_left = 0.0
-	_play_current()
 
 
 ## Facing as a vector. Used when dashing while standing still.
@@ -950,7 +841,6 @@ func resume_after_continue(clear_radius: float) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	set_physics_process(true)
 	set_walking(false)
-	_play_current()
 	if _scythe != null:
 		_scythe.set_active(_hero_profile == Hero.AttackProfile.ECLIPSE
 			and not _debug_direction_capture_vfx_suppressed)
@@ -979,13 +869,11 @@ func stop_for_result(won: bool = false) -> void:
 		_slash_back.visible = false
 	_full_wave = -1.0
 	_starfall_preview = -1.0
-	_slash_echo_wave = -1.0
 	_moonlight_cast.stop()
 	_ring.set_progress(0.0)
 	if _moonfire != null:
 		_moonfire.set_active(false)
 	_settle_weapon()
-	_play_current()
 	if _rig != null:
 		_rig.clear()
 	if _scythe != null:
@@ -1017,20 +905,12 @@ func _physics_process(delta: float) -> void:
 		if _starfall_preview > 1.0:
 			_starfall_preview = -1.0
 		queue_redraw()
-	if _slash_echo_wave >= 0.0:
-		_slash_echo_wave += delta * 5.4
-		if _slash_echo_wave > 1.0:
-			_slash_echo_wave = -1.0
-		queue_redraw()
 	if _knock_left > 0.0:
 		_knock_left -= delta                     # Ignore the stick while knocked back
-		if _knock_left <= 0.0:
-			_play_current()
 	elif _dash_left > 0.0:
 		_dash_left -= delta                      # Ignore the stick during dash too
 		if _dash_left <= 0.0:
 			_land_left = LAND_SECONDS
-			_play_current()
 	else:
 		var target: Vector2 = _wish * speed
 		var rate: float = ACCELERATION if _wish.length() > 0.0 else FRICTION
@@ -1055,9 +935,6 @@ func _physics_process(delta: float) -> void:
 		face_toward(_wish)
 	set_walking(velocity.length() > WALK_THRESHOLD)
 	_pose_body(delta)
-	# Kept from tick to tick: a swing may begin, or the cheer run out, between two of these.
-	if _was_cheering != _cheering():
-		_play_current()
 
 
 ## Short circular afterglow for full-moon slash and moon dance. No permanent node or physics watch.
@@ -1092,7 +969,7 @@ func _draw() -> void:
 		var burst_tone: Color = _hero_secondary.lerp(Color.WHITE, 0.46) * WeaponRig.PAINT_TINT
 		burst_tone.a = burst_fade
 		var chest := Vector2(0.0, -7.0)
-		MoonLight.ring(self, chest, burst_radius, burst_tone)
+		MoonLight.swell(self, chest, burst_radius, burst_tone)
 		MoonLight.burst(self, chest, burst_radius,
 			Color(1.0, 0.92, 0.66, 0.8 * burst_fade) * WeaponRig.PAINT_TINT)
 
@@ -1109,33 +986,10 @@ func _draw() -> void:
 			var at: Vector2 = center + side * stroke.x
 			MoonLight.streak(self, at + trail * stroke.y, at, stroke.z, tone)
 
-	if _slash_echo_wave >= 0.0:
-		var echo_count: int = mini(ceili(float(slash_rank) / 2.0), 3)
-		for i in echo_count:
-			# Rear rings start slightly late so they read as multi-hit afterimages, not one thick stroke.
-			var delayed: float = _slash_echo_wave - 0.07 * float(i)
-			if delayed < 0.0:
-				continue
-			var progress: float = clampf(delayed, 0.0, 1.0)
-			var fade: float = 1.0 - progress
-			# Center on the real hit origin, not SLASH_PIVOT. Cap radius at 86% and
-			# angle at 88% so even with stroke width they stay inside the real attack fan.
-			var radius_ratio: float = 0.46 + 0.32 * progress + 0.04 * float(i)
-			var radius: float = _slash_echo_reach * minf(radius_ratio, 0.86)
-			var visual_half_arc: float = _slash_echo_half_arc * (
-				0.76 + 0.04 * progress)
-			var color := Color(0.55, 0.82, 1.12, (0.52 - 0.08 * float(i)) * fade)
-			if slash_rank >= 5:
-				color = Color(1.18, 0.82, 0.34, (0.58 - 0.08 * float(i)) * fade)
-			draw_arc(Vector2.ZERO, radius,
-				_slash_echo_angle - visual_half_arc,
-				_slash_echo_angle + visual_half_arc,
-				18 + 4 * i, color, 1.4 + 0.35 * float(i), false)
-
 	if _full_wave >= 0.0:
 		var fade: float = 1.0 - _full_wave
 		var reach: float = lerpf(18.0, attack_range * 1.3, _full_wave)
-		MoonLight.ring(self, SLASH_PIVOT, reach,
+		MoonLight.swell(self, SLASH_PIVOT, reach,
 			Color(1.0, 0.84, 0.46, 0.95 * fade) * WeaponRig.PAINT_TINT)
 		MoonLight.burst(self, SLASH_PIVOT, reach * 0.8,
 			Color(0.86, 0.76, 1.0, 0.7 * fade) * WeaponRig.PAINT_TINT, _full_wave)
@@ -1166,53 +1020,8 @@ func set_walking(value: bool) -> void:
 	if _walking == value:
 		return
 	_walking = value
-	_play_current()
-
-
-func _set_facing(value: Facing) -> void:
-	facing = value
-	if _sprite == null:
-		return                                   # Setter runs before `@onready`
-	_play_current()
 
 
 ## Whether the held weapon is in the middle of a blow or a shot.
 func _weapon_live() -> bool:
 	return _rig != null and _rig.attack_live()
-
-
-## The picture for what the body is doing. Poses come first, then walking or standing.
-func _body_animation() -> StringName:
-	var pose: StringName = &""
-	if _stopped_for_result:
-		pose = &"cheer" if _won else &"tired"
-	elif _knock_left > 0.0:
-		pose = &"hurt"
-	elif _dash_left > 0.0 and not _weapon_live() \
-			and absf(velocity.x) >= absf(velocity.y):
-		pose = &"dash_right" if velocity.x > 0.0 else &"dash_left"
-	elif _cheering():
-		pose = &"cheer"
-	if pose != &"" and _sprite.sprite_frames != null \
-			and _sprite.sprite_frames.has_animation(pose):
-		return pose
-	return StringName(("walk_" if _walking else "idle_") + FACING_NAMES[facing])
-
-
-## Turning keeps the stride: the same step goes on in the new direction.
-func _play_current() -> void:
-	_was_cheering = _cheering()
-	if _sprite == null:
-		return
-	var want: StringName = _body_animation()
-	if _sprite.animation == want:
-		if not _sprite.is_playing():
-			_sprite.play()
-		return
-	var same_gait: bool = String(want).get_slice("_", 0) \
-		== String(_sprite.animation).get_slice("_", 0)
-	var frame: int = _sprite.frame
-	var progress: float = _sprite.frame_progress
-	_sprite.play(want)
-	if same_gait:
-		_sprite.set_frame_and_progress(frame, progress)

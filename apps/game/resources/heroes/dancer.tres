@@ -1,11 +1,7 @@
-[gd_resource type="Resource" script_class="Hero" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="Hero" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/walk.png" id="2_walk"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/idle.png" id="3_idle"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/portrait.png" id="4_portrait"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/figure.png" id="4_figure"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/poses.png" id="5_poses"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/portraits/dancer.png" id="4_portrait"]
 
 [resource]
 script = ExtResource("1")
@@ -23,15 +19,4 @@ attack_profile = 1
 vfx_tier = 1
 projectile_primary = Color(0.5, 0.42, 1, 1)
 projectile_secondary = Color(0.76, 0.86, 1, 1)
-walk_sheet = ExtResource("2_walk")
-idle_sheet = ExtResource("3_idle")
-poses_sheet = ExtResource("5_poses")
 portrait = ExtResource("4_portrait")
-figure = ExtResource("4_figure")
-sprite_cell = Vector2i(192, 192)
-body_rect = Rect2i(36, 40, 120, 144)
-walk_frames = 4
-idle_frames = 4
-visual_scale = 0.225
-walk_fps = 9.0
-idle_fps = 4.0

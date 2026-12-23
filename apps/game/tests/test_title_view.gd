@@ -1,13 +1,12 @@
 extends SceneTree
-## The painted view behind the title fills every screen shape, and the hearth stands on the
-## paved spot painted for it.
+## The hill of the title: all six heroes stand in the picture on every screen shape, nobody
+## stands in the fire or on top of somebody else, and it stays light enough for a phone.
 
-const FOREST: PackedScene = preload("res://scenes/gameplay/night_forest.tscn")
-const VIEWS: Array[Vector2] = [
-	Vector2(808, 360), Vector2(840, 360), Vector2(780, 360),
-	Vector2(808, 455), Vector2(808, 538), Vector2(808, 606)]
-## The paved spot in the picture, in its own pixels.
-const PAVED: Vector2 = Vector2(735, 770)
+const VIEWS: Array[Vector2i] = [
+	Vector2i(808, 360), Vector2i(840, 360), Vector2i(780, 360),
+	Vector2i(808, 455), Vector2i(808, 538), Vector2i(808, 606)]
+## Seconds of the evening looked at; the heroes stroll, so one moment proves little.
+const EVENING: float = 24.0
 
 var _checked: int = 0
 var _failed: int = 0
@@ -18,29 +17,46 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var forest: Node2D = FOREST.instantiate() as Node2D
-	root.add_child(forest)
-	var ground: Sprite2D = forest.get_node("Ground") as Sprite2D
-	var picture := Rect2(ground.position, ground.texture.get_size() * ground.scale)
-	_expect(not ground.centered, "the picture starts at its corner")
-	_expect(picture.size.is_equal_approx(Screen.TITLE_VIEW) or (
-			picture.size - Screen.TITLE_VIEW).abs() < Vector2.ONE,
-		"the picture is the size the title counts on %s" % picture.size)
-	for view in VIEWS:
-		var shown: Rect2 = Screen.title_frame(view) * picture
-		_expect(shown.grow(0.5).encloses(Rect2(Vector2.ZERO, view)),
-			"%s has no bare edge %s" % [view, shown])
-		_expect(absf(shown.end.y - view.y) < 1.0, "%s keeps the hilltop at the foot" % view)
-	var paved: Vector2 = ground.position + PAVED * ground.scale
-	# The menu needs autoloads a bare script run lacks, so its constant is read, not compiled.
-	var found: RegExMatch = RegEx.create_from_string(
-		"BEACON_POSITION: Vector2 = Vector2\\((\\d+), (\\d+)\\)").search(
-			FileAccess.get_file_as_string("res://scripts/ui/title_menu.gd"))
-	_expect(found != null, "the menu says where its hearth stands")
-	var hearth := Vector2(float(found.get_string(1)), float(found.get_string(2)))
-	_expect(hearth.distance_to(paved) < 8.0, "the hearth stands on the paved spot %s" % paved)
-	_expect(forest.find_children("*", "Node", true, false).size() < 60, "the view stays light")
-	forest.queue_free()
+	var stage := TitleStage.new()
+	root.add_child(stage)
+	await process_frame
+	for view: Vector2i in VIEWS:
+		root.size = view
+		await process_frame
+		await process_frame
+		var screen: Rect2 = root.get_visible_rect()
+		for id: String in TitleStage.HERO_IDS:
+			var seen: Rect2 = stage.seen_rect(id)
+			_expect(screen.encloses(seen), "%s on %s stands inside, %s" % [id, view, seen])
+			_expect(seen.size.y > 24.0, "%s on %s is big enough to know" % [id, view])
+		var proof: Dictionary = stage.evidence()
+		_expect(bool(proof["stage_ready"]), "%s is ready to be photographed %s" % [view, proof])
+	root.size = VIEWS[0]
+	var step: float = 0.1
+	var lost: Dictionary = {}
+	for tick: int in int(EVENING / step):
+		stage._process(step)
+		var screen: Rect2 = root.get_visible_rect()
+		for id: String in TitleStage.HERO_IDS:
+			if not screen.encloses(stage.seen_rect(id)):
+				lost[id] = tick * step
+	_expect(lost.is_empty(), "nobody strolls out of the picture %s" % lost)
+	_test_rabbits(stage, step)
+	stage.flare()
+	stage._process(step)
+	stage.set_still(true)
+	_expect(stage.is_still(), "reduced motion stills the hill")
+	var held: Dictionary = {}
+	for id: String in TitleStage.HERO_IDS:
+		held[id] = stage.seen_rect(id)
+	for tick: int in 20:
+		stage._process(step)
+	var moved: Array = Array(TitleStage.HERO_IDS).filter(func(id: String) -> bool:
+		return not stage.seen_rect(id).is_equal_approx(held[id]))
+	_expect(moved.is_empty(), "nobody moves while the hill is still %s" % [moved])
+	var nodes: int = stage.find_children("*", "Node", true, false).size()
+	_expect(nodes < 420, "the hill stays light: %d nodes" % nodes)
+	stage.queue_free()
 	await process_frame
 	if _failed > 0:
 		printerr("title-view test failed — ", _failed, "/", _checked, " case(s)")
@@ -48,6 +64,39 @@ func _run() -> void:
 		return
 	print("title-view test passed — ", _checked, " case(s)")
 	quit(0)
+
+
+## The rabbits in the moon: the pestle lies in the mortar at the blow, is all the way up before the
+## next one, never leaps from one to the other, and rests while the hill is still.
+func _test_rabbits(stage: TitleStage, step: float) -> void:
+	_expect(MoonRabbits.lift(0.0) == 0.0 and MoonRabbits.lift(1.0) == 0.0,
+		"the pestle is down at the blow")
+	_expect(is_equal_approx(MoonRabbits.lift(0.68), 1.0) and MoonRabbits.lift(0.8) == 1.0,
+		"the pestle is up before the next blow")
+	var worst: float = 0.0
+	for index: int in 200:
+		var here: float = MoonRabbits.lift(index / 200.0)
+		_quiet(here >= 0.0 and here <= 1.0, "the pestle stays between the mortar and the top")
+		worst = maxf(worst, absf(MoonRabbits.lift((index + 1) / 200.0) - here))
+	_expect(worst < 0.09, "the pestle never jumps (%.3f)" % worst)
+	var rabbits: MoonRabbits = stage._moon
+	var before: float = rabbits._clock
+	stage._process(step)
+	_expect(rabbits._clock > before, "the rabbits pound while the world turns")
+	stage.set_still(true)
+	before = rabbits._clock
+	for tick: int in 5:
+		stage._process(step)
+	_expect(rabbits._clock == before, "the rabbits rest while the hill is still")
+	stage.set_still(false)
+	stage._process(step)
+	_expect(rabbits._clock > before, "and pound on afterwards")
+
+
+## For checks inside a loop: counts only what goes wrong.
+func _quiet(condition: bool, label: String) -> void:
+	if not condition:
+		_expect(false, label)
 
 
 func _expect(condition: bool, label: String) -> void:

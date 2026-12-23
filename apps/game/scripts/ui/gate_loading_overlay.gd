@@ -314,9 +314,10 @@ func _on_cancel() -> void:
 func _build() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(NightVeil.sheet())
 	_dim = ColorRect.new()
 	_dim.name = &"Dim"
-	_dim.color = GateEntryStyle.DIM_BG
+	_dim.color = Color(GateEntryStyle.DIM_BG, 0.12)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_dim)
@@ -459,4 +460,6 @@ func _recenter_card() -> void:
 	# child's minimum clamps the size up, and centering from the request
 	# would leave a clamped card off-center.
 	_card.size = Vector2(width, height).ceil()
-	_card.position = ((view - _card.size) * 0.5).floor()
+	# Low, so that the two rabbits on the hill are seen over it.
+	_card.position = Vector2((view.x - _card.size.x) * 0.5,
+		minf(view.y * 0.86 - _card.size.y * 0.5, view.y - _card.size.y - 8.0)).floor()

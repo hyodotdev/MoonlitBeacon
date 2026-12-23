@@ -246,12 +246,12 @@ func _draw_ring(entry: Dictionary) -> void:
 	var fade: float = pow(1.0 - progress, 1.3)
 	var color: Color = entry["color"]
 	var radius: float = maxf(float(entry["radius"]) * eased, 1.0)
-	# A wave, not a drawn circle: it is brightest at its lip and trails away behind.
-	var width: float = float(entry["width"]) * (0.6 + 0.8 * fade)
+	# A gust and not a drawn circle: torn, broad, brightest near its front and trailing away behind.
+	var width: float = float(entry["width"]) * (1.1 + 1.2 * fade)
 	var bright: Color = color.lerp(Color.WHITE, 0.4)
 	_wave(entry["at"], [radius - width * 4.5, radius - width * 0.7, radius, radius + width],
-		[Color(color.r, color.g, color.b, 0.0), Color(color.r, color.g, color.b, fade * 0.42),
-		Color(bright.r, bright.g, bright.b, fade * 0.95), Color(color.r, color.g, color.b, 0.0)])
+		[Color(color.r, color.g, color.b, 0.0), Color(color.r, color.g, color.b, fade * 0.3),
+		Color(bright.r, bright.g, bright.b, fade * 0.42), Color(color.r, color.g, color.b, 0.0)])
 
 
 ## Rings of colour one inside another, shaded smoothly between them, in one draw call.
@@ -263,9 +263,12 @@ func _wave(at: Vector2, radii: Array[float], tones: Array[Color]) -> void:
 	var rows: int = radii.size()
 	for row in rows:
 		for step in STEPS:
-			var arm: Vector2 = Vector2.from_angle(TAU * float(step) / float(STEPS))
-			points.append(at + Vector2(arm.x, arm.y * SQUASH) * maxf(radii[row], 0.0))
-			colors.append(tones[row])
+			var round_way: float = TAU * float(step) / float(STEPS)
+			var arm: Vector2 = Vector2.from_angle(round_way)
+			# Whole turns only, so the ends meet; the place it starts from makes every gust its own.
+			var torn: float = sin(round_way * 3.0 + at.x) * 0.5 + sin(round_way * 7.0 + at.y) * 0.5
+			points.append(at + Vector2(arm.x, arm.y * SQUASH) * maxf(radii[row] * (1.0 + 0.07 * torn), 0.0))
+			colors.append(Color(tones[row], tones[row].a * (0.55 + 0.45 * torn)))
 	for row in rows - 1:
 		for step in STEPS:
 			var next: int = (step + 1) % STEPS
@@ -379,11 +382,6 @@ func _draw_burst(entry: Dictionary) -> void:
 	var glow := Color(color.r, color.g, color.b, fade * fade * 0.85)
 	draw_texture_rect(_glow_texture(), Rect2(
 		origin - Vector2(flash, flash * SQUASH), Vector2(flash, flash * SQUASH) * 2.0), false, glow)
-	if big:
-		draw_set_transform(origin, 0.0, Vector2(1.0, SQUASH))
-		draw_arc(Vector2.ZERO, reach * 1.15 * eased, 0.0, TAU, 28,
-			Color(color.r, color.g, color.b, fade * 0.7), 1.5)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 static func _glow_texture() -> GradientTexture2D:

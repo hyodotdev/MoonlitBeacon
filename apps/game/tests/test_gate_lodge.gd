@@ -706,28 +706,14 @@ func _check_greeting_card(lodge: Node, view: Rect2,
 		lodge._speech_panel as Control).get_global_rect()
 	_expect_true((lodge._speech_panel as Control).visible,
 		"greet: %s shows its card" % tag)
-	# Every idle frame clears: the hero animates while Lumi talks,
-	# so the worst frame, not a lucky one, must clear the card.
-	var animated: AnimatedSprite2D = (
-		lodge._player as Node).get_node("Sprite")
-	var count: int = animated.sprite_frames.get_frame_count(
-		animated.animation)
-	_expect_true(count > 0,
-		"greet: %s animates its hero" % tag)
-	for index in count:
-		animated.frame = index
-		var hero: Rect2 = _drawn_opaque_rect(lodge._player)
-		_expect_true(hero.has_area(),
-			"greet: %s draws hero frame %d" % [tag, index])
-		_expect_true(view.encloses(hero),
-			"greet: %s keeps hero frame %d onscreen "
-			% [tag, index] + "(%s in %s)" % [
-				str(hero), str(view)])
-		_expect_false(card.intersects(hero.grow(4.0)),
-			"greet: %s clears hero frame %d by 4px "
-			% [tag, index] + "(hero %s card %s)" % [
-				str(hero), str(card)])
-	var lumi: Rect2 = _drawn_opaque_rect(lodge._lumi)
+	var hero: Rect2 = _drawn_rect(lodge._hero_figure, lodge._hero_figure.body_box())
+	_expect_true(hero.has_area() and lodge._hero_figure.view.figure != null,
+		"greet: %s draws its hero" % tag)
+	_expect_true(view.encloses(hero),
+		"greet: %s keeps the hero onscreen (%s in %s)" % [tag, str(hero), str(view)])
+	_expect_false(card.intersects(hero.grow(4.0)),
+		"greet: %s clears the hero by 4px (hero %s card %s)" % [tag, str(hero), str(card)])
+	var lumi: Rect2 = _drawn_rect(lodge._lumi, lodge._lumi.body_box())
 	_expect_true(lumi.has_area(),
 		"greet: %s draws its guide" % tag)
 	_expect_true(view.encloses(lumi),
@@ -739,200 +725,58 @@ func _check_greeting_card(lodge: Node, view: Rect2,
 			str(lumi), str(card)])
 
 
-## Live opaque silhouette of a lodge actor: the current frame's
-## opaque pixels through the sprite's real canvas transform, honoring
-## centering, offsets, and mirroring. Empty when nothing is opaque.
-func _drawn_opaque_rect(actor: Node) -> Rect2:
-	var sprite: Node2D = actor.get_node("Sprite") as Node2D
-	var tex: Texture2D = null
-	var centered: bool = true
-	var offset := Vector2.ZERO
-	var flip := Vector2.ZERO
-	if sprite is AnimatedSprite2D:
-		var animated := sprite as AnimatedSprite2D
-		tex = animated.sprite_frames.get_frame_texture(
-			animated.animation, animated.frame)
-		offset = animated.offset
-		flip = Vector2(
-			1.0 if animated.flip_h else 0.0,
-			1.0 if animated.flip_v else 0.0)
-	else:
-		tex = (sprite as Sprite2D).texture
-		centered = (sprite as Sprite2D).centered
-		offset = (sprite as Sprite2D).offset
-	if tex == null:
-		return Rect2()
-	var image: Image = tex.get_image()
-	var box := Rect2i(0, 0, 0, 0)
-	var found: bool = false
-	for y in image.get_height():
-		for x in image.get_width():
-			if image.get_pixel(x, y).a < 0.5:
-				continue
-			if not found:
-				box = Rect2i(x, y, 1, 1)
-				found = true
-			else:
-				box = box.expand(Vector2i(x, y))
-	if not found:
-		return Rect2()
-	var size := Vector2(image.get_width(), image.get_height())
-	if flip.x > 0.5:
-		box.position.x = int(size.x) - box.end.x
-	if flip.y > 0.5:
-		box.position.y = int(size.y) - box.end.y
-	var origin: Vector2 = -size * 0.5 if centered \
-		else Vector2.ZERO
-	var xf: Transform2D = sprite.get_global_transform_with_canvas()
-	var scale: Vector2 = xf.get_scale()
-	return Rect2(
-		xf * (origin + offset + Vector2(box.position)),
-		Vector2(box.size) * Vector2(
-			absf(scale.x), absf(scale.y)))
+## The room a figure of the lodge takes up on the screen.
+func _drawn_rect(actor: Node2D, box: Rect2) -> Rect2:
+	return actor.get_global_transform_with_canvas() * box
 
 
 # --- layout -------------------------------------------------------------------
 
-## Opaque pixel bounds of a texture at the director's alpha probe
-## threshold. Pure image math, no window needed.
-func _opaque_box(texture: Texture2D) -> Rect2i:
-	var image: Image = texture.get_image()
-	var box := Rect2i(0, 0, 0, 0)
-	var found: bool = false
-	for y in image.get_height():
-		for x in image.get_width():
-			if image.get_pixel(x, y).a < 0.5:
-				continue
-			if not found:
-				box = Rect2i(x, y, 1, 1)
-				found = true
-			else:
-				box = box.expand(Vector2i(x, y))
-	return box
-
-
-## The guide's actual drawn body: opaque bounds through the real
-## source-to-world conversion and room zoom, feet on her ground point,
-## fully inside every judged viewport with the room camera centered.
-## Painted boots stay planted: the opaque foot line through the real
-## sprite transform moves at most half a world pixel across idle
-## phases and facings. The old whole-body bob moved it four.
+## Her boots stay on her ground point while she breathes, talks and turns.
 func _test_lumi_idle_feet_planted() -> void:
 	var guide := LumiGuide.new()
 	add_child(guide)
 	await get_tree().process_frame
 	guide.set_actor_scale(1.002475)
-	var total: float = guide.total_scale()
 	guide.position = Vector2(300, 200)
-	var feet: Vector2 = guide.position
+	var figure: StandingFigure = guide.get_node("Figure") as StandingFigure
 	for facing in ["front", "rear", "left", "right"]:
 		guide.set_facing(facing)
-		var sprite: Sprite2D = guide.get_node("Sprite") as Sprite2D
-		var box: Rect2i = _opaque_box(sprite.texture)
-		var lows: Array = []
-		for quarter in [0.0, 0.25, 0.5, 0.75, 1.0]:
-			guide._idle_time = LumiGuide.IDLE_PERIOD * quarter
-			guide._process(0.0)
-			var foot: Vector2 = guide.position \
-				+ (sprite.offset + sprite.position
-					+ Vector2(box.get_center().x,
-						box.position.y + box.size.y)) * total
-			lows.append(foot.y)
-			_expect_equal(sprite.position, Vector2.ZERO,
-				"planted: %s never translates its sprite" % facing)
-		var spread: float = float(lows.max()) - float(lows.min())
-		_expect_true(spread <= 0.5,
-			"planted: %s foot line holds (%.2f peak to peak)" % [
-				facing, spread])
-		_expect_equal(guide.position, feet,
-			"planted: %s keeps its ground anchor" % facing)
+		for mood in ["", "talk", "point", "happy", "worried"]:
+			guide.set_mood(mood)
+			for _index in 3:
+				await get_tree().process_frame
+			_expect_equal(figure.position, Vector2.ZERO,
+				"planted: %s %s never moves her figure" % [facing, mood])
+			_expect_equal(figure.view.figure.position, Vector3.ZERO,
+				"planted: %s %s keeps her soles on the sheet's ground" % [facing, mood])
+			_expect_equal(guide.position, Vector2(300, 200),
+				"planted: %s %s keeps its ground anchor" % [facing, mood])
 	guide.queue_free()
 	await get_tree().process_frame
 
 
+## A touch taller than the heroes she greets, and whole inside every judged room.
 func _test_lumi_world_bounds() -> void:
-	var hero: Hero = Vault.hero()
-	var sheet: Image = (hero.idle_sheet as Texture2D).get_image()
-	var cell: Vector2i = hero.sprite_cell
-	var top: int = cell.y
-	var bottom: int = -1
-	for y in sheet.get_height():
-		for x in sheet.get_width():
-			if sheet.get_pixel(x, y).a < 0.5:
-				continue
-			top = mini(top, y % cell.y)
-			bottom = maxi(bottom, y % cell.y)
-	var hero_body: float = float(bottom - top + 1) * hero.visual_scale
-	var ratio: float = LumiGuide.WORLD_HEIGHT / hero_body
+	var ratio: float = LumiGuide.WORLD_HEIGHT / GateLodge.HERO_HEIGHT
 	_expect_true(ratio > 1.02 and ratio < 1.25,
 		"lumi: %.1f world px stands just over the %.1f hero body" % [
-			LumiGuide.WORLD_HEIGHT, hero_body])
+			LumiGuide.WORLD_HEIGHT, GateLodge.HERO_HEIGHT])
 	var guide := LumiGuide.new()
 	add_child(guide)
 	await get_tree().process_frame
-	_expect_true(is_equal_approx(guide.total_scale(),
-		LumiGuide.WORLD_HEIGHT / LumiGuide.FRAME_HEIGHT),
-		"lumi: the default scale converts source to world")
-	var opaque_h: Dictionary = {}
-	for facing in ["front", "rear", "left", "right"]:
-		guide.set_facing(facing)
-		var sprite: Sprite2D = guide.get_node("Sprite") as Sprite2D
-		var box: Rect2i = _opaque_box(sprite.texture)
-		opaque_h[facing] = box.size.y
-		_expect_true(box.size.y > 270,
-			"lumi: %s keeps its painted height" % facing)
-	var heights: Array = opaque_h.values()
-	_expect_true(float(heights.max()) / float(heights.min()) < 1.06,
-		"lumi: opaque heights agree within 6% across facings")
-	var boxes: Dictionary = {}
-	for facing in ["front", "rear", "left", "right"]:
-		guide.set_facing(facing)
-		var sheet_sprite: Sprite2D = guide.get_node("Sprite") as Sprite2D
-		boxes[facing] = _opaque_box(sheet_sprite.texture)
+	_expect_equal(guide.body_box().size.y, LumiGuide.WORLD_HEIGHT, "lumi: as tall as she says")
+	_expect_true(is_zero_approx(guide.body_box().end.y), "lumi: her body ends at her soles")
 	for framing in FRAMINGS:
 		var tag: String = "%dx%d" % [int(framing.x), int(framing.y)]
 		var layout: Dictionary = GateLodge.layout_for(framing)
 		var actor: float = float(layout["actor_scale"])
 		guide.set_actor_scale(actor)
-		var total: float = guide.total_scale()
-		_expect_true(is_equal_approx(total,
-			LumiGuide.WORLD_HEIGHT / LumiGuide.FRAME_HEIGHT * actor),
-			"lumi: %s composes conversion with room zoom" % tag)
-		_expect_equal(guide.scale, Vector2.ONE * total,
-			"lumi: %s node scale is uniform" % tag)
 		guide.position = layout["lumi_pos"]
-		var view := Rect2(Vector2.ZERO, framing)
-		for facing in ["front", "rear", "left", "right"]:
-			guide.set_facing(facing)
-			var sprite: Sprite2D = guide.get_node("Sprite") as Sprite2D
-			var size: Vector2 = (
-				sprite.texture as Texture2D).get_size()
-			var feet: Vector2 = guide.position \
-				+ (sprite.offset + sprite.position
-					+ Vector2(size.x * 0.5, size.y)) * total
-			_expect_true(feet.distance_to(guide.position) <= 0.5,
-				"lumi: %s %s plants its feet on the anchor" % [
-					tag, facing])
-			var drawn := Rect2(
-				guide.position + sprite.offset * total,
-				size * total)
-			_expect_true(view.encloses(drawn),
-				"lumi: %s %s draws fully inside the room" % [
-					tag, facing])
-			var box: Rect2i = boxes[facing]
-			var world_h: float = float(box.size.y) * total
-			_expect_true(world_h > 35.0 * actor \
-				and world_h < 38.5 * actor,
-				"lumi: %s %s opaque body is %.1f world px" % [
-					tag, facing, world_h])
-	var shadow: Sprite2D = guide.get_node("Shadow") as Sprite2D
-	var last_actor: float = float(GateLodge.layout_for(
-		FRAMINGS[FRAMINGS.size() - 1])["actor_scale"])
-	var shadow_world: Vector2 = Vector2(
-		shadow.texture.get_size().x * shadow.scale.x,
-		shadow.texture.get_size().y * shadow.scale.y) * guide.scale.x
-	_expect_true(shadow_world.x > 17.0 * last_actor 		and shadow_world.x < 21.0 * last_actor,
-		"lumi: the shadow spans the body (%.1f)" % shadow_world.x)
+		_expect_equal(guide.scale, Vector2.ONE * actor, "lumi: %s takes the room zoom" % tag)
+		var drawn: Rect2 = guide.transform * guide.body_box()
+		_expect_true(Rect2(Vector2.ZERO, framing).encloses(drawn),
+			"lumi: %s stands fully inside the room (%s)" % [tag, drawn])
 	guide.queue_free()
 	await get_tree().process_frame
 
@@ -993,14 +837,10 @@ func _test_lumi_rig() -> void:
 		lumi.set_facing(facing)
 		_expect_equal(lumi.facing(), facing,
 			"lumi: facing reads %s" % facing)
-		var sprite: Sprite2D = lumi.get_node("Sprite") as Sprite2D
-		var size: Vector2 = (sprite.texture as Texture2D).get_size()
-		_expect_equal(int(size.y), 296,
-			"lumi: %s shares the 296px foot line" % facing)
-		_expect_equal(sprite.offset, Vector2(-size.x * 0.5, -size.y),
-			"lumi: %s anchors bottom-center" % facing)
+		_expect_equal(lumi.get_node("Figure").view.yaw, float(LumiGuide.TURNS[facing]),
+			"lumi: her body turns %s" % facing)
 		_expect_equal(lumi.position, feet,
-			"lumi: %s swaps without moving her feet" % facing)
+			"lumi: %s turns without moving her feet" % facing)
 	lumi.set_facing("sideways")
 	_expect_equal(lumi.facing(), "right",
 		"lumi: a bogus facing keeps the last real one")
@@ -1011,8 +851,7 @@ func _test_lumi_rig() -> void:
 	_expect_equal(lumi.facing(), "right", "lumi: turns to the right guest")
 	lumi.face_toward(305.0)
 	_expect_equal(lumi.facing(), "front", "lumi: fronts the near guest")
-	var shadow: Sprite2D = lumi.get_node("Shadow") as Sprite2D
-	_expect_true(shadow.texture != null, "lumi: the feet cast a shadow")
+	_expect_true(lumi.get_node("Figure").view.figure.meshes.size() > 0, "lumi: she has a body")
 	for _index in 30:
 		await get_tree().process_frame
 	_expect_equal(lumi.position, Vector2(300, 200),

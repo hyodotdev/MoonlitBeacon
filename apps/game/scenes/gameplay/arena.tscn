@@ -1,7 +1,7 @@
 [gd_scene load_steps=29 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
-[ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_kinetic.wav" id="bgm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 [ext_resource type="Script" path="res://scripts/gameplay/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/relic_panel.tscn" id="relic"]
@@ -27,8 +27,8 @@
 [ext_resource type="Script" path="res://scripts/gameplay/kill_sparks.gd" id="sparks"]
 [ext_resource type="Script" path="res://scripts/gameplay/defeat_field.gd" id="defeats"]
 [ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_confirm.ogg" id="confirm"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_focus.ogg" id="focus"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_confirm.wav" id="confirm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_focus.wav" id="focus"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
 
 [node name="Arena" type="Node2D"]
@@ -42,19 +42,16 @@ y_sort_enabled = true
 position = Vector2(258, 286)
 scale = Vector2(0.78, 0.78)
 lit = false
-flicker_speed = 0.87
 
 [node name="BeaconNorth" parent="." instance=ExtResource("beacon")]
 position = Vector2(414, 196)
 scale = Vector2(0.62, 0.62)
 lit = false
-flicker_speed = 1.24
 
 [node name="BeaconEast" parent="." instance=ExtResource("beacon")]
 position = Vector2(566, 272)
 scale = Vector2(0.86, 0.86)
 lit = false
-flicker_speed = 1.03
 
 [node name="Player" parent="." instance=ExtResource("player")]
 position = Vector2(330, 300)

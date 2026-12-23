@@ -17,7 +17,7 @@ const TAIL_SHADER: Shader = preload("res://shaders/stage/shot_tail.gdshader")
 const MOST_GLOWS: int = 640
 const MOST_ALARMS: int = 300
 ## The shapes the night throws, and how many of each are ready.
-const HOSTILE: Dictionary = {"orb": 280, "burr": 40, "rocket": 12}
+const HOSTILE: Dictionary = {"orb": 280, "burr": 120, "rocket": 12}
 const OWN: Dictionary = {
 	Hero.AttackProfile.WARDEN: "crescent", Hero.AttackProfile.DANCER: "petals",
 	Hero.AttackProfile.KEEPER: "shell", Hero.AttackProfile.KNIGHT: "needle",
@@ -255,12 +255,18 @@ func _heed(at: Vector2, velocity: Vector2, hero: Vector2) -> float:
 	return threat(at, velocity, hero)
 
 
-## The next shot of a spirit, growing in front of it.
-func charge(at: Vector2, way: Vector2, much: float) -> void:
-	var from: Vector2 = at + way * 9.0
-	var beat: float = 1.0 + 0.12 * sin(_clock * 30.0)
-	put("orb", from, way, SMALL * 1.1 * much * beat, Color(TINTS[0], 1.0))
-	_alarm(from, lerpf(56.0, 34.0, much) * beat, Color(TINTS[0], 0.9 * much))
+## The next shot of a spirit, growing round the body along the very way it will fly. `reach` is how
+## far out it hangs, sideways and up and down. Just before it goes it is drawn in, like a string.
+func bud(at: Vector2, angle: float, much: float, size: float, reach: Vector2, heavy: bool) -> void:
+	var way: Vector2 = Vector2.from_angle(angle)
+	var grown: float = 1.0 - pow(1.0 - clampf(much * 1.25, 0.0, 1.0), 2.0)
+	var pulled: float = smoothstep(0.8, 1.0, much)
+	var shiver: float = sin(_clock * 46.0 + angle * 5.0) * 1.6 * much * much
+	var from: Vector2 = at + way * reach * lerpf(0.78 + 0.22 * grown, 0.74, pulled) \
+		+ way.orthogonal() * shiver
+	var large: float = (LARGE * 0.56 if heavy else SMALL * 0.9) * size * grown * (1.0 + 0.12 * pulled)
+	put("burr" if heavy else "orb", from, way, large, TINTS[0].lerp(ALERT, 0.5 * pulled))
+	_alarm(from, 26.0 * size * grown, Color(TINTS[0], 0.4 * much))
 
 
 func follow_bullets(field: BulletField, hero: Vector2) -> void:
@@ -285,7 +291,7 @@ func follow_bullets(field: BulletField, hero: Vector2) -> void:
 		var beat: float = 1.0 + 0.05 * sin(_clock * 11.0 + float(index) * 1.7) + 0.22 * flash
 		put("orb", at, way, SMALL * fresh * beat, color.lerp(ALERT, 0.55 * flash))
 		# The light comes up only once they have drawn apart, or a ring just thrown would hide whoever threw it.
-		var lit: float = there * clampf(field._age[index] * 2.6 - 0.1, 0.0, 1.0)
+		var lit: float = there * smoothstep(0.22, 0.6, field._age[index])
 		_tail_of(at, way, 30.0 * minf(field._age[index] * 3.0, 1.0), 11.0, Color(color, 0.85 * lit))
 		_alarm(at, 34.0 + 22.0 * soon, Color(color.lerp(ALERT, flash), (0.6 + 0.4 * soon) * lit))
 
@@ -311,9 +317,12 @@ func follow_bolt(bolt: MoonBolt, hero: Vector2) -> void:
 	var soon: float = _heed(at, bolt.heading() * bolt.pace() * HostilePace.value, hero)
 	var flash: float = soon * (0.5 + 0.5 * sin(_clock * 34.0))
 	var color := Color(TINTS[0].lerp(ALERT, 0.55 * flash), there)
-	put("burr", at, bolt.heading(), LARGE * (1.0 + 0.15 * flash), color, 0.0)
-	_tail_of(at, bolt.heading(), 58.0, 20.0, Color(TINTS[0], 0.9 * there))
-	_alarm(at, 60.0 + 24.0 * soon, Color(color, 0.8 * there))
+	var grown: float = lerpf(0.6, 1.0, smoothstep(0.0, 0.25, bolt.age()))
+	put("burr", at, bolt.heading(), LARGE * grown * (1.0 + 0.15 * flash), color, 0.0)
+	# As with the small ones, no light while a whole volley still sits on one spot.
+	var lit: float = there * smoothstep(0.25, 0.65, bolt.age())
+	_tail_of(at, bolt.heading(), 58.0 * grown, 20.0, Color(TINTS[0], 0.9 * lit))
+	_alarm(at, 60.0 + 24.0 * soon, Color(color, 0.8 * lit))
 
 
 func follow_arrow(arrow: MoonArrow) -> void:
