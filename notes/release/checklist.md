@@ -422,5 +422,6 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Google Play | uploaded to internal, then promoted to production at 100% (`completed`) and handed to Google review. Notes in 5 languages, pictures not touched |
 | App Store | 5.0.0 build 19 was approved and went live the same day. 5.0.1 build 20: review submission `6543a439-56e6-4e80-b406-88a8cae4630c`, `WAITING_FOR_REVIEW`, one item (the version), released automatically after approval. Texts and 60 pictures carried over from 5.0.0 |
 | Play check | the APK cut from the submitted bundle, installed fresh on the Android 34 emulator with the network off: beacons, title, guest entry, first night, a gift card and walking, without a script error |
-| Not checked | iPhone and iPad: neither was reachable before the submission. Apple's own validation passed. iOS may not keep the shaders between starts, so look at a second start there |
+| iOS check | after the submission, the project of build 20 (same game data by checksum) was run on an Apple Silicon Mac as an iPhone app: beacons on the first start, title, none on the second start. A copy that walks in on its own showed the first night, shots and the gift cards |
+| Not checked | a real iPhone or iPad: none was reachable. So no speed, touch or purchase check there |
 | Store pictures | not taken again: the look is unchanged. `pnpm check:store-screenshots` reports them as stale because the source changed |
