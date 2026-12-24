@@ -399,7 +399,10 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | | |
 | --- | --- |
 | App Store | 5.0.0 build 19, review submission `58f37b38-13f5-42d5-8f2f-908df527be02`, `WAITING_FOR_REVIEW`, one item (the version), released automatically after approval. The 10 products stay approved and were not touched |
-| Google Play | not submitted |
+| Google Play | 5.0.0 versionCode 23, uploaded to internal, then promoted to production at 100% (`completed`) on 2026-12-24 and handed to Google review. New full descriptions and release notes in 5 languages |
+| Play images | 90 pictures replaced and read back by checksum, committed to `stores/google-play`. There is no 7-inch capture of 5.0.0: that slot carries the phone pictures (same 1920×1080). The 10-inch ones are the 2732×2048 captures on the hanji mount. Icon, feature graphic and product pictures were not touched |
+| Play check | the APKs cut from the submitted bundle were installed fresh on the Android 34 emulator: guest entry offline, start of a night, walking, dash and fighting without an error. Not checked: an install from Play itself, a real purchase |
+| Known in 5.0.0 | the first launch after an install prepares its shaders on a still picture: about 20 s on a Pixel 2, and about 20 s again on the first night. The first hint still says "follow the light on the ground", which is gone |
 | Source | the build was archived from commit `869cdaf` |
 | Store images | 60 new pictures (6 screens, 5 languages, iPhone 6.5 and iPad 13) on a hanji mount, committed to `stores/app-store`. Both sizes were shot on the Android emulator. The product review pictures on the store are the old ones |
 | Checks | 88 game checks and 37 others passed on the submitted source. Apple's validation passed with no errors. The store pictures were read back by checksum |
