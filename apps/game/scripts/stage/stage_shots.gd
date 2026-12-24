@@ -7,13 +7,15 @@ extends Node3D
 ## far away it is reads as in any 3D game. One drawing for each shape, however many there are.
 
 const SHOT_SHADER: Shader = preload("res://shaders/stage/shot.gdshader")
-const EDGE_SHADER: Shader = preload("res://shaders/stage/shot_edge.gdshader")
-const GLOW_SHADER: Shader = preload("res://shaders/stage/shot_glow.gdshader")
+const EDGE_SHADER: Shader = preload("res://shaders/stage/edge.gdshader")
+const GLOW_SHADER: Shader = preload("res://shaders/stage/glow.gdshader")
 const MoonArrow := preload("res://scripts/actors/moon_arrow.gd")
 const MoonMissile := preload("res://scripts/actors/moon_missile.gd")
 const MoonBolt := preload("res://scripts/actors/moon_bolt.gd")
-const ALARM_SHADER: Shader = preload("res://shaders/stage/shot_alarm.gdshader")
-const TAIL_SHADER: Shader = preload("res://shaders/stage/shot_tail.gdshader")
+## The line round what hurts.
+const DARK: Color = Color(0.16, 0.05, 0.22)
+## The kinds of light in `glow.gdshader` that shots need.
+enum Glow { SOFT = 0, TAIL = 2, HALO = 3 }
 const MOST_GLOWS: int = 640
 const MOST_ALARMS: int = 300
 ## The shapes the night throws, and how many of each are ready.
@@ -92,12 +94,12 @@ func _ready() -> void:
 	for shape: String in HOSTILE:
 		_shapes[shape] = _batch(shape, HOSTILE[shape], true)
 	_facing = Basis(Vector3.RIGHT, PI * 0.5 - StageSpace.PITCH)
-	_glows = _soft(GLOW_SHADER, MOST_GLOWS)
-	_alarms = _soft(ALARM_SHADER, MOST_ALARMS)
-	_tails = _soft(TAIL_SHADER, MOST_ALARMS)
+	_glows = _soft(Glow.SOFT, MOST_GLOWS)
+	_alarms = _soft(Glow.HALO, MOST_ALARMS)
+	_tails = _soft(Glow.TAIL, MOST_ALARMS)
 
 
-func _soft(shader: Shader, most: int) -> MultiMesh:
+func _soft(kind: Glow, most: int) -> MultiMesh:
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.use_colors = true
@@ -107,7 +109,8 @@ func _soft(shader: Shader, most: int) -> MultiMesh:
 	many.instance_count = most
 	many.visible_instance_count = 0
 	var paint := ShaderMaterial.new()
-	paint.shader = shader
+	paint.shader = GLOW_SHADER
+	paint.set_shader_parameter("kind", int(kind))
 	paint.render_priority = 6
 	_show(many, paint)
 	return many
@@ -143,6 +146,8 @@ static func paint_for(hostile: bool) -> ShaderMaterial:
 	paint.set_shader_parameter("heart", 1.0 if hostile else 0.0)
 	var edge := ShaderMaterial.new()
 	edge.shader = EDGE_SHADER
+	edge.set_shader_parameter("kind", 2)
+	edge.set_shader_parameter("ink", DARK)
 	edge.set_shader_parameter("width", 0.075 if hostile else 0.05)
 	edge.set_shader_parameter("own_light", 0.0 if hostile else 0.55)
 	paint.next_pass = edge

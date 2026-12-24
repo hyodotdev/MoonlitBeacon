@@ -2,9 +2,9 @@ class_name StageProps
 extends Node3D
 ## The things of a night in the 3D view: beacons, moon gates and finds along the way.
 
-const FLAME_SHADER: Shader = preload("res://shaders/stage/flame.gdshader")
-const PORTAL_SHADER: Shader = preload("res://shaders/stage/portal.gdshader")
-const BEAM_SHADER: Shader = preload("res://shaders/stage/beam.gdshader")
+const SOFT_SHADER: Shader = preload("res://shaders/stage/soft.gdshader")
+const GLOW_SHADER: Shader = preload("res://shaders/stage/glow.gdshader")
+const CARD_SHADER: Shader = preload("res://shaders/stage/grown.gdshader")
 const BEAM := Vector2(2.2, 15.0)
 const LINE: float = 0.016
 ## How much is left of a thing the hero stands in.
@@ -27,7 +27,7 @@ var glows: StageSpots = null
 var hero_at: Vector2 = Vector2.INF
 
 var _motif: PlaceMotif = null
-var _card: Sprite3D = null
+var _card: MultiMeshInstance3D = null
 var _warming: Array[Node3D] = []
 ## How far an emptied chest has gone.
 var _spent: float = 0.0
@@ -77,14 +77,22 @@ func add_gate(gate: Node2D) -> void:
 func add_motif(motif: PlaceMotif) -> void:
 	_motif = motif
 	motif._sprite.visibility_layer = 0
-	_card = Sprite3D.new()
-	_card.texture = PlaceMotif.SHEET
-	_card.region_enabled = true
-	_card.shaded = true
-	_card.double_sided = true
-	_card.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_card.pixel_size = 1.0 / StageSpace.PIXELS
-	_card.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# A flock of one: the paint of the painted cards takes its cut of the sheet from there.
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_colors = true
+	many.use_custom_data = true
+	many.mesh = QuadMesh.new()
+	many.instance_count = 1
+	many.set_instance_transform(0, Transform3D.IDENTITY)
+	var paint := ShaderMaterial.new()
+	paint.shader = CARD_SHADER
+	paint.set_shader_parameter("kind", 1)
+	paint.set_shader_parameter("atlas", PlaceMotif.SHEET)
+	_card = MultiMeshInstance3D.new()
+	_card.multimesh = many
+	_card.material_override = paint
+	_card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_card)
 
 
@@ -119,7 +127,8 @@ func _portal(size: float) -> MeshInstance3D:
 	quad.size = Vector2(0.62, 0.78) * size
 	portal.mesh = quad
 	var paint := ShaderMaterial.new()
-	paint.shader = PORTAL_SHADER
+	paint.shader = SOFT_SHADER
+	paint.set_shader_parameter("kind", 2)
 	portal.material_override = paint
 	return portal
 
@@ -131,7 +140,8 @@ func _beam() -> MeshInstance3D:
 	quad.center_offset = Vector3(0.0, BEAM.y * 0.5, 0.0)
 	beam.mesh = quad
 	var paint := ShaderMaterial.new()
-	paint.shader = BEAM_SHADER
+	paint.shader = GLOW_SHADER
+	paint.set_shader_parameter("kind", 4)
 	beam.material_override = paint
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The card is turned to the camera in the shader.
@@ -146,7 +156,8 @@ func _flame(size: float) -> MeshInstance3D:
 	quad.center_offset = Vector3(0.0, size * 0.65, 0.0)
 	flame.mesh = quad
 	var paint := ShaderMaterial.new()
-	paint.shader = FLAME_SHADER
+	paint.shader = SOFT_SHADER
+	paint.set_shader_parameter("kind", 1)
 	flame.material_override = paint
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flame.visible = false
@@ -187,9 +198,15 @@ func _thin(one: Dictionary, at: Vector2, wide: float, tall: float, delta: float)
 func _follow_motif() -> void:
 	var sprite: Sprite2D = _motif._sprite
 	_card.visible = _motif.is_visible_in_tree() and _motif.terrain() >= 0
-	_card.region_rect = sprite.region_rect
-	_card.modulate = sprite.modulate
-	_card.scale = Vector3(sprite.scale.x, sprite.scale.y / cos(StageSpace.PITCH), 1.0)
+	var whole: Vector2 = PlaceMotif.SHEET.get_size()
+	var cut: Rect2 = sprite.region_rect
+	_card.multimesh.set_instance_custom_data(0, Color(cut.position.x / whole.x, cut.position.y / whole.y,
+		cut.size.x / whole.x, cut.size.y / whole.y))
+	# Full light, no wind, and how much of it is there.
+	_card.multimesh.set_instance_color(0, Color(1.0, 0.0, 0.0, sprite.modulate.a))
+	(_card.material_override as ShaderMaterial).set_shader_parameter("tone", sprite.modulate)
+	_card.scale = Vector3(cut.size.x * sprite.scale.x, cut.size.y * sprite.scale.y / cos(StageSpace.PITCH),
+		StageSpace.PIXELS) / StageSpace.PIXELS
 	# The painting stands with its middle on the spot; its foot is this much lower.
 	var foot: float = PlaceMotif.CELL * 0.4 * PlaceMotif.DRAW_SCALE
 	_card.position = StageSpace.place(_motif.global_position + Vector2(0.0, foot), foot)

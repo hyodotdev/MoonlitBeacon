@@ -1,8 +1,10 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+render_mode unshaded, shadows_disabled;
 
 // The ground of the small round world: six places on one ring, dyed one after the other, and a
 // road that never ends. `UV.x` runs once round, `UV.y` is how far across the road.
+
+#include "light.gdshaderinc"
 
 uniform sampler2D grass : source_color, repeat_enable, filter_linear_mipmap, hint_default_white;
 uniform sampler2D earth : source_color, repeat_enable, filter_linear_mipmap, hint_default_white;
@@ -39,6 +41,6 @@ void fragment() {
 	color = mix(color, paved, smoothstep(0.02, 0.16, way));
 	// Down the front of the world it gets dark, and the writing stands out there.
 	color *= mix(1.0, 0.42, smoothstep(5.0, 11.0, at.y));
-	ALBEDO = color * pow(texture(grain, vec2(UV.x * 10.0, UV.y / 12.0)).r, 1.3);
-	ROUGHNESS = 1.0;
+	ALBEDO = lit(color * pow(texture(grain, vec2(UV.x * 10.0, UV.y / 12.0)).r, 1.3),
+		light_on(NORMAL, VERTEX, VIEW_MATRIX, 0.0), vec3(0.0));
 }

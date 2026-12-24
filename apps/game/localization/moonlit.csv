@@ -233,7 +233,7 @@ RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
 RELIC_DROPPED,%s 떨어뜨렸어! 9초 안에 주워!,You dropped %s! Grab it in 9 seconds!,%sを落とした！9秒以内に拾って！,%s掉了！9秒内捡回来！,%s掉了！9秒內撿回來！
 RELIC_RECLAIMED,%s 되찾았다!,Got %s back!,%sを取り戻した！,%s找回来了！,%s找回來了！
 RELIC_LOST,%s 사라졌다…,%s is gone…,%sが消えてしまった…,%s消失了……,%s消失了……
-TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 바닥의 빛을 따라가요,Touch anywhere and drag to walk. Follow the light on the ground,どこでも押して動かすと歩けるよ。地面の光をたどろう,按住任意处拖动就能走，跟着地上的光,按住任意處拖動就能走，跟著地上的光
+TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 봉화는 오른쪽 위 지도에 있어요,Touch anywhere and drag to walk. The map at the top right shows the beacons,どこでも押して動かすと歩けるよ。烽火は右上の地図にあるよ,按住任意处拖动就能走，烽火在右上角的地图上,按住任意處拖動就能走，烽火在右上角的地圖上
 TUTORIAL_DASH,오른쪽 달 버튼을 누르면 휙 피해요,Tap the moon on the right to dash,右の月のボタンでさっとよける,点右边的月亮按钮就能闪开,點右邊的月亮按鈕就能閃開
 TUTORIAL_BEACON,봉화 곁에 가만히 서면 불이 붙어요. 세 개를 켜면 수호자가 나와요,Stand by a beacon to light it. Light all three and a Guardian comes,烽火のそばに立つと火がつくよ。三つともすと守護者が出る,站在烽火旁就会点燃，点亮三座守护者就会出现,站在烽火旁就會點燃，點亮三座守護者就會出現
 TUTORIAL_AUTO_ATTACK,공격은 알아서 나가요. 분홍색 탄만 잘 피해요,You attack by yourself. Just dodge what is pink,攻撃は自動だよ。ピンクの弾だけよけよう,攻击会自动进行，只要躲开粉色的子弹,攻擊會自動進行，只要躲開粉色的子彈

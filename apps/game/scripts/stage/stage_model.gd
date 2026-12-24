@@ -6,8 +6,8 @@ extends Node3D
 ## little, whichever way it turns; `lean_back` says how far.
 
 const FOLDER: String = "res://assets/custom/models/"
-const PAINT_SHADER: Shader = preload("res://shaders/stage/actor.gdshader")
-const EDGE_SHADER: Shader = preload("res://shaders/stage/actor_edge.gdshader")
+const PAINT_SHADER: Shader = preload("res://shaders/stage/figure.gdshader")
+const EDGE_SHADER: Shader = preload("res://shaders/stage/edge.gdshader")
 ## Between these parts of its leap an animal is in the air (`tools/stage/joints.py`).
 const LEAP_UP: float = 0.3
 const LEAP_DOWN: float = 0.82

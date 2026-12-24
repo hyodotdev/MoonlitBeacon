@@ -29,6 +29,7 @@ gate.menu.shop,상점,Shop,ストア,商店,商店
 gate.menu.settings,설정,Settings,設定,设置,設定
 gate.menu.account,계정,Account,アカウント,账号,帳號
 gate.loading.preparing,준비하는 중…,Preparing…,準備中…,准备中…,準備中…
+gate.loading.kindling,봉화에 불을 붙이는 중이에요,Lighting the beacons,烽火に火をともしています,正在点燃烽火,正在點燃烽火
 gate.loading.cancel,취소,Cancel,キャンセル,取消,取消
 gate.loading.retry,다시 시도,Retry,もう一度,重试,重試
 gate.loading.back,돌아가기,Back,戻る,返回,返回

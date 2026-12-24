@@ -5,9 +5,9 @@ extends StageModel
 ## The legs run or stand by themselves. Over them the upper body holds a gun up (`aim`), swings a
 ## blade (`swing`) or jolts from a blow (`jolt`).
 
-const HERO_SHADER: Shader = preload("res://shaders/stage/actor_hero.gdshader")
-const HERO_EDGE_SHADER: Shader = preload("res://shaders/stage/actor_hero_edge.gdshader")
-const BEHIND_SHADER: Shader = preload("res://shaders/stage/actor_behind.gdshader")
+const HERO_SHADER: Shader = preload("res://shaders/stage/figure_hero.gdshader")
+const HERO_EDGE_SHADER: Shader = preload("res://shaders/stage/edge_hero.gdshader")
+const BEHIND_SHADER: Shader = preload("res://shaders/stage/figure_behind.gdshader")
 const SIZE: float = 0.95
 const LINE: float = 0.024
 const LEGS: PackedStringArray = ["UpLeg", "Leg", "Foot", "Toe", "Hips"]
@@ -94,6 +94,14 @@ func _arm_left_hand() -> void:
 func muzzle() -> Vector3:
 	var box: AABB = _weapon.get_aabb()
 	return _weapon.global_transform * Vector3(box.end.x, box.get_center().y, box.get_center().z)
+
+
+## Stand in a light of its own instead of the night's (see `StageLight`).
+func light_alone(sky: Vector3, sun: Vector3, way: Vector3) -> void:
+	for paint: ShaderMaterial in _paints:
+		paint.set_shader_parameter("own_sky", sky)
+		paint.set_shader_parameter("own_sun", sun)
+		paint.set_shader_parameter("own_sun_way", way)
 
 
 ## Only the figure: no mark behind trees.

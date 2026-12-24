@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.0.0 |
+| Version | 5.0.1 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.0.0.apk` |
+| File | `MoonlitBeacon-5.0.1.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -607,160 +607,101 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.0.0
+Moonlit Beacon 5.0.1
 
-The whole night is now a small 3D world.
-
-- All six places, the heroes, guardians and spirits built again in 3D
-- A new story, "Why the Moon Sets": thirty nights, then tales without end. Your hero is a suspect.
-- Weave through the shots: let them brush past and they fly back
-- Fill the gauge and throw all your blades in one finisher
-- Moon chests, altars, a potion cart and a moon rabbit off the road
-- A small map, larger words, effects you can switch off
+- The first start after installing no longer stops on a still picture. Beacons light up along the hills while the game gets ready.
+- The first night opens much sooner.
+- The first hint now sends you to the small map, where the beacons are marked.
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.0.0
+달빛 봉화 5.0.1
 
-지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
-
-- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다.
-- 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
-- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
-- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
-- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
-- 싸울수록 칼과 부채, 별이 하나씩 모여 곁을 돕니다. 여섯이 차면 필살기로 한꺼번에 쏟아집니다. 영웅마다 다릅니다.
-- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌습니다.
+- 설치하고 처음 켤 때 화면이 멈춰 있던 문제를 고쳤습니다. 준비하는 동안 산등성이를 따라 봉화가 하나씩 켜집니다.
+- 첫 밤이 훨씬 빨리 열립니다.
+- 첫 안내가 봉화가 표시된 작은 지도를 알려 줍니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.0.0
+月明かりの烽火 5.0.1
 
-これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
-
-- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
-- 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
-- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
-- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
-- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
-- 戦うほど剣や扇や星が集まってまわりを回り、六つそろうと必殺技で一気に降りそそぎます。技は英雄ごとに違います。
-- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
+- インストール後の初回起動で画面が止まったままになる問題を直しました。準備のあいだ、山の尾根に烽火が一つずつともります。
+- 最初の夜がずっと早く始まります。
+- 最初の案内で、烽火がのっている小さな地図を紹介するようにしました。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.0.0
+月光烽火 5.0.1
 
-迄今最大的更新：整个夜晚变成了一个小小的3D世界。
-
-- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
-- 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
-- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
-- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
-- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
-- 越战越多的剑、扇子和星星围着你转，集齐六个就一口气砸出去。六位英雄的必杀技各不相同。
-- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
+- 修复了安装后首次启动时画面停住不动的问题。准备期间，山脊上的烽火会一座座点亮。
+- 第一个夜晚打开得快多了。
+- 最初的提示会告诉你看小地图，烽火都标在上面。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.0.0
+月光烽火 5.0.1
 
-迄今最大的更新：整個夜晚變成了一個小小的3D世界。
-
-- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
-- 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
-- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
-- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
-- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
-- 越戰越多的劍、扇子和星星圍著你轉，集齊六個就一口氣砸出去。六位英雄的必殺技各不相同。
-- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
+- 修正了安裝後首次啟動時畫面停住不動的問題。準備期間，山脊上的烽火會一座座點亮。
+- 第一個夜晚開啟得快多了。
+- 最初的提示會告訴你看小地圖，烽火都標在上面。
 ```
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.0.0
+Moonlit Beacon 5.0.1
 
-The biggest update so far: the whole night is now a small 3D world.
-
-- All six places built again in 3D, with roads, rivers and trees you can walk behind, and a new beacon, Moon Gate and title screen.
-- A new story, "Why the Moon Sets": thirty nights in ten acts, then tales without end. The hero you play is a suspect.
-- Six heroes, twelve guardians and every spirit are 3D figures now, and every hero fights weapon in hand.
-- Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
-- Weave through the shots while you fight. Let them brush past and they fly back at the spirits; dash just before a blow and the night slows down.
-- Fight to fill the gauge and everything that circles your hero is thrown in one finisher, a different one for each of the six.
-- A small map shows the beacons and the next road. Words are larger, and effects and vibration can be switched off.
+- The first start after installing no longer stops on a still picture. Beacons light up along the hills while the game gets ready.
+- The first night opens much sooner.
+- The first hint now sends you to the small map, where the beacons are marked.
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.0.0
+달빛 봉화 5.0.1
 
-지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
-
-- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
-- 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
-- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
-- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
-- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
-- 싸울수록 칼과 부채, 별이 하나씩 모여 곁을 돕니다. 여섯이 차면 필살기로 한꺼번에 쏟아집니다. 영웅마다 다릅니다.
-- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌고, 화면 효과와 진동은 설정에서 끌 수 있습니다.
+- 설치하고 처음 켤 때 화면이 멈춰 있던 문제를 고쳤습니다. 준비하는 동안 산등성이를 따라 봉화가 하나씩 켜집니다.
+- 첫 밤이 훨씬 빨리 열립니다.
+- 첫 안내가 봉화가 표시된 작은 지도를 알려 줍니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.0.0
+月明かりの烽火 5.0.1
 
-これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
-
-- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
-- 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
-- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
-- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
-- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
-- 戦うほど剣や扇や星が集まってまわりを回り、六つそろうと必殺技で一気に降りそそぎます。技は英雄ごとに違います。
-- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
+- インストール後の初回起動で画面が止まったままになる問題を直しました。準備のあいだ、山の尾根に烽火が一つずつともります。
+- 最初の夜がずっと早く始まります。
+- 最初の案内で、烽火がのっている小さな地図を紹介するようにしました。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.0.0
+月光烽火 5.0.1
 
-迄今最大的更新：整个夜晚变成了一个小小的3D世界。
-
-- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
-- 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
-- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
-- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
-- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
-- 越战越多的剑、扇子和星星围着你转，集齐六个就一口气砸出去。六位英雄的必杀技各不相同。
-- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
+- 修复了安装后首次启动时画面停住不动的问题。准备期间，山脊上的烽火会一座座点亮。
+- 第一个夜晚打开得快多了。
+- 最初的提示会告诉你看小地图，烽火都标在上面。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.0.0
+月光烽火 5.0.1
 
-迄今最大的更新：整個夜晚變成了一個小小的3D世界。
-
-- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
-- 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
-- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
-- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
-- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
-- 越戰越多的劍、扇子和星星圍著你轉，集齊六個就一口氣砸出去。六位英雄的必殺技各不相同。
-- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
+- 修正了安裝後首次啟動時畫面停住不動的問題。準備期間，山脊上的烽火會一座座點亮。
+- 第一個夜晚開啟得快多了。
+- 最初的提示會告訴你看小地圖，烽火都標在上面。
 ```
 
 ## Bug reports

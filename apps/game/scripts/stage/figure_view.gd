@@ -39,16 +39,8 @@ func _init(wide: Vector2 = Vector2(96.0, 96.0), body: float = 0.74) -> void:
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
 	air.background_color = Color(0.0, 0.0, 0.0, 0.0)
-	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	air.ambient_light_color = Color(0.86, 0.88, 1.0)
-	air.ambient_light_energy = 0.8
 	camera.environment = air
 	add_child(camera)
-	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(-0.8, 0.5, 0.0)
-	sun.light_color = Color(1.0, 0.96, 0.88)
-	sun.light_energy = 1.05
-	add_child(sun)
 
 
 ## The file the figure comes from, for whoever must prove what is on the picture.
@@ -72,6 +64,8 @@ func show_person(id: String, holds_gun: bool, accent: Color,
 	figure = StageHero.for_hero(id, holds_gun, accent, more)
 	figure.lean_back = 0.06
 	figure.set_plain()
+	figure.light_alone(StageLight.linear(Color(0.86, 0.88, 1.0), 0.8), StageLight.linear(Color(1.0, 0.96, 0.88), 1.05),
+		-StageLight.travel(Vector3(rad_to_deg(-0.8), rad_to_deg(0.5), 0.0)))
 	add_child(figure)
 	figure.rotation.y = yaw
 	figure.settle_lean()

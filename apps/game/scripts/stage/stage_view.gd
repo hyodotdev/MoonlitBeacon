@@ -7,8 +7,8 @@ extends Node3D
 ## painted pictures away. What flies is shown by `StageShots`. Rings, slashes, numbers and the HUD
 ## are still canvas, drawn over it at the same spots (`StageSpace`).
 
-const BLOB_SHADER: Shader = preload("res://shaders/stage/blob.gdshader")
-const POOL_SHADER: Shader = preload("res://shaders/stage/pool.gdshader")
+const BLOB_SHADER: Shader = preload("res://shaders/stage/soft.gdshader")
+const POOL_SHADER: Shader = preload("res://shaders/stage/glow.gdshader")
 const DISTANCE: float = 40.0
 const DEPTH_NEAR: float = 12.0
 const DEPTH_FAR: float = 54.0
@@ -16,6 +16,8 @@ const AMBIENT: Color = Color("97a2dc")
 const AMBIENT_ENERGY: float = 1.05
 const SUN: Color = Color("ffe6c4")
 const SUN_ENERGY: float = 1.75
+## How the sun is turned, in degrees.
+const SUN_TURNED: Vector3 = Vector3(-46.0, -46.0, 0.0)
 
 ## How much light a place takes, by `RoomKind.encounter`: snow throws back far more than moss.
 const PLACE_LIGHT: Array[Color] = [
@@ -25,8 +27,6 @@ const PLACE_LIGHT: Array[Color] = [
 
 var _light: Color = Color.WHITE
 var _camera: Camera3D = null
-var _air: Environment = null
-var _sun: DirectionalLight3D = null
 var _place: StageRoom = null
 var _cast: StageCast = null
 var _props: StageProps = null
@@ -55,9 +55,9 @@ func open(player: Player, hero_id: String, hero: Hero, field: DefeatField, tone_
 	_build_light()
 	_floor = StageFloor.new()
 	add_child(_floor)
-	_shadows = StageSpots.make(BLOB_SHADER, 0.05)
+	_shadows = StageSpots.make(BLOB_SHADER, 0, 0.05)
 	add_child(_shadows)
-	_glows = StageSpots.make(POOL_SHADER, 0.06)
+	_glows = StageSpots.make(POOL_SHADER, 1, 0.06)
 	add_child(_glows)
 	_props = StageProps.new()
 	_props.shadows = _shadows
@@ -118,26 +118,20 @@ func set_room(room: Room) -> void:
 		_place.queue_free()
 	_place = StageRoom.new()
 	add_child(_place)
-	_place.build(room, _floor.get_texture(), -_sun.global_basis.z)
+	_place.build(room, _floor.get_texture(), StageLight.travel(SUN_TURNED))
 	room.put_painting_away()
 	_light = PLACE_LIGHT[clampi(int(room.kind.encounter), 0, PLACE_LIGHT.size() - 1)]
 
 
 func _build_light() -> void:
-	_air = Environment.new()
-	_air.background_mode = Environment.BG_COLOR
-	_air.background_color = Color("1a2a33")
-	_air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_air.ambient_light_color = AMBIENT
-	_air.ambient_light_energy = AMBIENT_ENERGY
+	var air := Environment.new()
+	air.background_mode = Environment.BG_COLOR
+	air.background_color = Color("1a2a33")
 	var world := WorldEnvironment.new()
-	world.environment = _air
+	world.environment = air
 	add_child(world)
-	_sun = DirectionalLight3D.new()
-	_sun.rotation_degrees = Vector3(-46.0, -46.0, 0.0)
-	_sun.light_color = SUN
-	_sun.light_energy = SUN_ENERGY
-	add_child(_sun)
+	StageLight.put_out()
+	_shine(Color.WHITE)
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.near = DEPTH_NEAR
@@ -181,8 +175,12 @@ func _process(delta: float) -> void:
 		gathers = gathers or (storm as BladeStorm).is_rising()
 	_dim = move_toward(_dim, 0.42 if gathers else 1.0, delta * (6.0 if gathers else 2.4))
 	var tone: Color = _tone_of.modulate * _light * Color(_dim, _dim, lerpf(1.0, _dim, 0.8))
-	_air.ambient_light_color = AMBIENT * tone
-	_sun.light_color = SUN * tone
+	_shine(tone)
+
+
+func _shine(tone: Color) -> void:
+	StageLight.sky(AMBIENT * tone, AMBIENT_ENERGY)
+	StageLight.sun(SUN * tone, SUN_ENERGY, SUN_TURNED)
 
 
 func _follow_shots(delta: float) -> void:

@@ -399,9 +399,29 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | | |
 | --- | --- |
 | App Store | 5.0.0 build 19, review submission `58f37b38-13f5-42d5-8f2f-908df527be02`, `WAITING_FOR_REVIEW`, one item (the version), released automatically after approval. The 10 products stay approved and were not touched |
-| Google Play | not submitted |
+| Google Play | 5.0.0 versionCode 23, uploaded to internal, then promoted to production at 100% (`completed`) on 2026-12-24 and handed to Google review. New full descriptions and release notes in 5 languages |
+| Play images | 90 pictures replaced and read back by checksum, committed to `stores/google-play`. There is no 7-inch capture of 5.0.0: that slot carries the phone pictures (same 1920×1080). The 10-inch ones are the 2732×2048 captures on the hanji mount. Icon, feature graphic and product pictures were not touched |
+| Play check | the APKs cut from the submitted bundle were installed fresh on the Android 34 emulator: guest entry offline, start of a night, walking, dash and fighting without an error. Not checked: an install from Play itself, a real purchase |
+| Known in 5.0.0 | the first launch after an install prepares its shaders on a still picture: about 20 s on a Pixel 2, and about 20 s again on the first night. The first hint still says "follow the light on the ground", which is gone |
 | Source | the build was archived from commit `869cdaf` |
 | Store images | 60 new pictures (6 screens, 5 languages, iPhone 6.5 and iPad 13) on a hanji mount, committed to `stores/app-store`. Both sizes were shot on the Android emulator. The product review pictures on the store are the old ones |
 | Checks | 88 game checks and 37 others passed on the submitted source. Apple's validation passed with no errors. The store pictures were read back by checksum |
 | Found on the way | a start of a night could lock up on a black screen: 3 of 24 starts on a busy Mac. Build 18 had it. After the fix 72 starts finished; `scripts/lib/worker-load.test.mjs` refuses the pattern |
 | Tools | do not archive iOS while the store pictures are being made: the archive changes `export_presets.cfg` for a moment and the picture check then refuses good captures. Move the old `builds/shots/store-platform/android/ten-inch-tablet` away before a tablet capture, or it stops at the last step |
+
+## 5.0.1 release record (2026-12-24)
+
+| | |
+| --- | --- |
+| Why | the two rows under "Known in 5.0.0": the first launch after an install stood still, and the first hint named a light on the ground that is gone |
+| What changed | 28 stage shaders became 12 and work out their own light; `FirstFires` makes them one to a frame behind the opening picture and lights a beacon for each. `TUTORIAL_MOVE` sends the player to the small map, in 5 languages |
+| Pixel 2, app data cleared, release build | longest stop once the game's scripts are loaded: 11.2 s before, 1.3 s after. Title shown at 21 s before, 19.5 s after, with beacons lighting from 8.5 s on. First night after that: one stop of 1.8 s behind the picture (a debug build of 5.0.0 stopped for 11.9 s) |
+| Still there | about 7 s of opening picture at every start on the Pixel 2 while scripts load. Same as in 5.0.0 |
+| Look | six places, title and hero panel compared before and after: mean difference at most 1.2 of 255 |
+| Versions | Android versionCode 24, iOS build 20, both built from commit `2574aef` |
+| Google Play | uploaded to internal, then promoted to production at 100% (`completed`) and handed to Google review. Notes in 5 languages, pictures not touched |
+| App Store | 5.0.0 build 19 was approved and went live the same day. 5.0.1 build 20: review submission `6543a439-56e6-4e80-b406-88a8cae4630c`, `WAITING_FOR_REVIEW`, one item (the version), released automatically after approval. Texts and 60 pictures carried over from 5.0.0 |
+| Play check | the APK cut from the submitted bundle, installed fresh on the Android 34 emulator with the network off: beacons, title, guest entry, first night, a gift card and walking, without a script error |
+| iOS check | after the submission, the project of build 20 (same game data by checksum) was run on an Apple Silicon Mac as an iPhone app: beacons on the first start, title, none on the second start. A copy that walks in on its own showed the first night, shots and the gift cards |
+| Not checked | a real iPhone or iPad: none was reachable. So no speed, touch or purchase check there |
+| Store pictures | not taken again: the look is unchanged. `pnpm check:store-screenshots` reports them as stale because the source changed |

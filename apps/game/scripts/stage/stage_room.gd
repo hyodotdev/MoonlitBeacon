@@ -8,10 +8,9 @@ extends Node3D
 ## that stops the hero.
 
 const GROUND_SHADER: Shader = preload("res://shaders/stage/ground.gdshader")
-const PLANT_SHADER: Shader = preload("res://shaders/stage/plant.gdshader")
-const CARD_SHADER: Shader = preload("res://shaders/stage/card.gdshader")
-const FLAT_SHADER: Shader = preload("res://shaders/stage/flat.gdshader")
-const POOL_SHADER: Shader = preload("res://shaders/stage/pool.gdshader")
+const GROWN_SHADER: Shader = preload("res://shaders/stage/grown.gdshader")
+const FLAT_SHADER: Shader = preload("res://shaders/stage/soft.gdshader")
+const POOL_SHADER: Shader = preload("res://shaders/stage/glow.gdshader")
 const PLANTS: String = "res://assets/custom/models/plants/"
 
 ## Pieces that have a model of their own: `[model, tint]`.
@@ -211,7 +210,7 @@ func _stand_card(one: Dictionary) -> void:
 	var shape := Basis.from_scale(Vector3(size.x / StageSpace.PIXELS, StageSpace.rise(size.y), 1.0))
 	var sway: float = 1.0 if kit.role(piece) in Room.GROWING else 0.0
 	var color := Color(float(one["shade"]), sway, 0.0, 1.0)
-	var group: Dictionary = _group("cards", at, _quad(), _atlas_paint(CARD_SHADER), size.y > 26.0)
+	var group: Dictionary = _group("cards", at, _quad(), _atlas_paint(GROWN_SHADER), size.y > 26.0)
 	_add_to(group, Transform3D(shape, middle), color, _region(kit.pieces[piece]["region"], turned))
 	if size.y > TALL:
 		_veil(one, size, {"group": group, "index": group["places"].size() - 1, "color": color}, foot.x)
@@ -230,6 +229,7 @@ func _lay_flat(flat: Dictionary) -> void:
 func _light_ground(pools: Array[Dictionary]) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = POOL_SHADER
+	material.set_shader_parameter("kind", 1)
 	for pool: Dictionary in pools:
 		var reach: float = float(pool["radius"]) * 2.2 / StageSpace.PIXELS
 		var shape := Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3(reach, reach, 1.0))
@@ -277,7 +277,7 @@ func _finish_groups() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 		if group["shadow"]:
-			if (group["paint"] as ShaderMaterial).shader == CARD_SHADER:
+			if group["paint"] == _paints.get(GROWN_SHADER):
 				_shade.add_many(many, StageShade.Kind.CARD, _room.kind.kit.atlas)
 			else:
 				_shade.add_many(many, StageShade.Kind.LEAVES, _leaves)
@@ -293,7 +293,7 @@ func _plant_paint(colours: String) -> ShaderMaterial:
 			_leaves = load(PLANTS + "leaves.png")
 		var entry: Array = COLOURS[colours]
 		var material := ShaderMaterial.new()
-		material.shader = PLANT_SHADER
+		material.shader = GROWN_SHADER
 		material.set_shader_parameter("leaves", _leaves)
 		material.set_shader_parameter("low", entry[0])
 		material.set_shader_parameter("high", entry[1])
@@ -308,6 +308,7 @@ func _atlas_paint(shader: Shader) -> ShaderMaterial:
 	if not _paints.has(shader):
 		var material := ShaderMaterial.new()
 		material.shader = shader
+		material.set_shader_parameter("kind", 5 if shader == FLAT_SHADER else 1)
 		material.set_shader_parameter("atlas", _room.kind.kit.atlas)
 		if shader == FLAT_SHADER:
 			# A rug lies under the ring and the shadow of whoever stands on it.

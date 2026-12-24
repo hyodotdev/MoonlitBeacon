@@ -401,6 +401,18 @@ never appears.
 no Vulkan, so you gain nothing. Pinning Compatibility is not a compromise;
 it is the only correct answer.
 
+**No device at hand? Run the iOS build on this Mac.** An Apple Silicon Mac runs the same arm64 app a
+phone gets, with Apple's own OpenGL ES driver, and this Mac is in the development profile. Checked with
+5.0.1 on 2026-12-24; Godot 4.7.2 still has no arm64 simulator slice.
+
+1. Copy `builds/ios` (left there by `pnpm ios:archive`) to a DevLogs folder and build the copy with
+   `xcodebuild -destination "platform=macOS,arch=arm64,variant=Designed for iPad"`, automatic signing and
+   the bundle id `com.crossplatformkorea.moonlitbeacon.storecapture`.
+2. `open` refuses the bare `.app`. Put it in `Test.app/Wrapper/MoonlitBeacon.app`, add the link
+   `Test.app/WrappedBundle -> Wrapper/MoonlitBeacon.app`, and open `Test.app`.
+
+It shows shaders, start-up and layout. It says nothing about a phone's speed, memory, touch or purchases.
+
 Physical devices work. The arm64 slice is fine and signing passes.
 
 ```bash

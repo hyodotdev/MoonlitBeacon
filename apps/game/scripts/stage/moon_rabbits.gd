@@ -8,7 +8,7 @@ extends MeshInstance3D
 ## front, so the whole play is a single thing to draw.
 
 const SHEET: Texture2D = preload("res://assets/custom/ui/paper/moon_rabbits.svg")
-const PLAY_SHADER: Shader = preload("res://shaders/stage/moon_rabbits.gdshader")
+const PLAY_SHADER: Shader = preload("res://shaders/stage/soft.gdshader")
 ## Where a piece was on the sheet it was drawn on (512 across), and where it lies on the sheet.
 const PIECES: Dictionary = {
 	"tree": [Rect2(0, 60, 260, 370), Vector2(0, 0)],
@@ -49,6 +49,7 @@ func _init(place: Vector2, radius: float) -> void:
 	custom_aabb = AABB(Vector3(-2.0, -4.0, -0.1), Vector3(4.0, 6.0, 0.2))
 	var paint := ShaderMaterial.new()
 	paint.shader = PLAY_SHADER
+	paint.set_shader_parameter("kind", 4)
 	paint.render_priority = -4
 	paint.set_shader_parameter("sheet", SHEET)
 	paint.set_shader_parameter("grain", Paper.GRAIN)
