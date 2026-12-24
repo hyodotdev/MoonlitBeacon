@@ -6,8 +6,7 @@ extends Node2D
 ## advances terrain and time of day. Long fights stay on one loop without the screen freezing into a single still.
 
 ## The chapter card shown when an act begins. Built on demand (see
-## `_flush_cycle_story`), so it costs no nodes between acts.
-const ACT_CARD_SCENE: PackedScene = preload("res://scenes/ui/act_card.tscn")
+## `_play_story_card`), so it costs no nodes between acts.
 
 ## Time to brighten. Kept longer than the catch time (`Beacon.IGNITE_SECONDS`, 0.45s) so
 ## the beacon flames first and the forest brightens after.
@@ -38,6 +37,8 @@ const CYCLE_HEAL: int = 1
 ## Each spirit has its own cooldown (`Spirit.HIT_COOLDOWN`), and up to three can stick at once.
 ## Without i-frames, three overlapping contacts **drain three hearts in one frame.**
 const HIT_INVULNERABLE: float = 0.8
+## Bullets this near a hero who has been hit go out.
+const HIT_CLEARS: float = 100.0
 
 ## Spirit spawn points. They ring the inside of the large map's rim.
 ## They walk in from off-screen, so "coming out of the dark" is literal.
@@ -101,15 +102,10 @@ const SPIRIT_UNLOCKS: Array = [
 	[144.0, "res://resources/swarm.tres"],     # Tiny ember — weak and very fast
 ]
 
-const RIPPLE_SCENE: PackedScene = preload("res://scenes/items/moon_ripple.tscn")
-const MISSILE_SCENE: PackedScene = preload("res://scenes/actors/moon_missile.tscn")
-const MISSILE_CORE_SCENE: PackedScene = preload(
-	"res://scenes/items/missile_core.tscn")
 const MISSILE_CORE_TEXTURE_PATH: String = \
 	"res://assets/custom/items/pickups/power_gem.png"
 const MISSILE_CORE_TEXTURE: Texture2D = preload(
 	"res://assets/custom/items/pickups/power_gem.png")
-const EMBER_SCENE: PackedScene = preload("res://scenes/items/moon_ember.tscn")
 
 ## Sandbox handshake used only when a store device capture explicitly asks the debug APK.
 ## Release builds have no debug tools, and the paths below also refuse under OS.is_debug_build(),
@@ -130,11 +126,6 @@ const HERO_DIRECTION_PICKUP_GROUPS: Array[StringName] = [
 	&"moon_embers", &"power_orbs", &"missile_cores", &"moon_dews",
 ]
 
-const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
-const DEW_SCENE: PackedScene = preload("res://scenes/items/moon_dew.tscn")
-const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
-const MOON_GATE_SCENE: PackedScene = preload("res://scenes/objectives/moon_gate.tscn")
-const ARROW_SCENE: PackedScene = preload("res://scenes/actors/moon_arrow.tscn")
 
 ## Moon arrow — the second weapon.
 ##
@@ -173,6 +164,8 @@ const TEST_STRESS_RELICS: Array[String] = [
 ## melted spirits before the player touched them. Auto attacks open a path; the blade finishes.
 const ARROW_BASE_HIT: int = 5
 const AUX_BASE_HIT: int = 5
+## What circles a hero without the relic for it is lighter.
+const FORGED_SHARE: float = 0.6
 
 ## Every place a run can visit. The table lives in `Expedition`; the index is the terrain id.
 ##
@@ -185,24 +178,16 @@ const WORLD_STEPS: Array[Dictionary] = Expedition.TERRAINS
 ## Keep both the base and storm variants. The capture setup is cycle 3, so the evolved storm form
 ## is what actually appears; what we block is a guardian from **another world** landing in the field
 ## cut — not the stronger form of the same field guardian.
-## Field-guardian bodies allowed for shot 04. Two variants for the same reason as the texture list.
+## Field-guardian bodies allowed for shot 04. Two variants for the same reason as the model list.
 const FIELD_GUARDIAN_CAPTURE_KINDS: Array[String] = [
 	"res://resources/guardian_field.tres",
 	"res://resources/guardian_field_storm.tres",
 ]
-const FIELD_GUARDIAN_CAPTURE_TEXTURES: Array[String] = [
-	"res://assets/custom/actors/guardians/field.png",
-	"res://assets/custom/actors/guardians/field_windup_cross.png",
-	"res://assets/custom/actors/guardians/field_windup_radial.png",
-	"res://assets/custom/actors/guardians/field_recover.png",
-	"res://assets/custom/actors/guardians/field_storm.png",
-	"res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-	"res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-	"res://assets/custom/actors/guardians/field_storm_recover.png",
-]
+const FIELD_GUARDIAN_CAPTURE_MODELS: Array[String] = ["field", "field_storm"]
 ## `SpiritKind.duplicate()` does not keep the original `resource_path`. Pin the source path used for
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
 ## guardian nor fails a valid boss proof.
+const GUARDIAN_NEAREST: float = 420.0
 const GUARDIAN_KIND_SOURCE_PATH_META: StringName = \
 	&"moonlit_guardian_kind_source_path"
 ## Do not accept a guardian with only a 1px edge on screen as a "visible boss" for an ad shot.
@@ -216,7 +201,7 @@ const GUARDIAN_CAPTURE_FOCUS_POSITION: Vector2 = Vector2(0.22, 0.24)
 const GUARDIAN_CAPTURE_FOCUS_SIZE: Vector2 = Vector2(0.56, 0.64)
 const GUARDIAN_CAPTURE_TARGET_LEFT_X: float = 0.38
 const GUARDIAN_CAPTURE_TARGET_RIGHT_X: float = 0.62
-const GUARDIAN_CAPTURE_TARGET_Y: float = 0.64
+const GUARDIAN_CAPTURE_TARGET_Y: float = 0.82
 const GUARDIAN_CAPTURE_MIN_PLAYER_SEPARATION: float = 72.0
 ## Normal spirits use a 24px frame. If any axis is under 2px or the intersection area is under
 ## 16px², it is only a 1px rim line or a tiny scale — not an enemy that reads in an ad.
@@ -250,10 +235,10 @@ const MISSILE_CORE_TERRAIN_RADIUS: float = 10.0
 ## and combat readability drops. Tint only the background container so characters and projectiles stay
 ## sharp, and both night and day show inside the first cycle.
 const TIME_STEPS: Array[Dictionary] = [
-	{"name": "TIME_NIGHT", "tone": Color(1.00, 1.00, 1.00, 1)},
-	{"name": "TIME_BLUE_DAWN", "tone": Color(1.12, 1.10, 1.04, 1)},
-	{"name": "TIME_SUNRISE", "tone": Color(1.32, 1.20, 1.00, 1)},
-	{"name": "TIME_DAY", "tone": Color(1.55, 1.38, 1.12, 1)},
+	{"name": "TIME_NIGHT", "tone": Color(0.90, 0.93, 1.04, 1)},
+	{"name": "TIME_BLUE_DAWN", "tone": Color(0.99, 0.98, 1.06, 1)},
+	{"name": "TIME_SUNRISE", "tone": Color(1.14, 1.02, 0.94, 1)},
+	{"name": "TIME_DAY", "tone": Color(1.18, 1.15, 1.08, 1)},
 ]
 
 ## Chance moon dew drops when a spirit scatters.
@@ -269,9 +254,17 @@ const DEW_LIMIT: int = 3
 const DEW_DROP_COOLDOWN: float = 12.0
 ## Score given instead when health is full so dew is not dropped.
 const DEW_FULL_HEALTH_SCORE: int = 150
-const ARENA_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_kinetic.wav")
-const ARENA_EMBER_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_ember.wav")
-const ARENA_WATCH_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_watch.wav")
+## The tune of each place, in the order of `RoomKind.Encounter`, and the one of the road between
+## them. Baked by `tools/build_combat_audio.py`.
+const PLACE_THEMES: Array[AudioStream] = [
+	preload("res://assets/custom/audio/music/arena_forest.wav"),
+	preload("res://assets/custom/audio/music/arena_field.wav"),
+	preload("res://assets/custom/audio/music/arena_camp.wav"),
+	preload("res://assets/custom/audio/music/arena_frost.wav"),
+	preload("res://assets/custom/audio/music/arena_marsh.wav"),
+	preload("res://assets/custom/audio/music/arena_ruins.wav"),
+]
+const ROAD_THEME: AudioStream = preload("res://assets/custom/audio/music/arena_road.wav")
 
 const VOICE_PANEL: Script = preload("res://scripts/ui/voice_panel.gd")
 
@@ -280,18 +273,21 @@ const VOICE_PANEL: Script = preload("res://scripts/ui/voice_panel.gd")
 const BGM_PITCH_BASE: float = 1.0
 const BGM_PITCH_PER_CYCLE: float = 0.03
 const BGM_PITCH_MAX: float = 1.18
-## Guardian fights push harder than explore. The guardian pool is also cut faster
-## (140–160 BPM against the arena's 126–138), so the step up is tempo, not volume.
-const GUARDIAN_PITCH_BONUS: float = 0.10
-const GUARDIAN_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_assault.wav")
-const GUARDIAN_HUNT_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_hunt.wav")
-const GUARDIAN_STORM_THEME: AudioStream = preload("res://assets/custom/audio/music/guardian_storm.wav")
-## Draw pools for the music bag. Index 0 keeps the round-1 approved track; the arena
-## tscn still defaults to it, and `_ready` swaps in the drawn track before first mix.
-const ARENA_THEMES: Array[AudioStream] = [ARENA_THEME, ARENA_EMBER_THEME, ARENA_WATCH_THEME]
-const GUARDIAN_THEMES: Array[AudioStream] = [GUARDIAN_THEME, GUARDIAN_HUNT_THEME, GUARDIAN_STORM_THEME]
-## A looped track wraps its playback position by its whole length (12s+); only
-## a drop this deep rolls the bag, so clock jitter can never cut a phrase.
+## Guardian fights push harder than the road. Their tunes are already in the fastest metres
+## (hwimori, a running eotmori), so the pitch only leans in.
+const GUARDIAN_PITCH_BONUS: float = 0.04
+const GUARDIAN_THEMES: Array[AudioStream] = [
+	preload("res://assets/custom/audio/music/guardian_assault.wav"),
+	preload("res://assets/custom/audio/music/guardian_hunt.wav"),
+	preload("res://assets/custom/audio/music/guardian_storm.wav"),
+]
+## A tune goes round twice before the next one: once to be heard, once to be known.
+const MUSIC_ROUNDS: int = 2
+const BGM_DB: float = -11.0
+## Behind the result, so that the last bars are heard.
+const BGM_AWAY_DB: float = -30.0
+## A looped track wraps its playback position by its whole length (25 s and more); only
+## a drop this deep counts as a round, so clock jitter can never cut a phrase.
 const BGM_WRAP_MARGIN: float = 2.0
 
 ## Original combat cues, baked by `tools/build_combat_audio.py`.
@@ -306,12 +302,34 @@ const SFX_KILL: AudioStream = preload("res://assets/custom/audio/sfx/kill_pop.wa
 const SFX_LEVEL: AudioStream = preload("res://assets/custom/audio/sfx/level_up.wav")
 const SFX_CORE: AudioStream = preload("res://assets/custom/audio/sfx/core_pickup.wav")
 const SFX_OVERCHARGE: AudioStream = preload("res://assets/custom/audio/sfx/overcharge_win.wav")
+const SFX_HURT: AudioStream = preload("res://assets/custom/audio/sfx/hero_hurt.wav")
+const SFX_DASH: AudioStream = preload("res://assets/custom/audio/sfx/hero_dash.wav")
+const SFX_MOONSTEP: AudioStream = preload("res://assets/custom/audio/sfx/moonstep.wav")
+const SFX_HEAL: AudioStream = preload("res://assets/custom/audio/sfx/hero_heal.wav")
+const SFX_BREATH: AudioStream = preload("res://assets/custom/audio/sfx/guardian_breath.wav")
+const SFX_SLAM: AudioStream = preload("res://assets/custom/audio/sfx/guardian_slam.wav")
+const SFX_DOWN: AudioStream = preload("res://assets/custom/audio/sfx/guardian_down.wav")
+const SFX_CHEST: AudioStream = preload("res://assets/custom/audio/sfx/chest_open.wav")
+const SFX_SQUEAK: AudioStream = preload("res://assets/custom/audio/sfx/rabbit_squeak.wav")
+const SFX_GATE: AudioStream = preload("res://assets/custom/audio/sfx/gate_open.wav")
+const SFX_GRAZE: AudioStream = preload("res://assets/custom/audio/sfx/graze.wav")
+const SFX_CUT: AudioStream = preload("res://assets/custom/audio/sfx/bullet_cut.wav")
+const SFX_LOB: AudioStream = preload("res://assets/custom/audio/sfx/lob_whistle.wav")
+const SFX_READY: AudioStream = preload("res://assets/custom/audio/sfx/finisher_ready.wav")
+const SFX_FINISHER: AudioStream = preload("res://assets/custom/audio/sfx/finisher.wav")
+const SFX_CONFIRM: AudioStream = preload("res://assets/custom/audio/sfx/ui_confirm.wav")
+const SFX_WON: AudioStream = preload("res://assets/custom/audio/sfx/night_won.wav")
+const SFX_LOST: AudioStream = preload("res://assets/custom/audio/sfx/night_lost.wav")
 
 ## Projectiles call `combat_impact` on this group. No audio nodes on shots.
 const COMBAT_SFX_GROUP: StringName = &"moonlit_combat_sfx"
 const WEAPON_SFX_GAP: float = 0.07
 const IMPACT_SFX_GAP: float = 0.09
 const KILL_SFX_GAP: float = 0.12
+const LOB_SFX_GAP: float = 0.5
+const LAND_SFX_GAP: float = 0.14
+## Semitones above the first kill of a streak.
+const KILL_SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16]
 const WEAPON_DB: float = -9.0
 const IMPACT_DB: float = -12.0
 ## Reward-pop resting gain, matching the RewardSfx node. The growth voice shares it.
@@ -333,6 +351,8 @@ const EMBER_CHARGE: float = 1.0
 const ELITE_EMBER_CHARGE: float = 4.0
 ## Cap on live ember nodes. Overflow goes straight into the gauge to save frames.
 const EMBER_LIMIT: int = 36
+## How near a detour has to be before an arrow gives it away.
+const DETOUR_ARROW_RANGE: float = 760.0
 ## Fill from one beacon. Three fill an empty gauge.
 const BEACON_CHARGE: float = MOONFIRE_MAX / 3.0
 ## Lighting a beacon during awakening extends by this much instead of filling the gauge.
@@ -358,6 +378,35 @@ const OVERCHARGE_BASE_WAVE: int = 5
 ## Landing the next kill inside this window continues the streak. Too short and it cannot hold;
 ## too long and you are always heated, so it means nothing.
 const COMBO_WINDOW: float = 3.2
+## A streak pays out in one large burst at these counts, then every `NOVA_EVERY` kills. What
+## the burst itself kills does not count toward the next.
+const NOVA_AT: Array[int] = [15, 35, 60]
+const NOVA_EVERY: int = 40
+## A turn for the better: a step through danger, a guardian brought to its knees.
+const MOON_MINT: Color = Color(0.6, 1.0, 0.8, 1.0)
+const NOVA_RADIUS: float = 118.0
+const NOVA_DAMAGE: float = 6.0
+
+## A dash is a moonstep when the attack would have landed this soon after it began.
+const MOONSTEP_WINDOW: float = 0.16
+const MOONSTEP_SLOW_SECONDS: float = 0.6
+const MOONSTEP_PACE: float = 0.45
+const MOONSTEP_REFUND: float = 0.4
+const MOONSTEP_BOOST: float = 1.5
+## Long enough to come out on the far side of what was dodged.
+const MOONSTEP_GRACE: float = 0.3
+## The next dash never comes back before the grace has run out and this much more: at the
+## shortest cooldown, one moonstep could otherwise be danced into the next with no gap at all.
+const MOONSTEP_REST: float = 0.1
+
+## A new journey opens with the night close by: until this time in the first cycle, spirits
+## step out of the dark a short walk away instead of at the far edge of the map.
+const OPENING_SECONDS: float = 45.0
+const OPENING_NEAR: float = 205.0
+const OPENING_FAR: float = 265.0
+const SpiritBody := preload("res://scripts/actors/spirit.gd")
+## The loot waits until the fallen guardian has gone home, so it is never carried along.
+const GUARDIAN_FALL_SECONDS: float = SpiritBody.GUARDIAN_GONE_SECONDS + 0.06
 ## Kills per tier step.
 const COMBO_STEP: int = 5
 ## Max tier. Unlimited climb breaks late game.
@@ -400,6 +449,20 @@ enum ResultAction {
 	SHRINE,
 }
 
+## The scenes a night puts out. They hang on arena.tscn and are not preloaded here: a script that
+## preloads a scene while a worker thread compiles it can lock up for good, because the engine hands
+## that scene to a second worker and waits for it, and the second one waits for the compiler.
+@export var act_card_scene: PackedScene
+@export var ripple_scene: PackedScene
+@export var missile_scene: PackedScene
+@export var missile_core_scene: PackedScene
+@export var ember_scene: PackedScene
+@export var spirit_scene: PackedScene
+@export var dew_scene: PackedScene
+@export var room_scene: PackedScene
+@export var moon_gate_scene: PackedScene
+@export var arrow_scene: PackedScene
+
 @onready var _rooms_root: Node2D = $Rooms
 @onready var _beacons: Array[Node2D] = [$BeaconWest, $BeaconEast, $BeaconNorth]
 @onready var _player: Player = $Player
@@ -434,6 +497,8 @@ enum ResultAction {
 @onready var _impact_sfx: AudioStreamPlayer = $ImpactSfx
 @onready var _reward_sfx: AudioStreamPlayer = $RewardSfx
 @onready var _growth_sfx: AudioStreamPlayer = $GrowthSfx
+@onready var _hero_sfx: AudioStreamPlayer = $HeroSfx
+@onready var _world_sfx: AudioStreamPlayer = $WorldSfx
 @onready var _zone_wipe: ColorRect = $Ui/ZoneWipe
 @onready var _zone_wipe_label: Label = $Ui/ZoneWipe/Label
 
@@ -511,6 +576,12 @@ var _compass_b: BeaconCompass = null
 ## discovery line already played this run. The motif is one reused node; the
 ## set keeps a repeated terrain from spamming its line twice in one run.
 var _motif: PlaceMotif = null
+## The 3D view of the place and of everyone in it.
+var _stage: StageView = null
+var _detour: Detour = null
+var _compass_detour: BeaconCompass = null
+## Kinds of detour this run has already been told about.
+var _detours_met: Dictionary = {}
 var _places_seen_run: Dictionary = {}
 ## Seconds a fresh place discovery owns the voice strip. The fork and guardian
 ## lines that fire on the same beacon are spoken after this, not instead.
@@ -551,7 +622,7 @@ var _kill_score: int = 0
 
 ## Values relics change. Constants cannot rise mid-run.
 var _max_health: int = MAX_HEALTH
-var _invulnerable_time: float = HIT_INVULNERABLE
+var _invulnerable_time: float = HIT_INVULNERABLE + StoryGifts.hide_seconds()
 var _dew_multiplier: float = 1.0
 ## Dew only reserved from a physics callback still counts toward the cap.
 var _pending_dews: int = 0
@@ -622,14 +693,15 @@ var _ducked: bool = false
 ## Music-only RNG for the track bag. Gameplay keeps the global `randf` stream, so
 ## a track draw can never shift a spawn roll and no bot seed depends on music.
 var _music_rng := RandomNumberGenerator.new()
-var _arena_bag: Array[int] = []
 var _guardian_bag: Array[int] = []
-var _arena_track: int = -1
 var _guardian_track: int = -1
 ## Which pool the current BGM came from: the end-of-track roll draws the same
 ## pool back. A mode switch always re-seeds it, so a pending wrap can never
 ## continue the pool that just ended.
 var _music_arena_pool: bool = true
+## How often the tune has gone round, and whether the road has its turn.
+var _music_rounds: int = 0
+var _on_the_road: bool = false
 ## Last-seen BGM playback position. A looped track wraps this to zero at its
 ## end; the wrap is the roll signal, read off the audio clock.
 var _bgm_last_pos: float = 0.0
@@ -661,6 +733,15 @@ var _room: Room = null
 const BULLET_QUIET_ON_ARRIVAL: float = 4.0
 ## Every small enemy bullet, in one node. Built in `_ready`.
 var _bullets: BulletField = null
+## Near misses and what they earn.
+var _weave: Weave = Weave.new()
+var _graze_sfx_left: float = 0.0
+var _lob_sfx_left: float = 0.0
+var _land_sfx_left: float = 0.0
+var _finisher_called: bool = false
+## Seconds until the next spirit plays its solo.
+var _solo_left: float = SpiritSolo.FIRST_AT
+var _solos_silenced: int = 0
 
 ## Time survived. **Counts up, never down.**
 ##
@@ -750,7 +831,6 @@ var _journey_resume_failed: bool = false
 ## for the title and the next entry retries the materialize.
 var _journey_recovery_failed: bool = false
 var _journey_opening_played: bool = false
-var _journey_opening_strip: Array[String] = []
 ## If result save fails briefly, retry before leaving the run. The side that saved drops out of
 ## pending, so a stuck other side cannot duplicate shards or a new record.
 var _run_settlement_pending: bool = false
@@ -785,13 +865,49 @@ const ONBOARD_JOURNEY_KEYS: Dictionary = {
 	"TUTORIAL_AUTO_ATTACK": "auto",
 	"TUTORIAL_HEART": "heart",
 	"TUTORIAL_CORE": "core",
+	"TUTORIAL_MOONSTEP": "moonstep",
+	"TUTORIAL_NOVA": "nova",
+	"TUTORIAL_BREAK": "break",
+	"TUTORIAL_GRAZE": "graze",
+	"TUTORIAL_SOLO": "solo",
+	"TUTORIAL_FINISHER": "finisher",
+	"TUTORIAL_TOSS": "toss",
 }
 var _onboarding: bool = false
 var _onboarded: Dictionary = {}
 ## Single screen-shake state so stacked kills do not each spawn a Tween.
 var _shake_power: float = 0.0
 var _shake_left: float = 0.0
-var _shake_step_left: float = 0.0
+var _shake_span: float = 0.165
+var _shake_clock: float = 0.0
+## Which way the blow threw the picture. Zero is a shudder with no side to it.
+var _shake_push: Vector2 = Vector2.ZERO
+@onready var _defeats: DefeatField = $Defeats
+@onready var _numbers: DamageNumbers = $Numbers
+@onready var _sparks: KillSparks = $Sparks
+## The short stop of a heavy blow.
+var _hit_stop: HitStop = HitStop.new()
+## A guardian's fall plays out this much longer before the loot and the next place come.
+var _fall_left: float = 0.0
+## Crescents in flight. See `BladeWave`.
+var _waves: Array[BladeWave] = []
+## Moonstep: a dash through an attack that was about to land.
+var _moonstep_spent: bool = false
+var _moonstep_primed: bool = false
+var _slow_left: float = 0.0
+## Streak nova: how many have gone off in this streak, and whether one is going off now.
+var _novas_in_streak: int = 0
+var _nova_bursting: bool = false
+## What circles the hero is saved up for one blow (`Finisher`, `BladeStorm`).
+var _finisher: Finisher = Finisher.new()
+var _storm: BladeStorm = null
+## Seconds until the pieces a relic gives come back after they were thrown.
+var _ring_back: float = 0.0
+var _guardian_seen: float = 1.0
+## Counters for the play bot and the tests.
+var _moonsteps: int = 0
+var _novas: int = 0
+var _guardian_breaks: int = 0
 var _combat_hud_queued: bool = false
 
 
@@ -827,10 +943,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_recenter)
 	_recenter()
 
-	# Start the first run on a drawn arena track. Bgm autoplays the tscn default,
-	# but this runs before the first mix, so the swap is silent.
 	_music_rng.randomize()
-	_select_arena_theme()
 	# Projectiles report hits here instead of carrying audio nodes of their own.
 	add_to_group(COMBAT_SFX_GROUP)
 	# Ducking must also work while paused, when `_process` never runs. Panels and
@@ -877,9 +990,14 @@ func _ready() -> void:
 	add_child(_bullets)
 	_bullets.set_target(_player)
 	_bullets.struck.connect(_on_player_hit)
+	_bullets.grazed.connect(_on_graze)
+	_bullets.went_off.connect(_on_missile_went_off)
+	_bullets.set_crowd(_spirits)
 	_forks_enabled = RunEntry.from_title
 	_rooms_root.modulate = Color.WHITE
 	_change_world(false)
+	# Bgm autoplays the forest, but this runs before the first mix, so the swap is silent.
+	_select_arena_theme()
 	_player.set_bounds(Room.PLAY)
 	# Start at map center. Stay far from all three beacons so none light on their own.
 	_player.position = Room.MAP * 0.5
@@ -897,7 +1015,15 @@ func _ready() -> void:
 	_motif.name = &"PlaceMotif"
 	add_child(_motif)
 	move_child(_motif, _player.get_index())
+	_detour = Detour.new()
+	_detour.noticed.connect(_on_detour_noticed)
+	_detour.resolved.connect(_on_detour_resolved)
+	_detour.spilled.connect(_drop_moon_ember.bind(false))
+	_detour.escaped.connect(_on_detour_escaped)
+	add_child(_detour)
+	move_child(_detour, _player.get_index())
 	_place_beacons()
+	_open_stage()
 	_gate.entered.connect(_on_gate_entered)
 
 	# If the first fight waits 20s, the first upgrade is late too. The first three spirits start just
@@ -958,8 +1084,28 @@ func _ready() -> void:
 			get_tree().call_deferred("change_scene_to_file", TITLE_SCENE)
 		return
 	_journey_open_run()
+	# The first picture is drawn before the camera has had its turn.
+	_camera.reset_smoothing()
+	_camera.force_update_scroll()
+	_stage.refresh()
 	_tutorial_origin = _player.position
 	_begin_tutorial.call_deferred()
+
+
+## Lay the 3D view under the rules. From here on the painted place and actors are only followed.
+func _open_stage() -> void:
+	_stage = StageView.new()
+	add_child(_stage)
+	var hero: Hero = _hero_for_run()
+	_stage.open(_player, hero.id, hero, get_node_or_null("Defeats") as DefeatField, _rooms_root)
+	_hud.set_hero(hero.id)
+	_stage.set_room(_room)
+	_hud.minimap.show_room(_room)
+	for beacon in _beacons:
+		_stage.props().add_beacon(beacon)
+	_stage.props().add_gate(_gate)
+	_stage.props().add_find(_detour)
+	_stage.props().add_motif(_motif)
 
 
 ## Read the current Vault pick only when opening the run. Later refunds, unlocks, and re-picks
@@ -1084,7 +1230,7 @@ func _journey_apply_early(snapshot: Dictionary) -> void:
 	_regular_cores_outstanding = 0
 	_regular_core_progress_escrow = 0
 	_ejected_cores_outstanding = 0
-	_pending_story_cycle = 0
+	_night_rain = NightRain.new()
 	_journey_opening_played = bool(snapshot.get("opening_played", true))
 	_tutorial_step = 4
 	_onboarding = false
@@ -1325,33 +1471,12 @@ func _seal_defeat() -> void:
 
 ## Fresh human journey, first seconds: the opening plays as a nonmodal voice
 ## strip while combat stays live, instead of the ActCard→Dialogue pause chain
-## that made moving combat read as stuttering. The full text is recorded in
-## the chronicle for rereading.
+## that made moving combat read as stuttering. The notebook keeps the full
+## text once the night is over.
 func _open_fresh_opening() -> void:
-	Chronicle.mark("story_open")
-	Chronicle.mark("story_1")
 	_journey_opening_played = true
 	_journey_tip_learned("opening")
-	_journey_opening_strip = _story_lines(1)
-	_journey_play_opening_strip()
-
-
-func _journey_play_opening_strip() -> void:
-	var generation: int = _run_generation
-	var hero: Hero = _hero_for_run()
-	for line in _journey_opening_strip:
-		if generation != _run_generation or _over or not is_inside_tree():
-			return
-		if _voice_panel != null and is_instance_valid(_voice_panel):
-			_voice_panel.say(hero, line)
-		await get_tree().create_timer(_journey_strip_hold(line), false).timeout
-	_journey_opening_strip.clear()
-
-
-## How long one strip line stays up: the voice panel's own hold, so the next
-## line arrives as the last one fades.
-func _journey_strip_hold(line: String) -> float:
-	return VoicePanel.HOLD_BASE + VoicePanel.HOLD_PER_CHAR * float(line.length()) + 0.3
+	_open_night()
 
 
 ## A guidance tip shows unless a human run already learned it. Tests and
@@ -1571,10 +1696,14 @@ func _analytics_track_run_end(reason: String, score_total: int = -1) -> bool:
 ##
 ## Hearts and opening relics are not here. Those happen **once** when the run opens; doing them
 ## again in recompute would heal and duplicate relics.
+func _grace(kind: Boon.Grace) -> float:
+	return Vault.grace(kind) + StoryGifts.grace(kind)
+
+
 func _base_stats() -> void:
 	var hero: Hero = _hero_for_run()
 	_player.speed = Player.DEFAULT_SPEED * hero.speed_scale \
-		+ Vault.grace(Boon.Grace.START_SPEED)
+		+ _grace(Boon.Grace.START_SPEED)
 	_player.dash_cooldown_time = Player.DEFAULT_DASH_COOLDOWN * hero.dash_scale
 	# This run's weapon bases. Price and vfx_tier never enter: only the profile row.
 	var melee: Dictionary = HeroWeapons.melee_spec(hero.attack_profile)
@@ -1591,9 +1720,9 @@ func _base_stats() -> void:
 	_ranged_speed = float(ranged["speed"])
 	_ranged_blast = float(ranged["blast"])
 	_arrow_pierce = 1 + maxi(int(ranged["pierce"]), 0)
-	_damage_mult *= hero.damage_scale * (1.0 + Vault.grace(Boon.Grace.START_DAMAGE))
-	_arrow_mult *= hero.damage_scale * (1.0 + Vault.grace(Boon.Grace.START_DAMAGE))
-	_dew_multiplier *= 1.0 + Vault.grace(Boon.Grace.DEW_LUCK)
+	_damage_mult *= hero.damage_scale * (1.0 + _grace(Boon.Grace.START_DAMAGE))
+	_arrow_mult *= hero.damage_scale * (1.0 + _grace(Boon.Grace.START_DAMAGE))
+	_dew_multiplier *= 1.0 + _grace(Boon.Grace.DEW_LUCK)
 
 
 func _apply_boons() -> void:
@@ -1601,7 +1730,7 @@ func _apply_boons() -> void:
 	# reverse the order and the multipliers overwrite each other, wiping Keeper's damage bonus.
 	var hero: Hero = _hero_for_run()
 	_max_health = mini(
-		hero.health + int(Vault.grace(Boon.Grace.START_HEALTH)),
+		hero.health + int(_grace(Boon.Grace.START_HEALTH)),
 		MAX_HEALTH_LIMIT)
 	_hud.set_max_health(_max_health)
 	_health = _max_health
@@ -1621,7 +1750,7 @@ func _apply_boons() -> void:
 
 	# Grace picks are random among survival/move relics. Handing out up to two attack relics
 	# lets long-played saves skip early weapon-growth steps.
-	for i in int(Vault.grace(Boon.Grace.START_RELIC)):
+	for i in int(_grace(Boon.Grace.START_RELIC)):
 		_on_relic_picked(_relic.take_random_support(), false, "opening")
 
 
@@ -2168,6 +2297,8 @@ func _invalidate_debug_missile_capture() -> void:
 ## Do not leave proof of a previous live core when the scene changes without ending the run.
 func _exit_tree() -> void:
 	PickupMagnet.scale = 1.0
+	_hit_stop.release()
+	HostilePace.value = 1.0
 	_invalidate_debug_missile_capture()
 	if _overcharge_beacon != null:
 		# Close unfinished defense so app exit or scene swap also drops out of the choice denominator.
@@ -2368,90 +2499,47 @@ func _debug_hero_direction_visual_state() -> Dictionary:
 	var state: Dictionary = {
 		"hero_resource_path": _hero_path_for_run(),
 		"hero_resource_loaded": false,
-		"hero_sprite_node_present": false,
-		"hero_sprite_visible_in_tree": false,
-		"hero_sprite_effective_alpha": 0.0,
-		"hero_sprite_opaque": false,
-		"hero_sprite_playing": false,
-		"hero_sprite_animation": "",
-		"hero_sprite_animation_direction": "",
-		"hero_sprite_expected_animation": "",
-		"hero_sprite_animation_matches_facing": false,
-		"hero_sprite_frame": -1,
-		"hero_sprite_frame_count": 0,
-		"hero_sprite_frame_texture_present": false,
-		"hero_sprite_frame_texture_path": "",
-		"hero_sprite_expected_texture_path": "",
-		"hero_sprite_frame_texture_matches_resource": false,
-		"hero_sprite_draw_rect": [0.0, 0.0, 0.0, 0.0],
-		"hero_sprite_draw_rect_fully_inside_viewport": false,
-		"hero_sprite_visual_ready": false,
+		"hero_body_present": false,
+		"hero_body_visible_in_tree": false,
+		"hero_body_effective_alpha": 0.0,
+		"hero_body_opaque": false,
+		"hero_facing": "",
+		"hero_motion": "",
+		"hero_body_rect": [0.0, 0.0, 0.0, 0.0],
+		"hero_body_fully_inside_viewport": false,
+		"hero_visual_ready": false,
 	}
 	if not OS.is_debug_build() or not is_instance_valid(_player):
 		return state
 	var hero: Hero = _hero_for_run()
 	var hero_path: String = _hero_path_for_run()
-	var sprite: AnimatedSprite2D = _player.get_node_or_null("Sprite") as AnimatedSprite2D
-	if hero == null or sprite == null:
+	var pose: Node2D = _player.get_node_or_null("Pose") as Node2D
+	if hero == null or pose == null:
 		return state
 	_player.force_update_transform()
-	sprite.force_update_transform()
-	var animation: StringName = sprite.animation
-	var animation_name: String = str(animation)
+	pose.force_update_transform()
 	var walking: bool = bool(_player.get("_walking"))
-	var facing_index: int = clampi(int(_player.facing), 0, Player.FACING_NAMES.size() - 1)
-	var facing_name: String = str(Player.FACING_NAMES[facing_index])
-	var expected_animation: String = ("walk_" if walking else "idle_") + facing_name
-	var animation_direction: String = animation_name.get_slice("_", 1) \
-		if animation_name.contains("_") else ""
-	var frame_count: int = sprite.sprite_frames.get_frame_count(animation) \
-		if sprite.sprite_frames != null and sprite.sprite_frames.has_animation(animation) else 0
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null and frame_count > 0 \
-			and sprite.frame >= 0 and sprite.frame < frame_count:
-		frame_texture = sprite.sprite_frames.get_frame_texture(animation, sprite.frame)
-	var expected_texture: Texture2D = hero.walk_sheet \
-		if animation_name.begins_with("walk_") else hero.idle_sheet \
-		if animation_name.begins_with("idle_") else null
-	var frame_texture_path: String = _debug_texture_source_path(frame_texture)
-	var expected_texture_path: String = _debug_texture_source_path(expected_texture)
-	var canvas_rect: Rect2 = _debug_canvas_rect(
-		sprite, _debug_animated_sprite_draw_rect(sprite, frame_texture)) \
-		if frame_texture != null else Rect2()
+	var facing_name: String = str(Player.FACING_NAMES[
+		clampi(int(_player.facing), 0, Player.FACING_NAMES.size() - 1)])
+	var canvas_rect: Rect2 = _debug_canvas_rect(pose, Player.BODY_BOX)
 	var inside_viewport: bool = canvas_rect.has_area() and _debug_rect_fully_inside(
 		canvas_rect, get_viewport().get_visible_rect())
-	var effective_alpha: float = _debug_effective_canvas_alpha(sprite)
+	var effective_alpha: float = _debug_effective_canvas_alpha(pose)
 	var resource_loaded: bool = not hero_path.is_empty() \
 		and hero.resource_path == hero_path
-	var animation_matches: bool = animation_name == expected_animation \
-		and animation_direction == facing_name
-	var texture_matches: bool = not expected_texture_path.is_empty() \
-		and frame_texture_path == expected_texture_path
-	var visual_ready: bool = resource_loaded and sprite.is_visible_in_tree() \
-		and effective_alpha >= 0.99 and sprite.is_playing() and frame_count > 0 \
-		and frame_texture != null and animation_matches and texture_matches \
-		and inside_viewport
 	state.merge({
 		"hero_resource_path": hero_path,
 		"hero_resource_loaded": resource_loaded,
-		"hero_sprite_node_present": true,
-		"hero_sprite_visible_in_tree": sprite.is_visible_in_tree(),
-		"hero_sprite_effective_alpha": effective_alpha,
-		"hero_sprite_opaque": effective_alpha >= 0.99,
-		"hero_sprite_playing": sprite.is_playing(),
-		"hero_sprite_animation": animation_name,
-		"hero_sprite_animation_direction": animation_direction,
-		"hero_sprite_expected_animation": expected_animation,
-		"hero_sprite_animation_matches_facing": animation_matches,
-		"hero_sprite_frame": sprite.frame,
-		"hero_sprite_frame_count": frame_count,
-		"hero_sprite_frame_texture_present": frame_texture != null,
-		"hero_sprite_frame_texture_path": frame_texture_path,
-		"hero_sprite_expected_texture_path": expected_texture_path,
-		"hero_sprite_frame_texture_matches_resource": texture_matches,
-		"hero_sprite_draw_rect": _debug_rect_values(canvas_rect),
-		"hero_sprite_draw_rect_fully_inside_viewport": inside_viewport,
-		"hero_sprite_visual_ready": visual_ready,
+		"hero_body_present": true,
+		"hero_body_visible_in_tree": pose.is_visible_in_tree(),
+		"hero_body_effective_alpha": effective_alpha,
+		"hero_body_opaque": effective_alpha >= 0.99,
+		"hero_facing": facing_name,
+		"hero_motion": ("walk_" if walking else "idle_") + facing_name,
+		"hero_body_rect": _debug_rect_values(canvas_rect),
+		"hero_body_fully_inside_viewport": inside_viewport,
+		"hero_visual_ready": resource_loaded and pose.is_visible_in_tree() \
+			and effective_alpha >= 0.99 and inside_viewport,
 	}, true)
 	return state
 
@@ -2520,19 +2608,15 @@ func debug_prepare_store_capture(request: Dictionary) -> void:
 ## hidden, tiny-scale, or off-screen states cannot pass on JSON alone.
 func _debug_guardian_capture_visual_state() -> Dictionary:
 	var state: Dictionary = {
-		"guardian_visual_node_present": false,
-		"guardian_visual_node_class": "",
+		"guardian_body_present": false,
 		"guardian_root_visible_in_tree": false,
-		"guardian_sprite_visible_in_tree": false,
+		"guardian_body_visible_in_tree": false,
 		"guardian_root_effective_alpha": 0.0,
-		"guardian_sprite_effective_alpha": 0.0,
+		"guardian_body_effective_alpha": 0.0,
 		"guardian_root_opaque": false,
-		"guardian_sprite_opaque": false,
-		"guardian_current_animation": "",
-		"guardian_current_frame": -1,
-		"guardian_frame_texture_present": false,
-		"guardian_frame_texture_path": "",
-		"guardian_frame_texture_matches_field": false,
+		"guardian_body_opaque": false,
+		"guardian_model": "",
+		"guardian_model_matches_field": false,
 		"guardian_draw_rect_positive": false,
 		"guardian_draw_rect_intersects_viewport": false,
 		"guardian_draw_rect": [0.0, 0.0, 0.0, 0.0],
@@ -2549,35 +2633,22 @@ func _debug_guardian_capture_visual_state() -> Dictionary:
 			or not is_instance_valid(_guardian) or not _guardian.is_inside_tree():
 		return state
 	var root: CanvasItem = _guardian as CanvasItem
-	var sprite: AnimatedSprite2D = _guardian.get_node_or_null(
-		"Sprite") as AnimatedSprite2D
-	if root == null or sprite == null:
+	var pose: Node2D = _guardian.get_node_or_null("Pose") as Node2D
+	if root == null or pose == null:
 		return state
 	# debug_stage_guardian() and negative tests can change position/scale in the same frame.
 	# If the CanvasItem cache returns old values until the next frame, screen and judgment diverge.
 	root.force_update_transform()
-	sprite.force_update_transform()
+	pose.force_update_transform()
 	var root_visible: bool = root.is_visible_in_tree()
-	var sprite_visible: bool = sprite.is_visible_in_tree()
+	var body_visible: bool = pose.is_visible_in_tree()
 	var root_alpha: float = _debug_effective_canvas_alpha(root)
-	var sprite_alpha: float = _debug_effective_canvas_alpha(sprite)
-	var animation: StringName = sprite.animation
-	var current_frame: int = sprite.frame
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null \
-			and sprite.sprite_frames.has_animation(animation) \
-			and current_frame >= 0 \
-			and current_frame < sprite.sprite_frames.get_frame_count(animation):
-		frame_texture = sprite.sprite_frames.get_frame_texture(
-			animation, current_frame)
-	var frame_texture_path: String = _debug_texture_source_path(frame_texture)
-	var frame_texture_matches_field: bool = frame_texture_path \
-		in FIELD_GUARDIAN_CAPTURE_TEXTURES
-	var local_draw_rect: Rect2 = _debug_animated_sprite_draw_rect(
-		sprite, frame_texture)
-	var canvas_draw_rect: Rect2 = _debug_canvas_rect(sprite, local_draw_rect)
-	var draw_rect_positive: bool = frame_texture != null \
-		and local_draw_rect.has_area() and canvas_draw_rect.has_area() \
+	var body_alpha: float = _debug_effective_canvas_alpha(pose)
+	var model: String = str(_guardian.kind.model) if _guardian.kind != null else ""
+	var model_matches_field: bool = model in FIELD_GUARDIAN_CAPTURE_MODELS
+	var local_draw_rect: Rect2 = _guardian.body_box()
+	var canvas_draw_rect: Rect2 = _debug_canvas_rect(pose, local_draw_rect)
+	var draw_rect_positive: bool = local_draw_rect.has_area() and canvas_draw_rect.has_area() \
 		and canvas_draw_rect.size.x >= 1.0 and canvas_draw_rect.size.y >= 1.0
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var visible_draw_rect: Rect2 = canvas_draw_rect.intersection(
@@ -2603,25 +2674,21 @@ func _debug_guardian_capture_visual_state() -> Dictionary:
 	var central_composition: bool = draw_rect_fully_inside_viewport \
 		and draw_rect_inside_focus and draw_center_inside_focus \
 		and separated_from_player
-	var visual_ready: bool = root_visible and sprite_visible \
-		and root_alpha >= 0.99 and sprite_alpha >= 0.99 \
-		and frame_texture != null and frame_texture_matches_field \
+	var visual_ready: bool = root_visible and body_visible \
+		and root_alpha >= 0.99 and body_alpha >= 0.99 \
+		and model_matches_field \
 		and draw_rect_positive and draw_rect_intersects_viewport \
 		and central_composition
 	state.merge({
-		"guardian_visual_node_present": true,
-		"guardian_visual_node_class": sprite.get_class(),
+		"guardian_body_present": true,
 		"guardian_root_visible_in_tree": root_visible,
-		"guardian_sprite_visible_in_tree": sprite_visible,
+		"guardian_body_visible_in_tree": body_visible,
 		"guardian_root_effective_alpha": root_alpha,
-		"guardian_sprite_effective_alpha": sprite_alpha,
+		"guardian_body_effective_alpha": body_alpha,
 		"guardian_root_opaque": root_alpha >= 0.99,
-		"guardian_sprite_opaque": sprite_alpha >= 0.99,
-		"guardian_current_animation": str(animation),
-		"guardian_current_frame": current_frame,
-		"guardian_frame_texture_present": frame_texture != null,
-		"guardian_frame_texture_path": frame_texture_path,
-		"guardian_frame_texture_matches_field": frame_texture_matches_field,
+		"guardian_body_opaque": body_alpha >= 0.99,
+		"guardian_model": model,
+		"guardian_model_matches_field": model_matches_field,
 		"guardian_draw_rect_positive": draw_rect_positive,
 		"guardian_draw_rect_intersects_viewport": draw_rect_intersects_viewport,
 		"guardian_draw_rect": _debug_rect_values(canvas_draw_rect),
@@ -2645,96 +2712,58 @@ func _debug_guardian_kind_source_path() -> String:
 	return str(_guardian.get_meta(GUARDIAN_KIND_SOURCE_PATH_META, ""))
 
 
-func _debug_texture_source_path(texture: Texture2D) -> String:
-	var source: Texture2D = texture
-	while source is AtlasTexture:
-		source = (source as AtlasTexture).atlas
-		if source == null:
-			return ""
-	return source.resource_path if source != null else ""
-
-
-func _debug_animated_sprite_draw_rect(
-		sprite: AnimatedSprite2D, texture: Texture2D) -> Rect2:
-	if texture == null:
-		return Rect2()
-	var texture_size: Vector2 = texture.get_size()
-	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
-		return Rect2()
-	var top_left: Vector2 = sprite.offset
-	if sprite.centered:
-		top_left -= texture_size * 0.5
-	return Rect2(top_left, texture_size)
-
-
-## Shot 01's enemy pack is counted from the current AnimatedSprite2D frame's real canvas rect,
+## Shot 01's enemy pack is counted from the room each body really takes on screen,
 ## not the Spirit root origin. Tests mutate the same function for each failure boundary so capture
 ## state and fixture judgment cannot split.
-func debug_enemy_sprite_capture_state(
+func debug_enemy_capture_state(
 		spirit: Node2D, viewport_rect: Rect2) -> Dictionary:
 	var state: Dictionary = {
-		"enemy_sprite_visible_in_tree": false,
-		"enemy_sprite_effective_alpha": 0.0,
-		"enemy_sprite_opaque": false,
-		"enemy_sprite_frame_texture_ready": false,
-		"enemy_sprite_draw_rect_positive": false,
-		"enemy_sprite_visible_width": 0.0,
-		"enemy_sprite_visible_height": 0.0,
-		"enemy_sprite_visible_area": 0.0,
-		"enemy_sprite_meaningful_intersection": false,
+		"enemy_body_visible_in_tree": false,
+		"enemy_body_effective_alpha": 0.0,
+		"enemy_body_opaque": false,
+		"enemy_body_draw_rect_positive": false,
+		"enemy_body_visible_width": 0.0,
+		"enemy_body_visible_height": 0.0,
+		"enemy_body_visible_area": 0.0,
+		"enemy_body_meaningful_intersection": false,
 		"ready": false,
 	}
 	if not OS.is_debug_build() or spirit == null \
 			or not is_instance_valid(spirit) or not spirit.is_inside_tree():
 		return state
-	var sprite: AnimatedSprite2D = spirit.get_node_or_null(
-		"Sprite") as AnimatedSprite2D
-	if sprite == null:
+	var pose: Node2D = spirit.get_node_or_null("Pose") as Node2D
+	if pose == null or not spirit.has_method("body_box"):
 		return state
 	spirit.force_update_transform()
-	sprite.force_update_transform()
-	var sprite_visible: bool = sprite.is_visible_in_tree()
-	var effective_alpha: float = _debug_effective_canvas_alpha(sprite)
-	var animation: StringName = sprite.animation
-	var current_frame: int = sprite.frame
-	var frame_texture: Texture2D = null
-	if sprite.sprite_frames != null \
-			and sprite.sprite_frames.has_animation(animation) \
-			and current_frame >= 0 \
-			and current_frame < sprite.sprite_frames.get_frame_count(animation):
-		frame_texture = sprite.sprite_frames.get_frame_texture(
-			animation, current_frame)
-	var frame_texture_ready: bool = frame_texture != null \
-		and frame_texture.get_width() > 0 and frame_texture.get_height() > 0
-	var local_draw_rect: Rect2 = _debug_animated_sprite_draw_rect(
-		sprite, frame_texture)
-	var canvas_draw_rect: Rect2 = _debug_canvas_rect(sprite, local_draw_rect)
-	var draw_rect_positive: bool = frame_texture_ready \
-		and local_draw_rect.has_area() and canvas_draw_rect.has_area()
+	pose.force_update_transform()
+	var body_visible: bool = pose.is_visible_in_tree()
+	var effective_alpha: float = _debug_effective_canvas_alpha(pose)
+	var local_draw_rect: Rect2 = spirit.body_box()
+	var canvas_draw_rect: Rect2 = _debug_canvas_rect(pose, local_draw_rect)
+	var draw_rect_positive: bool = local_draw_rect.has_area() and canvas_draw_rect.has_area()
 	var visible_draw_rect: Rect2 = canvas_draw_rect.intersection(viewport_rect) \
 		if draw_rect_positive else Rect2()
 	var meaningful_intersection: bool = visible_draw_rect.has_area() \
 		and visible_draw_rect.size.x >= ENEMY_CAPTURE_MIN_VISIBLE_EDGE \
 		and visible_draw_rect.size.y >= ENEMY_CAPTURE_MIN_VISIBLE_EDGE \
 		and visible_draw_rect.get_area() >= ENEMY_CAPTURE_MIN_VISIBLE_AREA
-	var ready: bool = sprite_visible and effective_alpha >= 0.99 \
-		and frame_texture_ready and draw_rect_positive and meaningful_intersection
+	var ready: bool = body_visible and effective_alpha >= 0.99 \
+		and draw_rect_positive and meaningful_intersection
 	state.merge({
-		"enemy_sprite_visible_in_tree": sprite_visible,
-		"enemy_sprite_effective_alpha": effective_alpha,
-		"enemy_sprite_opaque": effective_alpha >= 0.99,
-		"enemy_sprite_frame_texture_ready": frame_texture_ready,
-		"enemy_sprite_draw_rect_positive": draw_rect_positive,
-		"enemy_sprite_visible_width": visible_draw_rect.size.x,
-		"enemy_sprite_visible_height": visible_draw_rect.size.y,
-		"enemy_sprite_visible_area": visible_draw_rect.get_area(),
-		"enemy_sprite_meaningful_intersection": meaningful_intersection,
+		"enemy_body_visible_in_tree": body_visible,
+		"enemy_body_effective_alpha": effective_alpha,
+		"enemy_body_opaque": effective_alpha >= 0.99,
+		"enemy_body_draw_rect_positive": draw_rect_positive,
+		"enemy_body_visible_width": visible_draw_rect.size.x,
+		"enemy_body_visible_height": visible_draw_rect.size.y,
+		"enemy_body_visible_area": visible_draw_rect.get_area(),
+		"enemy_body_meaningful_intersection": meaningful_intersection,
 		"ready": ready,
 	}, true)
 	return state
 
 
-func debug_visible_enemy_sprite_count(
+func debug_visible_enemy_count(
 		spirits: Array[Node2D], viewport_rect: Rect2) -> int:
 	if not OS.is_debug_build():
 		return 0
@@ -2744,7 +2773,7 @@ func debug_visible_enemy_sprite_count(
 				or not spirit.has_method("is_attackable") \
 				or not bool(spirit.is_attackable()):
 			continue
-		var visual: Dictionary = debug_enemy_sprite_capture_state(
+		var visual: Dictionary = debug_enemy_capture_state(
 			spirit, viewport_rect)
 		if bool(visual.get("ready", false)):
 			visible_count += 1
@@ -2896,13 +2925,13 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and str(visual.get("hero_resource_path", "")) == requested_hero_path
 		var direction_matches_request: bool = requested_direction == "any" \
 			or (requested_direction in ["down", "up", "left", "right"] \
-				and str(visual.get("hero_sprite_animation_direction", "")) \
+				and str(visual.get("hero_facing", "")) \
 					== requested_direction)
 		# Still 24 cells also reject a walk frame of the same direction. Only walk/dash videos use
 		# direction=any so real idle/walk transitions are all allowed.
 		var animation_matches_request: bool = requested_direction == "any" \
 			or (direction_matches_request \
-				and str(visual.get("hero_sprite_animation", "")) \
+				and str(visual.get("hero_motion", "")) \
 					== "idle_" + requested_direction)
 		var clean: bool = arena_ready and _debug_hero_direction_capture_active \
 			and not get_tree().paused and not _over and not _transitioning \
@@ -2925,7 +2954,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and request_signature_matches \
 			and hero_matches_request and direction_matches_request \
 			and animation_matches_request \
-			and bool(visual.get("hero_sprite_visual_ready", false))
+			and bool(visual.get("hero_visual_ready", false))
 		var process_frame: int = Engine.get_process_frames()
 		if not clean:
 			_debug_hero_direction_clean_frames = 0
@@ -2995,8 +3024,8 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 		return state
 	if kind == "moonlight_barrage":
 		var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-		var visible_enemy_sprite_count: int = \
-			debug_visible_enemy_sprite_count(_spirits, viewport_rect)
+		var visible_enemy_count: int = \
+			debug_visible_enemy_count(_spirits, viewport_rect)
 		var live_missile_lanes: int = 0
 		var visible_missile_lanes: int = 0
 		var missile_visual_probe_count: int = 0
@@ -3079,8 +3108,8 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			"missile_draw_after_launch": missile_draw_after_launch,
 			"missile_head_geometry_ready": missile_head_geometry_ready,
 			"missile_trail_geometry_ready": missile_trail_geometry_ready,
-			"visible_enemy_sprite_count": visible_enemy_sprite_count,
-			"enemy_formation_visible": visible_enemy_sprite_count >= 3,
+			"visible_enemy_count": visible_enemy_count,
+			"enemy_formation_visible": visible_enemy_count >= 3,
 			"max_volley_live": live_missile_lanes >= 8,
 			"barrage_visible": visible_missile_lanes >= 3,
 		}
@@ -3103,7 +3132,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 			and missile_visible_in_tree and missile_opaque \
 			and missile_draw_after_launch and missile_head_geometry_ready \
 			and missile_trail_geometry_ready \
-			and visible_enemy_sprite_count >= 3 \
+			and visible_enemy_count >= 3 \
 			and bool(barrage_state["enemy_formation_visible"]) \
 			and bool(barrage_state["max_volley_live"]) \
 			and bool(barrage_state["barrage_visible"])
@@ -3118,7 +3147,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 	var friendly_projectile_count: int = _debug_friendly_projectile_count()
 	var guardian_visible: bool = guardian_alive \
 		and bool(guardian_visual.get("guardian_root_visible_in_tree", false)) \
-		and bool(guardian_visual.get("guardian_sprite_visible_in_tree", false))
+		and bool(guardian_visual.get("guardian_body_visible_in_tree", false))
 	var guardian_on_screen: bool = guardian_visible and bool(guardian_visual.get(
 		"guardian_draw_rect_intersects_viewport", false))
 	var guardian_name: String = ""
@@ -3279,7 +3308,8 @@ func _finish(won: bool) -> void:
 		# If the boss dies behind the result screen, the signal that would close the cycle after continue
 		# is gone — stop spirit physics itself and restore it exactly on continue.
 		s.set_physics_process(false)
-	_player.stop_for_result()
+	_player.stop_for_result(won)
+	_end_moment()
 	if _voice_panel != null and is_instance_valid(_voice_panel):
 		_voice_panel.clear()
 	_stop_shake()
@@ -3291,6 +3321,8 @@ func _finish(won: bool) -> void:
 	# Beacons run on their own clocks. Die shoved against one and it keeps charging behind the panel.
 	for beacon in _beacons:
 		beacon.freeze()
+	# So does a detour: a chest would open, or a rabbit run off, with nobody there to take it.
+	_detour.hold_still(true)
 	_hud.set_boss(false)
 	_prepare_missile_cores_for_result()
 	# Loot moves on its own physics tick. Turning off only the arena's `_process()` still lets it chase
@@ -3332,6 +3364,8 @@ func _finish(won: bool) -> void:
 		# checkpoint settles nothing until now). Seal the defeat with the
 		# final bookkeeping so no exit, restore or relaunch grants it again.
 		_seal_defeat()
+	if not won and _story_night > 0:
+		Chronicle.fall()
 	# The result line's "this run" is the cumulative shards actually received in this run, not the
 	# last settlement delta. Pre-continue grants still show as this run's reward.
 	score.shards = _run_shards_awarded
@@ -3347,9 +3381,13 @@ func _finish(won: bool) -> void:
 	_board_score = score.total()
 	_board_rank = score.rank()
 	_board_cycles = score.cycles
+	# The band goes back and only the last bars are left.
+	var away: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	away.tween_property(_bgm, "volume_db", BGM_AWAY_DB, 0.35)
+	_play_event_sfx(SFX_WON if won else SFX_LOST)
 	_result.show_result(
 		won, score, is_best, Ladder.makes_board(_board_score),
-		_places_seen_run.size(), _run_hero_path)
+		_places_seen_run.size(), _run_hero_path, _story_night)
 
 
 func _on_continue_requested() -> void:
@@ -3449,6 +3487,7 @@ func continue_run() -> bool:
 	_pending_result_action = ResultAction.NONE
 	_result.visible = false
 
+	create_tween().tween_property(_bgm, "volume_db", BGM_DB, 0.6)
 	# Restore the life and danger cleared on death.
 	_set_health(_max_health)
 	_invulnerable = maxf(_invulnerable, CONTINUE_GRACE)
@@ -3466,6 +3505,7 @@ func continue_run() -> bool:
 	# Beacons run on their own clocks. Restart what `_finish()` stopped.
 	for beacon in _beacons:
 		beacon.thaw()
+	_detour.hold_still(false)
 
 	# Side weapons were freed as nodes by `_finish()`. Rebuild them from relics held now.
 	_rebuild_aux_weapons()
@@ -3559,7 +3599,7 @@ func _restart() -> void:
 func _release_audio() -> void:
 	for voice in [
 		_bgm, _event_sfx, _pickup_sfx, _weapon_sfx, _sidearm_sfx,
-		_impact_sfx, _reward_sfx, _growth_sfx,
+		_impact_sfx, _reward_sfx, _growth_sfx, _hero_sfx, _world_sfx,
 	]:
 		if voice == null or not is_instance_valid(voice):
 			continue
@@ -3577,6 +3617,7 @@ func _release_audio() -> void:
 ## Pass through the pause screen once so an in-progress run is not wiped by accident.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED:
+		_hit_stop.release()
 		_update_duck()
 		return
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
@@ -3630,6 +3671,7 @@ func _return_to_title(open_shrine: bool = false) -> void:
 ## The player does not read the stick itself. Lesson 8's enemies have no stick, and
 ## Lesson 12's dash should also leave the input side alone.
 func _process(delta: float) -> void:
+	_hit_stop.tick(delta)
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		_debug_hold_hero_direction_capture()
 		# Keep real stick→Player physics and dash cooldown. Camera2D is a Player child, so it
@@ -3651,10 +3693,14 @@ func _process(delta: float) -> void:
 	_player.set_move_input(_stick.get_value())
 	_tick_tutorial()
 	_tick_shake(delta)
+	_tick_moment(delta)
+	_tick_weave(delta)
+	_tick_finisher(delta)
 	_tick_combat_sfx(delta)
 	_tick_music_rotation()
 	_tick_overcharge(delta)
 	_tick_guardian_call()
+	_tick_night_rain(delta)
 
 	_dash_button.set_ratio(_player.get_dash_ratio())
 	_point_compass(delta)
@@ -3668,6 +3714,13 @@ func _process(delta: float) -> void:
 			else tr(_guardian.kind.display_name)) if boss_alive else "",
 		_guardian.kind.boss_accent if boss_alive else Color.WHITE,
 		_guardian_detail if boss_alive else "")
+	if boss_alive:
+		# A guardian leaves nobody to beat, so its own wounds fill the gauge.
+		var left: float = _guardian.get_health_ratio()
+		if left < _guardian_seen:
+			_charge_finisher((_guardian_seen - left) * Finisher.GUARDIAN)
+		_guardian_seen = left
+		_hud.set_break(_guardian.get_break_ratio(), _guardian.is_broken())
 
 	# Moon blade. No button. If a spirit is nearby it fires on its own.
 	# Scans the list every frame, but with at most six spirits the cost is cheap.
@@ -3685,22 +3738,27 @@ func _process(delta: float) -> void:
 			_swing_at(target)
 			swings += 1
 
+		_tick_waves(delta)
 		_fire_arrows(delta)
 	_cool_down(delta)
 	_tick_moonfire(delta)
 	_tick_raid_queue(delta)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 
+	if not boss_alive and _fall_left <= 0.0:
+		_tick_solo(delta)
+
 	# A guardian fight is a promised one-on-one. Merely delaying the timer by 12s lets trash return
 	# in a long fight, so freeze the clock itself while the guardian lives.
-	if not boss_alive and not _escape_active and _overcharge_beacon == null:
+	if not boss_alive and not _escape_active and _overcharge_beacon == null \
+			and _fall_left <= 0.0:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_timer = _spawn_interval_now()
 			_spawn_spirit()
 
 	# During escape, a short chase pack comes from behind the player instead of a normal formation.
-	if not boss_alive and _overcharge_beacon == null:
+	if not boss_alive and _overcharge_beacon == null and _fall_left <= 0.0:
 		if _escape_active:
 			_tick_escape(delta)
 		else:
@@ -3734,111 +3792,178 @@ func _terrain_at(zone: int) -> int:
 	return ((_cycle - 1) + slot) % Expedition.CLASSIC_TERRAINS
 
 
-## Same terrain, higher cycle — a different guardian appears.
-## Crossing a cycle advances the story one step.
+# --- The story of tonight ---------------------------------------------------------
+#
+# A night of the story is one loop: its first line when the loop opens, a clue at the first and
+# the last beacon, a line when the guardian comes, and a conversation once it has fallen and
+# its reward is taken. Which night it is comes from the notebook, never from the cycle.
+
+## The night this loop is telling, or 0 while the story is off.
 ##
-## Open only while a line for this cycle index exists. After the prepared eight lines are used,
-## pass quietly — better than repeating the same words later on.
-##
-## Never open during capture. The panel covers half the screen and would change the store image
-## entirely.
-## Queue the cycle story. 0 means none.
-##
-## Crossing a cycle also opens the loot panel. Opening dialogue at the same time buries it under
-## the panel because `Dialogue` sits before `Relic` in the scene tree — **invisible underneath.**
-## On device the story never showed for that reason. Open it after the reward pick.
-var _pending_story_cycle: int = 0
+## Off in anything a person is not playing: regression scenes simulate loops for minutes, and a
+## conversation that pauses the tree would stop them all. `Journey.armed` is set only on the way in
+## from the title. Never during capture either: a half-screen panel changes the store image.
+var _story_night: int = 0
+## The night whose closing conversation is owed, 0 for none.
+var _story_end_due: int = 0
+## Tonight's opening is owed once the choice to walk on is made.
+var _story_start_due: bool = false
+## A conversation or a card has the screen. Nothing else may open between two of its parts.
+var _story_playing: bool = false
+## Lines of the story still to be spoken over the fight, `{speaker, text}`, oldest first.
+var _clues: Array[Dictionary] = []
+var _clue_until_msec: int = 0
+var _geumeum_spent: bool = false
+var _night_rain: NightRain = NightRain.new()
+
+## The Secret Forest: trees, and a night no beacon pushes back. The road that led there still
+## decides which guardian waits and which place left its memory among the trees.
+const SECRET_FOREST_GROUND: int = 0
+const SECRET_FOREST_TONE: Color = Color(0.74, 0.86, 1.16, 1.0)
+## Which lines of tonight were heard, so a second try at the same night does not repeat its clues.
+const HEARD_START: int = 1
+const HEARD_FIRST_BEACON: int = 2
+const HEARD_LAST_BEACON: int = 4
+const HEARD_GUARDIAN: int = 8
+const GEUMEUM_SECONDS: float = 2.0
 
 
-func _show_cycle_story() -> void:
-	if OS.is_debug_build() and _debug_hero_direction_capture_active:
-		return
-	# Do not open during store capture even when a cycle crosses. Progress can be frozen and the
-	# guardian can still die; a half-screen panel then changes that shot entirely.
-	# All four locale sets would need recapture, so block it here.
-	if _capture_progress_frozen:
-		return
-	if _dialogue == null or not is_instance_valid(_dialogue):
-		return
-	if _story_lines(_cycle).is_empty():
-		# Between story beats a short aside takes the place of dialogue. The beats
-		# themselves run through cycle 9, 10 and 12 — the last two are where the
-		# endless stretch names the Moonless.
-		#
-		# This call used to live inside `_finish_cycle()`, but a few lines down
-		# `_say("guardian_down")` overwrote the balloon in the same frame — **consumed and
-		# never seen.** Balloons have no queue — the last call wins.
-		_say("cycle")
-		return
-	_pending_story_cycle = _cycle
+func _story_is_on() -> bool:
+	return _story_night > 0 and not _over and not _capture_progress_frozen \
+		and not (OS.is_debug_build() and _debug_hero_direction_capture_active)
 
 
-## Open the queued story after the loot panel closes.
-##
-## On the cycle an act begins, its title card comes first and the dialogue follows
-## it. Everything the player is about to read is written into the chronicle at the
-## moment it opens, so the Chronicle page shows exactly what was seen.
-func _flush_cycle_story() -> void:
-	if _pending_story_cycle <= 0 or _over:
-		return
-	if _relic.visible or _result.visible or _run_choice.visible \
-			or _cycle_decision_queued or _pending_beacon_choice != null \
-			or _overcharge_beacon != null:
-		return
-	var cycle: int = _pending_story_cycle
-	var lines: Array[String] = _story_lines(cycle)
-	var act: Dictionary = Acts.starting_at(cycle)
-	_pending_story_cycle = 0
-	if lines.is_empty() and act.is_empty():
-		return
+func _in_secret_forest(zone: int) -> bool:
+	return _story_is_on() and StoryNights.is_secret_forest(_story_night, zone, _beacons.size())
 
-	Chronicle.mark("story_%d" % cycle)
-	if cycle == 1:
-		Chronicle.mark("story_open")
-	if not act.is_empty():
-		# Built when an act begins and freed when it closes. A standing card is
-		# nine nodes in every run for a screen shown four times, and the late-game
-		# node budget (`test_late_game_performance`) has no room to spare.
-		var card: Control = ACT_CARD_SCENE.instantiate() as Control
-		card.name = &"ActCard"
-		$Ui.add_child(card)
-		card.call("play", act)
-		await card.finished
-		card.queue_free()
-		# The card kept the game paused, so nothing moved while it was up; only a
-		# scene change can have ended the run underneath it.
-		if _over or not is_inside_tree():
+
+func _place_name(terrain: int, zone: int) -> String:
+	return "WORLD_SECRET" if _in_secret_forest(zone) else str(WORLD_STEPS[terrain]["name"])
+
+
+## Begin telling tonight: the act's card if this night opens one, then its first line over the
+## fight. A second try at a night is met with the question still open instead.
+func _open_night() -> void:
+	_story_night = Chronicle.tonight()
+	if not _story_is_on():
+		return
+	_apply_time_tone()
+	_hud.set_night(_story_night)
+	var act: Dictionary = Acts.starting_at(_story_night)
+	# The very first card would stop the very first steps, so that act opens with its line alone.
+	if not act.is_empty() and Chronicle.take_act_card(int(act["number"])) and _story_night > 1:
+		_story_playing = true
+		await _play_story_card(act)
+		_story_playing = false
+		if not is_inside_tree() or _over:
 			return
-	if not lines.is_empty():
-		_dialogue.play(_hero_for_run(), lines)
+	if StoryGifts.lumi_helps():
+		_hud.announce(tr("LUMI_HELP"), Color(1.0, 0.86, 0.5, 1), 2.6)
+	if Chronicle.hear(HEARD_START):
+		var asked: String = StoryNights.open_question(Chronicle.nights_done())
+		if not asked.is_empty():
+			_tell([{"speaker": _hero_id(), "text": asked}] as Array[Dictionary])
+		return
+	_tell(StoryNights.rows(_story_night, StoryNights.START, _hero_id()))
 
 
-## Two story lines for one cycle.
-##
-## `_A` reacts to what just happened; `_B` is what to do next. One line cannot hold both
-## "what happened" and "so what now," so neither sticks.
-## Missing lines are skipped quietly, so a cycle with only one line still works.
-##
-## Cycle 1 opens the run, so the Warden's debt comes first: who remains and what is
-## owed. Without it the run starts with instructions and never says why.
-## Beat keys come from `StoryEpisodes`: a future episode adds data there, not here.
-func _story_lines(cycle: int) -> Array[String]:
-	var lines: Array[String] = []
-	if cycle == 1:
-		# Each hero opens the run in their own voice. The Warden, and any hero
-		# without lines of their own, keeps the shared opening.
-		var open_keys: Array[String] = HeroVoice.open_keys(_hero_id())
-		if open_keys.is_empty():
-			open_keys = ["STORY_OPEN_A", "STORY_OPEN_B"]
-		for key in open_keys:
-			var open_line: String = tr(key)
-			if open_line != key:
-				lines.append(open_line)
-	for key in StoryEpisodes.story_keys(cycle):
-		var line: String = tr(key)
-		if line != key:
-			lines.append(line)
-	return lines
+func _play_story_card(card_text: Dictionary, hold_pause: bool = false) -> void:
+	# Built when it is needed and freed when it closes. A standing card is nine nodes in every run for
+	# a screen shown a dozen times, and the late-game node budget has no room to spare.
+	var card: Control = act_card_scene.instantiate() as Control
+	card.name = &"ActCard"
+	$Ui.add_child(card)
+	card.call("play", card_text, hold_pause)
+	await card.finished
+	card.queue_free()
+
+
+## Speak lines over the fight, one after another. They go ahead of every routine line.
+func _tell(rows: Array[Dictionary]) -> void:
+	if rows.is_empty() or not _story_is_on():
+		return
+	_clues.append_array(rows)
+	StoryNights.fetch_faces(rows)
+	# Held from this frame on, so nothing slips in before the first of them speaks.
+	_clue_until_msec = maxi(_clue_until_msec, Time.get_ticks_msec())
+	_schedule_strip_flush()
+
+
+## A clue of tonight at the first and at the last beacon. True when there was one, and then the
+## routine beacon line stays unspent for another time.
+func _tell_beacon() -> bool:
+	if not _story_is_on():
+		return false
+	var rows: Array[Dictionary] = StoryNights.rows(_story_night, StoryNights.BEACON, _hero_id())
+	var last: bool = _lit_count >= _beacons.size()
+	if _lit_count != 1 and not last:
+		return false
+	var index: int = 1 if last else 0
+	if index >= rows.size() or Chronicle.hear(HEARD_LAST_BEACON if last else HEARD_FIRST_BEACON):
+		return false
+	_tell([rows[index]] as Array[Dictionary])
+	return true
+
+
+func _tell_guardian() -> void:
+	if _story_is_on() and not Chronicle.hear(HEARD_GUARDIAN):
+		_tell(StoryNights.rows(_story_night, StoryNights.GUARDIAN, _hero_id()))
+
+
+## A guardian fell, so this night is over whatever happens next. Saved here and not after the
+## conversation: closing the app on the reward screen must not take the night back.
+func _finish_story_night() -> void:
+	if not _story_is_on():
+		return
+	_clues.clear()
+	_story_end_due = Chronicle.finish_night()
+	_story_start_due = true
+	_story_night = _story_end_due + 1
+
+
+## The closing conversation, with the game paused from the first line to the last. What an act
+## leaves behind and the question it opens come at the end, so they are what you walk away with.
+func _play_night_end() -> void:
+	var night: int = _story_end_due
+	_story_end_due = 0
+	_story_playing = true
+	var rows: Array[Dictionary] = StoryNights.rows(night, StoryNights.END, _hero_id())
+	if StoryNights.closes_act(night):
+		rows.append({"speaker": "lumi", "mood": "laugh",
+			"text": tr("STORY_GIFT_%d" % StoryNights.act_of(night))})
+	if night <= StoryNights.MAIN_NIGHTS:
+		rows.append({
+			"speaker": _hero_id(), "name": tr("OPEN_QUESTION"), "mood": "think",
+			"text": StoryNights.faded(StoryNights.question(night), night)})
+	var spoken: Array[Dictionary] = []
+	rows.append({})                              # Closes the last stretch of talk.
+	for row in rows:
+		if row.has("text"):
+			spoken.append(row)
+			continue
+		if not spoken.is_empty():
+			_dialogue.play_rows(spoken.duplicate(), true)
+			await _dialogue.finished
+			spoken.clear()
+		if not is_inside_tree():
+			return
+		if row.has("card"):
+			await _play_story_card(Acts.story_card(str(row["card"])), true)
+			if not is_inside_tree():
+				return
+	_story_playing = false
+	# Whatever opens next must find the game running, and find it in this same frame.
+	get_tree().paused = false
+	_try_open_cycle_decision()
+
+
+## Open the next night once the reward, the conversation and the choice are all behind.
+func _flush_night_start() -> void:
+	if not _story_start_due or _over or _story_playing or _relic.visible or _result.visible \
+			or _run_choice.visible or _cycle_decision_queued:
+		return
+	_story_start_due = false
+	_open_night()
 
 
 ## Hero speaks one line. If none remain, pass quietly.
@@ -3852,6 +3977,12 @@ func _say(moment: String) -> void:
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
 	if _voice_panel == null or not is_instance_valid(_voice_panel):
+		return
+	if _clues_active():
+		# The story has the strip. A first sight is still written down; the line itself stays
+		# unspent and may be said another time.
+		if not Chronicle.id_for_moment(moment).is_empty():
+			Chronicle.mark(moment)
 		return
 	var line: String = _voice.take(moment, _hero_id())
 	if line.is_empty():
@@ -3883,7 +4014,7 @@ func _say_after_discovery(moment: String) -> void:
 		return
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
-	if not _place_guard_active():
+	if not _place_guard_active() and not _clues_active():
 		_say(moment)
 		return
 	var line: String = _voice.take(moment, _hero_id())
@@ -3894,6 +4025,10 @@ func _say_after_discovery(moment: String) -> void:
 		Chronicle.mark(lore_id)
 	_say_deferred_line = line
 	_schedule_strip_flush()
+
+
+func _clues_active() -> bool:
+	return not _clues.is_empty() or Time.get_ticks_msec() < _clue_until_msec
 
 
 func _place_guard_active() -> bool:
@@ -3919,12 +4054,14 @@ func _flush_strip(generation: int) -> void:
 	while waits < 40:
 		if generation != _run_generation or _over or not is_inside_tree():
 			break
-		if _say_deferred_line.is_empty() and _places_pending.is_empty():
+		if _clues.is_empty() and _say_deferred_line.is_empty() and _places_pending.is_empty():
 			break
 		if _capture_progress_frozen:
 			_say_deferred_line = ""
+			_clues.clear()
 			break
-		var remaining: float = float(_place_guard_until_msec - Time.get_ticks_msec()) / 1000.0
+		var remaining: float = float(maxi(_place_guard_until_msec, _clue_until_msec) \
+			- Time.get_ticks_msec()) / 1000.0
 		if remaining > 0.0:
 			await get_tree().create_timer(remaining, false).timeout
 			waits += 1
@@ -3932,6 +4069,14 @@ func _flush_strip(generation: int) -> void:
 		if _strip_blocked():
 			await get_tree().create_timer(1.0, false).timeout
 			waits += 1
+			continue
+		if not _clues.is_empty():
+			var row: Dictionary = _clues.pop_front()
+			var words: String = str(row["text"])
+			_clue_until_msec = Time.get_ticks_msec() + int(VoicePanel.hold_for(words) * 1000.0)
+			if _voice_panel != null and is_instance_valid(_voice_panel):
+				_voice_panel.say_as(StoryNights.row_face(row), words)
+			waits = 0
 			continue
 		if not _places_pending.is_empty():
 			var terrain: int = _places_pending[0]
@@ -3950,12 +4095,13 @@ func _flush_strip(generation: int) -> void:
 	# already written, so nothing is lost silently.
 	_say_deferred_line = ""
 	_places_pending.clear()
+	_clues.clear()
 	_strip_flush_running = false
 
 
 ## A modal, a loot panel or a wipe is up: the strip stays quiet.
 func _strip_blocked() -> bool:
-	return _transitioning or _dialogue.is_open() or _relic.visible \
+	return _transitioning or _story_playing or _dialogue.is_open() or _relic.visible \
 		or _result.visible or _run_choice.visible
 
 
@@ -4004,8 +4150,10 @@ func _cycle_shade() -> Color:
 ## but the next cycle changes prop placement as well as terrain so it feels like a new place.
 func _make_room() -> Room:
 	var step: Dictionary = _world_step()
+	if _in_secret_forest(_zone_index):
+		step = WORLD_STEPS[SECRET_FOREST_GROUND]
 	var room_path: String = str(step["room"])
-	var room: Room = ROOM_SCENE.instantiate() as Room
+	var room: Room = room_scene.instantiate() as Room
 	_rooms_root.add_child(room)
 	room.build(load(room_path) as RoomKind,
 		hash([_run_seed, _cycle, _zone_index, room_path]))
@@ -4022,6 +4170,10 @@ func _change_world(animated: bool = true, relocate_pickups: bool = true) -> void
 	_room = _make_room()
 	if old != null and is_instance_valid(old):
 		old.queue_free()
+	_hud.minimap.show_room(_room)
+	if _stage != null:
+		_stage.set_room(_room)
+	_room.watched = _player
 	_player.set_terrain_room(_room)
 	if _bullets != null and is_instance_valid(_bullets):
 		_bullets.set_terrain_room(_room)
@@ -4096,6 +4248,7 @@ func _open_escape(extended_moonfire: bool = false) -> void:
 	_gate.open()
 	if _gate_b != null and is_instance_valid(_gate_b):
 		_gate_b.open()
+	_play_world_sfx(SFX_GATE, 2.0)
 	_escape_active = true
 	_escape_wave_left = 0.8
 	_escape_waves_spawned = 0
@@ -4131,12 +4284,14 @@ func _open_fork(first: Dictionary, second: Dictionary) -> void:
 		return
 	_fork_options = options
 	_fork_directions = [first["direction"] as Vector2, second["direction"] as Vector2]
-	_gate_b = MOON_GATE_SCENE.instantiate() as Node2D
+	_gate_b = moon_gate_scene.instantiate() as Node2D
 	add_child(_gate_b)
 	_gate_b.position = second["at"]
 	_gate_b.reset_physics_interpolation()
 	_gate_b.close()
 	_gate_b.entered.connect(_on_gate_entered.bind(1))
+	if _stage != null:
+		_stage.props().add_gate(_gate_b)
 	_name_gate(_gate, 0)
 	_name_gate(_gate_b, 1)
 	# The gates already name their places; the voice line waits out a fresh
@@ -4162,9 +4317,9 @@ func _name_gate(gate: Node2D, index: int) -> void:
 		var names: PackedStringArray = PackedStringArray()
 		for omen in omens:
 			names.append(tr(Expedition.omen_name_key(omen)))
-		detail = " · ".join(names)
+		detail = ", ".join(names)
 	gate.set_destination(
-		tr(str(step["name"])), detail, step["emblem"] as Color,
+		tr(_place_name(terrain, next_zone)), detail, step["emblem"] as Color,
 		tr(PlaceMemory.clue_key(terrain)))
 	# The caption it just named must also clear the hero reading it.
 	gate.track_player(_player)
@@ -4239,7 +4394,9 @@ func _on_gate_entered(which: int = 0) -> void:
 	})
 	_transitioning = true
 	_zone_serial += 1
+	_end_moment()
 	_escape_active = false
+	_detour.hold_still(true)
 	_gate.close()
 	_stick.set_active(false)
 	_pause.set_available(false)
@@ -4277,7 +4434,7 @@ func _on_gate_entered(which: int = 0) -> void:
 		_route[_zone_index] = chosen_terrain
 	# Pickups move below by entrance-relative coords, then resolve against the new terrain collision.
 	_change_world(false, false)
-	# A new region draws the next arena track; the screen is still covered.
+	# A new place, its own tune; the screen is still covered.
 	_select_arena_theme()
 	_player.position = _room.nearest_clear(_zone_entry_position(), 4.0)
 	_player.velocity = Vector2.ZERO
@@ -4288,12 +4445,12 @@ func _on_gate_entered(which: int = 0) -> void:
 	_move_transition_pickups(_player.position - old_player)
 	_place_current_beacon()
 	_refresh_beacon_visibility()
-	_zone_wipe_label.text = tr("ZONE_ENTER") % tr(str(_world_step()["name"]))
+	_zone_wipe_label.text = tr("ZONE_ENTER") % tr(_place_name(_terrain_at(_zone_index), _zone_index))
 	if not _omens.is_empty():
 		var names: PackedStringArray = PackedStringArray()
 		for omen in _omens:
 			names.append(tr(Expedition.omen_name_key(omen)))
-		_zone_wipe_label.text += "\n" + " · ".join(names)
+		_zone_wipe_label.text += "\n" + ", ".join(names)
 
 	# Give a short beat to read the terrain name, then reopen the field.
 	await get_tree().create_timer(0.24, false).timeout
@@ -4405,8 +4562,12 @@ func _announce_world_rule_if_current(serial: int) -> void:
 
 ## Show beacon progress as night → blue dawn → sunrise → day.
 func _apply_time_tone(animated: bool = true) -> void:
-	var time: Dictionary = _time_step()
+	var secret: bool = _in_secret_forest(_zone_index)
+	# Beacons push the night back everywhere but there.
+	var time: Dictionary = TIME_STEPS[0] if secret else _time_step()
 	var tone: Color = time["tone"] * _cycle_shade()
+	if secret:
+		tone *= SECRET_FOREST_TONE
 
 	if _brighten != null and _brighten.is_valid():
 		_brighten.kill()
@@ -4417,8 +4578,7 @@ func _apply_time_tone(animated: bool = true) -> void:
 	else:
 		_rooms_root.modulate = tone
 
-	var world: Dictionary = _world_step()
-	_hud.set_world(str(world["name"]), str(time["name"]))
+	_hud.set_world(_place_name(_terrain_at(_zone_index), _zone_index), str(time["name"]))
 
 
 
@@ -4464,6 +4624,7 @@ func _register_spirit(spirit: Node2D) -> void:
 	spirit.set_projectile_hit_handler(_on_player_hit)
 	spirit.touched_player.connect(_on_player_hit)
 	spirit.perished.connect(_on_spirit_perished)
+	spirit.silenced.connect(_on_solo_silenced)
 	_spirits.append(spirit)
 
 
@@ -4492,8 +4653,14 @@ func _nearest_spirit() -> Node2D:
 	if bool(melee.get("orbit", false)):
 		# The scythe only bites its ring: trigger on band presence, not the hole.
 		return _nearest_in_band(_player.attack_range
-			* HeroWeapons.ORBIT_INNER_FRACTION, _player.attack_range)
-	return _nearest_in(_player.attack_range)
+			* HeroWeapons.ORBIT_INNER_FRACTION, _wave_reach(melee))
+	return _nearest_in(_wave_reach(melee))
+
+
+## How far a swing carries: the blade, and for a primary blade the crescent it throws.
+func _wave_reach(melee: Dictionary) -> float:
+	return _player.attack_range + minf(
+		_player.attack_range * float(melee.get("wave", 0.0)), BladeWave.FARTHEST)
 
 
 ## Nearest spirit between two distances. Null if the band is empty.
@@ -4552,7 +4719,11 @@ func _swing_at(target: Node2D) -> void:
 		_taken, Relic.Family.FULL_MOON)
 	var full_moon_resonant: bool = Relic.family_resonant(
 		_taken, Relic.Family.FULL_MOON)
-	if full_moon_evolved or full_moon_resonant:
+	# A swing may start for the crescent alone. What was saved up for one great blow waits
+	# until the blade itself reaches.
+	var in_reach: bool = target.global_position.distance_to(
+		_player.global_position) <= _player.attack_range
+	if in_reach and (full_moon_evolved or full_moon_resonant):
 		if full_moon_evolved:
 			_full_moon_swings += 1
 		full_moon = _full_moon_primed \
@@ -4574,7 +4745,24 @@ func _swing_at(target: Node2D) -> void:
 		else deg_to_rad(_player.attack_arc) * 0.5
 	var damage: int = _scaled(_player.attack_damage, 1.10) \
 		if full_moon else _player.attack_damage
+	# A moonstep's answer rides on the hero's own weapon, whichever hand holds it.
+	var primary: bool = HeroWeapons.primary_side(profile) == HeroWeapons.Side.MELEE
+	var heavy: bool = full_moon
+	if primary and in_reach and _moonstep_primed:
+		_moonstep_primed = false
+		heavy = true
+		damage = _scaled(damage, MOONSTEP_BOOST)
+	var blade: Impact.Weight = Impact.Weight.SOLID if primary else Impact.Weight.LIGHT
+	_show_cut(direction, half_arc, reach, heavy, primary)
+	var wave: BladeWave = _throw_wave(melee, direction, reach, full_circle, damage, heavy)
 	var connected: int = 0
+	if _bullets != null and is_instance_valid(_bullets) and _bullets.missile_count() > 0:
+		var stand: Vector2 = _player.global_position
+		connected += _bullets.burst_missiles(func(at: Vector2) -> bool:
+			return at.distance_to(stand) <= reach + 8.0 \
+				and _swing_arc_hits(direction.angle_to(at - stand), half_arc, full_circle))
+	if melee.has("parry"):
+		_parry(int(melee["parry"]), direction, half_arc, reach, full_circle)
 	for spirit in _spirits:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
@@ -4584,10 +4772,68 @@ func _swing_at(target: Node2D) -> void:
 		# Outside the fan is also outside the drawn slash. Visible range and hit range stay the same.
 		if not _swing_arc_hits(direction.angle_to(to_spirit), half_arc, full_circle):
 			continue
-		spirit.take_damage(damage, _player.global_position)
+		if wave != null:
+			wave.spare(spirit)
+		Impact.strike(spirit, damage, _player.global_position,
+			Impact.Weight.HEAVY if heavy else blade)
 		connected += 1
 	if connected > 0:
-		combat_impact(_player.global_position, false)
+		combat_impact(_player.global_position, heavy)
+		if not heavy:
+			_shake(0.7 + 0.25 * float(mini(connected, 4)), direction)
+
+
+## Small bullets the blade passes through are knocked out of the air.
+func _parry(
+		most: int, direction: Vector2, half_arc: float, reach: float, full_circle: bool) -> void:
+	if _bullets == null or not is_instance_valid(_bullets):
+		return
+	var stand: Vector2 = _player.global_position
+	var cut: PackedVector2Array = _bullets.cut_down(func(at: Vector2) -> bool:
+		return at.distance_to(stand) <= reach + 8.0 \
+			and _swing_arc_hits(direction.angle_to(at - stand), half_arc, full_circle), most)
+	for at: Vector2 in cut:
+		_sparks.contact(at - Vector2(0.0, Flight.HEIGHT), at - stand,
+			_hero_for_run().projectile_primary, Impact.Weight.SOLID)
+	if not cut.is_empty() and _graze_sfx_left <= 0.0:
+		_graze_sfx_left = 0.05
+		_play_world_sfx(SFX_CUT, 6.0, randf_range(0.94, 1.1))
+
+
+## Send the crescent on from the tip of a primary blade. Null for a sidearm.
+func _throw_wave(
+		melee: Dictionary, direction: Vector2, reach: float, full_circle: bool,
+		damage: int, heavy: bool) -> BladeWave:
+	var share: float = float(melee.get("wave", 0.0))
+	if share <= 0.0:
+		return null
+	var hero: Hero = _hero_for_run()
+	var wave: BladeWave = BladeWave.new()
+	wave.origin = _player.global_position
+	wave.angle = direction.angle()
+	wave.full_circle = full_circle
+	wave.half = PI if full_circle \
+		else minf(deg_to_rad(_player.attack_arc) * 0.5, BladeWave.HALF_ARC)
+	wave.start = reach
+	wave.radius = reach
+	wave.reach = reach + minf(reach * share, BladeWave.FARTHEST)
+	wave.damage = maxi(roundi(float(damage)
+		* float(melee.get("wave_share", BladeWave.SHARE))), 1)
+	wave.weight = Impact.Weight.SOLID if heavy else Impact.Weight.LIGHT
+	wave.color = BladeWave.ECLIPSE_COLOR \
+		if hero.attack_profile == Hero.AttackProfile.ECLIPSE else hero.projectile_primary
+	_waves.append(wave)
+	_sparks.wave(wave)
+	return wave
+
+
+func _tick_waves(delta: float) -> void:
+	for index in range(_waves.size() - 1, -1, -1):
+		var wave: BladeWave = _waves[index]
+		if wave.advance(delta, _spirits) > 0:
+			combat_impact(_player.global_position, false)
+		if wave.is_spent():
+			_waves.remove_at(index)
 
 
 ## Raid. Appear all at once around the player.
@@ -4718,8 +4964,18 @@ func _queue_squall(many: int) -> void:
 				continue
 			var lane: float = float(column) - float(columns - 1) * 0.5
 			var offset: Vector2 = axis * (225.0 + float(row) * 26.0) + across * lane * 34.0
-			_queue_raid_spirit(_safe_raid_point(offset.normalized(), offset.length()))
+			_queue_raid_spirit(_lane_point(offset, axis))
 			queued += 1
+
+
+## The nearest open point further out in the same lane. A tree in the way sets one walker
+## back a step; pushed sideways instead, it would stand in the door.
+func _lane_point(offset: Vector2, axis: Vector2) -> Vector2:
+	for step in 8:
+		var at: Vector2 = _player.position + offset + axis * float(step) * 14.0
+		if _room.is_clear(at, 10.0):
+			return at
+	return _safe_raid_point(offset.normalized(), offset.length())
 
 
 ## Marsh — three tight pods rise round you at even spacing, so there are three wide gaps to
@@ -4920,8 +5176,7 @@ func _on_relic_picked(
 		else:
 			_hud.set_relics(_taken)
 		_announce_relic_gain(relic, before, after, cycle_reward)
-		_event_sfx.pitch_scale = 1.0 + 0.025 * float(mini(final_stack, 6))
-		_event_sfx.play()
+		_play_event_sfx(SFX_CONFIRM, 1.0 + 0.025 * float(mini(final_stack, 6)))
 	else:
 		_hud.set_relics(_taken)
 
@@ -4953,7 +5208,7 @@ func _on_relic_picked(
 	if _cycle_decision_queued:
 		_try_open_cycle_decision.call_deferred()
 	else:
-		_flush_cycle_story.call_deferred()
+		_flush_night_start.call_deferred()
 
 
 ## Whether this is one of the four moon-wheel growth effects.
@@ -5157,7 +5412,7 @@ func _recompute() -> void:
 	_player.speed = Player.DEFAULT_SPEED
 	_player.dash_cooldown_time = Player.DEFAULT_DASH_COOLDOWN
 	_relic_haste = 1.0
-	_invulnerable_time = HIT_INVULNERABLE
+	_invulnerable_time = HIT_INVULNERABLE + StoryGifts.hide_seconds()
 	_dew_multiplier = 1.0
 	_beacon_heal = 0
 	_arrow_haste = 1.0
@@ -5173,7 +5428,7 @@ func _recompute() -> void:
 	_ranged_spec_mult = 1.0
 	_twin_side = 1.0
 	_max_health = mini(
-		hero.health + int(Vault.grace(Boon.Grace.START_HEALTH)),
+		hero.health + int(_grace(Boon.Grace.START_HEALTH)),
 		MAX_HEALTH_LIMIT)
 
 	# **Re-lay character and grace first.** Without this line every hit snaps the character back
@@ -5197,6 +5452,7 @@ func _recompute() -> void:
 	_hud.set_health(_health)
 	_settle_rates()
 	_refresh_aux_weapons()
+	_sync_finisher()          # What the gauge forged circles on
 	_refresh_evolution_hud()
 	if not Relic.family_resonant(_taken, Relic.Family.FULL_MOON):
 		_full_moon_primed = false
@@ -5252,7 +5508,7 @@ func _try_drop_missile_core(at: Vector2) -> void:
 
 
 func _spawn_missile_core(at: Vector2, ejected: bool) -> void:
-	var core: Area2D = MISSILE_CORE_SCENE.instantiate() as Area2D
+	var core: Area2D = missile_core_scene.instantiate() as Area2D
 	core.ejected = ejected
 	core.target = _player
 	core.bounds = Room.PLAY
@@ -5306,21 +5562,28 @@ func _eject_missile_power() -> void:
 ## looks like it is being dragged behind.
 func _grant_ring() -> void:
 	if _ring == null or not is_instance_valid(_ring):
-		_ring = MoonRing.new()
-		_ring.damage = AUX_BASE_HIT
-		_ring.set_candidates(_spirits)
-		_ring.position = Player.BODY_CENTER
-		_player.add_child(_ring)
+		_mount_ring(1)
+		_ring.forged = _finisher.pieces()
 	else:
 		_ring.count += 1
+
+
+func _mount_ring(many: int) -> void:
+	_ring = MoonRing.new()
+	_ring.count = many
+	_ring.damage = AUX_BASE_HIT
+	_ring.set_candidates(_spirits)
+	_ring.position = Vector2.ZERO
+	_ring.away = _storm_blows()
+	_player.add_child(_ring)
 
 
 ## Mount a spreading ripple. If one exists, make it wider and more frequent.
 func _grant_ripple() -> void:
 	if _ripple == null or not is_instance_valid(_ripple):
-		_ripple = RIPPLE_SCENE.instantiate() as MoonRipple
+		_ripple = ripple_scene.instantiate() as MoonRipple
 		_ripple.set_candidates(_spirits)
-		_ripple.position = Player.BODY_CENTER
+		_ripple.tone = _hero_for_run().projectile_primary
 		_player.add_child(_ripple)
 		return
 	_ripple.rank += 1
@@ -5365,14 +5628,24 @@ func skill_flash(_tint: Color) -> void:
 
 ## Second Light: a hit that would be the last leaves you standing, once a cycle.
 func _stand_again() -> bool:
-	if _skills == null:
-		return false
-	var hearts: int = _skills.revive()
+	var hearts: int = _skills.revive() if _skills != null else 0
 	if hearts <= 0:
-		return false
+		return _geumeum_stands_in()
 	_set_health(mini(hearts, _max_health))
 	_invulnerable = maxf(_invulnerable, _skills.invulnerable_after_revive())
 	_hud.announce(tr("SKILL_SECOND_LIGHT"), Color(1.0, 0.86, 0.5, 1.0), 2.2)
+	_shake(4.0)
+	return true
+
+
+## The ninth act's gift: once a run Geumeum takes the blow that would have ended it.
+func _geumeum_stands_in() -> bool:
+	if _geumeum_spent or not Journey.armed or not StoryGifts.has(StoryGifts.GEUMEUM_ACT):
+		return false
+	_geumeum_spent = true
+	_set_health(1)
+	_invulnerable = maxf(_invulnerable, GEUMEUM_SECONDS)
+	_hud.announce(tr("GEUMEUM_HELP"), StoryNights.speaker_color("geumeum"), 2.2)
 	_shake(4.0)
 	return true
 
@@ -5390,7 +5663,8 @@ func _refresh_aux_weapons() -> void:
 		_ring.evolved = dance
 		var overflow: int = _ring.overflow_count()
 		_ring.damage = _scaled(AUX_BASE_HIT,
-			pow(1.24, float(_ring.count - 1))
+			pow(1.24, float(maxi(_ring.count - 1, 0)))
+			* (FORGED_SHARE if _ring.count == 0 else 1.0)
 			* (1.0 + 0.16 * float(overflow))
 			* (1.22 if dance else 1.0)
 			* common)
@@ -5486,7 +5760,9 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
 	_kills += 1
-	_kill_score += kind.score_value
+	# A guardian's value is already multiplied by its cycle where it is spawned.
+	_kill_score += kind.score_value if kind.behavior == SpiritKind.Behavior.GUARDIAN \
+		else roundi(float(kind.score_value) * Expedition.kill_scale(_cycle))
 	_queue_combat_hud()
 	_drop_moon_ember(at, was_elite)
 	_maybe_drop_dew(at, was_elite)
@@ -5509,7 +5785,24 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	_gain_missile_progress(at, was_elite, was_guardian)
 	_gain_progress(not was_guardian)
 	_heat_up()
+	_charge_finisher(Finisher.ELITE if was_elite else Finisher.KILL)
 	_play_kill_sfx(was_elite or was_guardian)
+	if was_guardian:
+		# The fall is a moment of its own, and nothing left on the floor may spoil it.
+		_invulnerable = maxf(_invulnerable, GUARDIAN_FALL_SECONDS + 1.0)
+		if _effects_full():
+			_hit_stop.fall(0.14, 0.6, 0.35)
+		_shake(6.0)
+		_play_world_sfx(SFX_DOWN)
+		Haptics.play(Haptics.FALL, 1.0)
+		return
+	if was_elite:
+		_hold(0.07)
+		_shake(3.4)
+		Haptics.play(Haptics.THUMP, 0.8)
+		return
+	if Impact.current == Impact.Weight.HEAVY:
+		Haptics.play(Haptics.TAP, 0.4)
 	# Pricier heroes get a heavier kill recoil. **Presentation only** —
 	# damage, fire rate, and pierce stay sidegrade-equal; only the weight in the hand
 	# follows the tier.
@@ -5555,7 +5848,7 @@ func _flush_ember_drops() -> void:
 	for i in many:
 		var at: Vector2 = _ember_positions.pop_front()
 		var was_elite: bool = _ember_elites.pop_front()
-		var ember: Node2D = EMBER_SCENE.instantiate() as Node2D
+		var ember: Node2D = ember_scene.instantiate() as Node2D
 		_pending_embers = maxi(_pending_embers - 1, 0)
 		ember.charge = _ember_value(was_elite)
 		ember.elite = was_elite
@@ -5604,8 +5897,10 @@ func _fire_arrows(delta: float) -> void:
 	# and shot read as one motion; melee heroes keep the small candle backup.
 	# The second pass re-aims through the side hand on vertical aims, or the
 	# muzzle would sit 10px off the aim line and fly parallel past its mark.
-	var base: Vector2 = (target.global_position - _player.shot_anchor()).normalized()
-	base = (target.global_position - _player.hand_for_aim(base)).normalized()
+	# A shot flies at a height of its own and its way on the floor starts under the gun's mouth.
+	var mark: Vector2 = Impact.body_centre(target) - Vector2(0.0, Flight.HEIGHT)
+	var base: Vector2 = (mark - _player.shot_anchor()).normalized()
+	base = (mark - _player.hand_for_aim(base)).normalized()
 	var profile: Hero.AttackProfile = _hero_for_run().attack_profile
 
 	# The first shot always goes to the target's exact center.
@@ -5618,6 +5913,11 @@ func _fire_arrows(delta: float) -> void:
 	var volley: int = _missile_volley()
 	var total_damage: int = MissileProgression.damage_budget(
 		_arrow_damage, _missile_power, maxi(_arrow_count - 1, 0))
+	var primary: bool = HeroWeapons.primary_side(profile) == HeroWeapons.Side.RANGED
+	var stepped: bool = primary and _moonstep_primed
+	if stepped:
+		_moonstep_primed = false
+		total_damage = _scaled(total_damage, MOONSTEP_BOOST)
 	# The shotgun spreads its budget evenly: every pellet matters up close, and no
 	# single center shot carries the volley. Every other hero keeps the center-heavy
 	# split so a core can never reverse-power single-target damage.
@@ -5629,7 +5929,7 @@ func _fire_arrows(delta: float) -> void:
 	_play_weapon_sfx(profile, HeroWeapons.primary_side(profile) == HeroWeapons.Side.MELEE)
 	if profile == Hero.AttackProfile.KNIGHT:
 		_player.recoil(base)
-		_shake(1.6)
+		_shake(1.6, -base)
 	var extra: int = maxi(volley - 1, 0)
 	var rings: int = maxi(int(ceil(float(extra) * 0.5)), 1)
 	var first_side: float = _arrow_fan_side
@@ -5641,9 +5941,13 @@ func _fire_arrows(delta: float) -> void:
 			var ring: int = (lane + 1) / 2
 			var side: float = first_side if lane % 2 == 1 else -first_side
 			angle = deg_to_rad(_ranged_fan) * float(ring) / float(rings) * side
-		var arrow: Node2D = ARROW_SCENE.instantiate()
+		var arrow: Node2D = arrow_scene.instantiate()
 		arrow.pierce = _arrow_pierce
 		arrow.damage = lane_damages[i]
+		# One bullet is a blow; one of a spray, or the backup weapon's spark, is a tick.
+		arrow.weight = Impact.Weight.HEAVY if stepped or _ranged_blast > 0.0 \
+			else Impact.Weight.SOLID if primary and volley <= 2 \
+			else Impact.Weight.LIGHT
 		arrow.speed = _ranged_speed
 		arrow.flight_time = _ranged_range / maxf(_ranged_speed, 1.0) + 0.12
 		arrow.blast_radius = _ranged_blast
@@ -5653,8 +5957,9 @@ func _fire_arrows(delta: float) -> void:
 		arrow.set_candidates(_spirits, get_instance_id())
 		add_child(arrow)
 		var lane_dir: Vector2 = base.rotated(angle)
-		arrow.global_position = _player.muzzle_origin(lane_dir)
+		arrow.global_position = _player.muzzle_origin(lane_dir) + Vector2(0.0, Flight.HEIGHT)
 		arrow.launch(lane_dir)
+		arrow.reach_back = _player.global_position.distance_to(arrow.global_position) * 0.7
 		arrow.reset_physics_interpolation()
 
 
@@ -5732,27 +6037,36 @@ func _fire_missiles(first: Node2D) -> void:
 	# Sized by the same volley that fires below, so no lane falls back to cloning.
 	var lane_damages: PackedInt32Array = MissileProgression.guided_lane_damages(
 		_arrow_damage, _missile_power, maxi(_arrow_count - 1, 0), _ranged_lanes)
+	# A moonstep's answer rides on homing shots as on straight ones.
+	var stepped: bool = _moonstep_primed and HeroWeapons.primary_side(
+		_hero_for_run().attack_profile) == HeroWeapons.Side.RANGED
+	if stepped:
+		_moonstep_primed = false
+		for lane in lane_damages.size():
+			lane_damages[lane] = _scaled(lane_damages[lane], MOONSTEP_BOOST)
 	var marks: Array[Node2D] = _nearest_many(_ranged_range * 1.3, volley)
 	if marks.is_empty():
 		marks.append(first)
 
-	var cast_direction: Vector2 = (first.global_position - _player.shot_anchor()).normalized()
-	cast_direction = (first.global_position - _player.hand_for_aim(cast_direction)).normalized()
+	var mark: Vector2 = Impact.body_centre(first) - Vector2(0.0, Flight.HEIGHT)
+	var cast_direction: Vector2 = (mark - _player.shot_anchor()).normalized()
+	cast_direction = (mark - _player.hand_for_aim(cast_direction)).normalized()
 	_player.play_moonlight_cast(cast_direction, volley)
 	_play_weapon_sfx(
 		_hero_for_run().attack_profile,
 		HeroWeapons.primary_side(_hero_for_run().attack_profile) == HeroWeapons.Side.MELEE)
 	_shake(0.6 + 0.14 * float(_hero_vfx_tier()))
-	var missile: Node2D = MISSILE_SCENE.instantiate()
+	var missile: Node2D = missile_scene.instantiate()
 	missile.damage = lane_damages[0]
 	missile.pierce = _arrow_pierce
 	missile.upgrade_rank = _missile_power + invest
 	missile.awakened = _moonfire_on
+	missile.weight = Impact.Weight.HEAVY if stepped else Impact.Weight.LIGHT
 	_configure_hero_projectile(missile)
 	# Every live volley shares one computation of spirit positions for this physics tick.
 	missile.set_candidates(_spirits, get_instance_id())
 	add_child(missile)
-	missile.global_position = _player.muzzle_origin(cast_direction)
+	missile.global_position = _player.muzzle_origin(cast_direction) + Vector2(0.0, Flight.HEIGHT)
 	missile.launch_volley(marks, volley, lane_damages)
 	missile.reset_physics_interpolation()
 
@@ -5827,11 +6141,21 @@ func _hero_vfx_tier() -> int:
 	return 0 if hero == null else clampi(hero.vfx_tier, 0, 5)
 
 
-func _shake(strength: float) -> void:
-	if _camera == null or not is_instance_valid(_camera):
+##
+## `push` is the way the blow went: the picture jumps that way and rings back, so a hit has a
+## side. Four pixels at most, six for a guardian's fall, and always home again.
+func _shake(strength: float, push: Vector2 = Vector2.ZERO) -> void:
+	if _camera == null or not is_instance_valid(_camera) or not CombatFeel.effects:
 		return
-	_shake_power = maxf(_shake_power, minf(strength, 4.0))
-	_shake_left = maxf(_shake_left, 0.165)
+	var power: float = minf(strength, 4.0 if strength < 6.0 else 6.0)
+	# The strongest one going owns the direction; a lesser one only keeps it alive.
+	if power < _shake_power * (_shake_left / _shake_span):
+		return
+	_shake_power = power
+	_shake_push = push.normalized()
+	_shake_span = 0.165 if power <= 4.0 else 0.4
+	_shake_left = _shake_span
+	_shake_clock = 0.0
 
 
 func _tick_shake(delta: float) -> void:
@@ -5843,23 +6167,402 @@ func _tick_shake(delta: float) -> void:
 		if _camera.offset != Vector2.ZERO:
 			_camera.offset = Vector2.ZERO
 		return
-	_shake_left = maxf(_shake_left - delta, 0.0)
-	_shake_step_left -= delta
-	if _shake_step_left <= 0.0:
-		_shake_step_left += 0.035
-		_camera.offset = Vector2(
-			randf_range(-_shake_power, _shake_power),
-			randf_range(-_shake_power, _shake_power))
+	# The picture goes on ringing while the fight itself is held still.
+	var real: float = delta
+	if _hit_stop.is_holding():
+		real = minf(delta / maxf(HitStop.STOP_SCALE, 0.001), 1.0 / 60.0)
+	_shake_left = maxf(_shake_left - real, 0.0)
+	_shake_clock += real
 	if _shake_left <= 0.0:
 		_stop_shake()
+		return
+	var fade: float = _shake_left / _shake_span
+	var swing: float = _shake_power * fade
+	var offset: Vector2
+	if _shake_push == Vector2.ZERO:
+		offset = Vector2(cos(_shake_clock * 83.0), sin(_shake_clock * 71.0 + 0.9)) * swing
+	else:
+		offset = _shake_push * cos(_shake_clock * 62.0) * swing \
+			+ _shake_push.orthogonal() * sin(_shake_clock * 91.0) * swing * 0.3
+	_camera.offset = offset.limit_length(_shake_power)
 
 
 func _stop_shake() -> void:
 	_shake_power = 0.0
 	_shake_left = 0.0
-	_shake_step_left = 0.0
+	_shake_push = Vector2.ZERO
 	if _camera != null and is_instance_valid(_camera):
 		_camera.offset = Vector2.ZERO
+
+
+## Stops and slow breaths are for those who want them, and never for a store capture, which
+## needs the clock it asked for.
+func _effects_full() -> bool:
+	return CombatFeel.effects and not _capture_progress_frozen
+
+
+func _hold(seconds: float) -> void:
+	# Never while a card or the pause panel is up: the clock is given back by `_process()`,
+	# which does not run then, and the panel would open in slow motion.
+	if _effects_full() and not _over and not _transitioning and not get_tree().paused:
+		_hit_stop.hold(seconds)
+
+
+## Put every borrowed clock back and wipe the floor of thrown bodies: result, travel.
+func _end_moment() -> void:
+	if _storm_blows():
+		_storm.queue_free()
+	_hit_stop.release()
+	HostilePace.value = 1.0
+	_slow_left = 0.0
+	_moonstep_primed = false
+	_waves.clear()
+	_defeats.clear()
+	_numbers.clear()
+	_sparks.clear()
+
+
+func _tick_moment(delta: float) -> void:
+	# Here and not from the kill itself: the same kill may open a card, and the burst waits
+	# until the fight goes on.
+	if _combo >= _next_nova():
+		_burst_nova()
+	if _slow_left > 0.0:
+		_slow_left = maxf(_slow_left - delta, 0.0)
+		# Speed comes back over the last fifth of a second.
+		HostilePace.value = lerpf(1.0, MOONSTEP_PACE, clampf(_slow_left / 0.2, 0.0, 1.0))
+	if _fall_left > 0.0:
+		_fall_left -= delta
+		if _fall_left <= 0.0:
+			_darken_beacons()
+			_try_open_cycle_reward()
+			_change_cycle_world.call_deferred()
+
+
+## The blade's path, over the fan the hit is judged by. A ring weapon has its own.
+func _show_cut(
+		direction: Vector2, half_arc: float, reach: float, heavy: bool, primary: bool) -> void:
+	var hero: Hero = _hero_for_run()
+	if hero.attack_profile == Hero.AttackProfile.ECLIPSE and not heavy:
+		return
+	_cut_side *= -1.0
+	_sparks.cut(_player, direction.angle(), minf(half_arc, PI * 0.98), reach,
+		hero.projectile_primary if primary else hero.projectile_secondary,
+		minf(0.24 if primary else 0.18, _player.attack_cooldown_time * 0.95),
+		_cut_side, heavy)
+
+
+var _cut_side: float = 1.0
+
+
+## Dashing through an attack that was landing: the night slows round you, the dash comes back
+## sooner and the next blow is a heavy one.
+func _moonstep(from: Vector2) -> void:
+	_moonstep_spent = true
+	_moonstep_primed = true
+	_moonsteps += 1
+	var wait: float = _player.refund_dash(MOONSTEP_REFUND, MOONSTEP_GRACE + MOONSTEP_REST)
+	_invulnerable = maxf(_invulnerable, minf(MOONSTEP_GRACE, wait - MOONSTEP_REST))
+	_slow_left = MOONSTEP_SLOW_SECONDS
+	HostilePace.value = MOONSTEP_PACE
+	var at: Vector2 = _player.global_position
+	if _bullets != null and is_instance_valid(_bullets):
+		_send_back(_bullets.take_near(at, Weave.STEP_RADIUS, Weave.MOST_SHOTS))
+	_sparks.ring(at, 74.0, MOON_MINT, 0.5, 5.0)
+	_sparks.contact(from - Vector2(0.0, Flight.HEIGHT), at - from, MOON_MINT, Impact.Weight.HEAVY)
+	_numbers.shout(tr("MOONSTEP"), at, MOON_MINT, _player)
+	_play_hero_sfx(SFX_MOONSTEP)
+	Haptics.play(Haptics.THUMP, 0.7)
+	_onboard("TUTORIAL_MOONSTEP")
+
+
+## A bullet has brushed past. The hands quicken, the ring fills, and a full ring answers.
+func _on_graze(at: Vector2, missile: bool) -> void:
+	if _over or _transitioning or _invulnerable > 0.0:
+		return
+	var full: bool = _weave.graze(Weave.MISSILE_WORTH if missile else 1.0)
+	_charge_finisher(Finisher.GRAZE)
+	_settle_rates()
+	var seen: Vector2 = Vector2(0.0, -Flight.HEIGHT)
+	_sparks.contact(at + seen, at - _player.global_position, Color(1.0, 0.9, 0.55), Impact.Weight.LIGHT)
+	if _graze_sfx_left <= 0.0:
+		_graze_sfx_left = 0.05
+		# Every near miss a step higher, until the ring is full.
+		_play_world_sfx(SFX_GRAZE, 7.0, 0.75 + 0.5 * _weave.filled)
+	if full:
+		_moonlit_return()
+	else:
+		_onboard("TUTORIAL_GRAZE")
+
+
+func _tick_weave(delta: float) -> void:
+	_graze_sfx_left = maxf(_graze_sfx_left - delta, 0.0)
+	if _weave.tick(delta):
+		_settle_rates()
+	_player.weave_filled = _weave.filled
+	_player.weave_heat = float(_weave.heat) / float(Weave.MOST_HEAT)
+	_shoot_down_missiles()
+
+
+## Fighting forges another piece of what circles the hero.
+func _charge_finisher(worth: float) -> void:
+	if _over or _capture_progress_frozen or _storm_blows() \
+			or (OS.is_debug_build() and _debug_hero_direction_capture_active):
+		return
+	if _finisher.gain(worth, _cycle):
+		_play_world_sfx(SFX_CORE, 11.0, 0.9 + 0.1 * float(_finisher.pieces()))
+	_sync_finisher()
+
+
+func _sync_finisher() -> void:
+	var pieces: int = _finisher.pieces()
+	if pieces > 0 and (_ring == null or not is_instance_valid(_ring)):
+		_mount_ring(0)
+	if _ring != null and is_instance_valid(_ring) and _ring.forged != pieces:
+		_ring.forged = pieces
+		_refresh_aux_weapons()
+	_hud.set_finisher(pieces, _finisher.part())
+
+
+func _storm_blows() -> bool:
+	return _storm != null and is_instance_valid(_storm) and not _storm.is_queued_for_deletion()
+
+
+func _tick_finisher(delta: float) -> void:
+	if _ring != null and is_instance_valid(_ring) and _ring.away and not _storm_blows():
+		_ring_back -= delta
+		if _ring_back <= 0.0:
+			_ring.away = false
+	if not _finisher.is_full() or _over or _transitioning or _capture_progress_frozen \
+			or _storm_blows() or _fall_left > 0.0 or get_tree().paused:
+		_finisher_called = false
+		return
+	# It waits for somebody to be there. A guardian counts from further away than a stray.
+	if _nearest_in(BladeStorm.REACH * 0.7) == null:
+		if not _finisher_called:
+			_finisher_called = true
+			_play_reward_sfx(SFX_READY)
+		return
+	_finisher_called = false
+	_unleash()
+
+
+## The gauge is full: everything that circles the hero goes up and comes down on the night.
+func _unleash() -> void:
+	_sync_finisher()
+	if _ring == null or not is_instance_valid(_ring):
+		return
+	var places := PackedVector2Array()
+	for index in _ring.visible_count():
+		places.append(_ring.spot(index))
+	var hero: Hero = _hero_for_run()
+	# Each piece a relic gave makes all of them bite a little harder.
+	var damage: int = skill_damage(float(BladeStorm.STYLES[hero.attack_profile]["damage"])
+		* (1.0 + 0.1 * float(_ring.count)))
+	_storm = BladeStorm.throw(self, _player, hero.attack_profile, places, damage, _spirits, _bullets,
+		StageShots.GUARD_TONES.get(StageShots.GUARDS[hero.attack_profile], hero.projectile_primary))
+	_storm.struck.connect(_on_storm_struck)
+	_finisher.spend()
+	_ring.away = true
+	_ring.forged = 0
+	_ring_back = 0.8
+	_hud.set_finisher(0, 0.0)
+	_hud.play_finisher(StoryNights.speaker_face(_hero_id(), "smug"),
+		tr(BladeStorm.name_of(hero.attack_profile)), hero.projectile_primary)
+	# The night holds its breath while they rise.
+	_slow_left = maxf(_slow_left, BladeStorm.RISE + BladeStorm.HANG + 0.15)
+	HostilePace.value = MOONSTEP_PACE
+	_invulnerable = maxf(_invulnerable, BladeStorm.RISE + BladeStorm.HANG + 0.3)
+	_shake(2.6)
+	_play_reward_sfx(SFX_FINISHER)
+	Haptics.play(Haptics.THUMP, 1.0)
+	_onboard("TUTORIAL_FINISHER")
+
+
+func _on_storm_struck(at: Vector2, heavy: bool) -> void:
+	_shake(4.6 if heavy else 1.9)
+	_play_world_sfx(SFX_SLAM if heavy else SFX_IMPACT, 3.0, 1.0 if heavy else randf_range(0.8, 0.95))
+	if heavy:
+		_hold(0.06)
+		_sparks.burst(at, _hero_for_run().projectile_primary, true)
+
+
+## The ring is full: everything in the air near the hero turns round and goes for the spirits.
+func _moonlit_return() -> void:
+	_weave.spend()
+	var at: Vector2 = _player.global_position
+	var places: PackedVector2Array = _bullets.take_near(at, Weave.RADIUS, Weave.MOST_SHOTS)
+	var index: int = 0
+	while places.size() < Weave.LEAST_SHOTS:
+		places.append(at + Vector2.from_angle(TAU * float(index) / float(Weave.LEAST_SHOTS)) * 26.0)
+		index += 1
+	_send_back(places)
+	var gold := Color(1.0, 0.84, 0.36)
+	_sparks.ring(at, Weave.RADIUS, gold, 0.45, 7.0)
+	_sparks.ring(at, Weave.RADIUS * 0.6, Color.WHITE, 0.3, 4.0)
+	_numbers.shout(tr("MOONLIT_RETURN"), at, gold, _player)
+	_invulnerable = maxf(_invulnerable, 0.35)
+	# Whoever is nearly out and still goes in close gets a heart back for it.
+	if _health * 2 <= _max_health:
+		_set_health(_health + 1)
+	_hold(0.05)
+	_shake(3.0)
+	_play_reward_sfx(SFX_OVERCHARGE, 1.35)
+	Haptics.play(Haptics.THUMP, 0.9)
+
+
+## Bullets taken out of the air at `places` fly on as the hero's own.
+func _send_back(places: PackedVector2Array) -> void:
+	if places.is_empty():
+		return
+	var volley: Node2D = missile_scene.instantiate()
+	volley.damage = skill_damage(Weave.DAMAGE)
+	volley.awakened = true
+	volley.weight = Impact.Weight.SOLID
+	_configure_hero_projectile(volley)
+	volley.set_candidates(_spirits, get_instance_id())
+	add_child(volley)
+	volley.global_position = _player.global_position
+	volley.launch_from(places, _nearest_many(420.0, places.size()), volley.damage)
+	volley.reset_physics_interpolation()
+
+
+## The hero's own shots and blades reach a missile that comes too near.
+func _shoot_down_missiles() -> void:
+	if _bullets == null or not is_instance_valid(_bullets) or _bullets.missile_count() <= 0:
+		return
+	var shots: PackedVector2Array = PackedVector2Array()
+	for shot: Node in get_tree().get_nodes_in_group("friendly_projectiles"):
+		if shot.has_method(&"flying"):
+			for lane: Array in shot.call(&"flying"):
+				shots.append(lane[0])
+		elif shot is Node2D:
+			shots.append((shot as Node2D).global_position)
+	_bullets.burst_missiles(func(at: Vector2) -> bool:
+		for shot: Vector2 in shots:
+			if shot.distance_squared_to(at) < 196.0:
+				return true
+		return false)
+
+
+## A missile goes off: whoever stands there is hurt by it, and that is never the hero.
+func _on_missile_went_off(at: Vector2) -> void:
+	var rose := Color(1.0, 0.55, 0.5)
+	_sparks.burst(at - Vector2(0.0, Flight.HEIGHT) - KillSparks.BODY_LIFT, rose, false)
+	_sparks.ring(at, BulletField.MISSILE_BLAST, rose, 0.3, 4.0)
+	combat_impact(at, false)
+	for spirit in _spirits.duplicate():
+		if is_instance_valid(spirit) and spirit.is_attackable() and Flight.inside(at,
+				Impact.body_centre(spirit), Impact.body_reach(spirit) + Vector2.ONE * BulletField.MISSILE_BLAST):
+			Impact.strike(spirit, skill_damage(3.0), at, Impact.Weight.SOLID)
+
+
+## Choose who plays next: near enough to be seen, not so near that nobody could get out of the way.
+func _tick_solo(delta: float) -> void:
+	if _capture_progress_frozen or _over or _escape_active:
+		return
+	_solo_left -= delta
+	if _solo_left > 0.0:
+		return
+	_solo_left = 0.4
+	var best: Node2D = null
+	var best_worth: float = -INF
+	for spirit in _spirits:
+		if not is_instance_valid(spirit) or not spirit.can_play():
+			continue
+		var far: float = spirit.global_position.distance_to(_player.global_position)
+		if far < 85.0 or far > 230.0:
+			continue
+		var worth: float = (60.0 if spirit.elite else 0.0) - absf(far - 140.0) + randf() * 40.0
+		if worth > best_worth:
+			best = spirit
+			best_worth = worth
+	if best == null:
+		return
+	var tune: SpiritSolo.Tune = SpiritSolo.pick(_cycle)
+	best.play_solo(tune)
+	_solo_left = SpiritSolo.gap(_cycle) * randf_range(0.85, 1.2)
+	_play_world_sfx(SFX_BREATH, 9.0, 1.5)
+	_onboard("TUTORIAL_TOSS" if tune == SpiritSolo.Tune.TOSS else "TUTORIAL_SOLO")
+
+
+func _on_solo_silenced(at: Vector2, bullets: int) -> void:
+	_solos_silenced += 1
+	_sparks.ring(at, 60.0, Color(1.0, 0.9, 0.6), 0.4, 5.0)
+	if bullets > 0:
+		_numbers.shout(tr("SOLO_SILENCED"), at, Color(1.0, 0.9, 0.6))
+		_play_reward_sfx(SFX_CORE, 0.8)
+
+
+## The count the next nova goes off at.
+func _next_nova() -> int:
+	if _novas_in_streak < NOVA_AT.size():
+		return NOVA_AT[_novas_in_streak]
+	return NOVA_AT[-1] + NOVA_EVERY * (_novas_in_streak - NOVA_AT.size() + 1)
+
+
+## How far the streak is from the last nova to the next.
+func _nova_ratio() -> float:
+	if _combo < 3:
+		return 0.0
+	var before: int = 0
+	if _novas_in_streak > 0:
+		before = NOVA_AT[_novas_in_streak - 1] if _novas_in_streak <= NOVA_AT.size() \
+			else _next_nova() - NOVA_EVERY
+	return clampf(float(_combo - before) / float(maxi(_next_nova() - before, 1)), 0.0, 1.0)
+
+
+## The streak pays out: moonlight bursts round the player, throws back what is near and turns
+## the bullets in it to sparks. It leaves guardians alone.
+func _burst_nova() -> void:
+	if _over or _transitioning or _nova_bursting or _combo < _next_nova() \
+			or get_tree().paused:
+		return
+	_novas_in_streak += 1
+	_novas += 1
+	_nova_bursting = true
+	var at: Vector2 = _player.global_position
+	var damage: int = skill_damage(NOVA_DAMAGE)
+	for spirit in _spirits.duplicate():
+		if not is_instance_valid(spirit) or not spirit.is_attackable() or spirit == _guardian:
+			continue
+		if spirit.global_position.distance_to(at) <= NOVA_RADIUS:
+			Impact.strike(spirit, damage, at, Impact.Weight.HEAVY)
+	_nova_bursting = false
+	if _bullets != null and is_instance_valid(_bullets):
+		_bullets.dissolve_near(at, NOVA_RADIUS)
+	# A guardian's volley flies as nodes of its own.
+	for bolt in get_tree().get_nodes_in_group("hostile_projectiles"):
+		if bolt is Node2D and bolt.global_position.distance_to(at) <= NOVA_RADIUS:
+			_sparks.contact(bolt.global_position - Vector2(0.0, Flight.HEIGHT), bolt.global_position - at,
+				Color(1.0, 0.86, 0.5), Impact.Weight.LIGHT)
+			bolt.set_physics_process(false)
+			bolt.queue_free()
+	_sparks.ring(at, NOVA_RADIUS, Color(1.0, 0.86, 0.5), 0.5, 9.0)
+	_sparks.ring(at, NOVA_RADIUS * 0.7, Color.WHITE, 0.36, 5.0)
+	_sparks.burst(at, Color(1.0, 0.86, 0.5), true)
+	_hold(0.05)
+	_shake(3.6)
+	_play_reward_sfx(SFX_LEVEL, 1.2)
+	Haptics.play(Haptics.THUMP, 1.0)
+	# A card that is due would wipe the words off at once. Then the next burst explains itself.
+	if _owed <= 0:
+		_onboard("TUTORIAL_NOVA")
+	_queue_combat_hud()
+
+
+func _on_guardian_broken(at: Vector2) -> void:
+	if _over:
+		return
+	_guardian_breaks += 1
+	_sparks.ring(at, 96.0, MOON_MINT, 0.55, 8.0)
+	_sparks.burst(at, MOON_MINT, true)
+	_numbers.shout(tr("GUARDIAN_BROKEN"), at + Vector2(0.0, -34.0), MOON_MINT)
+	_hold(0.07)
+	_shake(4.0)
+	_play_reward_sfx(SFX_OVERCHARGE, 1.1)
+	Haptics.play(Haptics.THUMP, 1.0)
+	_onboard("TUTORIAL_BREAK")
 
 
 ## Loop the whole BGM sample. The baked loops start and end at exact zero, so the
@@ -5879,73 +6582,74 @@ func _loop_bgm(stream: AudioStream) -> void:
 		wav.loop_end = total
 
 
-## Draw one track from the arena or guardian bag. Each bag holds all three pool
-## indexes shuffled; when it empties it refills, and the refill's first draw is
-## never the track already playing — a full tour with no repeats, no restarts.
-## Typed arrays share their reference, so `bag` refills the member in place.
-func _draw_music_track(arena_pool: bool) -> int:
-	var bag: Array[int] = _arena_bag if arena_pool else _guardian_bag
-	if bag.is_empty():
-		var last: int = _arena_track if arena_pool else _guardian_track
+## Draw one guardian tune from the bag. It holds all three, shuffled; when it empties it refills,
+## and the refill's first draw is never the tune already playing.
+func _draw_guardian_track() -> int:
+	if _guardian_bag.is_empty():
 		var order: Array[int] = [0, 1, 2]
 		for i in range(2, 0, -1):
 			var j: int = _music_rng.randi_range(0, i)
 			var tmp: int = order[i]
 			order[i] = order[j]
 			order[j] = tmp
-		if order[2] == last:
-			var swap_i: int = _music_rng.randi_range(0, 1)
-			var tmp2: int = order[2]
-			order[2] = order[swap_i]
-			order[swap_i] = tmp2
-		bag.append_array(order)
-	var track: int = bag.pop_back()
-	if arena_pool:
-		_arena_track = track
-	else:
-		_guardian_track = track
-	return track
+		if order[2] == _guardian_track:
+			var other: int = _music_rng.randi_range(0, 1)
+			order[2] = order[other]
+			order[other] = _guardian_track
+		_guardian_bag.append_array(order)
+	_guardian_track = _guardian_bag.pop_back()
+	return _guardian_track
 
 
-## Roll the music bag at the end of a whole track. The loop wrap is read off
-## the audio clock, never a gameplay countdown, so the boundary follows
-## audible playback at any time scale: pause freezes the position, a mode
-## switch re-seeds it, and release stops the player — none of them can strand
-## a stale continuation on the wrong pool. Full phrases only; attacks and
-## hits never touch the roll.
+## Count the rounds of a tune and change it at the end of the last one. The wrap is read off
+## the audio clock, never a gameplay countdown, so the boundary follows audible playback at any
+## time scale: pause freezes the position, a mode switch re-seeds it, and release stops the
+## player. Between two rounds nothing is touched: the loop has its own ring in its first bar.
 func _tick_music_rotation() -> void:
 	if _bgm == null or not is_instance_valid(_bgm) or not _bgm.playing:
 		_bgm_last_pos = 0.0
 		return
 	var pos: float = _bgm.get_playback_position()
-	if pos < _bgm_last_pos - BGM_WRAP_MARGIN:
-		if _music_arena_pool:
-			_select_arena_theme()
-		else:
-			_select_guardian_theme()
-		return
+	var wrapped: bool = pos < _bgm_last_pos - BGM_WRAP_MARGIN
 	_bgm_last_pos = pos
+	if not wrapped:
+		return
+	_music_rounds += 1
+	if _music_rounds < MUSIC_ROUNDS:
+		return
+	if _music_arena_pool:
+		_play_arena_theme(not _on_the_road)
+	else:
+		_select_guardian_theme()
 
 
-## Switch to a freshly drawn arena track: run start, region entry, guardian down.
+## The tune of this place: run start, a new region, the guardian down.
 func _select_arena_theme() -> void:
-	_bgm.stop()
-	_bgm.stream = ARENA_THEMES[_draw_music_track(true)]
-	_loop_bgm(_bgm.stream)
-	_bgm.pitch_scale = _arena_bgm_pitch()
+	_play_arena_theme(false)
+
+
+func _play_arena_theme(road: bool) -> void:
+	_on_the_road = road
 	_music_arena_pool = true
-	_bgm_last_pos = 0.0
-	_bgm.play()
+	var place: int = int(_room.kind.encounter) if _room != null and _room.kind != null else 0
+	_start_music(ROAD_THEME if road else PLACE_THEMES[clampi(place, 0, PLACE_THEMES.size() - 1)],
+		_arena_bgm_pitch())
 
 
-## Switch to a freshly drawn guardian track at the encounter call.
+## Switch to a freshly drawn guardian tune at the encounter call.
 func _select_guardian_theme() -> void:
-	_bgm.stop()
-	_bgm.stream = GUARDIAN_THEMES[_draw_music_track(false)]
 	_music_arena_pool = false
+	_start_music(GUARDIAN_THEMES[_draw_guardian_track()],
+		minf(_arena_bgm_pitch() + GUARDIAN_PITCH_BONUS, BGM_PITCH_MAX))
+
+
+func _start_music(stream: AudioStream, pitch: float) -> void:
+	_bgm.stop()
+	_bgm.stream = stream
+	_loop_bgm(stream)
+	_bgm.pitch_scale = pitch
 	_bgm_last_pos = 0.0
-	_loop_bgm(_bgm.stream)
-	_bgm.pitch_scale = minf(_arena_bgm_pitch() + GUARDIAN_PITCH_BONUS, BGM_PITCH_MAX)
+	_music_rounds = 0
 	_bgm.play()
 
 
@@ -6002,25 +6706,30 @@ func _play_sidearm_sfx(profile: Hero.AttackProfile) -> void:
 
 ## A shot or swing connected. Projectiles in flight call this through
 ## `COMBAT_SFX_GROUP` so hits make sound without audio nodes on every shot.
-func combat_impact(_at: Vector2, big: bool) -> void:
+func combat_impact(at: Vector2, big: bool) -> void:
+	if big:
+		_hold(0.045)
+		_shake(2.6, at - _player.global_position)
+		Haptics.play(Haptics.TAP, 0.5)
 	if _impact_sfx_left > 0.0 or _impact_sfx == null:
 		return
 	_impact_sfx_left = IMPACT_SFX_GAP
 	_impact_sfx.stream = SFX_IMPACT
-	_impact_sfx.pitch_scale = randf_range(0.72, 0.8) if big \
+	_impact_sfx.pitch_scale = randf_range(0.66, 0.74) if big \
 		else randf_range(0.94, 1.06)
-	_impact_sfx.volume_db = DUCK_DB if _ducked else IMPACT_DB
+	_impact_sfx.volume_db = DUCK_DB if _ducked else IMPACT_DB + (3.0 if big else 0.0)
 	_impact_sfx.play()
 
 
-## Kill tick. Rate-limited harder: a chain clear is one pop, not twelve.
+## Kill tick. Rate-limited harder: a chain clear is one pop, not twelve. A streak climbs a
+## five-note scale, so the ear hears it growing.
 func _play_kill_sfx(big: bool) -> void:
 	if _kill_sfx_left > 0.0 or _reward_sfx == null:
 		return
 	_kill_sfx_left = KILL_SFX_GAP
 	_reward_sfx.stream = SFX_KILL
-	_reward_sfx.pitch_scale = randf_range(0.85, 0.92) if big \
-		else randf_range(1.0, 1.08)
+	_reward_sfx.pitch_scale = randf_range(0.7, 0.76) if big \
+		else pow(2.0, float(KILL_SCALE[clampi(_combo - 1, 0, KILL_SCALE.size() - 1)]) / 12.0)
 	_reward_sfx.volume_db = DUCK_DB if _ducked else REWARD_DB
 	_reward_sfx.play()
 
@@ -6039,7 +6748,60 @@ func _play_reward_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
 	_growth_sfx.play()
 
 
+## What happens to the hero: a heart lost or returned, a dash, a moonstep.
+func _play_hero_sfx(stream: AudioStream, quieter: float = 0.0, pitch: float = 1.0) -> void:
+	_play_moment(_hero_sfx, stream, REWARD_DB - quieter, pitch)
+
+
+## What the world does: a guardian, a gate, something beside the road.
+func _play_world_sfx(stream: AudioStream, quieter: float = 0.0, pitch: float = 1.0) -> void:
+	_play_moment(_world_sfx, stream, REWARD_DB - quieter, pitch)
+
+
+func _play_moment(
+		voice: AudioStreamPlayer, stream: AudioStream, volume: float, pitch: float) -> void:
+	if voice == null or not voice.is_inside_tree():
+		return
+	voice.stream = stream
+	voice.pitch_scale = pitch
+	voice.volume_db = DUCK_DB if _ducked else volume
+	voice.play()
+
+
+## A guardian draws breath, or lands. Called through `COMBAT_SFX_GROUP`.
+func guardian_cue(lands: bool) -> void:
+	if _over:
+		return
+	var pitch: float = randf_range(0.92, 1.04)
+	if lands:
+		_play_world_sfx(SFX_SLAM, 1.0, pitch)
+	else:
+		_play_world_sfx(SFX_BREATH, 5.0, pitch)
+
+
+## Something has been thrown and is on its way down, or has come down.
+func lob_cue(lands: bool) -> void:
+	if _over:
+		return
+	if lands:
+		if _land_sfx_left <= 0.0:
+			_land_sfx_left = LAND_SFX_GAP
+			_play_world_sfx(SFX_SLAM, 10.0, randf_range(1.35, 1.6))
+	elif _lob_sfx_left <= 0.0:
+		_lob_sfx_left = LOB_SFX_GAP
+		_play_world_sfx(SFX_LOB, 13.0, randf_range(0.9, 1.1))
+
+
+## A thing that has been decided. This voice is never ducked: it speaks over a stopped game.
+func _play_event_sfx(stream: AudioStream, pitch: float = 1.0) -> void:
+	_event_sfx.stream = stream
+	_event_sfx.pitch_scale = pitch
+	_event_sfx.play()
+
+
 func _tick_combat_sfx(delta: float) -> void:
+	_lob_sfx_left = maxf(_lob_sfx_left - delta, 0.0)
+	_land_sfx_left = maxf(_land_sfx_left - delta, 0.0)
 	_weapon_sfx_left = maxf(_weapon_sfx_left - delta, 0.0)
 	_sidearm_sfx_left = maxf(_sidearm_sfx_left - delta, 0.0)
 	_impact_sfx_left = maxf(_impact_sfx_left - delta, 0.0)
@@ -6071,6 +6833,9 @@ func _update_duck() -> void:
 		_reward_sfx.volume_db = DUCK_DB if wants_duck else REWARD_DB
 	if _growth_sfx != null:
 		_growth_sfx.volume_db = DUCK_DB if wants_duck else REWARD_DB
+	for voice in [_hero_sfx, _world_sfx]:
+		if voice != null and wants_duck:
+			(voice as AudioStreamPlayer).volume_db = DUCK_DB
 
 
 ## Floor the fire interval and turn overflow into damage.
@@ -6089,7 +6854,7 @@ const MELEE_CD_FLOOR: float = 0.11
 
 func _settle_rates() -> void:
 	var moonfire_rate: float = MOONFIRE_HASTE if _moonfire_on else 1.0
-	var raw: float = _ranged_base_cd * _arrow_haste * moonfire_rate
+	var raw: float = _ranged_base_cd * _arrow_haste * moonfire_rate * _weave.haste()
 	var over: float = 1.0
 	if raw < ARROW_CD_FLOOR:
 		over = ARROW_CD_FLOOR / raw
@@ -6129,8 +6894,10 @@ func _frailty() -> float:
 ## Heat up and slash faster; slash faster and heat up more. Break the streak once and
 ## you start over — greed meets risk.
 func _heat_up() -> void:
-	_combo += 1
 	_combo_left = COMBO_WINDOW
+	if _nova_bursting:
+		return
+	_combo += 1
 	var tier: int = mini(_combo / COMBO_STEP, COMBO_MAX_TIER)
 	if tier != _combo_tier:
 		_combo_tier = tier
@@ -6143,10 +6910,12 @@ func _cool_down(delta: float) -> void:
 	if _combo <= 0:
 		return
 	_combo_left -= delta
+	_hud.set_combo_window(_combo_left / COMBO_WINDOW)
 	if _combo_left > 0.0:
 		return
 	_combo = 0
 	_combo_tier = 0
+	_novas_in_streak = 0
 	_apply_haste()
 	_queue_combat_hud()
 
@@ -6171,6 +6940,7 @@ func _flush_combat_hud() -> void:
 		return
 	_hud.set_kills(_kills)
 	_hud.set_combo(_combo, _combo_tier)
+	_hud.set_nova_ratio(_nova_ratio())
 	_hud.set_level_progress(float(_level_progress) / float(maxi(_to_next, 1)))
 
 
@@ -6207,7 +6977,7 @@ func _activate_moonfire(locked: bool, announce: bool = true) -> void:
 	_moonfire_on = true
 	_moonfire_locked = _moonfire_locked or locked
 	_moonfire_charge = 0.0
-	_moonfire_left = MOONFIRE_SECONDS
+	_moonfire_left = MOONFIRE_SECONDS + StoryGifts.moonfire_seconds()
 	_player.set_moonfire(true, _moonfire_locked)
 	_settle_rates()
 	_refresh_aux_weapons()
@@ -6215,8 +6985,7 @@ func _activate_moonfire(locked: bool, announce: bool = true) -> void:
 	if announce:
 		_hud.announce(tr("MOONFIRE_AWAKENED"), Color(0.72, 0.9, 1, 1))
 	if not was_on:
-		_event_sfx.pitch_scale = 1.18
-		_event_sfx.play()
+		_play_event_sfx(SFX_CONFIRM, 1.18)
 		_shake(2.2)
 
 
@@ -6246,7 +7015,7 @@ func _end_moonfire() -> void:
 ## Relics may already have multiplied `attack_cooldown_time`, so **do not overwrite.**
 ## Keep the relic share in `_relic_haste` and multiply together here.
 func _apply_haste() -> void:
-	var heat: float = 1.0 - COMBO_HASTE * float(_combo_tier)
+	var heat: float = (1.0 - COMBO_HASTE * float(_combo_tier)) * _weave.haste()
 	var moonfire_rate: float = MOONFIRE_HASTE if _moonfire_on else 1.0
 	# Lower power lengthens the interval. Divide because `_frailty()` is ≤ 1.
 	var raw: float = _melee_base_cd * _relic_haste * heat \
@@ -6336,7 +7105,7 @@ func _try_open_cycle_reward() -> void:
 		_cycle_reward_queued = false
 		_cycle_reward_pending = false
 		return
-	if not _cycle_reward_queued or _over \
+	if not _cycle_reward_queued or _over or _fall_left > 0.0 \
 			or _relic.visible or _run_choice.visible \
 			or _pending_beacon_choice != null or _overcharge_beacon != null \
 			or get_tree().paused:
@@ -6352,12 +7121,16 @@ func _try_open_cycle_decision() -> void:
 	if not _cycle_decision_queued or _over or _transitioning \
 			or _relic.visible or _result.visible or _run_choice.visible \
 			or _pending_beacon_choice != null or _overcharge_beacon != null \
-			or _owed > 0 or get_tree().paused:
+			or _owed > 0 or _story_playing or get_tree().paused:
+		return
+	if _story_end_due > 0:
+		_play_night_end()
 		return
 	_player.set_move_input(Vector2.ZERO)
 	_stick.set_active(false)
 	_pause.set_available(false)
-	_run_choice.open_cycle(_completed_cycle)
+	_run_choice.open_cycle(_completed_cycle, _journey_score_total(),
+		Score.cycle_points(_cycle) - Score.cycle_points(_cycle - 1))
 
 
 ## Guardian down. Close the cycle and open the next.
@@ -6410,15 +7183,13 @@ func _finish_cycle() -> void:
 	_end_moonfire()
 	_select_arena_theme()
 	# Guardian cleared. One line before the next peak.
+	_finish_story_night()
 	_say("guardian_down")
-	_show_cycle_story()
 
-	# Beacons go dark again. Spots also move — looping the same places gets dull.
-	for beacon in _beacons:
-		beacon.reset()
+	# Trash returns.
+	_spawn_timer = 2.0
+
 	_lit_count = 0
-	_hud.set_beacons(0, _beacons.size())
-	_hud.set_cycle(_cycle)
 
 	# Skip the normal level-up's 5.5s queue. Boss loot must show immediately with a dedicated title
 	# and a locked three-path attack pick to read as a cycle reward.
@@ -6428,14 +7199,26 @@ func _finish_cycle() -> void:
 	# screen — a hitch that feels like "cleared, then froze, then started." Terrain travel already
 	# builds under a wipe (`ZONE_FADE_SECONDS`); only cycle transition was missing that.
 	_cycle_reward_queued = true
+	_fall_left = 0.0 if _capture_progress_frozen or not _effects_full() \
+		else GUARDIAN_FALL_SECONDS
+	if _fall_left > 0.0:
+		# `_tick_moment()` opens the loot and builds the next place once it has fallen. Until
+		# then the beacons it was fought for stay lit.
+		return
+	_darken_beacons()
 	_try_open_cycle_reward.call_deferred()
 
 	# Build the new terrain outside a physics collision callback, then place beacons from that
 	# structure list. Reverse the order and an empty coord in the old room can be mid-menhir in the new.
 	_change_cycle_world.call_deferred()
 
-	# Trash returns.
-	_spawn_timer = 2.0
+
+## Beacons go dark again. Spots also move — looping the same places gets dull.
+func _darken_beacons() -> void:
+	for beacon in _beacons:
+		beacon.reset()
+	_hud.set_beacons(0, _beacons.size())
+	_hud.set_cycle(_cycle)
 
 
 func _change_cycle_world() -> void:
@@ -6444,6 +7227,9 @@ func _change_cycle_world() -> void:
 		return
 	_change_world(false)
 	_place_beacons()
+	# A card has paused the night; the new place already shows behind it.
+	if _stage != null:
+		_stage.refresh()
 
 
 ## Decide whether to drop moon dew.
@@ -6466,7 +7252,7 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 	if not mercy and _dew_drop_cooldown > 0.0:
 		return
 	var chance: float = (DEW_CHANCE_LOW if _health <= 1 else DEW_CHANCE) * _dew_multiplier \
-		* float(_omen_effects["dew"])
+		* float(_omen_effects["dew"]) * Expedition.dew_scale(_cycle)
 	if not mercy and randf() > chance:
 		return
 	if _health >= _max_health:
@@ -6479,7 +7265,7 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 		return
 
 	_dew_drop_cooldown = DEW_DROP_COOLDOWN
-	var dew: Area2D = DEW_SCENE.instantiate()
+	var dew: Area2D = dew_scene.instantiate()
 	dew.position = at
 	dew.set("target", _player)
 	dew.set_meta(&"zone_serial", _zone_serial)
@@ -6504,6 +7290,8 @@ func _attach_dew(dew: Area2D) -> void:
 func _on_dew_collected(amount: int, _at: Vector2) -> void:
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
+	if _health < _max_health:
+		_play_hero_sfx(SFX_HEAL)
 	_set_health(_health + amount)
 
 
@@ -6603,7 +7391,7 @@ func _spawn_spirit() -> void:
 
 	# A pack spawning on one point looks like one oversized spirit. Scatter them around the same
 	# entry so they push in as a fan.
-	var at: Vector2 = _farthest_spawn()
+	var at: Vector2 = _opening_spawn() if _in_opening() else _farthest_spawn()
 	var many: int = mini(_spawn_burst(), room)
 	for i in many:
 		var spread: Vector2 = Vector2.ZERO if i == 0 else \
@@ -6620,7 +7408,7 @@ func _summon(
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return null
 	var kind_path: String = forced_kind if not forced_kind.is_empty() else _pick_kind()
-	var spirit: Node2D = SPIRIT_SCENE.instantiate()
+	var spirit: Node2D = spirit_scene.instantiate()
 	spirit.kind = load(kind_path) as SpiritKind
 	spirit.toughness = toughness() * maxf(toughness_scale, 0.1) * float(_omen_effects["hp"])
 	spirit.omen_speed = float(_omen_effects["speed"])
@@ -6710,18 +7498,12 @@ func _place_beacons() -> void:
 
 func _place_current_beacon() -> void:
 	var index: int = clampi(_zone_index, 0, _beacons.size() - 1)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash([_run_seed, _cycle, _zone_index, str(_world_step()["room"])])
+	# A beacon stands in a clearing, where there is room to fight for it. Take the one
+	# farthest from the entrance: a beacon underfoot right after a terrain change removes
+	# any reason to run the new place.
 	var best: Vector2 = Room.MAP * 0.5
 	var best_distance: float = -1.0
-	# Pick the candidate farthest from the entrance. A beacon underfoot right after a terrain change
-	# removes any reason to run the new place.
-	for attempt in 24:
-		var at: Vector2 = Vector2(
-			rng.randf_range(Room.PLAY.position.x + 150, Room.PLAY.end.x - 150),
-			rng.randf_range(Room.PLAY.position.y + 150, Room.PLAY.end.y - 150))
-		if not _room.is_clear(at, 42.0, 10.0):
-			continue
+	for at in _room.beacon_sites():
 		var distance: float = at.distance_squared_to(_player.position)
 		if distance > best_distance:
 			best_distance = distance
@@ -6729,6 +7511,7 @@ func _place_current_beacon() -> void:
 	_beacons[index].position = _room.nearest_clear(best, 42.0, 10.0)
 	_beacons[index].reset_physics_interpolation()
 	_place_motif(_beacons[index].position)
+	_place_detour(_beacons[index].position)
 
 
 ## Stand this zone's memory motif beside its beacon clearing, dim.
@@ -6748,6 +7531,111 @@ func _place_motif(beacon_at: Vector2) -> void:
 	_motif.reset_physics_interpolation()
 
 
+## Stand this zone's detour in the clearing that is out of the way of both the entrance and
+## the beacon, so going there is always a choice.
+func _place_detour(beacon_at: Vector2) -> void:
+	if _detour == null or not is_instance_valid(_detour):
+		return
+	var best: Vector2 = Room.MAP * 0.5
+	var best_distance: float = -1.0
+	for at in _room.beacon_sites():
+		var distance: float = minf(at.distance_to(beacon_at), at.distance_to(_player.position))
+		if distance > best_distance:
+			best_distance = distance
+			best = at
+	_detour.stand(
+		Detour.roll(_run_seed, (_cycle - 1) * WORLD_STEPS.size() + _zone_index),
+		_room.nearest_clear(best, 26.0), _player)
+
+
+func _on_detour_noticed(kind: Detour.Kind) -> void:
+	if kind == Detour.Kind.RABBIT and not _over:
+		_play_world_sfx(SFX_SQUEAK, 2.0)
+	if _over or _detours_met.has(kind) or kind == Detour.Kind.MIMIC:
+		return
+	_detours_met[kind] = true
+	_hud.announce(tr(_detour.label_key() + "_HINT"), _detour.tint(), 2.6)
+
+
+## What leaving the road was worth.
+func _on_detour_resolved(kind: Detour.Kind, at: Vector2) -> void:
+	if _over:
+		return
+	match kind:
+		Detour.Kind.CHEST:
+			_scatter_embers(at, 7)
+			_gain_growth(maxi(_to_next / 2, 3))
+			_wake_guards(mini(2 + _cycle, 8))
+			_hud.announce(tr("DETOUR_CHEST_OPEN"), _detour.tint(), 2.0)
+		Detour.Kind.MIMIC:
+			_scatter_embers(at, 12)
+			_gain_growth(_to_next)
+			_hud.announce(tr("DETOUR_CAUGHT"), _detour.tint(), 2.0)
+		Detour.Kind.TABLE:
+			if _health <= 1:
+				_detour.refuse()
+				_hud.announce(tr("DETOUR_TABLE_WEAK"), _detour.tint(), 2.0)
+				return
+			_set_health(_health - 1)
+			_owed += 1
+			_last_offer = -OFFER_GAP
+			_queue_relic_offer()
+		Detour.Kind.CART:
+			_drink_potion()
+		Detour.Kind.RABBIT:
+			_scatter_embers(at, 8)
+			if not _grant_overcharge_core(at):
+				_gain_growth(_to_next)
+			_hud.announce(tr("DETOUR_CAUGHT"), _detour.tint(), 2.0)
+	_play_world_sfx(SFX_SQUEAK if kind == Detour.Kind.RABBIT else SFX_CHEST)
+	_shake(2.6)
+	Haptics.play(Haptics.THUMP, 0.7)
+
+
+func _on_detour_escaped(_kind: Detour.Kind) -> void:
+	if not _over:
+		_hud.announce(tr("DETOUR_GONE"), _detour.tint(), 1.6)
+
+
+## One potion of the cart: a heart for the hurt, otherwise moonfire or growth.
+func _drink_potion() -> void:
+	if _health < _max_health:
+		_set_health(_health + 1)
+		_play_hero_sfx(SFX_HEAL)
+		_hud.announce(tr("DETOUR_POTION_HEART"), Color(1.0, 0.6, 0.68), 2.0)
+	elif not _moonfire_on:
+		_activate_moonfire(false, false)
+		_hud.announce(tr("DETOUR_POTION_MOON"), Color(0.55, 0.86, 1.0), 2.0)
+	else:
+		_gain_growth(_to_next)
+		_hud.announce(tr("DETOUR_POTION_GROWTH"), Color(0.62, 0.95, 0.66), 2.0)
+
+
+func _scatter_embers(at: Vector2, many: int) -> void:
+	for index in many:
+		_drop_moon_ember(
+			at + Vector2.from_angle(TAU * float(index) / float(many)) \
+				* randf_range(16.0, 46.0), false)
+
+
+## Growth without a kill. The cards wait for the end of it, however many levels it was.
+func _gain_growth(steps: int) -> void:
+	for step in steps:
+		_gain_progress(false)
+	if _owed > 0:
+		_queue_relic_offer()
+
+
+## Opening a chest wakes what slept round it.
+func _wake_guards(many: int) -> void:
+	_prune_spirits()
+	var guards: int = mini(many, spirit_cap() - _spirits.size() - _raid_queue.size())
+	if guards <= 0 or (_guardian != null and is_instance_valid(_guardian)):
+		return
+	_queue_ambush(guards)
+	_raid_spawn_left = 0.0
+
+
 func _refresh_beacon_visibility() -> void:
 	var active: int = clampi(_zone_index, 0, _beacons.size() - 1)
 	for i in _beacons.size():
@@ -6762,7 +7650,9 @@ func _refresh_beacon_visibility() -> void:
 ##
 ## Order is the goal. Guardian if one exists; otherwise the nearest unlit beacon.
 func _point_compass(delta: float) -> void:
+	_draw_up_map()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
+	_point_detour(safe_rect, delta)
 
 	if _overcharge_beacon != null and is_instance_valid(_overcharge_beacon):
 		_compass.point_to(
@@ -6788,16 +7678,7 @@ func _point_compass(delta: float) -> void:
 			safe_rect, 0.0, delta)
 		return
 
-	var best: Node2D = null
-	var best_distance: float = INF
-	for beacon in _beacons:
-		if not beacon.visible or beacon.lit:
-			continue
-		var distance: float = beacon.position.distance_to(_player.position)
-		if distance < best_distance:
-			best = beacon
-			best_distance = distance
-
+	var best: Node2D = _nearest_dark_beacon()
 	if best == null:
 		_compass.point_to(
 			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
@@ -6807,19 +7688,91 @@ func _point_compass(delta: float) -> void:
 		safe_rect, 0.0, delta)
 
 
+## What the small map shows. The next thing to do calls from it.
+func _draw_up_map() -> void:
+	var map: Minimap = _hud.minimap
+	var fight: bool = _guardian != null and is_instance_valid(_guardian)
+	var next: Node2D = null if fight or _escape_active else _nearest_dark_beacon()
+	var marks: Array[Dictionary] = []
+	for beacon in _beacons:
+		if beacon.visible:
+			marks.append({"at": beacon.position, "sign": BeaconCompass.Mark.BEACON, "done": beacon.lit,
+				"tint": BeaconCompass.BEACON_COLOR, "wanted": beacon == next})
+	if _detour != null and _detour.beckons():
+		marks.append({"at": _detour.position, "sign": BeaconCompass.Mark.FIND, "tint": _detour.tint()})
+	if _escape_active and not fight:
+		var fork: bool = _fork_options.size() == 2 and _gate_b != null and is_instance_valid(_gate_b)
+		for gate: Node2D in ([_gate, _gate_b] if fork else [_gate]):
+			marks.append({"at": gate.position, "sign": BeaconCompass.Mark.EXIT, "wanted": true,
+				"tint": WORLD_STEPS[_fork_options[0 if gate == _gate else 1]]["emblem"] if fork
+					else BeaconCompass.EXIT_COLOR})
+	if fight:
+		marks.append({"at": _guardian.position, "sign": BeaconCompass.Mark.GUARDIAN, "wanted": true,
+			"tint": BeaconCompass.GUARDIAN_COLOR})
+	var foes := PackedVector2Array()
+	for spirit in _spirits:
+		if is_instance_valid(spirit):
+			foes.append(spirit.position)
+	map.marks = marks
+	map.foes = foes
+	var shown: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
+	map.follow(_player.position, shown * get_viewport().get_visible_rect())
+
+
+func _nearest_dark_beacon() -> Node2D:
+	var best: Node2D = null
+	var best_distance: float = INF
+	for beacon in _beacons:
+		if not beacon.visible or beacon.lit:
+			continue
+		var distance: float = beacon.position.distance_to(_player.position)
+		if distance < best_distance:
+			best = beacon
+			best_distance = distance
+	return best
+
+
+## A second, quieter arrow to the detour: only from nearby, and never while something else
+## has to be done first.
+func _point_detour(safe_rect: Rect2, delta: float) -> void:
+	if _compass_detour == null or not is_instance_valid(_compass_detour):
+		_compass_detour = _second_compass()
+	var busy: bool = _over or _detour == null or not _detour.beckons() or _overcharge_beacon != null \
+		or (_guardian != null and is_instance_valid(_guardian)) \
+		or (_escape_active and _fork_options.size() == 2) \
+		or _detour.position.distance_to(_player.position) > DETOUR_ARROW_RANGE
+	if busy:
+		_compass_detour.point_to(
+			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
+		return
+	_compass_detour.point_to(
+		BeaconCompass.Mark.FIND, _detour.position, _player.position, safe_rect, 0.0, delta,
+		_detour.tint(), tr(_detour.label_key()))
+
+
+## Another pointer, right above the first and so below every panel. Added last, it lay on top of
+## the result of the run.
+func _second_compass() -> BeaconCompass:
+	var made := BeaconCompass.new()
+	made.first = _compass as BeaconCompass
+	_compass.add_sibling(made)
+	return made
+
+
 ## One arrow per gate of a fork, tinted and named for the place it leads to.
 func _point_fork_compasses(safe_rect: Rect2, delta: float) -> void:
 	if _compass_b == null or not is_instance_valid(_compass_b):
-		_compass_b = BeaconCompass.new()
-		_compass.get_parent().add_child(_compass_b)
+		_compass_b = _second_compass()
 	var first: Dictionary = WORLD_STEPS[_fork_options[0]]
 	var second: Dictionary = WORLD_STEPS[_fork_options[1]]
 	_compass.point_to(
 		BeaconCompass.Mark.EXIT, _gate.position, _player.position, safe_rect, 0.0, delta,
-		first["emblem"] as Color, tr(str(first["name"])))
+		first["emblem"] as Color,
+		tr(_place_name(_fork_options[0], _zone_index + 1)))
 	_compass_b.point_to(
 		BeaconCompass.Mark.EXIT, _gate_b.position, _player.position, safe_rect, 0.0, delta,
-		second["emblem"] as Color, tr(str(second["name"])))
+		second["emblem"] as Color,
+		tr(_place_name(_fork_options[1], _zone_index + 1)))
 
 
 ## Pick one of the kinds currently unlocked.
@@ -6889,11 +7842,43 @@ func _pick_kind() -> String:
 
 
 ## Farthest point from the player. Popping up in their face feels unfair.
+## The first moments of a new journey, before the first place has been learned.
+func _in_opening() -> bool:
+	return _cycle == 1 and _zone_index == 0 and _survived < OPENING_SECONDS \
+		and not _capture_progress_frozen
+
+
+## Out of the dark a few steps away, ahead of the way the player is going more often than not,
+## and never so near that it can touch before it has finished appearing.
+func _opening_spawn() -> Vector2:
+	var ahead: float = _player.facing_vector().angle()
+	for attempt in 6:
+		var at: Vector2 = _player.position + Vector2.from_angle(
+			ahead + randf_range(-1.5, 1.5) * (1.0 + 0.2 * float(attempt))) \
+			* randf_range(OPENING_NEAR, OPENING_FAR)
+		var clear: Vector2 = _room.nearest_clear(_room.clamp_to_play(at), 10.0)
+		if clear.distance_to(_player.position) >= OPENING_NEAR * 0.85:
+			return clear
+	return _farthest_spawn()
+
+
 func _farthest_spawn() -> Vector2:
 	var best: Vector2 = _room.nearest_clear(SPAWN_POINTS[0], 10.0)
 	for point in SPAWN_POINTS:
 		var candidate: Vector2 = _room.nearest_clear(point, 10.0)
 		if candidate.distance_to(_player.position) > best.distance_to(_player.position):
+			best = candidate
+	return best
+
+
+## A guardian comes from just outside the picture. From the far end of the map it would take
+## half a minute to walk up, and the greatest fight of the night would begin with nobody there.
+func _guardian_spawn() -> Vector2:
+	var best: Vector2 = _farthest_spawn()
+	for point in SPAWN_POINTS:
+		var candidate: Vector2 = _room.nearest_clear(point, 10.0)
+		var far: float = candidate.distance_to(_player.position)
+		if far >= GUARDIAN_NEAREST and far < best.distance_to(_player.position):
 			best = candidate
 	return best
 
@@ -6926,7 +7911,7 @@ func _summon_guardian() -> void:
 	var quiet: float = 12.0 - 2.0 * float(_cycle - 1)
 	_spawn_timer = maxf(quiet, 3.0 if _cycle >= 5 else 5.0)
 
-	_guardian = SPIRIT_SCENE.instantiate()
+	_guardian = spirit_scene.instantiate()
 	var guardian_path: String = _guardian_resource_path()
 	var boss: SpiritKind = (load(guardian_path) as SpiritKind).duplicate()
 	_analytics_guardian_started_ms = _analytics_elapsed_ms()
@@ -6941,10 +7926,14 @@ func _summon_guardian() -> void:
 	var terrain: int = _terrain_at(_zone_index)
 	_guardian.mutations = Expedition.mutations_for(_run_seed, _cycle, terrain)
 	_guardian.calls_pack.connect(_on_guardian_calls_pack)
+	_guardian.broken.connect(_on_guardian_broken)
 	# A guardian met again is the same one, and it remembers: the numeral counts the meetings.
 	var meeting: int = int(_guardian_meetings.get(terrain, 0)) + 1
 	_guardian_meetings[terrain] = meeting
 	_guardian_title = tr(boss.display_name) + (" " + _numeral(meeting) if meeting > 1 else "")
+	if _story_is_on() and StoryNights.STORY_GUARDIANS.has(_story_night):
+		_guardian_title = StoryNights.speaker_name(
+			str(StoryNights.STORY_GUARDIANS[_story_night]))
 	_guardian_detail = _mutation_line(_guardian.mutations)
 	boss.score_value = boss.score_value * _cycle
 	# Tighten the burst-damage budget ratio each cycle too. Scaling only HP lets the cap grow with
@@ -6961,7 +7950,7 @@ func _summon_guardian() -> void:
 	# climax than elite trash.
 	_guardian.toughness = guardian_toughness()
 	# Farthest from the player. Spawning beside the last beacon means a hit the moment it lights.
-	_guardian.position = _farthest_spawn()
+	_guardian.position = _guardian_spawn()
 	add_child.call_deferred(_guardian)
 	_register_spirit(_guardian)
 	# Listen to the guardian alone. Mixing with trash leads to messy name compares.
@@ -6987,6 +7976,7 @@ func _summon_guardian() -> void:
 	_hud.announce(tr("GUARDIAN_INTRO") % [
 		_guardian_title, tr(boss.guardian_rule)], boss.boss_accent)
 	_guardian_called = false
+	_tell_guardian()
 	_announce_guardian_meet()
 	_announce_mutations.call_deferred(_guardian, boss.boss_accent)
 
@@ -6998,12 +7988,12 @@ func _numeral(value: int) -> String:
 	return NUMERALS[value] if value > 0 and value < NUMERALS.size() else str(value)
 
 
-## "Echo · Frenzy": the names of what a guardian gained, in the language in use.
+## "Echo, Frenzy": the names of what a guardian gained, in the language in use.
 func _mutation_line(gained: Array[int]) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for mutation in gained:
 		names.append(tr(Expedition.mutation_name_key(mutation)))
-	return " · ".join(names)
+	return ", ".join(names)
 
 
 ## A second banner after the introduction, so a mutated guardian is named before its first pattern.
@@ -7016,7 +8006,7 @@ func _announce_mutations(guardian: Node2D, accent: Color) -> void:
 		return
 	var line: String = tr("GUARDIAN_MUTATIONS") % _guardian_detail
 	if Expedition.is_trial(_cycle):
-		line = tr("TRIAL_NAME") + " · " + line
+		line = tr("TRIAL_NAME") + "! " + line
 	_hud.announce(line, accent.lerp(Color.WHITE, 0.3), 2.2)
 
 
@@ -7039,7 +8029,10 @@ func _on_guardian_calls_pack(at: Vector2, count: int) -> void:
 ## the strip has no queue and the last call wins. The line waits out a fresh
 ## place discovery; the banner above already named the guardian and its rule.
 func _announce_guardian_meet() -> void:
-	var moment: String = "meet_" + _guardian_resource_path().get_file().get_basename()
+	# The path as it was at its call: by now this meeting is counted, and asking again would name
+	# the form it takes at the next one.
+	var moment: String = "meet_" + str(_guardian.get_meta(
+		GUARDIAN_KIND_SOURCE_PATH_META, _guardian_resource_path())).get_file().get_basename()
 	if not _seen_guardians.has(moment) and HeroVoice.LINES.has(moment):
 		_seen_guardians[moment] = true
 		_say_after_discovery(moment)
@@ -7098,6 +8091,9 @@ func _on_dash_pressed() -> void:
 	var from: Vector2 = _player.global_position
 	if not _player.dash(direction):
 		return
+	# A new dash, a new chance: one moonstep each.
+	_moonstep_spent = false
+	_play_hero_sfx(SFX_DASH, 7.0, randf_range(0.95, 1.06))
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		return
 	_analytics_tutorial_step("dash")
@@ -7129,7 +8125,7 @@ func _moon_dance_sweep(from: Vector2) -> void:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
 		if _distance_to_segment(spirit.global_position, from, to) <= 22.0:
-			spirit.take_damage(damage, from)
+			Impact.strike(spirit, damage, from, Impact.Weight.SOLID)
 	_player.play_moon_dance()
 
 
@@ -7151,6 +8147,8 @@ func _begin_tutorial() -> void:
 	# High-rank test states are not onboarding targets.
 	if _cycle != 1 or _survived > 1.0 or _over:
 		_tutorial_step = 4
+		# A journey continued deep in needs no lessons, but tonight still has something to say.
+		_open_run_story()
 		return
 	_tutorial_step = 1
 	_onboarding = true
@@ -7168,25 +8166,11 @@ func _begin_tutorial() -> void:
 		_tutorial_step = 4
 
 
-## Open the first line of a run.
+## Open the story of a run.
 ##
-## `STORY_CYCLE_1` — "this is today's ground" — never appeared before.
-## Cycle stories queue **after** `_cycle += 1`, so they always started at 2. Cycles 2–8 attach to
-## each cycle entry, so 1's place is this moment the run opens.
-##
-## This dialogue pauses the game (`get_tree().paused`). That is why it must open only on a run a
-## human is actually playing.
-##
-## - Regression tests spawn the arena and simulate combat. Pausing here derails that simulation
-##   wholesale — thirty missile-loop checks broke at once. They skip the title, so `RunEntry`
-##   filters them.
-## - Store capture enters the real game with a boot request file left behind. It also passes the
-##   title, so `RunEntry` alone cannot filter. Both freeze-enable and this call are `call_deferred`,
-##   so order is not guaranteed — read the request file directly.
-##   Even one frame of a half-screen dialogue forces all four locale sets to be recaptured.
-##
-## Other gates already live in `_show_cycle_story()` — evolution capture, progress freeze,
-## missing translation keys.
+## Only a run a person is playing: the closing conversation pauses the game, and regression scenes
+## simulate loops for minutes. They skip the title, so `RunEntry` filters them. Store capture passes the
+## title too, so the request file it leaves is read here directly.
 func _open_run_story() -> void:
 	# Only runs that entered from the title pass. Filtering by tree shape failed twice —
 	# the hero-direction capture test does `get_tree().root.add_child()` then also sets
@@ -7196,27 +8180,26 @@ func _open_run_story() -> void:
 		return
 	if not STORE_CAPTURE_BOOT.read_request().is_empty():
 		return
-	# A fresh human journey opens nonmodal: the story strip plays over live
-	# combat instead of the pausing ActCard→Dialogue chain. A resume at cycle
-	# 1 replays neither the strip nor the old modal chain. Later cycles keep
-	# their intentional pauses.
-	if _cycle == 1 and Journey.armed:
-		if not _journey_opening_played:
-			_open_fresh_opening()
+	# The first line plays over live combat instead of a pausing dialogue.
+	if not Journey.armed:
 		return
-	_show_cycle_story()
-	_flush_cycle_story()
+	if _cycle == 1 and not _journey_opening_played:
+		_open_fresh_opening()
+		return
+	_open_night()
 
 
 ## Teach a first-seen concept once, on the spot.
 ##
 ## Do not show during capture — the banner would land in the store shot.
 func _onboard(key: String) -> void:
-	if not _onboarding or _over or _capture_progress_frozen:
+	var learned_key: String = str(ONBOARD_JOURNEY_KEYS.get(key, ""))
+	# What is met in the middle of a fight is explained in a continued journey too.
+	var moment: bool = Journey.armed and learned_key in Onboarding.MOMENT_KEYS
+	if (not _onboarding and not moment) or _over or _capture_progress_frozen:
 		return
 	if _onboarded.get(key, false):
 		return
-	var learned_key: String = str(ONBOARD_JOURNEY_KEYS.get(key, ""))
 	if not learned_key.is_empty() and not _journey_should_teach(learned_key):
 		_onboarded[key] = true
 		return
@@ -7271,11 +8254,16 @@ func _tick_tutorial() -> void:
 func _on_player_hit(from_position: Vector2) -> void:
 	if _over or _invulnerable > 0.0:
 		return
+	if not _moonstep_spent and _player.dash_age() <= MOONSTEP_WINDOW:
+		_moonstep(from_position)
+		return
 	# Moon Dance only slips contact for the short dash window. It does not clear shots or grant long i-frames.
 	if Relic.family_evolved(_taken, Relic.Family.MOON_DANCE) and _player.is_dashing():
 		return
 	_invulnerable = _invulnerable_time
 	_player.knock_back(from_position)
+	_shake(3.0, _player.global_position - from_position)
+	Haptics.play(Haptics.THUMP, 0.9)
 	if _shielded:
 		return
 	# Moon Ward: the bubble takes this one.
@@ -7283,9 +8271,14 @@ func _on_player_hit(from_position: Vector2) -> void:
 		_hud.announce(tr("SKILL_WARD_HOLDS"), Color(0.72, 0.92, 1.0, 1.0))
 		_shake(2.0)
 		return
-	_set_health(_health - 1)
+	_play_hero_sfx(SFX_HURT)
+	_set_health(_health - Expedition.hit_weight(_cycle))
 	_onboard("TUTORIAL_HEART")
 	_eject_missile_power()
+	_weave.spill()
+	# One mistake is one heart: what flies near goes out with it, and the hero steps on in clear air.
+	if _bullets != null and is_instance_valid(_bullets):
+		_bullets.take_near(_player.global_position, HIT_CLEARS, 0)
 	if _skills != null:
 		_skills.on_player_hit(_player.global_position)
 	if _health <= 0 and not _stand_again():
@@ -7386,7 +8379,8 @@ func _on_run_choice_made(
 	_journey_checkpoint(true)
 	_restore_run_controls()
 	_announce_world_rule()
-	_flush_cycle_story.call_deferred()
+	_announce_depth_rule()
+	_flush_night_start.call_deferred()
 
 
 func _restore_run_controls() -> void:
@@ -7415,6 +8409,31 @@ func _begin_overcharge(beacon: Node2D) -> void:
 	_queue_overcharge_wave(false)
 	_hud.announce(tr("OVERCHARGE_STARTED"), Color(0.78, 0.58, 1.0, 1), 2.4)
 	_shake(2.4)
+
+
+## Past the official win circles of night rain fall for as long as the run lasts, thicker every depth
+## and thicker the longer one place is held. Never while something else has the screen.
+func _tick_night_rain(delta: float) -> void:
+	if _over or _capture_progress_frozen or _fall_left > 0.0 or _escape_active:
+		return
+	for at in _night_rain.tick(delta, _cycle, _zone_serial, _player.global_position):
+		var drop: GroundBurst = GroundBurst.mark(_player.get_parent(), _room.clamp_to_play(at),
+			Expedition.rain_radius(_cycle), NightRain.FUSE, NightRain.COLOR,
+			_player, _on_player_hit)
+		if drop != null:
+			drop.shape = "burr"
+
+
+## What the new depth takes from you, said once when it changes: the first rain, and each
+## time a hit starts to cost another heart.
+func _announce_depth_rule() -> void:
+	if _over:
+		return
+	var weight: int = Expedition.hit_weight(_cycle)
+	if Expedition.depth(_cycle) == 1:
+		_hud.announce(tr("DEPTH_RAIN"), NightRain.COLOR, 3.4)
+	elif weight > Expedition.hit_weight(_cycle - 1):
+		_hud.announce(tr("DEPTH_HIT_WEIGHT") % weight, NightRain.COLOR, 3.4)
 
 
 func _tick_overcharge(delta: float) -> void:
@@ -7616,12 +8635,17 @@ func _on_beacon_lit_changed(beacon: Node2D, is_lit: bool) -> void:
 		if _tutorial_step < 4:
 			_tutorial_step = 4
 		_try_apply_beacon_heal()
+		_player.cheer()
 		# The moment a zone paints one step. The first restoration of a place
 		# in this run speaks its memory instead of the routine beacon line —
 		# the strip holds one line, so the discovery wins and the beacon
 		# moment stays unspent for the next beacon.
-		if not _restore_place():
-			if _lit_count >= _beacons.size():
+		if _restore_place():
+			_tell_beacon()
+		else:
+			if _tell_beacon():
+				pass
+			elif _lit_count >= _beacons.size():
 				_say("beacon_last")
 			elif _lit_count == 1:
 				_say("beacon_first")
@@ -7704,6 +8728,11 @@ func _objective_text() -> String:
 	var where: String = tr("HUD_WAVE") % _cycle \
 		if _cycle <= Expedition.OFFICIAL_WIN_CYCLE \
 		else tr("HUD_DEPTH") % Expedition.depth(_cycle)
-	return "%s\n%s · %s" % [
-		tr("OBJECTIVE_ROAD"), where,
+	var road: String = tr("OBJECTIVE_ROAD")
+	if _story_night > 0:
+		var asked: String = StoryNights.open_question(Chronicle.nights_done())
+		if not asked.is_empty():
+			road = tr("OPEN_QUESTION") + ": " + asked
+	return "%s\n%s, %s" % [
+		road, where,
 		tr("OBJECTIVE_PLACES") % _places_seen_run.size()]

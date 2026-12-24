@@ -1110,19 +1110,19 @@ func _test_safe_restore_with_growth_and_hall() -> void:
 		"integerValue", "-1")), _expected_score(grown),
 		"the row carries the checkpoint-derived score")
 	_expect_equal(int((fields.get("score", {}) as Dictionary).get(
-		"integerValue", "-1")), 18620,
+		"integerValue", "-1")), 23120,
 		"the derived score matches the hand count")
 	_expect_equal(int((fields.get("cycles", {}) as Dictionary).get(
 		"integerValue", "-1")), 3,
 		"the row carries closed cycles (cycle minus one)")
 	coordinator.call("_test_set_now", 950000)
-	sender.call("queue_ok", _row_body(GUEST_A, 18620, HERO_DANCER, 3))
+	sender.call("queue_ok", _row_body(GUEST_A, 23120, HERO_DANCER, 3))
 	sender.call("queue_ok", _rank_body(7))
 	var rank: Dictionary = await coordinator.call("refresh_rank")
 	_expect_equal(rank.get("rank", 0), 8,
 		"self rank is the server greater-count plus one, ties shared")
 	_expect_equal(rank.get("source", ""), "live", "self rank is live")
-	_expect_equal(rank.get("score", 0), 18620,
+	_expect_equal(rank.get("score", 0), 23120,
 		"the rank carries the owned best score")
 	_expect_equal(rank.get("hero", ""), HERO_DANCER,
 		"the rank carries the owned best hero")

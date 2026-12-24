@@ -13,6 +13,8 @@ import { dirname, join, resolve } from 'node:path';
 import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { csvCells } from './csv-line.mjs';
+
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const checker = join(repository, '.github/scripts/check-locale.mjs');
 const realNoto = join(
@@ -53,7 +55,7 @@ function writeFixture(name, sources) {
   ]) {
     write(`assets/third_party/fonts/${resource}`, '[resource]\npath="NotoSansCJKsc-Regular.otf"\n');
   }
-  for (const name of ['MaplestoryLight.ttf.import', 'MaplestoryBold.ttf.import']) {
+  for (const name of ['MoonlitBeaconHand.ttf.import']) {
     write(`assets/third_party/fonts/${name}`, 'allow_system_fallback=false\n');
   }
   write(
@@ -226,4 +228,10 @@ test('UI literal after a mere field-name reference still fails', () => {
       + 'func show() -> void:\n'
       + '\tprint("setToServerValue", "REQUEST_TIME")\n',
   }, 'REQUEST_TIME');
+});
+
+test('a quoted cell may hold commas and quotes, and an open quote is refused', () => {
+  assert.deepEqual(csvCells('KEY,plain,"one, two","she said ""no"""'), ['KEY', 'plain', 'one, two', 'she said "no"']);
+  assert.deepEqual(csvCells('KEY,,'), ['KEY', '', '']);
+  assert.equal(csvCells('KEY,"never closed'), null);
 });

@@ -1,9 +1,7 @@
-[gd_resource type="Resource" script_class="Hero" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Hero" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/knight/walk.png" id="2_walk"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/knight/idle.png" id="3_idle"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/knight/portrait.png" id="4_portrait"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/portraits/knight.png" id="4_portrait"]
 
 [resource]
 script = ExtResource("1")
@@ -21,13 +19,4 @@ attack_profile = 3
 vfx_tier = 3
 projectile_primary = Color(0.86, 0.92, 1, 1)
 projectile_secondary = Color(0.54, 0.68, 0.9, 1)
-walk_sheet = ExtResource("2_walk")
-idle_sheet = ExtResource("3_idle")
 portrait = ExtResource("4_portrait")
-sprite_cell = Vector2i(144, 192)
-preview_crop = Rect2i(36, 96, 72, 72)
-walk_frames = 4
-idle_frames = 4
-visual_scale = 0.255
-walk_fps = 12.0
-idle_fps = 3.5

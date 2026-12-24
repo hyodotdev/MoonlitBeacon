@@ -3,31 +3,32 @@ extends RefCounted
 
 ## One look for the moon gate entry surface and its dialogs.
 ##
-## The shaded gate painting sets the palette: deep navy grounds, teal lines
-## stay thin and dim, amber marks only the primary action. Every visible
-## face is an authored frame drawn from code (`GateFrameStyle`): cut
-## corners over worked material, with a steel, gold, coral or mint edge
-## per accent. Buttons share five states so pressed,
+## The storybook kit of the game (`GateFrameStyle` paints it): carved wood round night-blue
+## cloth and plump buttons. Ember marks only the primary action, mint the ways in, coral
+## what cannot be taken back, steel everything else. Buttons share five states so pressed,
 ## hover, disabled and keyboard focus read the same everywhere.
 ##
-## Type is the smooth MapleStory + Noto Sans CJK pair the rest of the game
+## Type is the smooth hand and Noto Sans CJK pair the rest of the game
 ## uses since the 2026-08 refresh, built here in code so these modules never
 ## touch the old pixel-font resource names. Every factory applies the font
 ## overrides, so no label can fall back to the engine default face.
 
-const BODY_FONT_PATH: String = "res://assets/third_party/fonts/MaplestoryLight.ttf"
-const BOLD_FONT_PATH: String = "res://assets/third_party/fonts/MaplestoryBold.ttf"
+const BODY_FONT_PATH: String = "res://assets/third_party/fonts/MoonlitBeaconHand.ttf"
+const BOLD_FONT_PATH: String = BODY_FONT_PATH
 const CJK_FONT_PATH: String = "res://assets/third_party/fonts/NotoSansCJKsc-Regular.otf"
 const CJK_BOLD_PATH: String = "res://assets/third_party/fonts/NotoSansCJKsc-SyntheticBold.tres"
 
-const TEXT_MAIN: Color = Color(0.94, 0.96, 0.99)
-const TEXT_DIM: Color = Color(0.68, 0.76, 0.85)
-const TEXT_FAINT: Color = Color(0.52, 0.60, 0.70)
-const ACCENT_AMBER: Color = Color(0.96, 0.76, 0.40)
-const ACCENT_TEAL: Color = Color(0.45, 0.85, 0.82)
-const CORAL: Color = Color(1.0, 0.47, 0.44)
-const MINT: Color = Color(0.48, 0.94, 0.74)
+const TEXT_MAIN: Color = Paper.INK
+const TEXT_DIM: Color = Paper.INK_SOFT
+const TEXT_FAINT: Color = Color(0.165, 0.118, 0.149, 0.66)
+const ACCENT_AMBER: Color = Color(0.56, 0.27, 0.05)
+const ACCENT_TEAL: Color = Color(0.08, 0.36, 0.38)
+const CORAL: Color = Color(0.71, 0.16, 0.11)
+const MINT: Color = Color(0.1, 0.4, 0.27)
 const DIM_BG: Color = Color(0.02, 0.03, 0.07, 0.72)
+
+## Which slip of paper a kind of button is.
+const ROADS: Dictionary = {"normal": "steel", "primary": "ember", "danger": "coral", "portal": "mint"}
 
 const FONT_KICKER: int = 13
 const FONT_TITLE: int = 32
@@ -78,20 +79,16 @@ static func make_label(key: String, size: int, color: Color, bold: bool = false)
 
 
 ## A button in the shared five-state look. `kind` picks the edge accent:
-## "primary" gold for the one gate-entry action, "portal" mint for
+## "primary" ember for the one gate-entry action, "portal" mint for
 ## provider and guest passage, "danger" coral for destructive choices,
-## anything else the quiet steel blue of navigation.
-## All five faces are authored frames drawn from code, never flat boxes.
+## anything else the quiet moon blue of navigation.
 static func make_button(key: String, kind: String = "normal") -> Button:
 	var button := Button.new()
 	button.text = key
-	button.add_theme_font_override(&"font", body_font())
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	button.add_theme_font_override(&"font", bold_font())
 	button.add_theme_font_size_override(&"font_size", FONT_BUTTON)
-	button.add_theme_color_override(&"font_color", TEXT_MAIN)
-	button.add_theme_color_override(&"font_hover_color", TEXT_MAIN)
-	button.add_theme_color_override(&"font_pressed_color", TEXT_MAIN)
 	button.add_theme_color_override(&"font_disabled_color", TEXT_FAINT)
-	button.add_theme_color_override(&"font_focus_color", TEXT_MAIN)
 	apply_kind(button, kind)
 	button.custom_minimum_size = Vector2(TOUCH_WIDTH, TOUCH_HEIGHT)
 	return button
@@ -103,6 +100,10 @@ static func apply_kind(button: Button, kind: String) -> void:
 	_ensure_button_styles()
 	var styles: Dictionary = _buttons[kind] \
 		if _buttons.has(kind) else _buttons["normal"]
+	var letter: Color = WorldChrome.BUTTONS[ROADS.get(kind, "steel")]["letter"]
+	for state: StringName in [&"font_color", &"font_hover_color",
+			&"font_pressed_color", &"font_focus_color"]:
+		button.add_theme_color_override(state, letter)
 	button.add_theme_stylebox_override(&"normal", styles["normal"])
 	button.add_theme_stylebox_override(&"hover", styles["hover"])
 	button.add_theme_stylebox_override(&"pressed", styles["pressed"])
@@ -116,21 +117,30 @@ static func apply_card(card: PanelContainer) -> void:
 		_card = GateFrameStyle.new(
 			GateFrameStyle.Kind.CARD, GateFrameStyle.Accent.STEEL,
 			GateFrameStyle.State.NORMAL)
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	card.add_theme_stylebox_override(&"panel", _card)
 
 
-## Read-only ID field look: quiet well, mono-friendly spacing, full text kept.
-static func apply_id_field(field: LineEdit) -> void:
+## The well a line is written in.
+static func apply_field(field: LineEdit) -> void:
 	if _field == null:
 		_field = GateFrameStyle.new(
 			GateFrameStyle.Kind.FIELD, GateFrameStyle.Accent.STEEL,
 			GateFrameStyle.State.NORMAL)
+	field.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	field.add_theme_stylebox_override(&"normal", _field)
 	field.add_theme_stylebox_override(&"read_only", _field)
 	field.add_theme_stylebox_override(&"focus", _field)
+	field.add_theme_color_override(&"caret_color", TEXT_MAIN)
+
+
+## Read-only ID field look: quiet well, mono-friendly spacing, full text kept.
+static func apply_id_field(field: LineEdit) -> void:
+	apply_field(field)
 	field.add_theme_font_override(&"font", body_font())
 	field.add_theme_font_size_override(&"font_size", FONT_SMALL)
 	field.add_theme_color_override(&"font_color", TEXT_MAIN)
+	field.add_theme_color_override(&"font_uneditable_color", TEXT_MAIN)
 	field.editable = false
 	field.selecting_enabled = true
 	field.expand_to_text_length = false
@@ -145,6 +155,7 @@ static func apply_progress(bar: ProgressBar) -> void:
 		_bar_fill = GateFrameStyle.new(
 			GateFrameStyle.Kind.BAR_FILL, GateFrameStyle.Accent.MINT,
 			GateFrameStyle.State.NORMAL)
+	bar.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	bar.add_theme_stylebox_override(&"background", _bar_back)
 	bar.add_theme_stylebox_override(&"fill", _bar_fill)
 	bar.show_percentage = false
@@ -152,7 +163,7 @@ static func apply_progress(bar: ProgressBar) -> void:
 
 
 ## Alternating Hall row faces. The accent slot carries the stripe: even
-## rows read steel, odd rows gold, both drawn as quiet ink.
+## rows are plain, odd rows a shade deeper.
 static func hall_row_style(index: int) -> GateFrameStyle:
 	if _rows.is_empty():
 		_rows = [

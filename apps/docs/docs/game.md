@@ -17,15 +17,16 @@ title: The game we are making
 | Internal resolution | 808 × 360 — exactly 1/3 of Pixel 10 landscape, integer 3× scale |
 | Stretch | mode `canvas_items` / aspect `expand` |
 | Controls | full-screen floating move stick / bottom-right dash button / auto-attack |
-| Engine | Godot 4.7.1 Standard, GDScript |
+| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 4.0.1 (iOS build 15 / Android versionCode 20) |
+| Project version | 5.0.0 (iOS build 19 / Android versionCode 23) |
 
 ### One-line pitch
 
 > Light the beacons, grow your weapons with spirit embers, weapon cores,
-> and relics, and take on guardians and harder cycles — a 2D top-down
-> survivor action game.
+> and relics, and take on guardians and harder cycles — a top-down
+> survivor action game in small 3D places.
 
 The first complete build from Lessons 1–16 was a 90-second dodge game:
 light the beacons and escape through the moonlight gate. After that we
@@ -60,7 +61,7 @@ screen as it looked when that lesson was finished.
    seconds and speed up slash and Moon Disc.
 4. When kill value hits a stepped threshold, a **weapon core** drops.
    Each pickup raises missile power from 0 to 8, and the volley grows
-   from 1 shot to 8.
+   from 1 shot to 8. On screen the volley is called the **fireworks**.
 5. Kill count levels you up and you pick one of three relics. You can
    pick the same relic again and keep stacking the main weapon.
 6. After filling a region's beacon, choose **Safe Kindle** or
@@ -121,6 +122,13 @@ fires automatically at the nearest spirit.
 - The dash button takes the touch first, so trying to dash does not spawn
   a move stick.
 - The dash button's filling graphic and ready-pop show cooldown.
+- **Moonstep.** Dash in the last instant before an attack lands (it would
+  have hit within 0.16 seconds of the dash starting) and it costs no heart.
+  The night runs at under half speed for 0.6 seconds, up to 40% of the dash
+  cooldown comes back (never so much that the next dash is ready before the
+  moment of safety has passed), and your hero's next main attack is a heavy
+  one for 1.5x damage. A blade saves it until the cut itself reaches a
+  spirit, not just its crescent. One moonstep to a dash.
 
 During desktop development, mouse drag is emulated as touch.
 `pointing/emulate_touch_from_mouse=true` in `project.godot` makes the
@@ -139,11 +147,19 @@ virtual stick work from mouse drag alone.
 | Hero | Primary weapon | How it fights |
 | --- | --- | --- |
 | Moonlit Warden | wide sword cuts | decisive close cone, the reference everything is tuned against |
-| Shadow Dancer | alternating twin blades | quick left-right cuts, fastest cadence |
+| Shadow Dancer | alternating twin blades | quick left-right cuts, fastest cadence; each cut knocks up to three small bullets out of the air |
 | Beacon Keeper | lantern shotgun fan | broad close burst that falls off fast |
 | Silver Moon Knight | heavy cannon shell | slow straight shell, then a delayed blast where it lands |
 | Eclipse Mage | orbiting scythe ring | timed full-circle sweeps with a safe hole at the feet |
 | Constellation Sage | piercing rifle line | one long bolt through the whole line |
+
+- **The blade throws a crescent.** A swing by the Warden, the Dancer or the
+  Eclipse Mage sends a crescent of moonlight on past the tip of the blade,
+  to between two and three times the blade's reach (a little over one and a
+  half for the scythe's ring), and at most 84 beyond the tip. It carries
+  half the swing's damage (70% for the Dancer, whose blades are the
+  lightest) and cuts each spirit once, and never one the blade itself has
+  just cut, so standing close still pays best. Sidearms throw none.
 
 - Every attack is a visible body action, not just a flash: swords sweep
   through their cut with a carried grip and follow-through, twin blades
@@ -199,7 +215,7 @@ one each at 13 and 16.
 | Evolution | Investment needed | Combat after evolution |
 | --- | --- | --- |
 | Starfall | learn all 4 Moon Disc effects and reach 6 tiers | opens a homing volley even before power 3, and later Moon Disc investment keeps stacking on the meteor volley |
-| Full Moon | learn all 4 slash effects and reach 6 tiers | the third slash and the slash right after a dash sweep 360 degrees |
+| Full Moon | learn all 4 slash effects and reach 6 tiers | every third slash that reaches a spirit, and the slash right after a dash, sweep 360 degrees |
 | Moon Dance | learn Moon Ring and Ripple and reach 5 tiers | ring and ripple strengthen together and the dash path attacks too |
 
 - Missile power is a separate growth track from relic cards. A normal
@@ -232,7 +248,14 @@ one each at 13 and 16.
   while overall firepower still climbs as tiers rise.
 - The first relic pick shows each of the three evolution paths once.
   Later cards prefer missing effects on the path you are growing. Card
-  footers and the HUD show evolution progress.
+  footers show evolution progress, and so does the HUD once the first
+  piece of a path is picked.
+- Moon Ring circles the hero as something of their own: the Warden's
+  swords, the Dancer's fans, the Keeper's lanterns, the Knight's
+  shields, the Eclipse Mage's black moons, the Sage's stars. They hit
+  what they touch, at the height they are drawn. Fighting forges them
+  too, one by one, and then throws them all at once: see
+  [Finishers](#finishers).
 - Every spirit leaves moonlight embers. A normal ember fills one Moonfire
   pip, an elite ember four. You have to walk onto them to pick them up.
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
@@ -246,8 +269,7 @@ one each at 13 and 16.
   power tier** pops out as an orange core. Reclaim it within 9 seconds
   and most of the lost tier comes back with it — 70% of the next tier's
   kill value, so the rest must be fought for again; miss it and the
-  lower power is locked. The HUD's second countdown and an edge arrow
-  point at the core.
+  lower power is locked. The HUD counts down the seconds while it lies there.
 
 ### Enemies
 
@@ -340,23 +362,51 @@ form the first time and the grown-up one after.
   win. Choosing to continue is a voluntary expedition for other forgotten
   roads past the map. There is no time limit or separate final exit.
 
+### Worth leaving the road for (5.0.0)
+
+Every region has one thing beside the road, in the clearing farthest from both
+the entrance and the beacon. None is needed to go on, and none can hurt you.
+
+| What | How | What it gives |
+| --- | --- | --- |
+| Moon chest | stand by it for 0.8 seconds | seven embers and about half a level, and it wakes a few spirits |
+| A chest with teeth | looks the same, then grabs the loot and runs | twelve embers and a level if you touch it again |
+| Heart altar | stand by it for 1.7 seconds | takes one heart, gives one relic pick. It never takes the last heart |
+| Potion cart | stand by it for 0.8 seconds | a heart if you are hurt, otherwise Moonfire, otherwise a level |
+| Moon rabbit | bolts when it notices you, for 11 seconds | drops embers as it runs; caught, a weapon core |
+
+- The first region of a run always has the plain chest. After that the run seed
+  decides, so a restored journey finds the same thing in the same place.
+- The small map marks it with a star. A small arrow points at it only from nearby, and never while a guardian, an
+  Overcharge or a fork is waiting.
+
 ### The endless stretch: Depth
 
 Past cycle 8 the count is **Depth** (cycle 9 is Depth 1). Cycles 1 to 8 are
 exactly the game that shipped; what follows is built to be played for as
-long as you like, getting a little harder each time and never a wall.
+long as you like. It gets a little harder every time and there is **no last
+step**: whatever carried you through one Depth is a little short at the next,
+so a higher score is always a better run and never a longer wait.
 
 - **A gentle curve.** Fodder toughness grows x1.35 a cycle through cycle 3
   and x1.58 a cycle from cycle 4 through cycle 8. Past it, x1.22, and a
-  guardian's own extra health x1.10. The elite chance keeps climbing to
-  45%. The spirit cap stays at 40 for the phone.
+  guardian's own extra health x1.10. The elite chance keeps
+  climbing towards 80% and never reaches it. The spirit cap stays at 40 for the phone.
+- **Night rain.** From Depth 1 shadows gather around you and something
+  falls into them a moment later. It comes a little more often at every Depth,
+  and more often the longer you stay in one place, so waiting is never the safe
+  plan.
+- **Heavier blows.** Every fifteenth Depth a hit costs one heart more, and Moon
+  Dew gathers a little more slowly at each one.
+- **Bigger pay.** Spirits are worth a quarter more at every Depth, and a closed
+  cycle pays its own number (see [Time and score](#time-and-score)).
 - **A tempo you can read.** A guardian's windups, gaps, bolt speed and charge
   speed harden one step a cycle through cycle 8 exactly as they shipped, then a
   quarter as fast. Left to grow one for one, a cycle-14 windup would last a
   fifth of a second; this way a deep guardian is a little quicker each time
   and still a thing you read and step out of. However quick it has grown, a
-  fan, a ring or a charge shows itself for at least 0.45 seconds and a circle
-  on the floor stays at least 0.85 seconds before it bursts.
+  fan, a ring or a charge shows itself for at least 0.45 seconds and a shadow
+  lies on the floor at least 0.85 seconds before anything lands in it.
 - **Omens.** Each zone carries one rule that changes a single thing, one
   from Depth 1 and two from Depth 5, shown on the world line and on the
   gate that leads there, so an omen is part of the route you choose.
@@ -391,46 +441,96 @@ they stay under its health bar.
 | Spiral | the safe gap of each volley turns further round than the last |
 | Summoner | at two thirds and one third of its health it calls a pack, within the spirit cap |
 | Frenzy | everything it does runs 22% faster |
-| Aegis | a ring of light stands up for 2.4s and nothing lands; it never opens during the rest after a volley |
-| Meteors | while it rests, marked circles fall on and around you and burst after a second |
+| Aegis | its whole body shines pale blue for 2.4s and nothing lands; it never opens during the rest after a volley |
+| Meteors | while it rests, burning burrs fall on and around you, their shadows a second ahead of them |
 
 ### Guardians of the later places
 
 The three guardians of the places that open from cycle 3 are built from the
-same parts as the first three (a fan, a ring, a marked circle, a dive) and
+same parts as the first three (a fan, a ring, a falling shadow, a dive) and
 put together differently. Every one rests for a moment after its pattern, and
-that rest is marked with a mint glow: the window to dive in.
+that rest is the window to dive in.
 
 | Guardian | Pattern |
 | --- | --- |
 | Hoarfrost Owl, then Rimecrown Owl (Frost Pass) | glides in wide circles, blows a fan of feathers twice (the second aimed where you fled; the grown-up Rimecrown Owl blows a third, with fewer feathers in each), then dives through where you were standing and perches |
-| Mirewood Toad, then Glowcap Toad (Mirewood Marsh) | waddles, then hops onto a circle marked on the floor, twice; the third leap is a flop with a wider circle and a ring of bolts after it, then a long rest. The circle bursts as the toad lands |
-| Moonstone Sentinel, then Halo Sentinel (Moonlit Ruins) | keeps a little way off, writes glowing circles round you (one where you stand), then a ring of bolts with a gap facing you, then rests; more circles and a shorter rest as the cycles go on |
+| Mirewood Toad, then Glowcap Toad (Mirewood Marsh) | waddles, then hops at you twice, its shadow going ahead; the third leap is a flop with a wider shadow and a ring of bolts after it, then a long rest |
+| Moonstone Sentinel, then Halo Sentinel (Moonlit Ruins) | keeps a little way off, heaves stones high into the air that come down round you (one where you stand), then throws a ring of bolts with a gap facing you, then rests; more stones and a shorter rest as the cycles go on |
+
+### How a blow lands
+
+Every hit has a weight, and the weight decides how it feels, never how much it
+hurts. A spray pellet, a familiar or a homing missile is **light**; a hero's main
+weapon is **solid**; a Full Moon sweep, a shell, a skill burst or a moonstep's
+answer is **heavy**. The heavier the blow, the further the spirit is pushed, the
+longer it holds its hurt pose and the bigger the number that hops off it. A felled
+spirit is thrown the way it was struck, bounces and goes out in a puff.
+
+| Moment | What happens |
+| --- | --- |
+| Heavy blow, elite defeated | the picture stops for a few hundredths of a second and jumps the way the blow went |
+| Guardian defeated | it shudders, bursts and falls before the loot opens |
+| Streak | each defeat within 3.2 seconds of the last climbs one note of a five-note scale |
+
+Stops share a budget of 8% of play time, so a build that lands heavy blows without
+pause does not play slower. **Settings** has a switch each for screen effects,
+damage numbers and vibration.
+
+**Streak nova.** A streak pays out at 15, 35 and 60 defeats and then every 40.
+Moonlight bursts round you, throws back every spirit within 118 and turns the
+bullets inside it to sparks. What the burst itself fells keeps the streak alive but
+does not count toward the next one. The bar under the streak shows how near the
+next nova is, and the streak blinks in its last second.
+
+### Finishers
+
+What circles the hero is a blow that is being saved up. Every defeat, every graze and
+every wound of a guardian fills the finisher's gauge, and each sixth of it forges one more
+sword, fan, lantern, shield, moon or star round the hero. The sixth completes the
+circle. The finisher then goes off by itself as soon as somebody is near: the night slows down and
+goes dark, the whole circle rises over the hero's head, and it is thrown.
+
+| Hero | Finisher | What it does |
+| --- | --- | --- |
+| Moonlit Warden | Raining swords! | twelve swords fall point down, one spirit after another |
+| Shadow Dancer | Fan whirlwind! | the fans sweep out, round and back, and cut every bullet they meet |
+| Beacon Keeper | Lanterns away! | six lanterns are lobbed in high bows and burst wide |
+| Silver Moon Knight | Shields out! | a wall of shields runs outwards and throws the crowd back |
+| Eclipse Mage | Moon gulp! | the moons gather where the crowd is thickest, drag it together and shut |
+| Constellation Sage | Star downpour! | eighteen stars fall out of the sky |
+
+Everything thrown is spent and the gauge starts again from nothing; what the Moon Ring
+relic gave comes back after a moment, and each piece of it makes the finisher hit a tenth harder. Where a piece lands, bullets turn
+to sparks and what was falling goes out. The first night asks for 32 defeats' worth, each
+later one for six more, up to 74.
+
+**Breaking a guardian.** Blows fill a gauge under the guardian's health bar, fully
+while it rests after an attack and at a quarter of that otherwise. When it is full
+the guardian breaks at its next rest: it stands still for 2.5 seconds with stars
+going round its head and fires nothing. Each break needs a fuller gauge than the last,
+so a long fight is not one long opening.
 
 ### Reading a guardian's attack
 
-Every guardian attack is marked on the floor before it lands, in one
-language for all of them: **coral light is where it will hurt, mint light is
-where it will not**, and the boss's own colour only tints the ring at its
-feet. A charge shows the lane it will run, exactly as long and as wide as
-the charge really is, with arrowheads streaming down it and a bright fill
-racing to the end as the wind-up runs out. A ring of bolts shows a ray for
-each bolt and a calm mint wedge for the gap. A fan shows a wedge that
-strengthens toward its edge, and a single shot a soft band with dots streaming
-down it. A ground mark (Meteors, or your own Comet Call) is a circle lit
-faintly from the start, so its reach is honest, with a brighter disc that
-grows to fill it: the fill is the time you have left.
+Nothing is painted on the floor. What is about to happen is seen on whoever does it:
+
+- **Shots.** The bolts of the next volley bud round the guardian's body, one for each and each
+  on the very side it will fly to. They swell, tremble, are drawn in like a string and go. Where
+  there is no bud there will be no bolt, so the way through can be found before anything flies.
+  Small casters do the same with their own few shots.
+- **A charge.** The guardian turns to you, leans back like a spring and scrapes the ground until the dust
+  flies. The way it leans away from is the way it will run.
+- **What falls, is thrown or leaps** sends its shadow ahead: wide and faint while it is high,
+  dark and as large as the blow when it is about to land.
 
 The warning has a floor. Enrage, frenzy and the cycles can quicken a
 guardian's gaps, its bolts and its charges, but a fan, a ring or a charge is
-always shown for at least 0.45 seconds (the first fan of a sequence, the
-widest thing a guardian aims, for at least 0.75), and a circle on the floor
-stays lit for at least 0.85 seconds before it bursts. In cycle 1 nothing is
-quickened, so every warning keeps the length it was drawn with.
+always wound up for at least 0.45 seconds (the first fan of a sequence, the
+widest thing a guardian aims, for at least 0.75), and a shadow lies
+on the floor for at least 0.85 seconds before anything lands in it. In cycle 1 nothing is
+quickened, so every wind-up keeps the length it was made with.
 
-The picture is the volley. A fan is drawn as wide as it really is and a ring
-with one ray for every bolt it will fire, so the mint way through a ring is
-exactly as wide as the clear space between its bolts and never wider. Growing
+The buds are the volley: they are taken from the angles the bolts are fired along. Growing
 volleys add bolts, not width: a fan never spreads past about 70 degrees and
 carries at most seven feathers (five when the run is three fans, so the run and
 the repeat of its last fan still fit the two dozen bolts the field holds), a
@@ -438,37 +538,74 @@ ring or a cross always leaves at least 16 degrees of clear way either side of
 the aim (a cross never carries more than eleven arms, a ring never more than
 thirty-two spokes), and from cycle 5 the fans that follow the first are
 narrower spears, because you are still running when they come. The repeat of
-an Echo is shown the same way, faintly beside the volley while it winds up and then until the repeat fires, and
-a single aimed shot is drawn as a soft band all the way to you and past,
-because the bolt does not stop where the line does. A guardian's bolts fly
-about a third of the screen's width and fade out, which is as far as their
-pictures reach: beyond it there is nothing to be hit by.
+an Echo buds the same way, smaller, between the others while the volley winds up and then until the repeat fires, and
+a single aimed shot buds on the side that faces you. A guardian's bolts fly
+about a third of the screen's width and fade out: beyond it there is nothing
+to be hit by.
 
 ### Bullets
 
-Bullets are the night's small change: slow pastel orbs that drift across
-the room between one warned attack and the next. Casters loose a fan where
-their aim line pointed, weavers drop a single orb as they circle, wisps let
-fall a slow ring, and even the chasers spit a slow orb now and then; a
-guardian sheds a thin aura for the whole fight and a heavier stream while
-it is not winding anything up.
+Bullets are what the night is made of, and weaving through them while you strike is
+the heart of the game. They are little 3D balls that fly at the height of
+your belt with a shadow on the floor below, and they read the way they do in a game about
+planes: hot pink with a white heart and a streak behind, a colour nothing else in the game
+has. The next shot of a spirit swells in front of it before it leaves. A bullet that is
+going to hit you where you stand flashes yellow. The more of them fly, the darker
+the floor gets. Casters loose a fan the way their buds
+pointed, weavers drop one as they circle, wisps let fall a slow ring, chasers spit one
+now and then, and a guardian sheds a thin aura for the whole fight and a heavier stream
+while it is not winding anything up. A spirit felled from far away throws a last one
+back, so a bow has something to dodge too; whoever comes close gets nothing.
 
-Slip between them. Every orb is slower than the slowest hero on foot, leaves
-a wide gap to its neighbours, and fades out soon after passing you, so a way
-through is always there if you keep moving for it. Cover is
-cover: orbs stop on trees, stones and walls, and when a guardian falls,
-everything it threw turns to sparks. The first seconds in a new place are
-quiet — nothing ordinary throws until you have had a look round.
+**What touches is what you see.** A body is hit inside an oval as wide and as tall as
+the figure that is drawn (`Flight`), a little less than its outline, so the hood of a
+cloak may be brushed. `tests/test_flight.gd` holds the ovals against the 3D models and
+flies bullets at the hero from every side.
+
+**Missiles.** Some guardians and some spirits send rockets that turn after you. A rocket
+makes up its mind when it is near and flies straight on, so a step to the side is always
+an answer. Your shots and your blade burst it, and one that is led into a spirit goes off
+there and hurts that one.
+
+**Solos.** Every few seconds one spirit stops, takes a breath and plays a whole pattern:
+rings, turning arms, a curtain with a door that moves, or a run of rockets. Go in through
+the gaps and fell the player: its tune goes out with it.
+
+**Things thrown in a bow.** Not everything comes straight at you. From the second night some
+spirits throw spiky balls and rockets high over everybody's head, and guardians throw three at
+a time. Look at the floor, not at the air: the shadow where it will land is there from the
+moment it is thrown, 1.25 seconds before it bursts, and nothing hurts until then. From the fifth night a few slow bullets
+fly on from the spot. Whatever somebody has thrown goes out in the air when they fall. Meteors and the
+night's rain fall out of the sky the same way.
+
+**Moonlit return.** A bullet that brushes past without hitting is a graze. Each one
+quickens your attack for a moment and fills the gold ring at your feet. When the ring
+is full, every bullet near you turns round and flies at the spirits, and if you are down
+to half your hearts or fewer it brings one back. A hit spills half the ring, and clears
+the air round you so that one mistake costs one heart. A moonstep sends back what is
+near as well.
+
+The slowest hero always has twice the time it takes to step out of the way of a bullet,
+every shot leaves a gap to its neighbours, and mint is never the colour of anything that
+hurts. Cover is cover: bullets stop on trees, stones and walls, and when a guardian falls,
+everything it threw turns to sparks. The first seconds in a new place are quiet: nothing
+ordinary throws until you have had a look round.
 
 ### Time and score
 
 ```text
-final score = completed cycles × 1,500
+final score = 1,500 × n × (n + 1) ÷ 2         n = completed cycles
             + beacons lit in the current cycle × 300
-            + seconds survived × 12
+            + seconds survived × 12              at most 150 seconds a cycle
             + (level - 1) × 120
-            + per-kind score of spirits scattered
+            + per-kind score of spirits scattered, more at each Depth
 ```
+
+A completed cycle pays its own number: the first is worth 1,500, the tenth
+15,000. Going one deeper is always the biggest thing you can add, and the
+choice after a guardian says how much it would be. Waiting pays only for the
+first two and a half minutes of a cycle, so nobody climbs the board by
+standing still.
 
 Ranks are **S / A / B / C / D**. Thresholds are 140,000 / 60,000 /
 20,000 / 6,000. It is an endless-survival game, so rank is not cut by
@@ -506,11 +643,10 @@ A missing or corrupt save still launches with defaults.
 
 ### The moon gate: accounts, guests, and the Hall (4.0.0)
 
-The game opens on the original title composition: the same diorama
-framing, tap prompt, and small menu doors (Shrine, Shop, Settings,
-Credits, Chronicle, Ladder) in their shipped layout. The forest
-itself is the current painted runtime art, with the six-hero patrol
-walking the forecourt. Before anything else it mints a durable
+The game opens on a small world that rolls under the feet of the six
+heroes, who run for the next beacon with half of the night behind them:
+the 3D figures of the game itself, a tap prompt, and five paper charms on
+a cord in the corner (Shrine, Shop, Settings, Chronicle, Ladder). Before anything else it mints a durable
 player ID; that ID names the saved gate and the Hall rows, and it never
 changes on relaunch. A tap opens the gate over that same title: the
 sign-in choice — Google, then Apple, then the always-usable guest
@@ -637,81 +773,148 @@ You can change them in Settings during play without restarting.
 teaching the 2.1.0 build (tag `release-2.1.0`); this page tracks the current
 game.
 
-**One UI kit.** Every panel, button, card, progress bar and banner is a chunky,
-rounded pixel nine-patch from `assets/custom/ui/kit/`, generated by
-`tools/build_ui_kit.py`. Scenes do not draw their own boxes. They point at the
-shared style resources under `resources/ui/` (`buttons`, `buttons_gold`,
-`buttons_berry`, `buttons_ghost`, `cards`, `panels`, `bars`), and the screens
-that build rows in code load the same files, so changing the look is a change
-in the kit and not in seventeen scenes. The colour of a button's rim says its
-role: gold is primary, lavender is secondary, berry is danger, ghost is quiet.
-Dense screens (shrine, shop) use `panels/panel_tight`, the same art with less
-padding, because they fill the whole safe height.
+**Everything is paper.** Every window, card, plate and button is a sheet of mulberry paper, dyed and
+cut by hand. `scripts/ui/paper.gd` cuts each one while the game runs, from its size and a seed, so no
+two share a corner. Scenes do not draw their own boxes; they use the four `World…` controls in
+`scripts/ui/`, so changing the look is a change in the kit and not in twenty scenes. The colour of a
+button says its role: vermilion is the thing to do, jade is everything else, bare paper with red
+letters is something you lose. All of it is written in one hand. Menus and headers carry painted
+icons (`assets/custom/ui/menu/`).
 
-**A combat HUD you can read in a fight.** Hearts, and one brazier per beacon of
-the current wave: a cold brazier lights the moment its beacon burns. Level,
-defeated count and time sit beside them. The secondary lines (evolution, missile
-power, moonfire, the region caption) rest dim and brighten only when their value
-changes, so what just changed is what you see. Relics are emblem icons with a
-`×N` corner badge instead of a wall of names, and the boss bar wears each
-guardian's accent.
+**A fight without words on the screen.** The things themselves show how they stand.
 
-**A night that has depth.** The camp and field floors used to be a single flat
-colour; they now repeat a seamless textured tile (`tools/build_ground_tiles.py`),
-the arena carries a screen-space vignette, and the camp's lanterns and lit barrels
-throw a warm pool of light on the ground (`RoomLights`, one node for every pool).
+- In the corner on the left the hero looks out of a round piece of paper (`HeroTag`). The face laughs on
+  a streak, is startled by a hit and gets nervous when one life is left. The lives are paper lanterns
+  on a string, and the one that is lost drops off. The six notches round the face are the pieces of the
+  finisher, and the red seal is the level, which inks itself on the way to the next one.
+- Under it a rocket hangs on a fuse with a knot for every firework (`FuseRow`), and the embers burn in
+  a pot whose fire grows (`MoonfireGauge`).
+- In the corner on the right is the map, on a torn sheet (`MapSheet`): the place and its omens at the
+  head, the night on a red stamp, and along the foot one brazier per beacon, the spirits sent home
+  and the time.
+- The button for the dash is a moon with a rabbit on it. The moon wanes with a dash and is full again
+  when the rabbit can jump.
+
+Words come up only when something changes, and leave again.
+
+**Finding the way.** The map is five screens large, so three things lead through it.
+The small map in the corner (`Minimap`) shows the whole place: its ground, roads
+and water, the part that is on the screen, the hero, the spirits as red dots, and what is
+left to do. The next thing to do sends out rings: the nearest dark beacon, then the gate,
+or the guardian while it stands. A beacon that burns shrinks to a small flame. A pointer
+at the edge of the screen names the same thing and counts the steps to it, and hides as
+soon as the thing itself is in sight. Over a dark beacon stands a pillar of light.
+
+**Places you can find your way in.** Every place is laid out before it is
+dressed (`RoomPlan`): roads run in from the four gates to a clearing in the
+middle, four more clearings lie off them, and ponds and streams fill some of the
+land between. Only then does `Room` set the pieces down: a few landmarks big
+enough to steer by (a windmill, a great tree, a crystal arch), trees and rocks
+in groves with gaps between, a wall of growth around the edge, lamps and signs
+along the roads. The road and the water are painted into the ground by one
+shader, so they bend freely and never show a tile. The same seed always gives
+the same map.
+
+**The night is a 3D stage (5.0.0).** The rules still run on the flat ground they always
+had: positions, hits, bullets, timers and saves are 2D. `StageView` (`scripts/stage/`) puts a 3D scene under the canvas and
+copies the fight into it every frame:
+
+- `StageSpace` turns a place on the flat ground into a place in the 3D world. The camera
+  has no perspective and looks down at 44 degrees from far away, so one step is the
+  same length everywhere and the canvas on top always fits;
+- `StageRoom` stands a model where the plan of the place has a tree, a house or a lamp.
+  Things are as big as they should be beside the hero: a tree stands three heroes high, a
+  tent can be walked into, a windmill towers and the lights hang over everybody's head.
+  A piece that hides the hero, or a shot close to the hero, turns see-through. Its shadow is baked once, when the
+  place opens (`StageShade`), because a live shadow costs a phone too much;
+- `StageCast` gives every actor its figure: the hero and the guardians are models of
+  their own with their clips, and the weapon hangs on the bone of the right hand
+  (`StageHero`). The small spirits of one kind are a single drawing (`StageCrowd`), so
+  forty of them cost no more than a few;
+- everything that flies is a small model too (`StageShots`, with shapes built in code by
+  `ShotShapes`): one drawing for all of one shape, a glow behind it that shows through
+  trees and a shadow under it;
+- numbers and the HUD are still drawn on the canvas, because they have to
+  be read first.
+
+The rules still move flat bodies without a picture. They carry the timing, the squash and the
+hop, and a figure does what its body does. One rule had to follow the picture:
+the old hit circles sat at the feet, and a figure stands far above them, so a shot from
+above crossed a whole head before it counted. The ovals of `Flight` put that right.
 
 On top of that the room is lit as one scene, with moonlight from the upper left:
 
-- every tree, rock, tent and structure casts a soft shadow that leans away from the
-  moon, and the pieces themselves catch a pale rim on that side
-  (`RoomShadows`, `shaders/world_polish.gdshader`);
-- the floor has life: wide patches of moss and moonlit blue break up the repeating
-  tile, dappled light breathes through the canopy, and small mushrooms, flowers and
-  grass tufts glow on the ground (`RoomTone`, `RoomFlora`, and the additive
-  `RoomLights`);
+- lanterns, fires and glowing plants throw a pool of light on the ground
+  (`RoomLights`, one node for every pool);
 - the air moves: two banks of mist slide at different speeds so walking through a
   room shows its depth, slanted shafts of moonlight sway, and motes drift
   (`RoomAtmosphere`);
 - a colour grade over the world (`shaders/night_grade.gdshader`) deepens the shadows
   with a cool cast, keeps warm light warm, and lets the far edge of the frame sink
   into the dark; the HUD is drawn after it and is not graded;
-- heroes, spirits and guardians share one actor shader
-  (`shaders/actor_polish.gdshader`): a moonlit rim, an outline coloured from the art
-  it surrounds, and bright details such as a lantern or a flame that stay lit in the
-  dark. It works from each sprite's own colour and alpha, so it needs no extra art and
-  follows whatever the sheets show;
+- heroes, spirits and guardians wear one ink line and one soft light
+  (`shaders/stage/`), so models made one at a time look like one family;
 - a defeated spirit bursts into moon dust in its own colour (`KillSparks`, one node
   for every burst).
 
-Every terrain describes its own palette in its `RoomKind` resource (colour patches,
-plants, mist, shafts, motes), so a new terrain needs numbers and no new art. All of
-it is drawn by code in a handful of nodes, and the arena's node budget is unchanged
-in kind: the late-game test still caps the standing node count.
+Every terrain describes itself in its `RoomKind` resource (kit, roads, water,
+landmarks, mist, shafts, motes), so a new terrain needs its ground and its models and no
+new code. The arena's node budget is unchanged in kind: the late-game test still caps the standing node count.
 
-**The story.** Home is Lantern Hollow, and Nari, its signal keeper, went to
-repair the beacon road and never came back. Her last message asks the hero to
-keep the road home lit — and the kettle on the hearth is on, so keep it warm.
-The opening dialogue says all of that before you move; the first beacon you
-light restores its place's memory and speaks one discovery line. Pause any
-time to reread the objective: the road, the current Wave, and how many of
-the six places you have remembered. Eight completed cycles resolve the
-promise out loud — her signal answers, she reaches home, and the kettle is
-warm — on the continue choice and, if you cash out, on the result screen,
-where the settlement window glows. An early return shows the lamp still
-waiting; defeat names the lamp and invites another run. Neither claims she
-was rescued.
+**The story: Why the Moon Sets.** Home is Lantern Hollow. Nari, who keeps its
+signal, has been gone for three days and left one note: light the road. Every
+night of the story asks a question and a later night answers it, and what a
+hint meant is often plain only when you look back.
 
-**Acts.** Cycles are grouped into three acts and an epilogue. The card for an act
-plays on the cycle it begins, before that cycle's dialogue, and pauses the game
-the way the dialogue does.
+The story has its own clock. **One fallen guardian is one night**, in any run and
+at any cycle, and a night that is over never comes undone. So a run may be
+short: the next one begins at the next night. The cycle still decides how hard the
+loop is.
 
-| Act | Begins on cycle | What is learned |
-| --- | --- | --- |
-| I · The Promise | 1 | Nari is gone; keep the road home lit |
-| II · The Lost | 3 | What pursues you is lost, not hateful |
-| III · The Road | 6 | Beacons must remember one another to form a road |
-| Epilogue · The Road Home | 9 | The road home restored; other lights wait past the map |
+| Nights | What happens |
+| --- | --- |
+| 1–30 | Ten acts of three nights. The moon beside the name of the place fills until night 15 and thins until night 30 |
+| 31–90 | The Forgotten Road: twelve written tales, five nights each |
+| 91 and on | New tales put together from a caller, a lost thing, a witness, a place and a reason. They never run out |
+
+A night has four parts. A line opens it, over the fight. The first and the last
+beacon each hold a clue. The guardian gets a line. Once it is asleep and you have
+your reward, the game waits while the people of the village talk, with their
+faces and names, and the question of the night closes it. Then you choose to go
+home or walk on. Everything can be skipped and read again in the book.
+
+- **The hero you play is one of the six suspects.** On the night of their secret
+  the lines change, and you confess instead of asking.
+- **The last place of an act is the Secret Forest**: trees, and a deep blue night
+  that no beacon pushes back. The road you took still decides which guardian
+  waits there.
+- **Falling is not empty-handed.** The result screen passes on a line from Nari's
+  dream, and shows the question that is still open.
+- **An act leaves a small gift** with every run after it (`StoryGifts`): a little
+  more Moon Dew, a slightly quicker step, 5% damage, a longer Moonfire, a longer
+  moment out of reach after a hit, one relic to start with, one heart, and at
+  last a friend who takes one blow for you once a run.
+- **Three falls on the same night** bring Lumi with one more heart until that
+  night is over.
+
+Who speaks on which night is in `story_nights.gd`; the words are in the
+translation table in five languages.
+
+**Everybody has a joke of their own.** The Warden has a plaster on the nose and a gap in the teeth,
+the Dancer has a cat's grin with a tooth missing, the Keeper wears a propeller
+over his goggles, the Knight went to war in a saucepan, the Eclipse Mage's
+stars wobble on springs and the Sage is asleep before the sentence ends. The old
+ferryman has a frog on his hat that always makes the same face as he does. The
+figures on the stage keep the faces they were painted with: a wolf
+pup lets its tongue hang out, and every guardian has something of its own.
+
+**A face for every line.** Each person has eight faces: calm, laughing, shocked,
+crying, angry, nervous, smug and thinking. `story_moods.gd` holds one word beside
+every line of the ninety written nights, for the lines only one hero says, and for
+the pieces the endless tales are made of. `DialogueScene` changes the face with the
+line and moves it to match: a laugh bounces, a shock jumps, anger shakes. The
+story test counts the words against the lines, so a line added without its face
+fails.
 
 **Place memories.** Each terrain keeps one concrete memory beside its beacon:
 trail ribbons in the forest, wind chimes in the field, her kettle at the
@@ -719,20 +922,24 @@ camp, a signal bell in the frost, a paper boat in the marsh, a signal lens
 in the ruins. Each motif stands dim until its beacon burns, and the first
 restoration of that terrain in a run speaks its line — kept readable for
 three seconds while the fork and guardian lines that share the beacon wait
-their turn. Restoring is optional — the main arc runs on cycles alone and
+their turn. Restoring is optional: the story runs on fallen guardians alone and
 the official win needs no particular terrain.
 
 **The chronicle.** Entries are written into `chronicle.json` as their moments
 occur; a place memory is recorded when its beacon is restored. A discovery or
 first-sight line may wait until the screen is quiet, with its record already
-kept. The moon gate's Chronicle door lists all forty entries, the unmet
-ones as blanks.
+kept. The moon gate's Chronicle door opens on the ten acts, a page for each
+night: who said what, the question it left, and a stamp with the night that
+answered it. Places, spirits, guardians and endings follow, the unmet ones as
+blanks. The tales of the Forgotten Road are listed once you walk into them,
+and anybody who heard the story of the earlier versions still has it, as the
+tale Lumi told.
 It has its own save file on purpose: purchases and shards live in the Vault,
 whose writes are verified and backed up, and a reading log is not worth that
 risk. A missing or unreadable chronicle simply starts empty.
 
-**Hero voices.** Each hero except the Warden opens a run in their own words and
-has their own line for the first beacon, a fallen guardian and low health. The
+**Hero voices.** Each hero except the Warden has their own line for the first
+beacon, a fallen guardian and low health. The
 Warden carries Nari's message; the Keeper tends its hearths; the Knight once
 guarded its road; the Dancer misses its festival; the Sage charted its
 signals; Eclipse recognizes the first missing light. Their line is offered
@@ -801,8 +1008,8 @@ Health does not drain during a phone call.
 - A seed mixing run, cycle, and terrain builds the edge and interior
   decoration. The same cycle of the same run is reproducible; the next
   cycle changes terrain and decoration layout together.
-- Separate from decoration, 32 forest, 28 field, and 30 camp original
-  structures are placed. Whichever 3×3 camera cell you are in, at least
+- Each region is laid out from a plan: roads first, then clearings, water and
+  the large landmarks, then everything small around them. Whichever 3×3 camera cell you are in, at least
   two collision structures are visible. Player and spirits walk the
   same circular bounds, and enemy bullets vanish if they hit a structure
   first.
@@ -822,17 +1029,20 @@ Master
 
 Combat, beacon, and UI SFX share the `Sfx` bus.
 
-Arena and guardian music are six original synthesized loops on a shared
-night motif — three driving arena grounds that rotate per region and roll on
-at the end of each whole track, and three faster guardian tracks drawn at
-each entrance that add layers rather than just volume. Defeating a guardian
-returns to a fresh arena track; a shuffled bag tours each pool with no
-repeats and never restarts a track mid-fight. Each hero's primary weapon
+The music is a village band in Korean folk metres, computed by a script. Each
+of the six places has a tune of its own. A tune goes round twice, then the
+title theme takes a turn at a quicker step, then the place comes back; the
+change always falls on the end of a round. A guardian draws one of three
+faster tunes from a bag that does not repeat, and when it sleeps the place
+plays on. A near miss, a bullet cut in two, something thrown in a bow and the
+finisher can each be told by ear. Each hero's primary weapon
 speaks its own voice with the sidearm quieter on its own voice behind it, so
 both sound even when both attacks fire in the same tick; hits land with a
 crisp knock, and kills, levels, cores, and overcharge wins each play their
-own reward cue. Combat runs five bounded voices with capped polyphony
-(primary 3, sidearm 2, impact 4, kill 2, growth 2), rate-limited, ducking under
+own reward cue. A lost or returned heart, a dash and a Moonstep are heard, and
+so is a guardian: it draws breath before it strikes and lands with weight.
+Combat runs seven bounded voices with capped polyphony
+(primary 3, sidearm 2, impact 4, kill 2, growth 2, hero 2, world 3), rate-limited, ducking under
 dialogue, hero lines, and choices, and the title and story stay calm.
 
 ## 8. Mapping to the official tutorial

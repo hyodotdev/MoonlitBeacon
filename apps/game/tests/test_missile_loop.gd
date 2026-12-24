@@ -24,15 +24,15 @@ const HERO_PATHS: Array[String] = [
 ## from the candle. A change to either side fails loudly here.
 const RANGED_HEROES: Array[String] = ["keeper.tres", "knight.tres", "sage.tres"]
 const MUZZLE_SEAT: Dictionary = {
-	"sage.tres": 16.0, "keeper.tres": 9.0, "knight.tres": 9.0,
+	"sage.tres": 19.0, "keeper.tres": 16.5, "knight.tres": 15.75,
 }
-## Independent stock offsets: px behind the seated pivot where the painted
-## hand grips. Must match `WeaponRig.stock_back`, never read it.
-const STOCK_BACK: Dictionary = {"sage": 3.0, "keeper": 2.0, "knight": 2.0}
 
 var _failed: int = 0
 var _checked: int = 0
-var _rig_bake_cache: Dictionary = {}
+
+
+## A shot is kept on the floor below it and seen this far above.
+const LIFT: Vector2 = Vector2(0.0, Flight.HEIGHT)
 
 
 class CaptureSpirit:
@@ -40,6 +40,14 @@ class CaptureSpirit:
 
 	func is_attackable() -> bool:
 		return true
+
+	## Its middle is seen where the node stands, so what flies at it aims at the node.
+	func hit_offset() -> Vector2:
+		return Vector2(0.0, Flight.HEIGHT)
+
+	## 24 px around the pose, so every edge below is easy to count.
+	func body_box() -> Rect2:
+		return Rect2(-12.0, -12.0, 24.0, 24.0)
 
 
 func _ready() -> void:
@@ -61,7 +69,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	_freeze_existing(arena)
 	var player: Node2D = arena.get_node("Player") as Node2D
-	await _test_enemy_sprite_capture_contract(arena)
+	await _test_enemy_body_capture_contract(arena)
 
 	# Calling only `Arena._gain_missile_progress()` would pass even if Spirit signals were disconnected.
 	# Scatter two live spirits with `take_damage` and walk kill→perished→Arena→core in full.
@@ -102,14 +110,13 @@ func _run() -> void:
 		int(arena.call("_missile_threshold_power")),
 		0,
 		"first power threshold is kept even after the first core expires")
-	var missile_hud_label: Label = arena.get_node(
-		"Ui/Hud/LeftPanel/Stack/MissilePower") as Label
-	_expect_true(
-		missile_hud_label.text.contains("0/2"),
+	var counter: Node = arena.get_node("Ui/Hud")
+	_expect_equal(
+		[counter.get("_missile_progress"), counter.get("_missile_needed")], [0, 2],
 		"after the first core expires HUD also shows the lower retry threshold")
 	arena.call("_gain_missile_progress", Vector2(500, 300), false, false)
 	_expect_equal(_cores().size(), 0, "first-core retry also does not drop at 1/2")
-	_expect_true(missile_hud_label.text.contains("1/2"), "first-core retry HUD is 1/2")
+	_expect_equal([counter.get("_missile_progress"), counter.get("_missile_needed")], [1, 2], "first-core retry HUD is 1/2")
 	arena.call("_gain_missile_progress", Vector2(500, 300), false, false)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -523,11 +530,8 @@ func _test_core_capture_visual_mutations(
 	await get_tree().process_frame
 
 
-func _test_enemy_sprite_capture_contract(arena: Node2D) -> void:
+func _test_enemy_body_capture_contract(arena: Node2D) -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
-	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
-	var texture := ImageTexture.create_from_image(image)
 	# To get exact internal pixel coords regardless of Camera2D world movement,
 	# Put test spirits on a separate CanvasLayer. All are live counterexamples with is_attackable=true.
 	var layer := CanvasLayer.new()
@@ -536,104 +540,81 @@ func _test_enemy_sprite_capture_contract(arena: Node2D) -> void:
 	for index in 3:
 		var spirit := CaptureSpirit.new()
 		spirit.position = Vector2(100.0 + 48.0 * float(index), 100.0)
-		var sprite := AnimatedSprite2D.new()
-		sprite.name = "Sprite"
-		var frames := SpriteFrames.new()
-		frames.add_frame(&"default", texture)
-		sprite.sprite_frames = frames
-		sprite.animation = &"default"
-		spirit.add_child(sprite)
+		var pose := Node2D.new()
+		pose.name = "Pose"
+		spirit.add_child(pose)
 		layer.add_child(spirit)
 		spirits.append(spirit)
 	await get_tree().process_frame
 
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		3,
-		"counts three enemies whose current live frame is visible")
+		"counts three enemies whose body is visible")
 	var target: Node2D = spirits[0]
-	var target_sprite: AnimatedSprite2D = target.get_node("Sprite") as AnimatedSprite2D
+	var target_pose: Node2D = target.get_node("Pose") as Node2D
 	var state: Dictionary = arena.call(
-		"debug_enemy_sprite_capture_state", target, viewport_rect)
-	_expect_true(bool(state.get("ready", false)), "normal enemy Sprite pixel contract")
+		"debug_enemy_capture_state", target, viewport_rect)
+	_expect_true(bool(state.get("ready", false)), "normal enemy pixel contract")
 	_expect_true(
-		bool(state.get("enemy_sprite_frame_texture_ready", false)),
-		"current AnimatedSprite frame texture")
+		bool(state.get("enemy_body_draw_rect_positive", false)),
+		"enemy positive draw rect")
 	_expect_true(
-		bool(state.get("enemy_sprite_draw_rect_positive", false)),
-		"enemy Sprite positive draw rect")
-	_expect_true(
-		bool(state.get("enemy_sprite_meaningful_intersection", false)),
-		"enemy Sprite meaningful viewport intersection")
+		bool(state.get("enemy_body_meaningful_intersection", false)),
+		"enemy meaningful viewport intersection")
 
-	target_sprite.hide()
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	target_pose.hide()
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_false(
-		bool(state.get("enemy_sprite_visible_in_tree", true)),
-		"rejects capturing a hidden enemy Sprite")
+		bool(state.get("enemy_body_visible_in_tree", true)),
+		"rejects capturing a hidden enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"hidden but living enemies are excluded from volley count")
-	target_sprite.show()
+	target_pose.show()
 
 	target.modulate.a = 0.0
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_false(
-		bool(state.get("enemy_sprite_opaque", true)),
-		"rejects capturing an enemy Sprite whose parent alpha is 0")
+		bool(state.get("enemy_body_opaque", true)),
+		"rejects capturing an enemy whose parent alpha is 0")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"transparent but living enemies are excluded from volley count")
 	target.modulate.a = 1.0
 
-	var valid_frames: SpriteFrames = target_sprite.sprite_frames
-	target_sprite.sprite_frames = SpriteFrames.new()
-	target_sprite.animation = &"default"
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
-	_expect_false(
-		bool(state.get("enemy_sprite_frame_texture_ready", true)),
-		"rejects an enemy whose current frame texture is null")
-	_expect_equal(
-		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
-		2,
-		"null-frame but living enemies are excluded from volley count")
-	target_sprite.sprite_frames = valid_frames
-	target_sprite.animation = &"default"
-	target_sprite.frame = 0
-
 	target.scale = Vector2(0.02, 0.02)
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_true(
-		bool(state.get("enemy_sprite_draw_rect_positive", false)),
+		bool(state.get("enemy_body_draw_rect_positive", false)),
 		"even a tiny scale still has a positive mathematical draw rect")
 	_expect_false(
-		bool(state.get("enemy_sprite_meaningful_intersection", true)),
-		"rejects capturing a subpixel enemy Sprite")
+		bool(state.get("enemy_body_meaningful_intersection", true)),
+		"rejects capturing a subpixel enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"subpixel but living enemies are excluded from volley count")
 	target.scale = Vector2.ONE
 
-	# Putting a 24px centered frame's center at x=-11 leaves exactly 1px in the viewport.
+	# Putting a 24px centered body's center at x=-11 leaves exactly 1px in the viewport.
 	target.position = Vector2(-11.0, 100.0)
-	state = arena.call("debug_enemy_sprite_capture_state", target, viewport_rect)
+	state = arena.call("debug_enemy_capture_state", target, viewport_rect)
 	_expect_true(
-		float(state.get("enemy_sprite_visible_width", 0.0)) <= 1.01,
+		float(state.get("enemy_body_visible_width", 0.0)) <= 1.01,
 		"edge enemy is an actual 1px sliver")
 	_expect_false(
-		bool(state.get("enemy_sprite_meaningful_intersection", true)),
-		"rejects capturing a 1px edge-sliver enemy Sprite")
+		bool(state.get("enemy_body_meaningful_intersection", true)),
+		"rejects capturing a 1px edge-sliver enemy")
 	_expect_equal(
 		int(arena.call(
-			"debug_visible_enemy_sprite_count", spirits, viewport_rect)),
+			"debug_visible_enemy_count", spirits, viewport_rect)),
 		2,
 		"edge-sliver but living enemies are excluded from volley count")
 
@@ -717,14 +698,15 @@ func _test_moonlight_projectile_origin(
 	# Independent two-pass aim from the contract above: anchor, then the
 	# painted hand for guns. Nothing here is read from the player's own helpers.
 	var gun: bool = RANGED_HEROES.has(label)
+	# The middle of the body, as far below as a shot is drawn above.
+	var mark: Vector2 = Impact.body_centre(target) - LIFT
 	var candle: Vector2 = player.call("moonlight_origin")
-	var hero_id: String = label.replace(".tres", "")
 	var anchor: Vector2 = player.to_global(_independent_seat(
-		player, hero_id, player.call("facing_vector"))) if gun else candle
-	var first: Vector2 = (target.global_position - anchor).normalized()
+		player.call("facing_vector"))) if gun else candle
+	var first: Vector2 = (mark - anchor).normalized()
 	var want_hand: Vector2 = player.to_global(
-		_independent_seat(player, hero_id, first)) if gun else candle
-	var base: Vector2 = (target.global_position - want_hand).normalized()
+		_independent_seat(first)) if gun else candle
+	var base: Vector2 = (mark - want_hand).normalized()
 	var origin_name: String = "gun muzzle" if gun else "beacon candle"
 	# The player's helpers agree with the independent contract.
 	_expect_true(player.call("shot_anchor").distance_to(anchor) < 0.01,
@@ -750,13 +732,13 @@ func _test_moonlight_projectile_origin(
 		var lane: Vector2 = projectile.get("_base_direction") as Vector2
 		var want: Vector2 = candle
 		if gun:
-			want = player.to_global(_independent_seat(player, hero_id, lane)) \
+			want = player.to_global(_independent_seat(lane)) \
 				+ lane * float(MUZZLE_SEAT[label])
 		_expect_true(
 			player.call("muzzle_origin", lane).distance_to(want) < 0.01,
 			label + " muzzle helper matches the contract")
 		_expect_true(
-			(projectile as Node2D).global_position.distance_to(want) < 0.01,
+			((projectile as Node2D).global_position - LIFT).distance_to(want) < 0.01,
 			label + " straight moon disc is created at the " + origin_name)
 		if (projectile.get("_direction") as Vector2).distance_to(base) < 0.0001:
 			center_found = true
@@ -779,17 +761,17 @@ func _test_moonlight_projectile_origin(
 	# facing, so the pre-volley anchor/hand/base are stale here. Production
 	# resolves anchor, then hand, then the muzzle along the cast direction.
 	var guided_anchor: Vector2 = player.to_global(_independent_seat(
-		player, hero_id, player.call("facing_vector"))) if gun else candle
+		player.call("facing_vector"))) if gun else candle
 	var guided_first: Vector2 = (
-		target.global_position - guided_anchor).normalized()
+		mark - guided_anchor).normalized()
 	var guided_hand: Vector2 = player.to_global(
-		_independent_seat(player, hero_id, guided_first)) if gun else candle
+		_independent_seat(guided_first)) if gun else candle
 	var guided_dir: Vector2 = (
-		target.global_position - guided_hand).normalized()
+		mark - guided_hand).normalized()
 	var guided_expected: Vector2 = candle
 	if gun:
 		guided_expected = player.to_global(
-			_independent_seat(player, hero_id, guided_dir)) \
+			_independent_seat(guided_dir)) \
 			+ guided_dir * float(MUZZLE_SEAT[label])
 	if not projectiles.is_empty():
 		var missile: Node2D = projectiles[0] as Node2D
@@ -798,14 +780,14 @@ func _test_moonlight_projectile_origin(
 			int(player.call("attack_profile_id")),
 			label + " selected-hero combat profile is passed to the guided volley")
 		_expect_true(
-			missile.global_position.distance_to(guided_expected) < 0.01,
+			(missile.global_position - LIFT).distance_to(guided_expected) < 0.01,
 			label + " guided-volley node is created at the " + origin_name)
 		var positions: Array = missile.get("_positions") as Array
 		_expect_true(not positions.is_empty(),
 			label + " guided-volley inner-shot positions created")
 		if not positions.is_empty():
 			_expect_true(
-				(positions[0] as Vector2).distance_to(guided_expected) < 0.01,
+				(positions[0] as Vector2 - LIFT).distance_to(guided_expected) < 0.01,
 				label + " guided-volley inner shots also start at the " + origin_name)
 	_expect_equal(
 		cast.cast_count(),
@@ -817,44 +799,12 @@ func _test_moonlight_projectile_origin(
 	arena.set("_spirits", spirits_before)
 
 
-## The side-hand rule, restated literally: vertical-dominant gun aims shift
-## 10px right; everything else stays centered.
-## Independent rig seat: the painted wrist from the attack rig bake (never
-## the player's own seat math) through the inlined sprite transform, plus the
-## stock offset along the aim.
-func _independent_seat(
-	player: Node2D, hero_id: String, aim: Vector2
-) -> Vector2:
-	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 \
-		else Vector2.RIGHT
-	var facing: String = "down"
-	if absf(flat.x) > absf(flat.y):
-		facing = "left" if flat.x < 0.0 else "right"
-	elif flat.y < 0.0:
-		facing = "up"
-	var wrist: Vector2 = _rig_bake_wrist(hero_id, facing)
-	var base_y: float = float(player.get("_sprite_base_y"))
-	var scale: float = float(player.get("_hero_scale"))
-	return Vector2(0.0, base_y) \
-		+ (Vector2(0.0, -8.0) + (wrist - Vector2(72, 96))) * scale \
-		+ flat * float(STOCK_BACK[hero_id])
-
-
-func _rig_bake_wrist(hero_id: String, facing: String) -> Vector2:
-	if not _rig_bake_cache.has(hero_id):
-		var text: String = FileAccess.get_file_as_string(
-			"res://assets/custom/actors/heroes/%s/rig/rig.json" % hero_id)
-		_rig_bake_cache[hero_id] = JSON.parse_string(text) as Dictionary
-	var entry: Dictionary = (
-		(_rig_bake_cache[hero_id] as Dictionary).get("facings", {})
-		as Dictionary).get(facing, {})
-	var arms: Dictionary = entry.get("arms", {})
-	var side: String = "near" if facing == "left" or facing == "right" \
-		else "right"
-	if arms.has(side):
-		var wrist: Array = (arms[side] as Dictionary).get("W", [72, 96])
-		return Vector2(float(wrist[0]), float(wrist[1]))
-	return Vector2(72, 96)
+## Where the hand must be, written out here instead of asked from the player: 8.5 px to the
+## side the weapon points to, 14 px up, 2 px along the aim's height; it crosses over between straight
+## down and 37 degrees to the left.
+func _independent_seat(aim: Vector2) -> Vector2:
+	var flat: Vector2 = aim.normalized()
+	return Vector2(8.5 * clampf(1.0 + flat.x / 0.3, -1.0, 1.0), -14.0 + flat.y * 2.0)
 
 
 func _friendly_projectiles() -> Array[Node]:

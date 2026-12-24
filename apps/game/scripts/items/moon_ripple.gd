@@ -21,10 +21,11 @@ const EVOLVED_INTERVAL_SCALE: float = 0.82
 var damage: int = 10
 ## Stack count. Starts at 1.
 var rank: int = 1
+## The colour of whoever wears it.
+var tone: Color = Color(0.8, 0.93, 1.0)
 ## Whether ring and ripple together became Moon Dance.
 ##
-## A violet ring stays at the feet even while resting, and from the next
-## ripple radius and interval change.
+## From the next ripple radius and interval change, and a second ring follows the first.
 var evolved: bool = false:
 	set(value):
 		if evolved == value:
@@ -36,12 +37,16 @@ var evolved: bool = false:
 var _left: float = 0.12
 ## Progress of the ripple currently spreading. 0–1; 1 means fully out.
 var _wave: float = -1.0
-var _evolved_beat: float = 0.0
 var _candidates: Array[Node2D] = []
 
 
 func _ready() -> void:
 	z_index = 2
+	# It runs along the ground, under everybody's feet.
+	StageFloor.lay(self)
+	texture_filter = TEXTURE_FILTER_LINEAR
+	# The hero carries the night's tint; light does not.
+	self_modulate = WeaponRig.PAINT_TINT
 
 
 func set_candidates(candidates: Array[Node2D]) -> void:
@@ -66,9 +71,6 @@ func interval() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if evolved:
-		_evolved_beat += delta * 2.8
-		queue_redraw()
 	if _wave >= 0.0:
 		_wave += delta * 3.4
 		if _wave > 1.0:
@@ -102,41 +104,23 @@ func _burst() -> void:
 			continue
 		if not body.is_attackable():
 			continue
-		var center: Vector2 = body.to_global(Vector2(0, -6))
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
-		var reach: float = radius() + 4.0 * body_scale
+		var center: Vector2 = Impact.body_centre(body)
+		var reach: float = radius() + Impact.body_radius(body)
 		if global_position.distance_squared_to(center) > reach * reach:
 			continue
-		body.take_damage(damage, global_position)
+		Impact.strike(body, damage, global_position, Impact.Weight.SOLID)
 
 
-## The spreading ring.
-##
-## Drawn in two layers — inner is packed light, outer is a thin rim. One layer
-## vanishes in a dark forest; a full fill covers the screen.
+## The spreading wave: light that is spent where it ends, with no line round it.
 func _draw() -> void:
 	if _wave < 0.0:
-		if evolved:
-			# Moon Dance mark so the gap from evolve to the next fire does not look empty.
-			var pulse: float = 0.5 + 0.5 * sin(_evolved_beat)
-			draw_arc(Vector2.ZERO, 19.0 + 2.0 * pulse, 0.0, TAU, 24,
-				Color(0.78, 0.64, 1.0, 0.26 + 0.12 * pulse), 2.0, false)
-			draw_arc(Vector2.ZERO, 25.0 + 3.0 * pulse, 0.0, TAU, 24,
-				Color(0.62, 0.82, 1.0, 0.12 + 0.06 * pulse), 1.0, false)
 		return
-	var reach: float = radius() * _wave
-	var fade: float = 1.0 - _wave
+	# It starts fast and settles, and it fades late, so the reach can be read.
+	var eased: float = 1.0 - pow(1.0 - _wave, 2.0)
+	var reach: float = radius() * eased
+	var fade: float = 1.0 - _wave * _wave
 
-	# **Do not draw a filled circle.** Max radius 120 world px is 160px on a
-	# 4/3 camera, so an alpha fill alone covers ~28% of 808×360. Two rings
-	# already read as "spreading," and no fill keeps the view clear.
-	var outer: Color = Color(0.92, 0.78, 1.0, 0.94 * fade) if evolved \
-		else Color(0.86, 0.94, 1.0, 0.9 * fade)
-	draw_arc(Vector2.ZERO, reach, 0.0, TAU, 32, outer,
-		3.8 if evolved else 3.0, false)
-	draw_arc(Vector2.ZERO, reach * 0.78, 0.0, TAU, 24,
-		Color(1, 1, 1, 0.4 * fade), 1.4, false)
+	var light: Color = tone.lerp(Color.WHITE, 0.35)
+	MoonLight.swell(self, Vector2.ZERO, reach, Color(light, (0.8 if evolved else 0.7) * fade))
 	if evolved:
-		draw_arc(Vector2.ZERO, reach * 0.56, 0.0, TAU, 20,
-			Color(0.58, 0.8, 1.0, 0.3 * fade), 1.2, false)
+		MoonLight.swell(self, Vector2.ZERO, reach * 0.72, Color(light, 0.45 * fade))

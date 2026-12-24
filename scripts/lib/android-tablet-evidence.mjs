@@ -4,7 +4,7 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/u;
 
 export const ANDROID_CAPTURE_DEVICE_CONTRACTS = Object.freeze({
   'pixel-phone': Object.freeze({
-    avd_name: 'Pixel_10',
+    avd_name: 'BooKoo_110_Candidate',
     api_level: 34,
     abi_type: 'arm64-v8a',
     image_sysdir: 'system-images/android-34/google_apis_playstore/arm64-v8a/',
@@ -23,15 +23,18 @@ export const ANDROID_CAPTURE_DEVICE_CONTRACTS = Object.freeze({
     hw_lcd_height: 600,
     hw_lcd_density: 160,
   }),
+  // The one shared AVD, drawing at the size of a 13-inch 4:3 tablet (`wm size`, `wm density`).
+  // It feeds both the Play 10-inch set and, in the android-avd mode, the App Store iPad set.
   'ten-inch-tablet': Object.freeze({
-    avd_name: 'Moonlit_10_API36',
-    api_level: 36,
+    avd_name: 'BooKoo_110_Candidate',
+    api_level: 34,
     abi_type: 'arm64-v8a',
-    image_sysdir: 'system-images/android-36/google_apis_playstore/arm64-v8a/',
-    hw_device_name: '10.1in WXGA (Tablet)',
-    hw_lcd_width: 1280,
-    hw_lcd_height: 800,
-    hw_lcd_density: 160,
+    image_sysdir: 'system-images/android-34/google_apis_playstore/arm64-v8a/',
+    hw_device_name: 'pixel_9',
+    hw_lcd_width: 1080,
+    hw_lcd_height: 2424,
+    hw_lcd_density: 420,
+    display_override: Object.freeze({ width: 2048, height: 2732, density: 320 }),
   }),
 });
 
@@ -159,13 +162,18 @@ export function assertAndroidAvdCaptureContract({
   ) {
     fail('Android physical screen size proof is invalid.');
   }
+  const display = contract.display_override ?? {
+    width: contract.hw_lcd_width,
+    height: contract.hw_lcd_height,
+    density: contract.hw_lcd_density,
+  };
   const actualDimensions = [physicalSize.width, physicalSize.height].sort((a, b) => a - b);
-  const expectedDimensions = [contract.hw_lcd_width, contract.hw_lcd_height]
+  const expectedDimensions = [display.width, display.height]
     .sort((a, b) => a - b);
   if (JSON.stringify(actualDimensions) !== JSON.stringify(expectedDimensions)) {
     fail('Booted Android physical screen size does not match the AVD target contract.');
   }
-  if (density !== contract.hw_lcd_density) {
+  if (density !== display.density) {
     fail('Booted Android density does not match the AVD target contract.');
   }
   const normalizedBytes = Buffer.from(`${JSON.stringify(normalized)}\n`, 'utf8');

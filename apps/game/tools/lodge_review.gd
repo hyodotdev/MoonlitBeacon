@@ -274,19 +274,12 @@ func _audit_panels(lodge: Node, tag: String) -> void:
 			_audit_label(label, tag, path)
 
 
-## The guide draws through the source-to-world conversion times the
-## room zoom: catch a raw unscaled sprite even without rendering.
+## The guide stands at her own height times the room zoom, whatever the framing.
 func _audit_guide(lodge: Node, tag: String) -> void:
-	var want: float = LumiGuide.WORLD_HEIGHT / LumiGuide.FRAME_HEIGHT \
-		* lodge._actor_scale
-	var got: Vector2 = lodge._lumi.scale
-	_check(is_equal_approx(got.x, want) and is_equal_approx(got.y, want),
-		"%s: lumi converts source px to world (%.4f)" % [tag, got.x])
-	var sprite: Sprite2D = lodge._lumi.get_node("Sprite") as Sprite2D
-	var size: Vector2 = (sprite.texture as Texture2D).get_size()
-	_check(is_equal_approx(size.y * got.y,
-		LumiGuide.WORLD_HEIGHT * lodge._actor_scale),
-		"%s: lumi stands %.0f world px tall" % [tag, size.y * got.y])
+	var lumi: LumiGuide = lodge._lumi
+	var tall: float = (lumi.get_global_transform() * lumi.body_box()).size.y
+	_check(is_equal_approx(tall, LumiGuide.WORLD_HEIGHT * lodge._actor_scale),
+		"%s: lumi stands %.0f world px tall" % [tag, tall])
 
 
 func _audit_label(label: Label, tag: String, path: String) -> void:

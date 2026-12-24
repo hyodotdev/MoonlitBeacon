@@ -1,7 +1,7 @@
 # AI agent guide
 
-This repo holds a 2D top-down dodge game built in Godot 4.7.1 and a **16-lesson
-course** that follows its making. These rules apply in every agent tool.
+This repo holds a top-down dodge game built in Godot 4.7.1 (2D rules, since 5.0.0 a
+3D view of them) and a **16-lesson course** that follows its making. These rules apply in every agent tool.
 
 **Two roles, not one.** The agent that talks to the user is the **director**: it
 briefs, judges and reports, and it does not build the game. The **implementer**
@@ -28,6 +28,7 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 | Release | `.claude/commands/release.md` |
 | Review a change | `.claude/commands/review.md` |
 | Hand work to the implementer, judge it | `.claude/commands/muse.md` |
+| Go over the whole game and make it better (a new model is out) | `.claude/skills/upgrade-game-model/SKILL.md` |
 
 | Command | What it does |
 | --- | --- |
@@ -88,7 +89,8 @@ skill):
 
 **What the director edits itself:** briefs, `notes/workflow/muse/`, this guide, `.claude/`, `.agents/`,
 `scripts/muse*`, memory files, and git operations (branch, commit) under the rules below. Everything else, one line
-included, goes through the implementer, unless the user asks the director for a specific edit in their own message.
+included, goes through the implementer, unless the user asks the director for a specific edit in their own message,
+or runs the `upgrade-game-model` skill: there the agent that runs it builds the changes itself.
 Running builds, tests, captures and measurements is an operation, not authoring, and stays with the director.
 
 **The rules below bind both roles**, and the runner enforces the ones it can. The implementer's copy has no `.env`,
@@ -297,7 +299,7 @@ The Ninja Adventure pack alone is 89MB. **Copy only files the project
 actually uses** into `apps/game/assets/third_party/` and record them in
 `apps/docs/docs/assets/manifest.md`.
 What currently lives in `apps/game/assets/` is the third-party selection plus
-originals: 276 files, about 30.8MB (excluding `.import`). About 15MB of that
+originals: 289 files, about 78MB (excluding `.import`). About 15MB of that
 is one Noto Sans CJK original so Korean, Chinese, and Japanese player names
 render without depending on the device font. Current numbers are whatever
 `pnpm check:assets` and the asset manifest say.

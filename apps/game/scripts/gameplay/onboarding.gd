@@ -29,6 +29,11 @@ const KEYS: Array[String] = [
 	"opening", "move", "dash", "beacon", "auto", "heart", "core",
 ]
 
+## Things met in the middle of a fight, each explained the first time it happens. They are
+## remembered like the rest and never hold up "every tip is learned": a player may go a long
+## while without one.
+const MOMENT_KEYS: Array[String] = ["moonstep", "nova", "break", "graze", "solo", "finisher", "toss"]
+
 ## Where to read and write. Tests point this at a temp file.
 static var path: String = DEFAULT_PATH
 
@@ -46,7 +51,7 @@ static func is_done(key: String) -> bool:
 ## lodge passes durable for practiced move/dash gates; nothing else does.
 static func mark_done(key: String, durable: bool = false) -> void:
 	_ensure_loaded()
-	if key not in KEYS or _done.get(key, false):
+	if (key not in KEYS and key not in MOMENT_KEYS) or _done.get(key, false):
 		return
 	_done[key] = true
 	_save(durable)
@@ -90,7 +95,7 @@ static func _ensure_loaded() -> void:
 	if not done is Array:
 		return
 	for key: Variant in done as Array:
-		if key is String and (key as String) in KEYS:
+		if key is String and ((key as String) in KEYS or (key as String) in MOMENT_KEYS):
 			_done[key] = true
 
 
@@ -101,7 +106,7 @@ static func _save(force: bool = false) -> void:
 	if not force and not Journey.armed:
 		return
 	var learned: Array[String] = []
-	for key: String in KEYS:
+	for key: String in KEYS + MOMENT_KEYS:
 		if bool(_done.get(key, false)):
 			learned.append(key)
 	var text: String = JSON.stringify(

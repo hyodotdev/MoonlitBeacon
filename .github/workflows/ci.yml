@@ -141,12 +141,15 @@ jobs:
       - name: Compile every script
         run: godot --headless --path apps/game res://tools/check_scripts.tscn
 
-      # `pack_grok_spirits.py --check` re-packs source art for comparison and
-      # is the only generator that uses Pillow. The runner does not have it,
-      # so this step used to die wholesale. The other generators use
-      # `pixel_canvas.py` and have no external deps.
+      # The `pack_*.py --check` and `build_world_assets.py --check` tools bake the
+      # art again for comparison and need Pillow. The runner does not have it,
+      # so this step used to die wholesale.
+      #
+      # Pinned: the check compares a fresh bake byte for byte, and a new major
+      # version may resample differently. 12.3.0 is the last one that matched.
+      # Raise it together with a re-bake, never on its own.
       - name: Install Pillow
-        run: python3 -m pip install --quiet --break-system-packages pillow
+        run: python3 -m pip install --quiet --break-system-packages pillow==12.3.0
 
       # Putting a file in res:// and forgetting the manifest means you have to
       # rediscover the license later. Force a record at the moment it is added.

@@ -21,32 +21,32 @@ const KEEPER_EXPECTED_COPY: Dictionary = {
 	"ko": {
 		"name": "봉화지기",
 		"state": "선택 중",
-		"locked_state": "잠김 · 기기 스토어에서 구매",
-		"description": "랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨",
+		"locked_state": "기기 스토어에서 살 수 있어요",
+		"description": "랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨",
 	},
 	"en": {
 		"name": "Beacon Keeper",
 		"state": "Selected",
-		"locked_state": "Locked · purchase in device store",
-		"description": "Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life",
+		"locked_state": "Available in your device's store",
+		"description": "Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life",
 	},
 	"ja": {
 		"name": "烽火の守り人",
 		"state": "選択中",
-		"locked_state": "未購入 · 端末ストアで購入",
-		"description": "ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命",
+		"locked_state": "端末のストアで購入できます",
+		"description": "ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命",
 	},
 	"zh_CN": {
 		"name": "烽火守护者",
 		"state": "已选择",
-		"locked_state": "未购买 · 在设备商店购买",
-		"description": "灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命",
+		"locked_state": "可在设备商店购买",
+		"description": "灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命",
 	},
 	"zh_TW": {
 		"name": "烽火守護者",
 		"state": "已選擇",
-		"locked_state": "未購買 · 在裝置商店購買",
-		"description": "燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命",
+		"locked_state": "可在裝置商店購買",
+		"description": "燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命",
 	},
 }
 
@@ -65,6 +65,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _test_layout_bounds()
+	await _test_layout_between_notches()
 	var heroes: HBoxContainer = _heroes()
 	_expect_true(heroes != null, "shrine hero-card scroll row")
 	if heroes != null:
@@ -89,12 +90,12 @@ func _ready() -> void:
 ## stay pinned in `KEEPER_EXPECTED_COPY`; the other five pin their weapon head.
 func _test_hero_descs_lead_with_weapons() -> void:
 	var heads: Dictionary = {
-		"HERO_WARDEN_DESC": ["넓은 검 베기", "Wide sword cuts", "広い剣の斬撃", "宽阔剑斩", "寬闊劍斬"],
-		"HERO_DANCER_DESC": ["쌍검 연타", "Twin-blade flurry", "双剣の連撃", "双刃连击", "雙刃連擊"],
-		"HERO_KEEPER_DESC": ["랜턴 산탄", "Lantern shotgun", "ランタンの散弾", "灯笼霰弹", "燈籠霰彈"],
-		"HERO_KNIGHT_DESC": ["중형 캐넌", "Heavy cannon blast", "重カノン", "重型火炮", "重型火炮"],
-		"HERO_ECLIPSE_DESC": ["궤도 낫 고리", "Orbiting scythe ring", "周回する鎌の輪", "环绕镰刀", "環繞鐮刀"],
-		"HERO_SAGE_DESC": ["관통 라이플", "Piercing rifle", "貫通ライフル", "穿透步枪", "穿透步槍"],
+		"HERO_WARDEN_DESC": ["긴 칼을 넓게 휘두른다", "Swings a sword wide", "剣を大きく振る", "大剑一挥一大片", "大劍一揮一大片"],
+		"HERO_DANCER_DESC": ["쌍검으로 작은 탄까지 벤다", "Twin blades cut shots", "双剣で小さな弾も斬る", "双剑连子弹也能砍", "雙劍連子彈也能砍"],
+		"HERO_KEEPER_DESC": ["랜턴 산탄을 뿌린다", "Lantern shotgun", "ランタンで散弾をまく", "灯笼一开就是霰弹", "燈籠一開就是霰彈"],
+		"HERO_KNIGHT_DESC": ["대포 한 방이 묵직하다", "Heavy cannon", "大砲の一発が重い", "大炮一发顶几发", "大砲一發頂幾發"],
+		"HERO_ECLIPSE_DESC": ["낫을 빙글빙글 돌린다", "Whirling scythe", "鎌をぐるぐる回す", "镰刀转个不停", "鐮刀轉個不停"],
+		"HERO_SAGE_DESC": ["라이플 한 발로 줄줄이 꿰뚫는다", "Piercing rifle", "ライフル一発でまとめて貫く", "步枪一发穿一排", "步槍一發穿一排"],
 	}
 	var order: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
 	var original_locale: String = TranslationServer.get_locale()
@@ -113,6 +114,23 @@ func _test_hero_descs_lead_with_weapons() -> void:
 			_expect_true(not str(tr(key)).contains(damage_marks[index]),
 				order[index] + " " + key + " shows no flat damage percent")
 	TranslationServer.set_locale(original_locale)
+
+
+## A notch takes 50 pixels from either side of an iPhone. The boons have to stay in two columns
+## there: all six under each other once pushed the title and the close button off the screen.
+func _test_layout_between_notches() -> void:
+	var frame: Control = _shrine.get_node("Frame") as Control
+	var sides := Vector2(frame.offset_left, frame.offset_right)
+	frame.offset_left = 66.0
+	frame.offset_right = -66.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_expect_true(is_equal_approx(frame.size.x, 676.0), "shrine frame between two notches")
+	await _test_layout_bounds()
+	frame.offset_left = sides.x
+	frame.offset_right = sides.y
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func _test_layout_bounds() -> void:
@@ -201,17 +219,10 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		"%s shrine portrait button 48x48" % hero_id)
 	_expect_true(not portrait.disabled, "%s preview button independent of lock" % hero_id)
 	_expect_true(portrait.texture_normal != null, "%s shrine portrait texture" % hero_id)
-	# Hang the 72×72 painted head crop scaled into the 48 cell with a smooth
-	# filter. The crop is hero.preview_crop on the idle sheet.
-	var card_icon: AtlasTexture = portrait.texture_normal as AtlasTexture
-	_expect_true(card_icon != null, "%s shrine portrait AtlasTexture" % hero_id)
-	if card_icon != null:
-		_expect_equal(card_icon.region, Rect2(36, 96, 72, 72), "%s shrine portrait crop" % hero_id)
-		if card_icon.atlas != null:
-			_expect_equal(
-				card_icon.atlas.resource_path,
-				"res://assets/custom/actors/heroes/%s/idle.png" % hero_id,
-				"%s shrine portrait path" % hero_id)
+	_expect_equal(
+		portrait.texture_normal.resource_path,
+		"res://assets/custom/ui/portraits/%s.png" % hero_id,
+		"%s shrine portrait path" % hero_id)
 
 	var before_shards: int = Vault.shards
 	var before_opened: Array[String] = Vault.opened.duplicate()
@@ -220,14 +231,13 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	var preview: HeroPreviewPanel = _shrine.get_node("HeroPreview") as HeroPreviewPanel
 	_expect_true(preview.is_open(), "%s portrait tap opens detail" % hero_id)
 	_expect_equal(preview.current_hero_path(), path, "%s detail hero path" % hero_id)
-	_expect_equal(preview.icon_frame_count(), 4, "%s down idle four frames" % hero_id)
 	_expect_equal(
 		preview.mouse_filter,
 		Control.MOUSE_FILTER_STOP,
 		"%s detail blocks lower input" % hero_id)
 
-	# The painted pictures render smooth: the 96×96 portrait hangs 1:1 and the
-	# 72×72 head crop scales into the 48 cell, both with a Linear filter.
+	# The figure's sheet is 288×288 for its 96 cell and the head scales into the 48 cell, both
+	# with a Linear filter.
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	_expect_equal(body.custom_minimum_size, Vector2(96, 96), "%s full-body cell 96x96" % hero_id)
@@ -235,29 +245,17 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		body.texture_filter,
 		CanvasItem.TEXTURE_FILTER_LINEAR,
 		"%s full-body Linear filter" % hero_id)
-	_expect_true(body.texture != null, "%s full-body texture" % hero_id)
-	if body.texture != null:
-		_expect_equal(
-			body.texture.resource_path,
-			"res://assets/custom/actors/heroes/%s/portrait.png" % hero_id,
-			"%s full-body portrait path" % hero_id)
-		_expect_equal(
-			Vector2i(body.texture.get_size()),
-			Vector2i(96, 96),
-			"%s full-body portrait 1:1" % hero_id)
-	# The exhibition: a dais under the body and the hero's real painted
-	# signature weapon as a corner medallion.
+	_expect_true(body.texture != null, "%s full-body picture" % hero_id)
+	var figure: FigureView = preview.get("_figure") as FigureView
+	_expect_equal(figure.model_path(), StageModel.FOLDER + "heroes/%s.glb" % hero_id,
+		"%s full body is the hero's own figure" % hero_id)
+	_expect_equal(figure.size, Vector2i(288, 288), "%s full-body picture is large enough" % hero_id)
+	# The exhibition: a dais under the body, the weapon already in the hand.
 	var dais: TextureRect = body.get_node_or_null("Dais") as TextureRect
 	_expect_true(dais != null and dais.show_behind_parent,
 		"%s body stands on a dais" % hero_id)
-	var weapon: TextureRect = body.get_node_or_null("Weapon") as TextureRect
-	_expect_true(weapon != null and weapon.visible,
-		"%s signature weapon medallion" % hero_id)
-	if weapon != null and weapon.texture != null:
-		_expect_equal(
-			weapon.texture.resource_path,
-			"res://assets/custom/items/weapons/%s.png" % hero_id,
-			"%s weapon is the hero's own" % hero_id)
+	_expect_true(body.get_node_or_null("Weapon") == null,
+		"%s holds the weapon in the figure, not beside it" % hero_id)
 
 	var icon: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
@@ -266,27 +264,15 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 		icon.texture_filter,
 		CanvasItem.TEXTURE_FILTER_LINEAR,
 		"%s icon Linear filter" % hero_id)
-	var atlas: AtlasTexture = icon.texture as AtlasTexture
-	_expect_true(atlas != null, "%s icon first-frame AtlasTexture" % hero_id)
-	if atlas != null:
-		_expect_true(atlas.atlas != null, "%s icon idle atlas" % hero_id)
-		if atlas.atlas != null:
-			_expect_equal(
-				atlas.atlas.resource_path,
-				"res://assets/custom/actors/heroes/%s/idle.png" % hero_id,
-				"%s icon idle path" % hero_id)
-		_expect_equal(atlas.region, Rect2(36, 96, 72, 72), "%s down first-frame 2-head crop" % hero_id)
-	var timer: Timer = preview.get_node("AnimationTimer") as Timer
-	_expect_true(not timer.is_stopped(), "%s icon idle animation playing" % hero_id)
-	preview.call("_advance_icon_frame")
-	atlas = icon.texture as AtlasTexture
-	if atlas != null:
-		_expect_equal(atlas.region, Rect2(36, 288, 72, 72), "%s down second-frame 2-head crop" % hero_id)
+	_expect_equal(
+		icon.texture.resource_path,
+		"res://assets/custom/ui/portraits/%s.png" % hero_id,
+		"%s icon is the picture of the card" % hero_id)
 	var description: Label = preview.get_node(
 		"Frame/Margin/Rows/Content/Description") as Label
 	var state: Label = preview.get_node(
 		"Frame/Margin/Rows/Header/Copy/State") as Label
-	_expect_equal(description.text, tr(hero.description), "%s full description" % hero_id)
+	_expect_equal(Words.plain(description.text), tr(hero.description), "%s full description" % hero_id)
 	_expect_equal(description.max_lines_visible, -1, "%s description has no line-count cap" % hero_id)
 	if path in Vault.PAID_HEROES and not Vault.hero_open(path):
 		_expect_equal(
@@ -298,7 +284,6 @@ func _test_card_preview(card: Control, hero_id: String, path: String) -> void:
 	_expect_equal(Vault.chosen, before_chosen, "%s selection unchanged after preview" % hero_id)
 	preview.get_node("Frame/Margin/Rows/Footer/Close").emit_signal(&"pressed")
 	_expect_true(not preview.is_open(), "%s detail close" % hero_id)
-	_expect_true(timer.is_stopped(), "%s animation stops after detail close" % hero_id)
 
 
 func _test_whole_card_tap(heroes: HBoxContainer) -> void:
@@ -480,19 +465,19 @@ func _test_capture_visual_guards() -> void:
 		_expect_true(bool(state.get(field, false)), "06 hero detail " + field)
 	_expect_equal(
 		state.get("portrait_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"06 Keeper actual portrait resource")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"06 Keeper independent expected portrait resource")
 	_expect_equal(
 		state.get("body_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"06 Keeper actual full-body resource")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"06 Keeper independent expected full-body resource")
 	for field in [
 		"name_source_matches", "name_copy_valid", "name_text_nonempty",
@@ -622,15 +607,15 @@ func _test_capture_visual_guards() -> void:
 		"Frame/Margin/Rows/Header/Portrait") as TextureRect
 	var original_portrait_texture: Texture2D = portrait.texture
 	portrait.texture = load(
-		"res://assets/custom/actors/heroes/warden/portrait.png") as Texture2D
+		"res://assets/custom/ui/portraits/warden.png") as Texture2D
 	state = _shrine.call("debug_store_capture_state", preview_request)
 	_expect_equal(
 		state.get("portrait_resource_path"),
-		"res://assets/custom/actors/heroes/warden/portrait.png",
+		"res://assets/custom/ui/portraits/warden.png",
 		"reproduces the counterexample of swapping another hero's live portrait")
 	_expect_equal(
 		state.get("portrait_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/idle.png",
+		"res://assets/custom/ui/portraits/keeper.png",
 		"Keeper expected values stay unchanged after a portrait swap")
 	_expect_true(
 		not bool(state.get("portrait_resource_matches", true)),
@@ -658,29 +643,26 @@ func _test_capture_visual_guards() -> void:
 	var body: TextureRect = preview.get_node(
 		"Frame/Margin/Rows/Content/BodyStage/Center/Body") as TextureRect
 	var original_body_texture: Texture2D = body.texture
-	var swapped_body: AtlasTexture = AtlasTexture.new()
-	swapped_body.atlas = load(
-		"res://assets/custom/actors/heroes/dancer/idle.png") as Texture2D
-	swapped_body.region = Rect2(36, 96, 72, 72)
-	body.texture = swapped_body
+	var figure: FigureView = preview.get("_figure") as FigureView
+	figure.show_hero(load("res://resources/heroes/dancer.tres") as Hero)
 	state = _shrine.call("debug_store_capture_state", preview_request)
 	_expect_equal(
 		state.get("body_resource_path"),
-		"res://assets/custom/actors/heroes/dancer/idle.png",
+		"res://assets/custom/models/heroes/dancer.glb",
 		"reproduces the counterexample of swapping another hero's live full-body")
 	_expect_equal(
 		state.get("body_expected_resource_path"),
-		"res://assets/custom/actors/heroes/keeper/portrait.png",
+		"res://assets/custom/models/heroes/keeper.glb",
 		"Keeper expected values stay unchanged after a full-body swap")
 	_expect_true(
 		not bool(state.get("body_resource_matches", true)),
-		"rejects swapping in another hero's live full-body resource")
-	_expect_true(not bool(state.get("ready", true)), "rejects ready after swapping a full-body resource")
-	body.texture = original_body_texture
+		"rejects swapping in another hero's live full-body")
+	_expect_true(not bool(state.get("ready", true)), "rejects ready after swapping a full body")
+	figure.show_hero(load("res://resources/heroes/keeper.tres") as Hero)
 
 	body.texture = null
 	state = _shrine.call("debug_store_capture_state", preview_request)
-	_expect_true(not bool(state.get("body_texture_ready", true)), "rejects an empty detail full-body texture")
+	_expect_true(not bool(state.get("body_visible", true)), "rejects an empty detail full-body picture")
 	_expect_true(not bool(state.get("ready", true)), "rejects ready for an empty detail full-body")
 	body.texture = original_body_texture
 

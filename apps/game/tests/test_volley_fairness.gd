@@ -66,10 +66,6 @@ func _run() -> void:
 		"and neither budget asks for more than that")
 	_expect_equal(SPIRIT_SCRIPT.MIN_FAN_WINDUP, FAN_WINDUP_FLOOR, "the first fan's floor is the documented one")
 	_expect_equal(SPIRIT_SCRIPT.VOLLEY_RANGE, VOLLEY_RANGE, "the furthest a volley flies is the documented one")
-	_expect_true(SPIRIT_SCRIPT.FAN_DRAW_REACH <= VOLLEY_RANGE and SPIRIT_SCRIPT.RING_DRAW_REACH <= VOLLEY_RANGE
-		and SPIRIT_SCRIPT.AIM_MAX_REACH <= VOLLEY_RANGE, "no picture reaches past where its bolts fly")
-	_expect_true(SPIRIT_SCRIPT.FAN_DRAW_REACH >= VOLLEY_RANGE - 60.0 and SPIRIT_SCRIPT.RING_DRAW_REACH >= VOLLEY_RANGE - 60.0,
-		"and none stops much short of it")
 	var paths: Array[String] = _guardian_paths()
 	_expect_true(paths.size() >= 12, "every guardian is found (%d)" % paths.size())
 	for path in paths:
@@ -124,6 +120,7 @@ func _check_fan(spirit: Node2D, style: int, index: int, label: String, expected_
 	_expect_equal(fans, expected_run, label + " is a run of the right length")
 	_expect_true((fans + 1) * angles.size() <= HOSTILE_BOLT_CAP,
 		label + " fits under the cap with its repeat (%d fans of %d)" % [fans, angles.size()])
+	_check_buds(spirit, angles, label)
 	_expect_true(half * 2.0 <= FAN_MAX_SPAN + 0.0001, label + " is no wider than the widest fan (%.2f)" % (half * 2.0))
 	for angle in angles:
 		_expect_true(absf(wrapf(float(angle) - base, -PI, PI)) <= half + 0.0001,
@@ -153,6 +150,21 @@ func _check_fan(spirit: Node2D, style: int, index: int, label: String, expected_
 		label, need, reach, windup, flight])
 
 
+## What gathers round the body before a volley is the volley: one bud for every bolt, on its very way.
+func _check_buds(spirit: Node2D, angles: Array, label: String) -> void:
+	spirit.call("_set_telegraph", SPIRIT_SCRIPT.Telegraph.VOLLEY, Vector2.RIGHT, 0.6)
+	var shape: Dictionary = spirit.call("volley_shape")
+	var flies: Array = (shape["angles"] as Array) + (shape["slow"] as Array)
+	var buds: Array = spirit.call("buds")
+	_expect_equal(buds.size(), angles.size(), label + " shows a bud for every bolt")
+	var astray: int = 0
+	for index in mini(buds.size(), flies.size()):
+		if absf(wrapf((buds[index] as Vector3).x - float(flies[index]), -PI, PI)) > 0.0001:
+			astray += 1
+	_expect_equal(astray, 0, label + " shows every bud where its bolt will go")
+	spirit.call("_clear_telegraph")
+
+
 func _check_ring(spirit: Node2D, label: String) -> void:
 	var shape: Dictionary = spirit.call("volley_shape")
 	var angles: Array = shape["angles"]
@@ -163,7 +175,8 @@ func _check_ring(spirit: Node2D, label: String) -> void:
 		label + " carries no more than the field allows (%d)" % (angles.size() + slow.size()))
 	_expect_true(gap >= MIN_LANE_ANGLE - 0.0001, label + " leaves a way through %.2f rad either side (min %.2f)" % [
 		gap, MIN_LANE_ANGLE])
-	# The drawn way through is exactly the way between the aim and the nearest spoke.
+	_check_buds(spirit, angles + slow, label)
+	# The way through is exactly the way between the aim and the nearest spoke.
 	var nearest: float = PI
 	for angle in angles + slow:
 		nearest = minf(nearest, absf(wrapf(float(angle) - base, -PI, PI)))

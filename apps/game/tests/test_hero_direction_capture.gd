@@ -1,6 +1,6 @@
 extends Node
 
-## The Pixel 10 hero-direction-matrix debug board keeps live Player move/dash/Sprite/Camera
+## The Pixel 10 hero-direction-matrix debug board keeps live Player move/dash/Pose/Camera
 ## alive, strips only combat dirt, and emits ready only after two consecutive observations.
 
 const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
@@ -37,9 +37,8 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var player: Player = arena.get_node("Player") as Player
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
+	var pose: Node2D = player.get_node("Pose") as Node2D
 	var camera: Camera2D = player.get_node("Cam") as Camera2D
-	var breathe: AnimationPlayer = player.get_node("Breathe") as AnimationPlayer
 	var request: Dictionary = {
 		"kind": "hero_direction",
 		"nonce": "a".repeat(64),
@@ -72,12 +71,9 @@ func _run() -> void:
 	_expect_true(bool(clean.get("health_full", false)), "fresh full-health proof")
 	_expect_true(bool(clean.get("shielded", false)), "capture i-frames stabilizer proof")
 	for field in [
-		"capture_active", "hero_resource_loaded", "hero_sprite_node_present",
-		"hero_sprite_visible_in_tree", "hero_sprite_opaque", "hero_sprite_playing",
-		"hero_sprite_animation_matches_facing",
-		"hero_sprite_frame_texture_present",
-		"hero_sprite_frame_texture_matches_resource",
-		"hero_sprite_draw_rect_fully_inside_viewport", "hero_sprite_visual_ready",
+		"capture_active", "hero_resource_loaded", "hero_body_present",
+		"hero_body_visible_in_tree", "hero_body_opaque",
+		"hero_body_fully_inside_viewport", "hero_visual_ready",
 		"tutorial_suppressed", "result_modal_hidden", "relic_modal_hidden",
 		"pause_modal_hidden", "all_modals_hidden", "player_capture_vfx_hidden",
 		"player_physics_active", "camera_current", "combat_progress_frozen",
@@ -125,7 +121,7 @@ func _run() -> void:
 	arena.call("debug_prepare_store_capture", right_request)
 	var right_walk: Dictionary = arena.call(
 		"debug_store_capture_state", right_request) as Dictionary
-	_expect_equal(str(right_walk.get("hero_sprite_animation", "")), "walk_right",
+	_expect_equal(str(right_walk.get("hero_motion", "")), "walk_right",
 		"observes actual walk_right for an explicit facing request")
 	_expect_true(not bool(right_walk.get("hero_animation_matches_request", true)),
 		"a still-right request also rejects same-facing walk")
@@ -139,7 +135,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	var right_first: Dictionary = arena.call(
 		"debug_store_capture_state", right_request) as Dictionary
-	_expect_equal(str(right_first.get("hero_sprite_animation", "")), "idle_right",
+	_expect_equal(str(right_first.get("hero_motion", "")), "idle_right",
 		"observes actual idle_right after releasing input")
 	_expect_equal(int(right_first.get("clean_frame_streak", -1)), 1,
 		"first idle observation of a new nonce is streak 1")
@@ -152,16 +148,13 @@ func _run() -> void:
 		"ready on the second clean observation of a new nonce")
 	request = right_request
 
-	# Use the same Player input, physics, and Sprite switches Arena's live stick path calls.
+	# Use the same Player input, physics, and motion switches Arena's live stick path calls.
 	var before_walk: Vector2 = player.position
 	player.set_move_input(Vector2.RIGHT)
 	player.call("_physics_process", 0.12)
 	_expect_true(player.position.x > before_walk.x, "actual Player walk during capture")
-	_expect_equal(str(sprite.animation), "walk_right", "actual walk_right animation during capture")
-	_expect_true(sprite.is_playing(), "AnimatedSprite2D plays during capture")
-	_expect_true(not breathe.is_playing(), "stops duplicate full-body Breathe on 4-frame heroes")
-	_expect_equal(sprite.offset, Vector2(0.0, -8.0),
-		"Sprite baseline stays fixed while walking")
+	_expect_equal(pose.position, Vector2(0.0, Player.FEET_Y),
+		"the feet stay on the ground line while walking")
 	var static_walk: Dictionary = arena.call(
 		"debug_store_capture_state", right_request) as Dictionary
 	_expect_true(not bool(static_walk.get("ready", true)),
@@ -176,7 +169,7 @@ func _run() -> void:
 	player.call("_physics_process", 0.05)
 	_expect_true(player.position.y > before_dash.y and player.is_dashing(),
 		"actual dash physics during capture")
-	_expect_equal(str(sprite.animation), "walk_down", "dash-facing animation during capture")
+	_expect_equal(player.facing_vector(), Vector2.DOWN, "the dash turns the hero during capture")
 	request["direction"] = "down"
 	request["nonce"] = "c".repeat(64)
 	arena.call("debug_prepare_store_capture", request)
@@ -207,23 +200,22 @@ func _run() -> void:
 	player.call("_physics_process", 0.12)
 	var video_walk: Dictionary = arena.call(
 		"debug_store_capture_state", video_request) as Dictionary
-	_expect_equal(str(video_walk.get("hero_sprite_animation", "")), "walk_right",
+	_expect_equal(str(video_walk.get("hero_motion", "")), "walk_right",
 		"footage any actual walk_right")
 	_expect_true(bool(video_walk.get("hero_animation_matches_request", false)),
 		"footage any allows walk")
 	_expect_true(bool(video_walk.get("ready", false)), "footage any walk ready kept")
 
 	_settle_player_idle(player)
-	_expect_true(not breathe.is_playing(), "only the idle sheet plays while still")
-	_expect_equal(sprite.offset, Vector2(0.0, -8.0),
-		"Sprite baseline holds across idle/walk switches")
+	_expect_equal(pose.position, Vector2(0.0, Player.FEET_Y),
+		"the ground line holds across idle/walk switches")
 	# Also let the previous dash's live cooldown finish before starting the next dash.
 	player.call("_physics_process", player.dash_cooldown_time + 0.01)
 	_expect_true(player.dash(Vector2.DOWN), "footage any actual dash start")
 	player.call("_physics_process", 0.05)
 	var video_dash: Dictionary = arena.call(
 		"debug_store_capture_state", video_request) as Dictionary
-	_expect_equal(str(video_dash.get("hero_sprite_animation", "")), "walk_down",
+	_expect_equal(str(video_dash.get("hero_motion", "")), "walk_down",
 		"footage any actual dash walk_down")
 	_expect_true(bool(video_dash.get("hero_animation_matches_request", false)),
 		"footage any allows the dash animation")
@@ -231,7 +223,7 @@ func _run() -> void:
 	_expect_equal(int(video_dash.get("player_afterimage_count", -1)), 0,
 		"footage any dash also has no afterimage")
 
-	# A normal-play dash draws only 0.14s moonlight speed lines, with no full-body Sprite clone.
+	# A normal-play dash draws only 0.14s moonlight speed lines, with no full-body clone.
 	# Briefly lift capture suppression and lock the live VFX path directly.
 	_settle_player_idle(player)
 	player.call("_physics_process", player.dash_cooldown_time + 0.01)
@@ -240,7 +232,7 @@ func _run() -> void:
 	_expect_true(float(player.get("_dash_streak_left")) > 0.0,
 		"short non-body speed lines active during dash")
 	_expect_equal(get_tree().get_nodes_in_group(&"player_afterimages").size(), 0,
-		"a normal dash also does not clone the full-body Sprite")
+		"a normal dash also does not clone the full body")
 	player.call("_physics_process", Player.DASH_STREAK_SECONDS + 0.01)
 	_expect_equal(float(player.get("_dash_streak_left")), 0.0,
 		"speed lines end before the dash")
@@ -312,14 +304,14 @@ func _run() -> void:
 	_expect_true(bool(recovered_second.get("ready", false)),
 		"ready on the second consecutive clean frame after dirt")
 
-	# Fail if the live Sprite is hidden or the current frame source is missing, even if surroundings are clean.
-	sprite.visible = false
-	var hidden_sprite: Dictionary = arena.call(
+	# Fail if the live body is hidden, even if surroundings are clean.
+	pose.visible = false
+	var hidden_body: Dictionary = arena.call(
 		"debug_store_capture_state", request) as Dictionary
-	_expect_true(not bool(hidden_sprite.get("hero_sprite_visual_ready", true)),
-		"rejects a hidden hero Sprite as live")
-	_expect_true(not bool(hidden_sprite.get("ready", true)), "rejects ready for a hidden hero Sprite")
-	sprite.visible = true
+	_expect_true(not bool(hidden_body.get("hero_visual_ready", true)),
+		"rejects a hidden hero as live")
+	_expect_true(not bool(hidden_body.get("ready", true)), "rejects ready for a hidden hero")
+	pose.visible = true
 
 	# Capture prep must not rewrite a bad run as fresh. Bad level/kills/health
 	# still close ready, and after recovery still require two clean frames again.

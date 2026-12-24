@@ -25,12 +25,50 @@ func _run() -> void:
 		get_tree().quit(2)
 		return
 	await _test_unlocks()
+	await _test_cards_hold_their_words()
 	await _test_skills_in_the_arena()
 	_finish()
 
 
 func _relic(path: String) -> Relic:
 	return load(path) as Relic
+
+
+## Every relic's card in every language: the line under the name never runs into the name above it
+## or the route below it. Three lines of English once did both.
+func _test_cards_hold_their_words() -> void:
+	var before: String = TranslationServer.get_locale()
+	var panel: Control = RELIC_PANEL_SCENE.instantiate() as Control
+	add_child(panel)
+	await get_tree().process_frame
+	var paths: Array[String] = []
+	for file in ResourceLoader.list_directory("res://resources/relics"):
+		if file.ends_with(".tres"):
+			paths.append("res://resources/relics/" + file)
+	_expect_true(paths.size() >= 20, "the relics were found")
+	for locale: String in ["ko", "en", "ja", "zh_CN", "zh_TW"]:
+		TranslationServer.set_locale(locale)
+		for from in range(0, paths.size(), 3):
+			var offer: Array[Relic] = panel.call("_make_offer", paths.slice(from, from + 3), 1)
+			panel.call("_open_offer", offer, "")
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for index in offer.size():
+				var card: Control = panel.get_node("Center/Rows/Cards/C%d" % index) as Control
+				var title: Control = card.get_node("Name") as Control
+				var words: Control = card.get_node("Desc") as Control
+				var route: Control = card.get_node("Route") as Control
+				_expect_true(words.position.y >= title.get_rect().end.y
+						and words.get_rect().end.y <= route.position.y + 0.5,
+					"%s fits its card in %s" % [
+						str(offer[index].get_meta("path")).get_file(), locale])
+				_expect_true((words as Label).get_line_count() <= 3,
+					"%s says it in three lines in %s" % [
+						str(offer[index].get_meta("path")).get_file(), locale])
+	get_tree().paused = false
+	TranslationServer.set_locale(before)
+	panel.queue_free()
+	await get_tree().process_frame
 
 
 func _test_unlocks() -> void:
@@ -372,7 +410,9 @@ func _test_skills_in_the_arena() -> void:
 	_expect_true(get_tree().get_node_count_in_group("ground_bursts") >= 3,
 		"the dash button leaves the trail")
 	_free_marks()
-	runner.queue_free()
+	# A felled spirit leaves the tree at once: its body flies in the defeat field.
+	if is_instance_valid(runner):
+		runner.queue_free()
 	arena.call("_prune_spirits")
 
 	arena.queue_free()

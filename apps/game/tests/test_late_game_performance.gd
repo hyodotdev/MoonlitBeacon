@@ -92,7 +92,7 @@ func _run() -> void:
 		"late-game node count at most 1200")
 	_expect_true(float(level_twenty["arrow_cooldown"]) > 0.60,
 		"keeps Lv20 mid fire-rate stage")
-	_expect_true(float(level_forty["arrow_cooldown"]) <= 0.35,
+	_expect_true(float(level_forty["arrow_cooldown_set"]) <= 0.35,
 		"keeps Lv40 max fire-rate stage")
 	# The real Knight at both late-game densities: live cannon shells over
 	# measured physics ticks, with sweep, geometry-cache and detonation work
@@ -463,7 +463,10 @@ func _sample(level: int, cycle: int, hero_path: String = WARDEN_PATH) -> Diction
 		"shell_cache_scanned": int(arrow_checks["cache_scanned"]),
 		"shell_cache_hits": int(arrow_checks["cache_hits"]),
 		"shell_detonations": int(arrow_checks["detonations"]),
-		"arrow_cooldown": float(arena.get("_arrow_cooldown")),
+		# Bullets that brush past quicken the hands for a moment. The build is what counts here.
+		"arrow_cooldown": float(arena.get("_arrow_cooldown")) / float(arena.get("_weave").haste()),
+		# As it was set: a graze may have come since, so the line above can only be too long.
+		"arrow_cooldown_set": float(arena.get("_arrow_cooldown")),
 	}
 	arena.queue_free()
 	await get_tree().process_frame

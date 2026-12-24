@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/shrine_panel.gd" id="script"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Multilingual.tres" id="font"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font_bold"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_confirm.ogg" id="confirm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_confirm.wav" id="confirm"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hero_preview_panel.tscn" id="hero_preview"]
 [ext_resource type="Script" path="res://scripts/ui/world_button.gd" id="world_button"]
 [ext_resource type="Script" path="res://scripts/ui/world_frame.gd" id="world_frame"]
@@ -64,7 +64,7 @@ theme_override_constants/separation = 8
 [node name="Title" type="Label" parent="Frame/Margin/Rows/Header"]
 custom_minimum_size = Vector2(142, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 22
 text = "SHRINE_TITLE"
@@ -73,7 +73,7 @@ text = "SHRINE_TITLE"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 11
 text_overrun_behavior = 3
@@ -84,7 +84,7 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 11
 horizontal_alignment = 2
@@ -98,7 +98,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.87, 0.6, 1)
+theme_override_colors/font_color = Color(0.56, 0.27, 0.05, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 11
 text = "SHRINE_HEROES"
@@ -108,9 +108,9 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64, 0.7, 0.84, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 0.78)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 11
 text = "HERO_SWIPE_HINT"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -130,7 +130,7 @@ theme_override_constants/h_separation = 5
 custom_minimum_size = Vector2(0, 13)
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.76, 0.9, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 11
 text = "SHRINE_BOONS"
@@ -154,7 +154,6 @@ kind = "steel"
 custom_minimum_size = Vector2(126, 23)
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
 theme_override_fonts/font = ExtResource("font_bold")
 theme_override_font_sizes/font_size = 11
 text = "SETTINGS_CLOSE"

@@ -159,11 +159,11 @@ Uses:
 
 ## E. Galmuri11 (Korean pixel font)
 
-Shipping UI later swapped the pixel face for Nexon MapleStory (see the
+Shipping UI later swapped the pixel face for a handwriting face (see the
 [asset manifest](./manifest.md)). Lesson 1 still records the original Galmuri
 intake because that is what the course built first. The `Galmuri11.ttf` files
 are **not** in `res://` anymore; the `.tres` resources keep the old names and
-point at MapleStory + Noto.
+point at that hand and Noto.
 
 - Source: GitHub `quiple/galmuri` or the Galmuri official page
 - License: **SIL Open Font License 1.1**

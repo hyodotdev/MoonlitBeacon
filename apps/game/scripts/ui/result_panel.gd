@@ -16,22 +16,12 @@ signal record_requested
 ## Score total and rank stamp are both revealed. Follow-up copy opens only after this.
 signal reveal_finished
 
-const WIN_COLOR: Color = Color(1, 0.95, 0.82, 1)
-const LOSE_COLOR: Color = Color(1, 0.78, 0.74, 1)
+const WIN_COLOR: Color = Paper.INK
+const LOSE_COLOR: Color = Color(0.71, 0.16, 0.11)
 ## Return before cycle eight is a safe settlement; from cycle eight it is a kept-promise win.
 const LEGEND_CYCLE: int = 8
-## The settlement window: two 32px cells, dim then lit.
-const WINDOW_SHEET: Texture2D = preload(
-	"res://assets/custom/world/places/window.png")
-
-## Color differs per rank. S is gold, D is ash.
-const RANK_COLORS: Dictionary = {
-	"S": Color(1, 0.86, 0.5, 1),
-	"A": Color(0.86, 0.93, 1, 1),
-	"B": Color(0.76, 0.86, 0.78, 1),
-	"C": Color(0.8, 0.78, 0.72, 1),
-	"D": Color(0.62, 0.62, 0.66, 1),
-}
+## Her cottage with nobody home yet: the same picture, gone to sleep.
+const HOME_ASLEEP: Color = Color(0.42, 0.48, 0.72)
 
 ## Time for one line to count from 0 to its value.
 const ROW_SECONDS: float = 0.28
@@ -40,14 +30,22 @@ const ROW_GAP: float = 0.08
 ## The total counts up a little more slowly.
 const SUM_SECONDS: float = 0.42
 
+## From the middle of the panel to the right edge of the hero's plate, less a breath.
+const ROAD_HALF_GAP: float = 152.0
+
 @onready var _dim: ColorRect = $Dim
 @onready var _card: Panel = $Card
 @onready var _title: Label = $Title
 @onready var _epitaph: Label = $Epitaph
 @onready var _detail: Label = $Detail
+@onready var _values: Label = $Values
+@onready var _sum: Label = $Sum
+@onready var _sum_value: Label = $SumValue
 @onready var _stamp: Label = $Stamp
 @onready var _hero_body: TextureRect = $HeroBody
 @onready var _hero_name: Label = $HeroName
+## The hero of the run as the night showed them, live.
+var _figure: FigureView = null
 @onready var _window: TextureRect = $Window
 @onready var _road: Label = $Road
 @onready var _hint: Label = $Hint
@@ -88,14 +86,13 @@ func _ready() -> void:
 
 func show_result(
 	won: bool, score: Score, is_best: bool, can_record: bool = false,
-	places_restored: int = -1, hero_path: String = ""
+	places_restored: int = -1, hero_path: String = "", night: int = 0
 ) -> void:
 	_accepting = false
 	_reveal_finished = false
 	_overlay_blocked = false
 	# Decor hangs on first result, never in `_ready`: the arena holds this
 	# panel closed and hidden decor would spend the node budget for nothing.
-	WorldChrome.ensure_tab(_card, "gate")
 	if _seal == null:
 		_seal = WorldChrome.seal(true)
 	if _seal.get_parent() == null:
@@ -103,10 +100,10 @@ func show_result(
 		_seal.anchor_top = 0.5
 		_seal.anchor_right = 0.5
 		_seal.anchor_bottom = 0.5
-		_seal.offset_left = 88.0
-		_seal.offset_top = -66.0
-		_seal.offset_right = 152.0
-		_seal.offset_bottom = -2.0
+		_seal.offset_left = 120.0
+		_seal.offset_top = -96.0
+		_seal.offset_right = 240.0
+		_seal.offset_bottom = 24.0
 		add_child(_seal)
 		move_child(_seal, _stamp.get_index())
 	_set_actions_enabled(false)
@@ -133,16 +130,23 @@ func show_result(
 	var ending: String = "win" if won and score.cycles >= LEGEND_CYCLE \
 		else ("escape" if won else "lose")
 	_epitaph.text = tr("STORY_EPITAPH_" + ending.to_upper())
+	# Falling is not empty-handed: Nari speaks in a dream, and she always knows a little more.
+	if not won and night > 0 and not StoryNights.dream(night).is_empty():
+		_epitaph.text = tr("NARI_DREAM") + ": " + StoryNights.dream(night)
 	# Past the win the HUD counts Depth, so the result says it too: the same
 	# `Expedition.depth()` the HUD reads, next to the closing story line. A
 	# second line does not fit between title and score table, so it shares the
 	# epitaph's full-width line. The Waves row keeps its points; this scores nothing.
 	var deep: int = Expedition.depth(score.cycles)
 	if deep > 0:
-		_epitaph.text += " · " + tr("HUD_DEPTH") % deep
+		_epitaph.text += ", " + tr("HUD_DEPTH") % deep
 	# The ending you reach is written into the chronicle.
 	Chronicle.mark("epitaph_" + ending)
 	_refresh_road(ending, score, places_restored)
+	if night > 0:
+		_road.text = _story_line()
+		_road.visible = true
+		_clear_hero_plate()
 
 	# Every line holds its place from the start; only the numbers count from 0.
 	#
@@ -155,13 +159,13 @@ func show_result(
 	_redraw()
 
 	_stamp.text = score.rank()
-	_stamp.add_theme_color_override("font_color", RANK_COLORS.get(score.rank(), LOSE_COLOR))
+	_stamp.add_theme_color_override("font_color", Paper.PULP)
 	_stamp.visible = false
-	# The journey stamp behind the rank and the wash over the room: gold for a
-	# cleared gate, cold ink for a defeat. Same layout either way.
+	# The journey stamp behind the rank and the wash over the room: red for a
+	# cleared gate, pale for a defeat. Same layout either way.
 	_seal.texture = WorldChrome.SEAL_WIN if won else WorldChrome.SEAL_LOSE
 	_dim.color = DIM_WIN if won else DIM_LOSE
-	_refresh_hero(hero_path)
+	_refresh_hero(hero_path, won)
 
 	_refresh_persistence_summary()
 	_refresh_purchase_goal()
@@ -210,10 +214,10 @@ func _refresh_persistence_summary() -> void:
 	_hint.text = "%s   %s" % [best, balance]
 
 
-## The road-home caption and the settlement window.
+## The road-home caption and Nari's cottage.
 ##
 ## The caption states the real state: how far the run reached and how many
-## places it restored. The window answers Nari's opening message — lit only on
+## places it restored. The cottage answers Nari's opening message — lit only on
 ## an official win, dim on an early return, hidden on defeat — so the screen
 ## never claims she is home before the road is complete. A negative count
 ## (callers that predate the road) hides both. The reach always reads as a
@@ -230,28 +234,51 @@ func _refresh_road(ending: String, score: Score, places: int) -> void:
 	if ending == "lose":
 		_window.visible = false
 		return
-	var cell: AtlasTexture = AtlasTexture.new()
-	cell.atlas = WINDOW_SHEET
-	cell.region = Rect2(32 if ending == "win" else 0, 0, 32, 32)
-	_window.texture = cell
+	_window.modulate = Color.WHITE if ending == "win" else HOME_ASLEEP
 	_window.visible = true
+
+
+## Where the story stands and what it is still asking, so the last thing read is a reason to go on.
+## A long question is wider than the gap beside the hero's name. It keeps clear of the plate by
+## moving right, and only as far as it must.
+func _clear_hero_plate() -> void:
+	var half: float = _road.get_theme_font(&"font").get_string_size(_road.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, _road.get_theme_font_size(&"font_size")).x * 0.5
+	var shift: float = maxf(half - ROAD_HALF_GAP, 0.0)
+	_road.offset_left = shift
+	_road.offset_right = shift
+
+
+func _story_line() -> String:
+	var done: int = Chronicle.nights_done()
+	if done <= 0:
+		return tr("NIGHT_NEXT") % 1
+	var where: String = tr("NIGHT_COUNT_OF") % done if done <= StoryNights.MAIN_NIGHTS \
+		else tr("TALE_COUNT") % StoryNights.tale_of(done + 1)
+	return "%s: %s" % [where, StoryNights.open_question(done)]
 
 
 ## The journey record's hero plate: the actual completed run's full body on
 ## a dais, with the hero's name in its accent. `hero_path` is the arena's
 ## run-start snapshot, never a fresh vault read, so a later shrine selection
 ## cannot rewrite who fought this run. Empty hides the plate.
-func _refresh_hero(hero_path: String) -> void:
+func _refresh_hero(hero_path: String, won: bool) -> void:
 	var hero: Hero = load(hero_path) as Hero \
 		if not hero_path.is_empty() else null
-	if hero == null or hero.portrait == null:
+	if hero == null:
 		_hero_body.visible = false
 		_hero_name.visible = false
 		return
-	_hero_body.texture = hero.portrait
+	if _figure == null:
+		_figure = FigureView.new(Vector2(132.0, 128.0), 0.8)
+		_figure.yaw = 0.35
+		_hero_body.add_child(_figure)
+		_hero_body.texture = _figure.get_texture()
+	_figure.show_hero(hero)
+	_figure.show_every = 4.2 if won else 0.0
 	_hero_body.visible = true
 	_hero_name.text = tr(hero.display_name)
-	_hero_name.add_theme_color_override("font_color", hero.accent)
+	_hero_name.add_theme_color_override("font_color", Paper.ink_of(hero.accent))
 	_hero_name.visible = true
 	if _hero_body.get_node_or_null("Dais") == null:
 		var dais: TextureRect = WorldChrome.dais()
@@ -262,9 +289,9 @@ func _refresh_hero(hero_path: String) -> void:
 		dais.anchor_right = 1.0
 		dais.anchor_bottom = 1.0
 		dais.offset_left = 0.0
-		dais.offset_top = -12.0
+		dais.offset_top = -18.0
 		dais.offset_right = 0.0
-		dais.offset_bottom = 12.0
+		dais.offset_bottom = 14.0
 		_hero_body.add_child(dais)
 
 
@@ -272,12 +299,12 @@ func _refresh_purchase_goal() -> void:
 	var next: Dictionary = Vault.next_purchase()
 	if next.is_empty():
 		_goal.text = tr("RESULT_GOAL_COMPLETE")
-		_goal.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0, 1))
+		_goal.add_theme_color_override("font_color", Color(0.15, 0.3, 0.46))
 		return
 	var cost: int = int(next.get("cost", 0))
 	var name: String = str(next.get("name", ""))
 	var accent: Color = next.get("accent", Color(0.96, 0.82, 0.5, 1))
-	_goal.add_theme_color_override("font_color", accent)
+	_goal.add_theme_color_override("font_color", Paper.ink_of(accent))
 	if Vault.shards >= cost:
 		_goal.text = tr("RESULT_GOAL_READY") % name
 	else:
@@ -296,11 +323,25 @@ func _set_sum(value: int) -> void:
 
 
 func _redraw() -> void:
-	var out: PackedStringArray = []
+	var names: PackedStringArray = []
+	var values: PackedStringArray = []
 	for i in _rows.size():
-		out.append("%s   %d" % [_rows[i][0], _shown[i]])
-	out.append("%s   %d" % [tr("SCORE_TOTAL"), _sum_shown])
-	_detail.text = "\n".join(out)
+		names.append(str(_rows[i][0]))
+		values.append(_grouped(_shown[i]))
+	_detail.text = "\n".join(names)
+	_values.text = "\n".join(values)
+	_sum.text = tr("SCORE_TOTAL")
+	_sum_value.text = _grouped(_sum_shown)
+
+
+## 22220 reads as 22,220.
+static func _grouped(value: int) -> String:
+	var digits: String = str(value)
+	var at: int = digits.length() - 3
+	while at > 0:
+		digits = digits.insert(at, ",")
+		at -= 3
+	return digits
 
 
 ## Appear large like a stamp, then shrink into place.

@@ -52,7 +52,7 @@ const WIDE_LUMI: Vector2 = Vector2(0.35, 0.46)
 ## top sits at y231 while the spawn's plate fraction stretches with
 ## the wider room). Still deep inside the walk band, clear of the
 ## desk, Lumi's personal space, and the gate trigger.
-const WIDE_HERO: Vector2 = Vector2(0.52, 0.634)
+const WIDE_HERO: Vector2 = Vector2(0.52, 0.615)
 const TABLET_WALK: Rect2 = Rect2(0.03, 0.28, 0.94, 0.68)
 const TABLET_DESK: Rect2 = Rect2(0.05, 0.06, 0.25, 0.26)
 const TABLET_GATE: Rect2 = Rect2(0.802, 0.30, 0.11, 0.09)
@@ -67,6 +67,10 @@ const TITLE_SCENE: String = "res://scenes/menus/production_entry.tscn"
 const DESK_TIE_EPSILON: float = 0.001
 ## Cumulative walked distance that teaches the move gate, base units.
 const MOVE_GATE_DISTANCE: float = 60.0
+## World height of the hero at layout zoom 1.0.
+const HERO_HEIGHT: float = 35.0
+## A run looks right at this pace, in base units a second.
+const RUN_PACE: float = 96.0
 ## Lumi's personal space: the hero slides around her, never through.
 const LUMI_BODY_RADIUS: float = 26.0
 ## Name field headroom above the 12 visible characters for IME composition.
@@ -110,11 +114,14 @@ var _speech_index: int = 0
 var _speech_done: Callable = Callable()
 var _speech_locked: bool = false
 var _last_pos: Vector2 = Vector2.ZERO
+var _hero_was: Vector2 = Vector2.ZERO
 
 @onready var _room: Sprite2D = $Room
 @onready var _lumi: LumiGuide = $Lumi
 @onready var _player: Player = $Player
 @onready var _camera: Camera2D = $Camera2D
+## The hero's body in this room; the night's own view is not here.
+var _hero_figure: StandingFigure = null
 @onready var _stick: Control = $Ui/MoveStick
 @onready var _dash_button: Control = $Ui/Dash
 
@@ -196,6 +203,13 @@ func _ready() -> void:
 	if arena_cam != null:
 		arena_cam.enabled = false
 	_player.apply_hero_visual(Vault.hero())
+	# The scene of the hero is dyed for the night outside.
+	_player.modulate = Color.WHITE
+	_hero_figure = StandingFigure.new(HERO_HEIGHT)
+	_hero_figure.name = &"Figure"
+	_hero_figure.position.y = Player.FEET_Y
+	_player.add_child(_hero_figure)
+	_hero_figure.view.show_hero(Vault.hero())
 	_player.set_move_input(Vector2.ZERO)
 	_stick.set_active(false)
 	_dash_button.visible = false
@@ -205,6 +219,7 @@ func _ready() -> void:
 	var layout: Dictionary = layout_for(
 		get_viewport().get_visible_rect().size)
 	_player.position = layout["hero_pos"]
+	_hero_was = _player.position
 	_player.reset_physics_interpolation()
 	_lumi.position = layout["lumi_pos"]
 	_lumi.set_actor_scale(_actor_scale)
@@ -304,7 +319,7 @@ func _build_name_form() -> void:
 	_name_bust = TextureRect.new()
 	_name_bust.name = &"Bust"
 	_name_bust.texture = preload(
-		"res://assets/custom/actors/lumi/bust.png")
+		"res://assets/custom/ui/portraits/lumi.png")
 	_name_bust.custom_minimum_size = Vector2(52, 64)
 	_name_bust.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_name_bust.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -339,6 +354,7 @@ func _build_name_form() -> void:
 		&"font_placeholder_color", GateEntryStyle.TEXT_FAINT)
 	_name_field.custom_minimum_size = Vector2(
 		240, GateEntryStyle.TOUCH_HEIGHT)
+	GateEntryStyle.apply_field(_name_field)
 	_name_field.text_submitted.connect(_on_name_submitted)
 	box.add_child(_name_field)
 	_name_hint = GateEntryStyle.make_label(
@@ -805,6 +821,38 @@ func _recover_name() -> void:
 
 # --- speech ---------------------------------------------------------------
 
+## She looks at the guest while they practise, faces the player while she talks, points at the
+## form while it waits for a name, and worries when the line is lost.
+func _pose_lumi() -> void:
+	if _name_panel.visible:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("point")
+	elif _state == State.LOST:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("worried")
+	elif _speech_panel.visible and not _speech_locked:
+		_lumi.set_facing(LumiGuide.FACING_FRONT)
+		_lumi.set_mood("talk")
+	else:
+		_lumi.face_toward(_player.position.x)
+		_lumi.set_mood("happy" if _state in [State.SEALING, State.DEPART] else "")
+
+
+## The legs run with the ground the body covers; standing, the hero listens to Lumi.
+func _pose_hero(delta: float) -> void:
+	var way: Vector2 = _player.position - _hero_was
+	_hero_was = _player.position
+	var pace: float = way.length() / maxf(delta, 0.001) / maxf(_actor_scale, 0.01)
+	_hero_figure.scale = Vector2.ONE * _actor_scale
+	if pace > 8.0:
+		_hero_figure.view.yaw = atan2(way.x, way.y)
+		_hero_figure.view.figure.move("run", clampf(pace / RUN_PACE, 0.6, 2.2))
+	else:
+		_hero_figure.view.figure.move("idle")
+		if _speech_panel.visible:
+			_hero_figure.view.yaw = -0.7
+
+
 ## Show tap-through lines, then run `done`. Skip jumps straight to
 ## `done`: it skips words, never the practiced gates behind them.
 func _say(lines: Array, done: Callable) -> void:
@@ -815,7 +863,7 @@ func _say(lines: Array, done: Callable) -> void:
 	_speech_hint.visible = true
 	_speech_skip.visible = true
 	_speech_panel.visible = true
-	_speech_body.text = str(_speech_lines[0])
+	_speech_body.text = Words.kept(str(_speech_lines[0]))
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -828,7 +876,7 @@ func _show_busy(line: String) -> void:
 	_speech_hint.visible = false
 	_speech_skip.visible = false
 	_speech_panel.visible = true
-	_speech_body.text = line
+	_speech_body.text = Words.kept(line)
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -868,7 +916,7 @@ func _advance_speech() -> void:
 		if done.is_valid():
 			done.call()
 		return
-	_speech_body.text = str(_speech_lines[_speech_index])
+	_speech_body.text = Words.kept(str(_speech_lines[_speech_index]))
 	_seat_visible(_speech_panel, "bottom")
 
 
@@ -1093,7 +1141,7 @@ func _enter_departure() -> void:
 		var where: String = GateEntryStrings.text(
 			"gate.lodge.depart_where") % [
 				int(saved.get("cycle", 1)),
-				int(saved.get("zone_index", 0))]
+				int(saved.get("zone_index", 0)) + 1]
 		_depart_saved.text = GateEntryStrings.text(
 			"gate.lodge.depart_saved") % where
 	else:
@@ -1159,6 +1207,7 @@ func _exit_to_arena(fresh: bool, confirmed: bool) -> void:
 		_say([GateEntryStrings.text("gate.lodge.gate_retry")],
 			Callable(self, "_start_gate_walk"))
 		return
+	NightVeil.cover(get_tree())
 	get_tree().change_scene_to_packed(packed)
 
 
@@ -1228,7 +1277,7 @@ func _to_title_now() -> void:
 
 # --- frame ----------------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _player == null or _lumi == null:
 		return
 	var practicing: bool = _state == State.MOVE \
@@ -1245,7 +1294,8 @@ func _process(_delta: float) -> void:
 	_push_out_of_desk()
 	_push_out_of_lumi()
 	_apply_keyboard_shift()
-	_lumi.face_toward(_player.position.x)
+	_pose_lumi()
+	_pose_hero(delta)
 	if _state == State.MOVE:
 		_move_accum += _player.position.distance_to(_last_pos)
 		_last_pos = _player.position

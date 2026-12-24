@@ -19,6 +19,8 @@ func _run() -> void:
 	_test_shipped_cycles_are_unchanged()
 	_test_depth_and_growth()
 	_test_elite_chance()
+	_test_no_hardest_night()
+	_test_score_rewards_depth()
 	_test_classic_route()
 	_test_terrain_table()
 	_test_forks()
@@ -91,9 +93,63 @@ func _test_elite_chance() -> void:
 		_expect_true(chance <= Expedition.ELITE_CEILING + 0.0001,
 			"elite chance stays under the ceiling at %d" % cycle)
 		previous = chance
-	_expect_approx(Expedition.elite_chance(9), 0.32, 0.0001, "depth 1 elite chance")
-	_expect_approx(Expedition.elite_chance(60), Expedition.ELITE_CEILING, 0.0001,
-		"elite chance settles at the ceiling")
+	_expect_approx(Expedition.elite_chance(9), 0.3222, 0.0001, "depth 1 elite chance")
+
+
+## The endless stretch has no hardest night: whatever cycle you compare with the one before it,
+## something still got harder, and nothing ever eased.
+func _test_no_hardest_night() -> void:
+	for cycle in range(1, 9):
+		_expect_equal(Expedition.hit_weight(cycle), 1, "a hit costs one heart at cycle %d" % cycle)
+		_expect_approx(Expedition.dew_scale(cycle), 1.0, 0.0001, "dew is untouched at cycle %d" % cycle)
+		_expect_approx(Expedition.kill_scale(cycle), 1.0, 0.0001, "kills are untouched at cycle %d" % cycle)
+	var rain := NightRain.new()
+	for _step in 600:
+		_expect_true(rain.tick(1.0, 8, 1, Vector2.ZERO).is_empty(), "no rain before the official win")
+	for cycle in range(9, 300):
+		_expect_true(Expedition.rain_interval(cycle + 1, 0.0) < Expedition.rain_interval(cycle, 0.0),
+			"it rains harder at %d than the night before" % (cycle + 1))
+		_expect_true(Expedition.rain_radius(cycle + 1) > Expedition.rain_radius(cycle),
+			"circles are wider at %d" % (cycle + 1))
+		_expect_true(Expedition.elite_chance(cycle + 1) > Expedition.elite_chance(cycle),
+			"more elites at %d" % (cycle + 1))
+		_expect_true(Expedition.dew_scale(cycle + 1) < Expedition.dew_scale(cycle),
+			"dew is rarer at %d" % (cycle + 1))
+		_expect_true(Expedition.hit_weight(cycle + 1) >= Expedition.hit_weight(cycle),
+			"a hit never gets lighter at %d" % (cycle + 1))
+	_expect_equal(Expedition.hit_weight(22), 1, "one heart through depth 14")
+	_expect_equal(Expedition.hit_weight(23), 2, "two hearts from depth 15")
+	_expect_equal(Expedition.hit_weight(128), 9, "deep enough, one hit is every heart there is")
+	# Standing still is what the rain is for.
+	_expect_approx(Expedition.rain_interval(12, 60.0), Expedition.rain_interval(12, 0.0), 0.0001,
+		"the first minute in a place is the calm one")
+	_expect_approx(Expedition.rain_interval(12, 120.0) * 2.0, Expedition.rain_interval(12, 0.0), 0.0001,
+		"two minutes in one place rains twice as hard")
+	rain = NightRain.new()
+	_expect_true(rain.tick(NightRain.GRACE - 0.1, 9, 5, Vector2.ZERO).is_empty(), "an entrance is dry")
+	_expect_equal(rain.tick(0.2, 9, 5, Vector2(40, 30)), [Vector2(40, 30)] as Array[Vector2],
+		"the first circle is where you stand")
+	_expect_true(rain.tick(0.1, 9, 6, Vector2.ZERO).is_empty(), "a new place starts dry again")
+
+
+## Going on must always beat waiting, and a deeper night must be worth more than the last.
+func _test_score_rewards_depth() -> void:
+	_expect_equal(Score.cycle_points(0), 0, "no closed cycle, no points")
+	_expect_equal(Score.cycle_points(1), 1500, "the first cycle is worth what it always was")
+	_expect_equal(Score.cycle_points(8), 54000, "the official win")
+	var waiting := Score.new()
+	waiting.cycles = 3
+	waiting.survived = 600.0
+	var before: int = waiting.total()
+	waiting.survived = 6000.0
+	_expect_equal(waiting.total(), before, "waiting out the clock earns nothing")
+	var last: int = 0
+	for closed in range(1, 200):
+		var gain: int = Score.cycle_points(closed) - Score.cycle_points(closed - 1)
+		_expect_true(gain > last, "closing cycle %d pays more than the last" % closed)
+		last = gain
+	waiting.cycles = 99999
+	_expect_equal(waiting.total(), Score.MAX_TOTAL, "a score always fits the hall")
 
 
 func _test_classic_route() -> void:

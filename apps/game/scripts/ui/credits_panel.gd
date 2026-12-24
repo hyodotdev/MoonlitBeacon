@@ -4,7 +4,8 @@ extends Control
 ##
 ## **This screen is not here because we wanted extra UI.** Galmuri and Noto's
 ## OFL and Godot's MIT require attribution. Ninja Adventure and Kenney are CC0
-## so there is no duty, but they are listed anyway.
+## so there is no duty, but they are listed anyway. The 3D models were made with Meshy, whose
+## free plan asks for the name.
 ##
 ## Copy here must match the "credit-screen wording" in
 ## `apps/docs/docs/assets/third-party.md`. When assets grow, change both places.
@@ -17,7 +18,7 @@ signal closed
 ## `Pixel-Boy` and the author can no longer be found.
 const ROWS: Array = [
 	["CREDITS_ENGINE", "Godot Engine 4.7.1\nMIT License"],
-	["CREDITS_ART", "Moonlit Beacon\nOriginal assets"],
+	["CREDITS_ART", "Moonlit Beacon · Original assets\n3D models created with Meshy"],
 	[
 		"CREDITS_SOUND",
 		"Ninja Adventure Asset Pack\nPixel-Boy and AAA · CC0\n"
@@ -25,9 +26,8 @@ const ROWS: Array = [
 	],
 	[
 		"CREDITS_FONT",
-		# Nexon recommends attributing Maplestory. Put the copyright notice
-		# the license asks for here.
-		"Maplestory · ⓒ NEXON Korea\nNoto Sans CJK SC · Google\n"
+		# The makers of the letters, and the licence both of them carry.
+		"학교안심 칠판지우개 · KERIS\nNoto Sans CJK SC · Google\n"
 		+ "SIL Open Font License 1.1",
 	],
 	["CREDITS_IAP", "godot-iap 3.6.1\nOpenIAP contributors · MIT License"],

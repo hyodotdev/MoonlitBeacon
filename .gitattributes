@@ -33,6 +33,7 @@
 *.ogg       binary
 *.wav       binary
 *.mp3       binary
+*.glb       binary
 *.ttf       binary
 *.otf       binary
 *.woff      binary

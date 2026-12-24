@@ -18,6 +18,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	WorldChrome.neutralize(self, kind)
 	visibility_changed.connect(_sync_face)
+	button_down.connect(PaperTap.play_for.bind(self))
 	_sync_face()
 
 

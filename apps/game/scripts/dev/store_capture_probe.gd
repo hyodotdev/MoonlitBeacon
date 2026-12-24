@@ -92,6 +92,8 @@ static func poll(scene: Node) -> void:
 	if kind != "direct_distribution" and not _ready_latched \
 			and scene.has_method("debug_prepare_store_capture"):
 		scene.debug_prepare_store_capture(request)
+	# The charms of the title swing; the two looks at the screen have to find them in one place.
+	scene.get_tree().call_group(&"menu_cord", "hold")
 	_frames_after_prepare += 1
 	# Give open()/scroll_horizontal changes and Control layout time to hit a real draw.
 	if _frames_after_prepare < 2:

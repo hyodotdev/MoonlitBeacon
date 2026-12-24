@@ -13,13 +13,9 @@ const ARROW_SCENE: PackedScene = preload("res://scenes/actors/moon_arrow.tscn")
 const HERO_IDS: Array[String] = [
 	"warden", "dancer", "keeper", "knight", "eclipse", "sage",
 ]
-## Independent stock offsets: px behind the seated pivot where the painted
-## hand grips. Must match `WeaponRig.stock_back`, never read it.
-const STOCK_BACK: Dictionary = {"sage": 3.0, "keeper": 2.0, "knight": 2.0}
 
 var _failed: int = 0
 var _checked: int = 0
-var _rig_bake_cache: Dictionary = {}
 
 
 class DurableTargetSpirit:
@@ -31,6 +27,10 @@ class DurableTargetSpirit:
 
 	func is_attackable() -> bool:
 		return attackable
+
+	## Its middle is seen where the node stands, so what flies at it aims at the node.
+	func hit_offset() -> Vector2:
+		return Vector2(0.0, Flight.HEIGHT)
 
 	func take_damage(amount: int, _at: Vector2) -> void:
 		hits += 1
@@ -55,26 +55,36 @@ func _is_isolated() -> bool:
 
 
 func _run() -> void:
+	# This test counts physics ticks as game time. The short stop of a heavy blow holds game time
+	# while ticks go on, so it stays off here; tests/test_combat_feel.gd measures it.
+	CombatFeel.effects = false
 	_test_spec_table()
-	await _test_warden_cone()
-	await _test_dancer_twins()
-	await _test_sage_rifle()
-	await _test_keeper_shotgun()
-	await _test_muzzle_coherence()
-	await _test_guided_volley_agreement()
-	await _test_knight_cannon()
-	await _test_eclipse_orbit()
-	await _test_full_circle_antipodal_ring()
-	await _test_full_moon_circle()
-	await _test_wide_arc_full_circle()
-	await _test_swing_arc_precision()
-	await _test_rate_floors()
-	await _test_invalid_targets()
-	await _test_resets_and_growth()
-	await _test_price_tier_never_matters()
-	await _test_cleanup()
-	await _test_same_target_comparison()
-	await _test_grouped_comparison()
+	var tests: Array[Callable] = [
+		_test_warden_cone,
+		_test_dancer_twins,
+		_test_sage_rifle,
+		_test_keeper_shotgun,
+		_test_muzzle_coherence,
+		_test_guided_volley_agreement,
+		_test_knight_cannon,
+		_test_eclipse_orbit,
+		_test_full_circle_antipodal_ring,
+		_test_full_moon_circle,
+		_test_wide_arc_full_circle,
+		_test_swing_arc_precision,
+		_test_rate_floors,
+		_test_invalid_targets,
+		_test_resets_and_growth,
+		_test_price_tier_never_matters,
+		_test_cleanup,
+		_test_same_target_comparison,
+		_test_grouped_comparison,
+	]
+	for test in tests:
+		var began: int = Time.get_ticks_msec()
+		await test.call()
+		print("  %s %.1f s" % [test.get_method(), (Time.get_ticks_msec() - began) / 1000.0])
+	CombatFeel.effects = true
 	if _failed > 0:
 		printerr("hero-weapon test failed — ", _failed, "/", _checked, " case(s)")
 		get_tree().quit(1)
@@ -146,6 +156,11 @@ func _target_global(arena: Node2D, at: Vector2) -> DurableTargetSpirit:
 	return double
 
 
+## A shot is kept on the floor below it and seen above.
+func _seen(shot: Node) -> Vector2:
+	return (shot as Node2D).global_position - Vector2(0.0, Flight.HEIGHT)
+
+
 func _swing(arena: Node2D, player: Node2D, target: Node2D) -> void:
 	player.set("_attack_cooldown", 0.0)
 	arena.call("_swing_at", target)
@@ -197,7 +212,7 @@ func _test_dancer_twins() -> void:
 	var setup: Array = await _fresh_arena("dancer")
 	var arena: Node2D = setup[0]
 	var player: Node2D = setup[1]
-	_expect_equal(float(player.get("attack_range")), 38.0, "twin blade reach")
+	_expect_equal(float(player.get("attack_range")), 42.0, "twin blade reach")
 	_expect_equal(float(player.get("attack_cooldown_time")), 0.30, "twin blade cadence")
 	var left: DurableTargetSpirit = _target(arena, player,
 		Vector2.RIGHT.rotated(deg_to_rad(28.0)) * 35.0)
@@ -212,6 +227,17 @@ func _test_dancer_twins() -> void:
 	_expect_equal(left.hits, 1, "first cut lands left")
 	_expect_equal(right.hits, 1, "second cut lands right")
 	_expect_equal(anchor.hits, 0, "a non-attackable anchor never takes a cut")
+	# The blades cut small bullets where they pass, no more than three a swing.
+	var bullets: Node = arena.get("_bullets")
+	bullets.call("clear")
+	var hers: Vector2 = player.global_position
+	var ahead: Vector2 = Vector2.RIGHT.rotated(deg_to_rad(28.0))
+	for index in 5:
+		bullets.call("spawn", hers + ahead * (20.0 + 4.0 * index), 0.0, 10.0)
+	bullets.call("spawn", hers + Vector2.LEFT * 30.0, 0.0, 10.0)
+	bullets.call("spawn", hers + ahead * 90.0, 0.0, 10.0)
+	_swing(arena, player, _mid_target(arena, player))
+	_expect_equal(int(bullets.call("count")), 4, "one cut takes three bullets out of the air")
 	_expect_true(
 		str((player.get_node("WeaponRig") as Node).get("_kind")) == "twin_cut",
 		"twin-cut tick shows on the rig")
@@ -320,7 +346,7 @@ func _test_muzzle_coherence() -> void:
 	}
 	# Independent muzzle seats: the helper must agree with these literals,
 	# not just with itself.
-	var seats: Dictionary = {"sage": 16.0, "keeper": 9.0, "knight": 9.0}
+	var seats: Dictionary = {"sage": 19.0, "keeper": 16.5, "knight": 15.75}
 	for hero_id in ["sage", "keeper", "knight"]:
 		for side in sides.keys():
 			var setup: Array = await _fresh_arena(hero_id)
@@ -341,16 +367,16 @@ func _test_muzzle_coherence() -> void:
 				var lane: Vector2 = shot.get("_base_direction") as Vector2
 				var muzzle: Vector2 = player.call("muzzle_origin", lane)
 				var want: Vector2 = player.to_global(
-					_independent_seat(player, hero_id, lane)) \
+					_independent_seat(lane)) \
 					+ lane * float(seats[hero_id])
 				_expect_true(muzzle.distance_to(want) < 0.01,
 					"%s %s muzzle helper matches its seat" % [hero_id, side])
 				_expect_true(
-					(shot as Node2D).global_position.distance_to(muzzle) < 0.5,
+					_seen(shot).distance_to(muzzle) < 0.5,
 					"%s %s shot spawns on its lane muzzle" % [hero_id, side])
 			_expect_true(
-				rig.position.distance_to(player.call("rest_rig_seat", base)) < 0.01,
-				"%s %s seats the painted wrist" % [hero_id, side])
+				rig.position.distance_to(Player.hand_seat(base)) < 1.0,
+				"%s %s holds the gun in its hand" % [hero_id, side])
 			var cast: Node2D = player.get_node("MoonlightCast") as Node2D
 			_expect_true(
 				cast.global_position.distance_to(player.call("muzzle_origin", base)) < 0.5,
@@ -375,7 +401,7 @@ func _test_muzzle_coherence() -> void:
 	var candle: Vector2 = backup_player.call("moonlight_origin")
 	for spark in sparks:
 		_expect_true(
-			(spark as Node2D).global_position.distance_to(candle) < 0.5,
+			_seen(spark).distance_to(candle) < 0.5,
 			"warden backup spark spawns at the candle")
 	_expect_equal(
 		(backup_player.get_node("MoonlightCast") as Node2D).position,
@@ -383,71 +409,32 @@ func _test_muzzle_coherence() -> void:
 	await _free_arena(backup_arena)
 
 
-## Independent rig seat: the painted wrist from the attack rig bake (never
-## the player's own seat math) through the inlined sprite transform, plus the
-## stock offset along the aim.
-func _independent_seat(
-	player: Node2D, hero_id: String, aim: Vector2
-) -> Vector2:
-	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 \
-		else Vector2.RIGHT
-	var facing: String = "down"
-	if absf(flat.x) > absf(flat.y):
-		facing = "left" if flat.x < 0.0 else "right"
-	elif flat.y < 0.0:
-		facing = "up"
-	var wrist: Vector2 = _rig_bake_wrist(hero_id, facing)
-	var base_y: float = float(player.get("_sprite_base_y"))
-	var scale: float = float(player.get("_hero_scale"))
-	return Vector2(0.0, base_y) \
-		+ (Vector2(0.0, -8.0) + (wrist - Vector2(72, 96))) * scale \
-		+ flat * float(STOCK_BACK[hero_id])
+## Where the hand must be, written out here instead of asked from the player: 8.5 px to the
+## side the weapon points to, 14 px up, 2 px along the aim's height; it crosses over between straight
+## down and 37 degrees to the left.
+func _independent_seat(aim: Vector2) -> Vector2:
+	var flat: Vector2 = aim.normalized()
+	return Vector2(8.5 * clampf(1.0 + flat.x / 0.3, -1.0, 1.0), -14.0 + flat.y * 2.0)
 
 
-func _rig_bake_wrist(hero_id: String, facing: String) -> Vector2:
-	if not _rig_bake_cache.has(hero_id):
-		var text: String = FileAccess.get_file_as_string(
-			"res://assets/custom/actors/heroes/%s/rig/rig.json" % hero_id)
-		_rig_bake_cache[hero_id] = JSON.parse_string(text) as Dictionary
-	var entry: Dictionary = (
-		(_rig_bake_cache[hero_id] as Dictionary).get("facings", {})
-		as Dictionary).get(facing, {})
-	var arms: Dictionary = entry.get("arms", {})
-	var side: String = "near" if facing == "left" or facing == "right" \
-		else "right"
-	if arms.has(side):
-		var wrist: Array = (arms[side] as Dictionary).get("W", [72, 96])
-		return Vector2(float(wrist[0]), float(wrist[1]))
-	return Vector2(72, 96)
-
-
-## Cannon kick is seen and settled: the torso rocks back, then the split
-## hides and the sprite rests at its base inside the 0.2s strip gap, so a
-## strip frame never catches a drift.
+## The cannon's kick is seen and over: gun and body go back and come home inside the 0.25 s
+## gap of a capture strip.
 func _expect_recoil_settles(player: Node2D, side: String) -> void:
-	var sprite: Node2D = player.get_node("Sprite") as Node2D
-	var torso: Node2D = player.get_node("AttackTorso") as Node2D
-	var rig_probe: Node2D = player.get_node("WeaponRig") as Node2D
-	_expect_true(float(rig_probe.get("_attack_span")) < 0.2,
-		"knight %s kick span fits the strip gap" % side)
-	var rest: Vector2 = Vector2(0.0, float(player.get("_sprite_base_y")))
-	var torso_base: Vector2 = torso.position
-	var have_base: bool = torso.visible
+	var pose: Node2D = player.get_node("Pose") as Node2D
+	var rig: WeaponRig = player.get_node("WeaponRig") as WeaponRig
+	_expect_true(rig.attack_span() < 0.25, "knight %s kick fits the strip gap" % side)
+	var rest := Vector2(0.0, Player.FEET_Y)
 	var kicked: bool = false
 	for frame in 120:
 		await get_tree().process_frame
-		if torso.visible:
-			if not have_base:
-				torso_base = torso.position
-				have_base = true
-			kicked = kicked \
-				or torso.position.distance_to(torso_base) > 1.0
-		if not bool(player.get("_split_shown")):
+		kicked = kicked or (rig.draw_shift_now().length() > 1.0
+			and pose.position.distance_to(rest) > 0.5)
+		if not rig.attack_live():
 			break
-	_expect_true(kicked, "knight %s cannon kicks the torso" % side)
-	_expect_false(bool(player.get("_split_shown")),
-		"knight %s attack split hides after the kick" % side)
-	_expect_true(sprite.position.distance_to(rest) < 0.5,
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_expect_true(kicked, "knight %s cannon kicks gun and body" % side)
+	_expect_true(pose.position.distance_to(rest) < 0.01,
 		"knight %s recoil settles at rest" % side)
 
 
@@ -547,7 +534,7 @@ func _test_knight_cannon() -> void:
 	shell.set("flight_time", 0.05)
 	shell.set("blast_radius", 48.0)
 	shell.call("set_candidates", arena.get("_spirits"))
-	shell.global_position = (player as Node2D).global_position
+	shell.global_position = (player as Node2D).global_position + Vector2(0.0, Flight.HEIGHT)
 	shell.call("launch", Vector2.RIGHT)
 	for frame in 30:
 		await get_tree().physics_frame

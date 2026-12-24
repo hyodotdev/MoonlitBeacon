@@ -39,6 +39,7 @@ import {
   iosAppTreeSha256,
   isDevicectlReportedTimeout,
   IOS_CODE_PERSISTENT_FILES,
+  IOS_DEVICECTL_CAPTURE_METHOD,
   IOS_XCODE_HANDOFF_CAPTURE_METHOD,
   pngSize,
   publishXcodeScreenshotHandoff,
@@ -740,7 +741,7 @@ test('every isolated iOS process proof filters by the install receipt exact exec
   const exactSource = source.slice(exactStart, exactEnd);
   assert.match(
     exactSource,
-    /`executable\.absoluteString == '\$\{executableUrl\}'`/u,
+    /`executablePath == '\$\{executableUrl\.slice\('file:\/\/'\.length\)\}'`/u,
   );
   const start = source.indexOf('function runningGameProcesses(');
   const end = source.indexOf('\nfunction terminateGameProcess(', start);
@@ -890,7 +891,7 @@ test('Xcode handoff request pins the PID between the before proof and after adva
   );
   assert.match(
     source,
-    /options\.xcodeScreenshotInbox === null && !existsSync\(PYMOBILEDEVICE3\)/u,
+    /options\.rsdHost !== null && !existsSync\(PYMOBILEDEVICE3\)/u,
   );
   const nativeStart = source.indexOf('async function nativeScreenshot(');
   const nativeEnd = source.indexOf('\nfunction screenshotTransportEvidence(', nativeStart);
@@ -1936,6 +1937,32 @@ test('only a 5-locale x 6 native iPad manifest counts as a complete set', () => 
     }),
     /RSD capture transport-only proof is invalid/u,
   );
+  const devicectl = captures.map((entry) => ({
+    ...entry,
+    capture_method: IOS_DEVICECTL_CAPTURE_METHOD,
+    rsd_host: null,
+    rsd_port: null,
+    devicectl_capture_path: 'builds/ios-device-evidence/ipad-13/run-id/work/0001-capture.json',
+    devicectl_capture_sha256: HASH('devicectl'),
+  }));
+  const checkDevicectl = (entries) => assertCompleteIosCaptureManifest({
+    captures: entries,
+    locales,
+    filenames,
+    artifactSha256,
+    captureMethod: IOS_DEVICECTL_CAPTURE_METHOD,
+  });
+  assert.equal(checkDevicectl(devicectl).capture_count, 30);
+  for (const broken of [
+    { rsd_host: 'fe80::1' },
+    { devicectl_capture_sha256: null },
+    { xcode_handoff_nonce: 'a'.repeat(64) },
+  ]) {
+    assert.throws(
+      () => checkDevicectl([{ ...devicectl[0], ...broken }, ...devicectl.slice(1)]),
+      /devicectl capture transport-only proof is invalid/u,
+    );
+  }
   captures[1].sha256 = captures[0].sha256;
   assert.throws(
     () => assertCompleteIosCaptureManifest({

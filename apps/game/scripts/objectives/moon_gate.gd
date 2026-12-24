@@ -14,24 +14,28 @@ const OPEN_SECONDS: float = 1.2
 ## Destination caption geometry. It sits above the gate; `_process` nudges it
 ## the smallest distance that lands it fully inside the usable screen.
 const LABEL_SIZE: Vector2 = Vector2(150, 39)
-const LABEL_ABOVE: Vector2 = Vector2(-75, -95)
+const LABEL_ABOVE: Vector2 = Vector2(-75, -130)
 ## Screen margin kept between the caption and the safe rect while nudging.
 const LABEL_EDGE_MARGIN: float = 6.0
-## Screen margin cleared around the hero before the caption may touch them.
+## The room a hero takes up on screen, in world pixels, and the
+## screen margin cleared around it before the caption may touch them.
+const HERO_SIZE: Vector2 = Vector2(35.0, 43.5)
 const HERO_CLEAR_MARGIN: float = 6.0
 ## Extra pixel past that margin. The placed caption would otherwise merely
 ## touch the cleared rect, and float dust in the screen round-trip turns
 ## edge-touching into overlap.
 const HERO_SEPARATION_PX: float = 1.0
 
+const PLAIN_COLOR: Color = Color(0.62, 0.78, 1, 1)
+
 const LABEL_FONT: Font = preload(
 	"res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres"
 )
 
 @onready var _enter: Area2D = $Enter
-@onready var _sprite: Sprite2D = $Sprite
-@onready var _halo: Sprite2D = $Halo
-@onready var _light: PointLight2D = $Light
+
+## The colour of the light behind it: where it leads.
+var accent_color: Color = PLAIN_COLOR
 
 ## Built the first time this gate names a destination. A plain gate never has one.
 var _label: Label = null
@@ -113,32 +117,15 @@ func _keep_label_readable() -> void:
 ## Move the caption to the nearest usable spot that clears the hero.
 ##
 ## The usable shift above can still land the caption on the hero standing
-## beside a top-rim gate. When the caption would touch the hero's real sprite
+## beside a top-rim gate. When the caption would touch the hero's
 ## bounds (plus a small margin), move it to the nearest of the four
 ## axis-cleared spots that stays fully inside the usable screen. With no hero
 ## wired, or no valid spot, the usable-shifted caption stands.
 func _clear_hero(xform: Transform2D, scale: float, usable: Rect2) -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
-	var sprite: AnimatedSprite2D = _player.get_node_or_null("Sprite") \
-		as AnimatedSprite2D
-	if sprite == null:
-		return
-	var frames: SpriteFrames = sprite.sprite_frames
-	if frames == null or not frames.has_animation(sprite.animation):
-		return
-	if sprite.frame < 0 \
-			or sprite.frame >= frames.get_frame_count(sprite.animation):
-		return
-	var texture: Texture2D = frames.get_frame_texture(
-		sprite.animation, sprite.frame)
-	if texture == null:
-		return
-	var unit: Vector2 = sprite.global_scale.abs()
-	if unit.x <= 0.0 or unit.y <= 0.0:
-		return
-	var size: Vector2 = Vector2(texture.get_size()) * unit * scale
-	var center: Vector2 = xform * sprite.to_global(sprite.offset)
+	var size: Vector2 = HERO_SIZE * scale
+	var center: Vector2 = xform * (_player.global_position + Vector2(0.0, -HERO_SIZE.y * 0.5))
 	var grown: Rect2 = Rect2(center - size * 0.5, size).grow(
 		HERO_CLEAR_MARGIN + HERO_SEPARATION_PX)
 	var rect := Rect2(
@@ -219,9 +206,7 @@ func set_destination(
 	_label.add_theme_color_override("font_color", accent.lerp(Color.WHITE, 0.25))
 	_label.visible = true
 	set_process(true)
-	_sprite.modulate = accent.lerp(Color.WHITE, 0.45)
-	_halo.modulate = accent
-	_light.color = accent
+	accent_color = accent
 
 
 ## Put the gate back to a plain, unnamed one.
@@ -229,9 +214,7 @@ func clear_destination() -> void:
 	set_process(false)
 	if _label != null:
 		_label.visible = false
-	_sprite.modulate = Color.WHITE
-	_halo.modulate = Color.WHITE
-	_light.color = Color(0.62, 0.78, 1, 1)
+	accent_color = PLAIN_COLOR
 
 
 ## Close it fully so the same gate can be reused on the next terrain.

@@ -1,9 +1,9 @@
 extends SceneTree
 
-## The rules that keep the small bullets fair: slow, gappy, turning, and never a flood.
+## The rules that keep the small bullets fair: never faster than a hero can answer, gappy, turning, never a flood.
 ##
 ## The big volleys have `test_volley_fairness`; this holds the bullets you *weave through* (a guardian's aura
-## and stream, an ordinary spirit's barrage) to the same promise: every one is slower than the slowest hero, one
+## and stream, an ordinary spirit's barrage) to the same promise: every one leaves the slowest hero time to step out of its way, one
 ## shot's neighbours leave a way through, a ring that fires again has turned, one guardian can never fill the
 ## field alone, and the stream goes quiet while a telegraph is drawn so the warning still reads on its own.
 ## Every guardian style is checked at every cycle from 1 to 100, and every ordinary kind that shoots.
@@ -13,9 +13,11 @@ const SPIRIT_SCRIPT: Script = preload("res://scripts/actors/spirit.gd")
 
 ## Where a player usually stands from whoever is shooting: the gap is measured there.
 const DODGE_RANGE: float = 150.0
-## What must fit between two neighbouring bullets of one shot: the player's hit width plus a drawn orb, so the
-## way through reads by eye and not only by the hit test.
-const REQUIRED_GAP: float = BulletField.HIT_RADIUS * 2.0 + BulletField.DRAW_SIZE
+## What must fit between two neighbouring bullets of one shot: the hero's hit oval on its long side plus half a
+## drawn bullet, so the way through reads by eye and not only by the hit test.
+const REQUIRED_GAP: float = Flight.HERO_REACH.y * 2.0 + BulletField.DRAW_SIZE * 0.5
+## From where a bullet is first seen on its way (`DODGE_RANGE`), a slow hero walks this many times the way out.
+const TIME_TO_SPARE: float = 2.0
 ## A ring or a set of arms that fires again must have turned by at least this, or its gaps are where they were.
 const MIN_TURN: float = 0.05
 ## The most bullets one guardian may ever have in the air, at any cycle, at the hottest tempo. With the casters'
@@ -33,7 +35,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_intensity()
 	_test_rate_clamp()
-	_test_speeds_below_slowest_hero()
+	_test_speeds_leave_time_to_step_aside()
 	_test_gaps()
 	_test_rings_turn()
 	_test_air_caps()
@@ -70,7 +72,7 @@ func _shooting_kinds() -> Array[SpiritKind]:
 
 
 func _test_intensity() -> void:
-	_expect_approx(GuardianStreams.intensity(1), 0.6, 0.0001, "the first meeting throws gently (0.6)")
+	_expect_approx(GuardianStreams.intensity(1), 0.75, 0.0001, "the first meeting throws gently (0.75)")
 	_expect_approx(GuardianStreams.intensity(4), 1.0, 0.0001, "the night is full by cycle 4 (1.0)")
 	var last: float = 0.0
 	for cycle in range(1, 101):
@@ -94,7 +96,7 @@ func _test_rate_clamp() -> void:
 		"however hot the tempo, the rate never passes its cap (%.2f)" % GuardianStreams.stream_rate(100, 50.0))
 
 
-func _test_speeds_below_slowest_hero() -> void:
+func _test_speeds_leave_time_to_step_aside() -> void:
 	var slowest: float = _slowest_hero_speed()
 	var worst: float = 0.0
 	var worst_label: String = ""
@@ -119,8 +121,10 @@ func _test_speeds_below_slowest_hero() -> void:
 				worst_label = "%s cycle %d" % [kind.resource_path.get_file(), cycle]
 		spirit.free()
 	_checked += 1
-	_expect_true(worst < slowest,
-		"every bullet is slower than the slowest hero (%.1f < %.1f, worst %s)" % [worst, slowest, worst_label])
+	var spare: float = (DODGE_RANGE / worst) / (Flight.HERO_REACH.y / slowest)
+	_expect_true(spare >= TIME_TO_SPARE,
+		"the slowest hero can step out of the way of every bullet (%.1f times, %.0f px/s, worst %s)" % [
+			spare, worst, worst_label])
 
 
 ## The angular gap between two neighbouring bullets of one shot, or -1 when a shot is one bullet.
@@ -227,6 +231,9 @@ func _test_air_caps() -> void:
 		for cycle in range(1, 101):
 			var air: float = 0.0
 			for emitter in GuardianStreams.aura(style, cycle) + GuardianStreams.stream(style, cycle):
+				if emitter.pattern == BulletEmitter.Pattern.MISSILES:
+					air += float(BulletField.MISSILE_LIMIT)
+					continue
 				air += float(emitter.count) / emitter.interval * GuardianStreams.MAX_RATE \
 					* emitter.range_px / emitter.speed
 			if air > worst:

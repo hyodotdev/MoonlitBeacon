@@ -112,16 +112,21 @@ test('physical safe area rejects anisotropic PNG-to-viewport scaling', () => {
 test('proves the live config subset and display contract for the phone and both tablet AVDs', () => {
   for (const target of Object.keys(ANDROID_CAPTURE_DEVICE_CONTRACTS)) {
     const contract = ANDROID_CAPTURE_DEVICE_CONTRACTS[target];
+    const display = contract.display_override ?? {
+      width: contract.hw_lcd_width,
+      height: contract.hw_lcd_height,
+      density: contract.hw_lcd_density,
+    };
     const proof = assertAndroidAvdCaptureContract({
       target,
       avdName: contract.avd_name,
       apiLevel: contract.api_level,
       configBytes: avdConfig(target),
       physicalSize: {
-        width: Math.max(contract.hw_lcd_width, contract.hw_lcd_height),
-        height: Math.min(contract.hw_lcd_width, contract.hw_lcd_height),
+        width: Math.max(display.width, display.height),
+        height: Math.min(display.width, display.height),
       },
-      density: contract.hw_lcd_density,
+      density: display.density,
     });
     assert.equal(proof.schema, 1);
     assert.equal(proof.normalized.hw_device_name, contract.hw_device_name);
@@ -129,6 +134,19 @@ test('proves the live config subset and display contract for the phone and both 
     assert.match(proof.normalized_sha256, /^[0-9a-f]{64}$/u);
     assert.deepEqual(parseAndroidAvdConfig(avdConfig(target)), proof.normalized);
   }
+});
+
+test('the tablet drawn on the shared phone AVD is refused at the phone size', () => {
+  const target = 'ten-inch-tablet';
+  const contract = ANDROID_CAPTURE_DEVICE_CONTRACTS[target];
+  assert.throws(() => assertAndroidAvdCaptureContract({
+    target,
+    avdName: contract.avd_name,
+    apiLevel: contract.api_level,
+    configBytes: avdConfig(target),
+    physicalSize: { width: contract.hw_lcd_width, height: contract.hw_lcd_height },
+    density: contract.display_override.density,
+  }), /physical screen size/u);
 });
 
 test('AVD gate rejects every size, density, API, ABI, image, and device counterexample', () => {

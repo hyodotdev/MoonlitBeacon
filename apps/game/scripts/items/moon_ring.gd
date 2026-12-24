@@ -1,7 +1,11 @@
 class_name MoonRing
 extends Node2D
 
-## Moonlight orbs that orbit the player.
+## What circles the hero and strikes whoever comes near.
+##
+## Every hero has something else going round: swords, fans, lanterns, shields, small black moons,
+## stars. White orbs for all six said nothing about who was playing. The rules are here and the same
+## for everybody; the 3D view (`StageShots.follow_guards`) shows them.
 ##
 ## **If a relic only changes a number, the screen looks the same no matter how
 ## strong you get.** People actually said "the attack always looks the same,
@@ -15,6 +19,8 @@ extends Node2D
 ##
 ## Stack them and more orbs spin faster. Around four, they become a wall.
 
+const GROUP: StringName = &"hero_guards"
+
 ## Time before one orb can hit the same spirit again.
 ## Without it, contact would hit every frame and instakill.
 ##
@@ -24,26 +30,48 @@ extends Node2D
 ## pick where nothing happened.
 const REHIT_DELAY: float = 0.45
 
-const RADIUS: float = 34.0
+## They go round on a circle that lies on the floor, so it is seen from above at a slant. A round one
+## stood upright round the hero like a hoop.
+const SLANT: float = 0.62
+const RADIUS: float = 38.0
 const ORB_SIZE: float = 5.0
 ## Past six the circles overlap, so extras do not look like more — they only
 ## add distance checks and draws. `count` itself is not reduced. Arena must
 ## be able to turn overflow stacks into damage.
 const MAX_VISIBLE_ORBS: int = 6
-const EVOLVED_RADIUS: float = 42.0
+const EVOLVED_RADIUS: float = 47.0
 const EVOLVED_ORB_SIZE: float = 6.0
 const EVOLVED_SPIN: float = 1.22
 ## The 1px orb padding and spirit body-circle radius the old physics query used.
 ## Manual distance checks must use the same sum or swapping weapons would
 ## quietly widen range.
 const PROBE_PADDING: float = 1.0
-const SPIRIT_BODY_RADIUS: float = 4.0
 
 var damage: int = 10
 ## How many orbit. One more per stack.
 var count: int = 1:
 	set(value):
-		count = maxi(value, 1)
+		count = maxi(value, 0)
+		if is_inside_tree():
+			_rebuild()
+## Those the finisher's gauge has made (`Finisher`). They circle and strike like the others, and all
+## of them are thrown when the gauge is full.
+var forged: int = 0:
+	set(value):
+		if forged == maxi(value, 0):
+			return
+		if value > forged:
+			_newest = 0.0
+		forged = maxi(value, 0)
+		if is_inside_tree():
+			_rebuild()
+## Thrown: nothing goes round until this is over.
+var away: bool = false:
+	set(value):
+		if away == value:
+			return
+		away = value
+		_newest = 0.0
 		if is_inside_tree():
 			_rebuild()
 
@@ -58,9 +86,11 @@ var evolved: bool = false:
 		evolved = value
 		if is_inside_tree():
 			_rebuild()
-			queue_redraw()
 
 var _spin: float = 0.0
+## Seconds since the last one came, and the angle between two: they make room for a new one.
+var _newest: float = 1.0
+var _apart: float = TAU
 ## Each orb has its own cooldown. See the `REHIT_DELAY` comment above.
 var _cooldowns: Array[Dictionary] = []
 var _candidates: Array[Node2D] = []
@@ -68,8 +98,25 @@ var _candidates: Array[Node2D] = []
 
 
 func _ready() -> void:
-	z_index = 3
+	add_to_group(GROUP)
 	_rebuild()
+
+
+## Where one of them is, from the middle of the hero. `turned` looks a little ahead of the last tick.
+func spot(index: int, turned: float = 0.0) -> Vector2:
+	var angle: float = _spin + turned + _apart * float(index)
+	return Vector2(cos(angle), sin(angle) * SLANT) * orbit_radius()
+
+
+## How fast they go round.
+func pace() -> float:
+	# More of them turn faster. Four is already too fast for the eye to follow.
+	return (1.9 + 0.22 * float(visible_count())) * (EVOLVED_SPIN if evolved else 1.0)
+
+
+## How far the one with this number has come into being, 0 to 1. Only the newest is still growing.
+func grown(index: int) -> float:
+	return clampf(_newest / 0.3, 0.0, 1.0) if away == false and index == visible_count() - 1 else 1.0
 
 
 func set_candidates(candidates: Array[Node2D]) -> void:
@@ -89,7 +136,7 @@ func _rebuild() -> void:
 
 
 func visible_count() -> int:
-	return mini(count, MAX_VISIBLE_ORBS)
+	return 0 if away else mini(count + forged, MAX_VISIBLE_ORBS)
 
 
 ## Stacks not drawn. Arena can compensate this many as damage.
@@ -106,15 +153,14 @@ func orb_size() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	# More orbs spin faster. Four is already too fast for the eye to follow.
-	var shown: int = visible_count()
-	var evolution_speed: float = EVOLVED_SPIN if evolved else 1.0
-	_spin += delta * (1.9 + 0.22 * float(shown)) * evolution_speed
+	_spin += delta * pace()
+	_newest += delta
+	if visible_count() > 0:
+		_apart = lerpf(_apart, TAU / float(visible_count()), minf(delta * 7.0, 1.0))
 	# Skip a 30Hz physics tick and a 300px/s charging spirit tunnels between
 	# two samples. This is at most 40×6 distance checks instead of a physics
 	# server query, so check every tick.
 	_probe_hits()
-	queue_redraw()
 
 
 ## Sweep once around the player and hit only spirits near a real orb.
@@ -123,26 +169,21 @@ func _physics_process(delta: float) -> void:
 func _probe_hits() -> void:
 	var shown: int = visible_count()
 	var radius: float = orbit_radius()
-	var step: float = TAU / float(shown)
 	var now: float = float(Time.get_ticks_msec()) * 0.001
 	var orbs: PackedVector2Array = PackedVector2Array()
 	for i in shown:
-		orbs.append(global_position \
-			+ Vector2.RIGHT.rotated(_spin + step * float(i)) * radius)
+		orbs.append(global_position + spot(i))
 
 	for body in _candidates:
 		if not is_instance_valid(body) or not body.is_attackable():
 			continue
-		# The spirit's old body shape sat 6px above the root.
-		var center: Vector2 = body.to_global(Vector2(0, -6))
-		var body_scale: float = maxf(
-			absf(body.global_scale.x), absf(body.global_scale.y))
+		var center: Vector2 = Impact.body_centre(body)
 		var contact: float = orb_size() + PROBE_PADDING \
-			+ SPIRIT_BODY_RADIUS * body_scale
-		# Orbs live only on radius `radius`. A spirit outside that band cannot
-		# touch any orb, so skip up to six fine comparisons.
+			+ Impact.body_radius(body)
+		# They stay between the short and the long side of the slanted circle. A spirit outside that
+		# band cannot touch any, so skip up to six fine comparisons.
 		var center_distance_sq: float = global_position.distance_squared_to(center)
-		var inner: float = maxf(radius - contact, 0.0)
+		var inner: float = maxf(radius * SLANT - contact, 0.0)
 		var outer: float = radius + contact
 		if center_distance_sq < inner * inner or center_distance_sq > outer * outer:
 			continue
@@ -164,45 +205,4 @@ func _strike(orb: int, spirit: Object, at: Vector2, now: float) -> void:
 	if float(cooldown.get(id, 0.0)) > now:
 		return
 	cooldown[id] = now + REHIT_DELAY
-	spirit.take_damage(damage, at)
-
-
-## The orbs and the trail they draw.
-##
-## Drawn directly, no sprites. Orbs are a few circles, and **the trail must
-## remain or "orbiting" does not read** — dots alone look like blinking.
-func _draw() -> void:
-	var shown: int = visible_count()
-	var radius: float = orbit_radius()
-	var size: float = orb_size()
-	var step: float = TAU / float(shown)
-
-	# Bundle the trail into one arc. Four circles per orb would be 32 calls at
-	# eight orbs, and `draw_circle` is not batched in Compatibility so each is
-	# a draw call.
-	var trail: Color = Color(0.76, 0.68, 1.0, 0.26) if evolved \
-		else Color(0.55, 0.75, 1.0, 0.14)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 28, trail, 3.2 if evolved else 2.6, false)
-	if evolved:
-		draw_arc(Vector2.ZERO, radius - 5.0, 0.0, TAU, 28,
-			Color(0.92, 0.82, 1.0, 0.16), 1.2, false)
-
-	var glow_lines: PackedVector2Array = PackedVector2Array()
-	var body_lines: PackedVector2Array = PackedVector2Array()
-	for i in shown:
-		var at: Vector2 = Vector2.RIGHT.rotated(_spin + step * float(i)) * radius
-		glow_lines.append(at + Vector2(-size, 0))
-		glow_lines.append(at + Vector2(size, 0))
-		glow_lines.append(at + Vector2(0, -size))
-		glow_lines.append(at + Vector2(0, size))
-		body_lines.append(at + Vector2(-size, 0))
-		body_lines.append(at + Vector2(size, 0))
-		body_lines.append(at + Vector2(0, -size))
-		body_lines.append(at + Vector2(0, size))
-	var glow: Color = Color(0.72, 0.52, 1.0, 0.28) if evolved \
-		else Color(0.45, 0.70, 1.0, 0.20)
-	var body: Color = Color(0.96, 0.88, 1.0, 0.98) if evolved \
-		else Color(0.86, 0.94, 1.0, 0.96)
-	if not glow_lines.is_empty():
-		draw_multiline(glow_lines, glow, size * 1.7, false)
-		draw_multiline(body_lines, body, size * 0.8, false)
+	Impact.strike(spirit, damage, at, Impact.Weight.LIGHT)

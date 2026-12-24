@@ -16,11 +16,11 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 4.0.1 |
+| Version | 5.0.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-4.0.1.apk` |
+| File | `MoonlitBeacon-5.0.0.apk` |
 | Category | Action · Arcade |
-| Tags | `painted-art`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
+| Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
 
 Upload steps are in [checklist](./checklist.md) section 9.
@@ -42,16 +42,16 @@ and
 | App name | 달빛 봉화 | Moonlit Beacon |
 | Google Play short description | 유물을 모아 무기를 키우고 봉화 셋을 밝혀 변화하는 수호자에 맞서세요 | Power up with relics, light three beacons, and face a changing Guardian |
 | App Store subtitle | 봉화를 밝히는 무한 생존 액션 | Relic-powered survival |
-| App Store promotional text | 나리의 신호를 따라 불씨와 유물로 무기를 키우고, 두 갈래 달빛 문으로 여섯 지형을 오가며 봉화를 밝히고 수호자에 도전하세요. | Keep the road home lit for Nari: grow weapons with embers and relics, choose roads through six regions, light beacons, face a Guardian each Wave. |
-| App Store keywords | 서바이벌,로그라이트,동화풍,액션,봉화,수호자,클라우드 | survival,roguelite,painted,action,beacon,guardian,cloud |
+| App Store promotional text | 나리가 사라졌고, 봉화를 끈 이는 우리 마을에 있습니다. 봉화를 밝히고 수호자를 잠재우며 서른 밤의 비밀을 풀어 보세요. 그다음 길은 끝이 없습니다. | Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end. |
+| App Store keywords | 서바이벌,로그라이트,동화풍,액션,봉화,수호자,클라우드 | survival,roguelite,3d,action,beacon,guardian,cloud |
 
 | Item | Japanese (`ja`) | Simplified Chinese (`zh-Hans`) | Traditional Chinese (`zh-Hant`) |
 | --- | --- | --- | --- |
 | App name | 月明かりの烽火 | 月光烽火 | 月光烽火 |
 | Google Play short description | 遺物で武器を育て、三つの烽火を灯し、変化する守護者に挑もう | 收集遗物强化武器，点燃三座烽火，迎战不断变化的守护者 | 收集遺物強化武器，點燃三座烽火，迎戰不斷變化的守護者 |
 | App Store subtitle | 烽火を灯すエンドレスサバイバル | 点燃烽火的无尽生存动作 | 點燃烽火的無盡生存動作 |
-| App Store promotional text | ナリの信号を追って火種と遺物で武器を育て、二つの門から選ぶ六地域で烽火を灯し、守護者に挑もう。 | 跟随娜莉的信号，用火种与遗物强化武器，在分叉月门间选择道路，穿越六片区域点燃烽火，迎战不同的守护者。 | 跟隨娜莉的信號，用火種與遺物強化武器，在分叉月門間選擇道路，穿越六片區域點燃烽火，迎戰不同的守護者。 |
-| App Store keywords | サバイバル,ローグライト,ペイント,アクション,烽火,クラウド | 生存,类幸存者,彩绘,动作,烽火,守护者,云存档 | 生存,類倖存者,彩繪,動作,烽火,守護者,雲存檔 |
+| App Store promotional text | ナリが消え、烽火を消した者はこの村にいる。烽火を灯し、守護者を眠らせ、三十夜の謎を解こう。その先の道に終わりはない。 | 娜莉不见了，熄灭烽火的人就在村里。点亮烽火，让守护者安睡，解开三十夜的谜。之后的路没有尽头。 | 娜莉不見了，熄滅烽火的人就在村裡。點亮烽火，讓守護者安睡，解開三十夜的謎。之後的路沒有盡頭。 |
+| App Store keywords | サバイバル,ローグライト,3D,アクション,烽火,クラウド | 生存,类幸存者,3D,动作,烽火,守护者,云存档 | 生存,類倖存者,3D,動作,烽火,守護者,雲存檔 |
 
 | Shared item | Value |
 | --- | --- |
@@ -146,16 +146,16 @@ Power up with relics, light three beacons, and face a changing Guardian
 ## Korean description
 
 ```text
-등불마을의 신호지기 나리는 봉화길을 고치러 떠났다가 돌아오지 못했다. 집으로 가는 길을 밝혀달라는 부탁, 주전자는 식지 않게 지켜 주세요.
+등불마을의 신호지기 나리가 사라진 지 사흘. 남은 것은 쪽지 한 장뿐입니다. 길을 밝혀 두고, 주전자는 식지 않게 지켜 주세요.
 
 한 순환에 봉화 셋을 밝혀 그녀의 길을 되찾으세요. 봉화마다 그 장소의 기억 — 오솔길 리본, 풀잎 풍경, 주전자, 눈 속 종, 종이배, 돌무지 렌즈 — 가 한 줄로 깨어납니다.
-정령을 쓰러뜨리고, 그들이 남긴 달빛 불씨와 유물로 무기를 키우세요.
+정령을 쓰러뜨리고, 그들이 남긴 달불씨와 유물로 무기를 키우세요.
 봉화 셋을 밝히면 그 지형의 수호자가 깨어납니다. 수호자를 쓰러뜨려 전리품을 얻고,
 현재 기록을 정산해 귀환할지 더 거센 다음 순환으로 들어갈지 직접 고르세요.
 두 번째 순환부터 문은 두 갈래로 열립니다. 두 달빛 문이 가는 곳을 알려 주면,
 길은 당신이 고릅니다.
 
-새 단장한 화면에서, 손으로 그린 듯한 밤 지형과 다시 그린 영웅·정령·수호자를 달빛 조명 아래에서 만나세요.
+밤 전체가 작은 3D 세계입니다. 길과 강, 등불 사이에서 영웅·정령·수호자를 만나세요.
 
 ■ 조작
 우하단 대시 버튼을 제외한 화면 어디든 누르면 이동 스틱이 그 자리에 생깁니다.
@@ -171,33 +171,39 @@ Power up with relics, light three beacons, and face a changing Guardian
 월영무로 진화합니다. 카드와 HUD가 각 경로의 남은 재료를 알려 줍니다.
 순환이 쌓일수록 새 스킬 아홉 가지가 열립니다. 수호자와 정령은 느린
 탄막을 뿌립니다. 그 사이를 헤치며 나아가세요.
-다쳤을 때는 달빛 이슬로 회복하고, 피격으로 튀어나간 코어는 다시 주워 되찾으세요.
+다쳤을 때는 달빛 이슬로 회복하고, 맞아서 떨어뜨린 폭죽은 다시 주워 되찾으세요.
 일반 이슬은 전장 전체에서 12초에 한 번만 떨어집니다. 하트가 한 칸이고 전장에
 이슬이 없을 때 정예를 쓰러뜨리면 구제 이슬 하나가 보장됩니다.
 
+■ 길 밖의 즐거움
+지형마다 길에서 벗어난 곳에 무언가가 있습니다. 달 상자, 이빨을 드러내고 달아나는
+상자, 하트를 바치면 유물을 주는 제단, 물약 수레, 그리고 쫓아가 잡는 달토끼.
+맞기 직전에 대시하면 달걸음으로 밤이 느려지고 다음 공격이 강해집니다.
+
 ■ 봉화와 수호자
-봉화 곁에 1.3초 서서 충전을 마치면 안정 점화와 과충전 중 하나를 고릅니다.
-과충전은 봉화 곁에서 6.5초 동안 지형별 습격을 버티는 대신 무기 코어와 추가 불씨를
-노립니다. 한 순환의 봉화 셋을 모두 과충전하면 수호자 전리품을 두 단계 받습니다.
+봉화 곁에 1.3초 서 있으면 불을 어떻게 붙일지 고릅니다. 얌전히 붙이면 싸움 없이 바로
+켜지고, 활활 피우면 6.5초 동안 몰려오는 정령을 막는 대신 폭죽과 불씨를 받습니다.
+한 순환의 봉화 셋을 모두 활활 피우면 수호자 전리품을 두 단계 받습니다.
 앞의 두 봉화는 월광을 채우고 다음 지형으로 가는 달빛 문을 엽니다. 추격대를 뚫고
 다음 지형으로 오가세요. 세 번째 봉화는 지형마다 다른 수호자를 부릅니다.
 수호자를 쓰러뜨리면 세 공격 경로 중 하나를 강화하고 체력이 한 칸 회복됩니다.
 봉화를 켤 때마다 밤은 푸른 새벽과 여명을 지나 낮으로 밝아집니다.
 
 ■ 이야기
-등불마을은 신호지기를 잃었다. 나리는 돌아오지 못했다. 1·3·6·9순환에 3막과
-에필로그가 흐른다. 쫓는 것은 미움이 아니라 길잃음이며, 봉화는 서로를 기억해야
-길이 되고, 8순환을 마치면 나리의 신호가 답하고 나리가 돌아온다. 영웅마다 제
-목소리로 말하고, 되살린 장소마다 기억 한 줄을 연대기에 남긴다. 이른 귀환은
-등불이 기다린 채 남고, 본 줄기는 순환만으로 이어진다.
+「달이 지는 까닭」, 열 막 서른 밤. 나리는 사흘 전 쪽지 한 장을 남기고 사라졌고, 봉화를
+끈 이는 우리 마을 안에 있습니다. 수호자를 하나 잠재울 때마다 이야기가 한 밤 나아가고,
+밤마다 물음이 하나 남습니다. 지금 고른 영웅도 용의자입니다. 쓰러져도 지나온 밤은 남고,
+막이 끝날 때마다 다음 판을 돕는 작은 힘이 열립니다. 서른 밤 뒤에는 잊힌 길의 이야기가
+끝없이 이어집니다. 모든 대화는 건너뛸 수 있고 연대기에서 다시 읽을 수 있습니다.
 
 ■ 기록과 다음 판
 수호자 뒤마다 점수와 조각을 정산해 귀환하거나 다음 순환을 고릅니다. 8순환 귀환은
 정식 승리이며, 원하면 지도 밖 잊힌 길을 찾아 계속할 수 있습니다. 그곳에서는 심층을
-세고, 지형마다 징조가 하나씩 걸리며, 수호자는 새로운 변이를 얻습니다.
+세고, 지형마다 징조가 걸리고, 수호자는 새로운 변이를 얻습니다. 밤은 끝없이 거세지고
+한 순환을 더 닫을 때마다 점수도 더 크게 오릅니다.
 완료한 순환, 밝힌 봉화, 생존 시간, 레벨과 처치로 점수와 S~D 랭크를 계산합니다.
-죽어도 달빛 조각을 얻어 영구 은혜 6종을 올릴 수 있습니다. 달빛 제단에서는 다시
-그린 영웅 6명의 고유한 색과 공격 연출을 미리 볼 수 있습니다.
+죽어도 달빛 조각을 얻어 영구 은혜 6종을 올릴 수 있습니다. 달빛 제단에서는 3D
+영웅 6명의 고유한 색과 공격 연출을 미리 볼 수 있습니다.
 관문에서는 저장된 이야기를 영웅·유물·성장과 함께 이어하고, 계정의 클라우드
 사본에 닿을 때는 어느 쪽을 쓸지 먼저 보여 주고 고릅니다. 전당은 플레이어
 ID마다 최고 영웅과 점수를 한 줄로 보여 주며, 최고 기록과 로컬 상위 10개는
@@ -226,11 +232,9 @@ ID마다 최고 영웅과 점수를 한 줄로 보여 주며, 최고 기록과 �
 ## English description
 
 ```text
-Nari, signal keeper of Lantern Hollow, went to mend the beacon road and never came home. Keep the road home lit — and the kettle warm.
+Nari, signal keeper of Lantern Hollow, has been gone for three days. Light the road — and keep the kettle warm.
 
 Light three beacons a Wave to take back her trail across six places. Each beacon restores its place's memory — ribbons, chimes, kettle, bell, boat, lens — with one line. Grow weapons with embers and relics, wake that Guardian, then cash out or face a fiercer Wave. From Wave 2 each gate is a fork: two gates name their destinations.
-
-A painted night world with redrawn heroes, spirits, and guardians under moonlit lighting.
 
 ■ Controls
 Touch anywhere except the bottom-right dash button and a movement stick appears there.
@@ -239,37 +243,40 @@ Attacks target nearby spirits automatically. Press Dash to burst where you move.
 ■ Combat and growth
 Collect ten spirit embers to awaken Moonfire for 6.5 seconds and empower every weapon.
 Scatter spirits to level up and choose one of three relics. Stack the same relic to grow
-slash, arrows, orbiting rings, and ripples.
-Two distinct effects on one route unlock Resonance first: your next attack after a dash
-changes once. Invest further for homing Starfall, 360-degree Full Moon, or Moon Dance
-along your dash. Cards and the HUD show progress.
-Nine skills join the level-up cards as the Waves pass. Guardians and spirits fill the air
-with slow readable bullets — weave through.
+slash, discs, orbiting rings, and ripples.
+Two effects on one route unlock Resonance; invest further for homing Starfall, 360-degree
+Full Moon, or Moon Dance along your dash.
+Nine skills join the level-up cards as the Waves pass. Weave through slow, readable
+bullets.
 Moon Dew heals; a core knocked loose can be reclaimed. Dew shares a 12-second cooldown;
 at one heart, an elite guarantees one rescue Dew when none is on the field.
 
+■ Off the road
+Every region hides something: a moon chest, a chest with teeth, an altar that trades a
+heart for a relic, a potion cart, and a moon rabbit to chase. Dash just before a blow for a Moonstep: the night slows and your
+next strike is a heavy one.
+
 ■ Beacons and the Guardian
-Charge a beacon 1.3 seconds, then safe light or Overcharge. Overcharge defends 6.5 seconds
-against that region's raid for a weapon core and embers. Overcharge all three for two
+Stand by a beacon for 1.3 seconds, then light it gently or make it roar. A roaring fire
+must be held for 6.5 seconds and pays in fireworks and embers. Three of them earn two
 Guardian tiers. The first two beacons open Moon Gates; the third summons the Guardian.
 Defeat it for one of three routes and one heart. Each Wave starts in a rotated region.
 
 ■ Story
-Three acts and an epilogue follow Waves 1, 3, 6, 9: the lost, the road that remembers,
-and at Wave 8 her signal answers — Nari is home. Each hero speaks in their own voice.
-Each restored place speaks one memory for the Chronicle, which gathers every beat,
-memory, and ending seen. Early returns keep her lamp waiting; the arc runs on Waves alone.
+"Why the Moon Sets": thirty nights in ten acts. Whoever put out the beacons lives in our
+own village. Each Guardian you lull is one night of the
+story, each night leaves a question, and the hero you play is a suspect too. Nights stay
+yours when you fall. After the thirtieth, the Forgotten Road tells new tales without end.
 
 ■ Records and the next run
 After each Guardian, cash out or continue. Wave 8 is a formal victory; past the map
-the count is Depth, each zone an omen, guardians new mutations.
+the count is Depth, with omens, new mutations and a night that never stops getting harder;
+each Wave pays more than the last.
 Completed Waves, lit beacons, survival time, level, and spirits scattered set score and
-S–D rank. Every run grants Moon Shards for six permanent boons. Moon Shrine lets you
-preview six redrawn heroes with distinct colors and attack effects.
-The gate resumes your saved checkpoint with hero, relics, and growth. When
-your cloud account is reachable, your best hero and score join the Hall
-board under your player ID; personal best and local top 10 stay on
-the device.
+S–D rank. Every run grants Moon Shards for six permanent boons. Moonlit Shrine lets you
+preview six 3D heroes with distinct colors and attack effects.
+The gate resumes your saved checkpoint. With a cloud account your best hero and score
+join the Hall under your player ID; the local top 10 stays on the device.
 
 ■ Language
 Korean, English, Japanese, Simplified Chinese, and Traditional Chinese.
@@ -294,16 +301,16 @@ appears only where configured. There are no ads.
 ## Japanese description
 
 ```text
-灯の里の信号守りナリは、灯の道を直しに出て帰らなかった。家への道を灯してほしいという書き置き、やかんは冷まさないでください。
+灯の里の信号守りナリが消えて三日。残されたのは書き置き一枚だけ。道を灯して、やかんは冷まさないでください。
 
-一巡回に三つの烽火を灯して彼女の足跡を取り戻しましょう。烽火ごとにその場所の記憶 — 小道のリボン、草むらの風鈴、やかん、雪の下の鐘、紙の舟、石積みのレンズ — が一言で目覚めます。
+一巡に三つの烽火を灯して彼女の足跡を取り戻しましょう。烽火ごとにその場所の記憶 — 小道のリボン、草むらの風鈴、やかん、雪の下の鐘、紙の舟、石積みのレンズ — が一言で目覚めます。
 精霊を倒し、残された月の火種と遺物で武器を育てましょう。
 三つの烽火を灯すと、その地域の守護者が目覚めます。守護者を倒して戦利品を受け取り、
-現在の記録を精算して帰還するか、より激しい次の巡回へ進むかを選びましょう。
-二巡回目からは門が二つに分かれます。二つの月の門が行き先を示し、進む道は
+現在の記録を精算して帰還するか、より激しい次の巡へ進むかを選びましょう。
+二巡目からは門が二つに分かれます。二つの月の門が行き先を示し、進む道は
 あなたが選びます。
 
-新しい画面で、手描き風の夜の地形と描き直した英雄・精霊・守護者が、月光に照らされて待っています。
+夜がまるごと小さな3Dの世界に。道と川と灯りのあいだで、英雄・精霊・守護者が待っています。
 
 ■ 操作
 右下のダッシュボタン以外なら、画面のどこに触れてもその場所に移動スティックが
@@ -317,34 +324,39 @@ appears only where configured. There are no ads.
 同じ攻撃経路で異なる効果を二つ集めると、まず共鳴が開き、ダッシュ後の次の攻撃が
 一度だけ変化します。さらに育てると、追尾する流星雨、360度を斬る満月斬り、
 ダッシュの軌跡を斬る月影舞へ進化します。
-巡回を重ねるほど、新しいスキル九つが開きます。守護者と精霊は遅い弾を放ちます。
+巡を重ねるほど、新しいスキル九つが開きます。守護者と精霊は遅い弾を放ちます。
 その弾幕の間を縫って進みましょう。
-傷ついた時は月露で回復し、被弾で落としたコアは時間内に拾い直せます。
+傷ついた時は月露で回復し、被弾で落とした花火はすぐなら拾い直せます。
 通常の月露は戦場全体で12秒のドロップ間隔があります。残り体力が1で、戦場に
 月露がない時だけ、精鋭を倒すと救済の月露が一つ確定します。
 
+■ 道の外の楽しみ
+どの地域にも、道をそれた場所に何かがあります。月の箱、牙をむいて逃げる箱、
+ハートを捧げると遺物をくれる祭壇、薬の荷車、そして追いかけて捕まえる月うさぎ。
+当たる直前にダッシュすると月渡り。夜が遅くなり、次の一撃が重くなります。
+
 ■ 烽火と守護者
-烽火を1.3秒充填したら、安定点火か過充填を選びます。過充填では6.5秒間、地域固有の
-襲撃から烽火を守る代わりに、武器コアと追加の火種を狙えます。三つすべてに成功すると
+烽火のそばに1.3秒立つと、火のつけ方を選べます。そっとつければすぐに灯り、大きく
+燃やすと6.5秒守りきる代わりに花火と火種がもらえます。三つすべてに成功すると
 守護者の戦利品が二段階になります。最初の二つは月の門を開き、三つ目は地域ごとに
 異なる守護者を呼び出します。守護者を倒すと攻撃経路を一つ強化し、体力を1回復します。
-巡回ごとに開始地域と襲撃が変わり、敵はさらに強くなります。烽火を灯すたび、夜は
+巡ごとに開始地域と襲撃が変わり、敵はさらに強くなります。烽火を灯すたび、夜は
 蒼い夜明けと暁を経て昼へ移り変わります。
 
 ■ 物語
-灯の里は信号守りを失った。ナリは帰らなかった。第1・3・6・9巡回に三幕と
-エピローグが流れる。追うものは憎しみではなく迷いであり、烽火は互いを覚えて
-道となり、第8巡回を終えればナリの信号が応えてナリは帰る。英雄はそれぞれの
-声で語り、蘇った場所ごとに記憶の一言が年代記に残る。早い帰還はランプを
-待たせたまま、本筋は巡回だけで進む。
+「月がしずむわけ」、全十幕三十夜。ナリは書き置き一枚を残して消え、烽火を消した者は
+この村の中にいる。守護者をひとり眠らせるたびに物語は一夜進み、夜ごとに謎がひとつ残る。
+あなたが選んだ英雄も容疑者のひとり。倒れても越えた夜は消えず、幕が終わるたびに次の
+挑戦を助ける小さな力が開く。三十夜のあとは、忘れられた道の物語が果てなく続く。
 
 ■ 記録と次の挑戦
-守護者を倒すたびに、スコアと欠片を精算して帰還するか、次の巡回へ進むかを選びます。
-第8巡回で帰還すると正式勝利となり、その後も望めば地図の外の忘れられた道へ進めます。
-そこでは深層を数え、地域ごとに前兆がかかり、守護者は新たな変異を得ます。
-巡回数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
+守護者を倒すたびに、スコアと欠片を精算して帰還するか、次の巡へ進むかを選びます。
+第8巡で帰還すると正式勝利となり、その後も望めば地図の外の忘れられた道へ進めます。
+そこでは深層を数え、前兆がかかり、守護者は新たな変異を得ます。夜は果てなく激しくなり、
+巡をひとつ越えるごとに得られる点も大きくなります。
+巡の数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
 倒れても月光の欠片を獲得し、六つの永続加護を強化できます。月光の祭壇では、
-描き直され、色と攻撃演出が異なる六人の英雄を購入前に確認できます。
+色と攻撃演出が異なる3Dの英雄六人を購入前に確認できます。
 関門では英雄・遺物・成長とともに保存場所から再開できます。クラウドの
 アカウント保存に届く時は、最良の英雄とスコアがプレイヤーIDとともに
 殿堂の掲示板に並び、自己ベストとローカル上位10件は端末に保存されます。
@@ -358,7 +370,7 @@ appears only where configured. There are no ads.
 月明かりの支援者、英雄5人の個別解放、烽火カラーパックです。有料英雄は色・弾道・
 着弾演出と遊び方が異なる性能均衡型の選択肢です。価格差はキャラクターデザインと
 演出スタイルの差であり、強さの段階ではありません。無料の月光の番人だけで全地域、
-守護者、巡回を遊べます。烽火の色は戦闘性能を変えません。
+守護者、巡を遊べます。烽火の色は戦闘性能を変えません。
 消耗型のコンティニューコインは1枚・5枚・10枚の3種類です。1枚使うと、スコア・
 レベル・遺物を維持して倒れた場所から再開できます。使用済みコインは復元されず、
 検証と消費処理の完了後は同じ商品を再購入できます。
@@ -372,7 +384,7 @@ appears only where configured. There are no ads.
 ## Simplified Chinese description
 
 ```text
-灯村的信号守望者娜莉去修灯路，一去就没有回来。请点亮回家的路，别让炉上的水壶凉了。
+灯村的信号守望者娜莉已经三天不见，只留下一张字条。请点亮道路，别让炉上的水壶凉了。
 
 每轮点亮三座烽火，找回她走过的路。每座烽火唤醒一处地方记忆 — 小径彩带、草丛风铃、水壶、雪下钟、纸船、石堆透镜 — 各留一句话。
 击败精灵，用它们留下的月火种与遗物强化武器。
@@ -380,7 +392,7 @@ appears only where configured. There are no ads.
 选择结算当前记录返回，或前往更激烈的下一轮。从第二轮起，每道门都会分叉：
 两扇月之门标出目的地，道路由你选择。
 
-在焕然一新的界面中，漫步手绘风的月夜地形，与重绘的英雄、精灵、守护者相遇。
+整个夜晚是一个小小的3D世界：在道路、河流与灯火之间，与英雄、精灵、守护者相遇。
 
 ■ 操作
 触摸右下角冲刺按钮以外的任意位置，移动摇杆就会出现在那里。
@@ -394,28 +406,33 @@ appears only where configured. There are no ads.
 继续投入后，可进化为追踪敌人的流星雨、360度满月斩，或沿冲刺轨迹斩击的月影舞。
 随着轮次推进，九种新技能会在升级时出现。守护者与精灵会射出缓慢的子弹，
 在弹幕中穿行。
-受伤时可用月露恢复生命，被击中后掉落的核心也能在限时内找回。
+受伤时可用月露恢复生命，被击中后掉落的烟花也能在限时内捡回。
 普通月露在整个战场共享12秒掉落冷却。生命只剩1点且场上没有月露时，
 击败精英才会保证掉落1个月露。
 
+■ 大路之外
+每片区域的路旁都藏着些什么：月亮宝箱、露出尖牙逃跑的箱子、献上一颗心换取遗物的祭坛、
+药水推车，还有等你去追的月兔。
+受击前一刻冲刺即可踏月，夜色变慢，下一击更重。
+
 ■ 烽火与守护者
-为烽火充能1.3秒后，可选择稳定点燃或过载。过载需要在烽火旁抵御6.5秒区域袭击，
-成功可获得武器核心和额外火种。三座全部过载成功，守护者战利品会提升两级。
+在烽火旁站1.3秒，就能选择怎么点火。轻轻点燃马上就亮；烧得旺旺的要守住6.5秒，
+但能得到烟花和火种。三座全部烧旺，守护者战利品会提升两级。
 前两座开启月之门，第三座召唤区域守护者。击败后可强化一条攻击路线并恢复1点生命。
 下一轮的起始区域与袭击会发生变化，敌人也会更加强大。
 每点燃一座烽火，世界都会从夜晚经过蓝色黎明与破晓，逐渐亮至白昼。
 
 ■ 故事
-灯村失去了信号守望者，娜莉没有回来。第1、3、6、9轮展开三幕加尾声：追来的不是恨而是迷路，灯必须记住彼此才成路，第8轮结束时娜莉的信号回应、娜莉回家。每位英雄用自己的声音说话，每处复苏的地方留一句记忆记入编年史。提前返回时灯仍在等待，主线只随轮次推进。
+《月亮为什么会落下》，十幕三十夜。娜莉留下一张字条便不见了，而熄灭烽火的人就在我们村里。每让一位守护者安睡，故事就前进一夜，每一夜都留下一个谜。你选的英雄也是嫌疑人。倒下也不会失去走过的夜晚，每一幕结束都会开启一份小小的力量。三十夜之后，被遗忘的路上还有讲不完的故事。
 
 ■ 记录与下一局
 每次击败守护者后，可结算分数与碎片返回，或继续下一轮。第8轮返回是正式胜利，
 也可以继续前往地图之外被遗忘的路。在那里以深度计数，每个区域带有一个预兆，
-守护者会获得新的变异。
+守护者会获得新的变异。夜晚会无止境地变得更加凶险，每多守住一轮，得分也越高。
 完成轮数、点燃烽火、存活时间、等级与击败数将决定分数和S至D评级。
-每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览重绘的
-六名英雄，他们拥有不同配色与攻击特效。
-月之门会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
+每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览六名
+3D英雄，他们拥有不同配色与攻击特效。
+关口会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
 分数会以玩家 ID 登上殿堂榜；个人最佳与本地前10名记录会保存在设备中。
 
 ■ 语言
@@ -437,7 +454,7 @@ appears only where configured. There are no ads.
 ## Traditional Chinese description
 
 ```text
-燈村的信號守望者娜莉去修燈路，一去就沒有回來。請點亮回家的路，別讓爐上的水壺涼了。
+燈村的信號守望者娜莉已經三天不見，只留下一張字條。請點亮道路，別讓爐上的水壺涼了。
 
 每輪點亮三座烽火，找回她走過的路。每座烽火喚醒一處地方記憶 — 小徑綵帶、草叢風鈴、水壺、雪下鐘、紙船、石堆透鏡 — 各留一句話。
 擊敗精靈，用它們留下的月火種與遺物強化武器。
@@ -445,7 +462,7 @@ appears only where configured. There are no ads.
 選擇結算目前紀錄返回，或前往更激烈的下一輪。從第二輪起，每道門都會分叉：
 兩扇月之門標出目的地，道路由你選擇。
 
-在煥然一新的介面中，漫步手繪風的月夜地形，與重繪的英雄、精靈、守護者相遇。
+整個夜晚是一個小小的3D世界：在道路、河流與燈火之間，與英雄、精靈、守護者相遇。
 
 ■ 操作
 觸碰右下角衝刺按鈕以外的任意位置，移動搖桿就會出現在那裡。
@@ -459,28 +476,33 @@ appears only where configured. There are no ads.
 繼續投入後，可進化為追蹤敵人的流星雨、360度滿月斬，或沿衝刺軌跡斬擊的月影舞。
 隨著輪次推進，九種新技能會在升級時出現。守護者與精靈會射出緩慢的子彈，
 在彈幕中穿行。
-受傷時可用月露恢復生命，被擊中後掉落的核心也能在限時內找回。
+受傷時可用月露恢復生命，被擊中後掉落的煙花也能在限時內撿回。
 普通月露在整個戰場共用12秒掉落冷卻。生命只剩1點且場上沒有月露時，
-擊敗菁英才會保證掉落1個月露。
+擊敗精英才會保證掉落1個月露。
+
+■ 大路之外
+每片區域的路旁都藏著些什麼：月亮寶箱、露出尖牙逃跑的箱子、獻上一顆心換取遺物的祭壇、
+藥水推車，還有等你去追的月兔。
+受擊前一刻衝刺即可踏月，夜色變慢，下一擊更重。
 
 ■ 烽火與守護者
-為烽火充能1.3秒後，可選擇穩定點燃或過載。過載需要在烽火旁抵禦6.5秒區域襲擊，
-成功可獲得武器核心和額外火種。三座全部過載成功，守護者戰利品會提升兩階。
+在烽火旁站1.3秒，就能選擇怎麼點火。輕輕點燃馬上就亮；燒得旺旺的要守住6.5秒，
+但能得到煙花和火種。三座全部燒旺，守護者戰利品會提升兩階。
 前兩座開啟月之門，第三座召喚區域守護者。擊敗後可強化一條攻擊路線並恢復1點生命。
 下一輪的起始區域與襲擊會發生變化，敵人也會更加強大。
 每點燃一座烽火，世界都會從夜晚經過藍色黎明與破曉，逐漸亮至白晝。
 
 ■ 故事
-燈村失去了信號守望者，娜莉沒有回來。第1、3、6、9輪展開三幕加尾聲：追來的不是恨而是迷路，燈必須記住彼此才成路，第8輪結束時娜莉的信號回應、娜莉回家。每位英雄用自己的聲音說話，每處復甦的地方留一句記憶記入編年史。提前返回時燈仍在等待，主線只隨輪次推進。
+《月亮為什麼會落下》，十幕三十夜。娜莉留下一張字條便不見了，而熄滅烽火的人就在我們村裡。每讓一位守護者安睡，故事就前進一夜，每一夜都留下一個謎。你選的英雄也是嫌疑人。倒下也不會失去走過的夜晚，每一幕結束都會開啟一份小小的力量。三十夜之後，被遺忘的路上還有講不完的故事。
 
 ■ 紀錄與下一局
 每次擊敗守護者後，可結算分數與碎片返回，或繼續下一輪。第8輪返回是正式勝利，
 也可以繼續前往地圖之外被遺忘的路。在那裡以深度計數，每個區域帶有一個預兆，
-守護者會獲得新的變異。
+守護者會獲得新的變異。夜晚會無止境地變得更加兇險，每多守住一輪，得分也越高。
 完成輪數、點燃烽火、存活時間、等級與擊敗數將決定分數和S至D評級。
-每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽重繪的
-六名英雄，他們擁有不同配色與攻擊特效。
-月之門會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
+每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽六名
+3D英雄，他們擁有不同配色與攻擊特效。
+關口會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
 分數會以玩家 ID 登上殿堂榜；個人最佳與本機前10名紀錄會儲存在裝置中。
 
 ■ 語言
@@ -560,7 +582,9 @@ switches the five languages on the settings screen and captures title,
 shrine, hero detail, late barrage, hit core, and Guardian in order. After
 preparing physical iPad 5-locale proofs, run
 `pnpm store:screenshots:app-store:android-pixel-avd` and
-`pnpm check:store-screenshots:app-store`. Use default
+`pnpm check:store-screenshots:app-store`. Without an iPad, capture the
+`ten-inch-tablet` target on the same AVD and run
+`pnpm store:screenshots:app-store:android-avd` instead. Use default
 `pnpm store:screenshots:app-store` only when both physical iPhone and iPad
 are used.
 :::
@@ -570,9 +594,10 @@ are used.
 ```text
 Engine         Godot Engine 4.7.1 — MIT License
 Art and UI     Moonlit Beacon — Original assets
+3D models      Created with Meshy (https://www.meshy.ai/) from our own paintings
 Music, sound   Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
                 Kenney UI Audio — Kenney — CC0
-Font           Maplestory — ⓒ NEXON Korea; Noto Sans CJK SC — Google — SIL Open Font License 1.1
+Font           Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1; Noto Sans CJK SC — Google — SIL Open Font License 1.1
 Store SDK      godot-iap 3.6.1 — OpenIAP contributors — MIT License
 Made by        Hyo Dev
 
@@ -582,111 +607,160 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.0.1
+Moonlit Beacon 5.0.0
 
-- First entry opens the gate lodge: meet Lumi, claim a unique adventurer name, practice movement and dash, then depart.
-- A completed guide lesson skips the lodge and resumes the living gate; interrupted practice returns there, and defeated runs stay sealed.
-- Attendance grants two continue coins per rolling twelve hours, at most once per twelve hours.
-- One coin revives where you fell; optional Settings reminders never grant coins by themselves.
+The whole night is now a small 3D world.
+
+- All six places, the heroes, guardians and spirits built again in 3D
+- A new story, "Why the Moon Sets": thirty nights, then tales without end. Your hero is a suspect.
+- Weave through the shots: let them brush past and they fly back
+- Fill the gauge and throw all your blades in one finisher
+- Moon chests, altars, a potion cart and a moon rabbit off the road
+- A small map, larger words, effects you can switch off
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 4.0.1
+달빛 봉화 5.0.0
 
-- 첫 입장은 관문 등불 방부터: 루미를 만나 고유한 모험가 이름을 정하고 이동과 대시를 연습한 뒤 출발하세요.
-- 첫 안내를 마친 계정은 등불 방을 건너뛰고 살아 있는 관문을 이어가고, 중단된 연습은 등불 방으로 돌아가며, 패배한 여정은 봉인된 채 남습니다.
-- 출석은 12시간마다 이어하기 코인 2개씩, 최대 12시간에 한 번 받을 수 있습니다.
-- 코인 1개로 쓰러진 자리에서 부활합니다. 설정의 출석 알림은 코인을 주지 않습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
+
+- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다.
+- 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
+- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
+- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
+- 싸울수록 칼과 부채, 별이 하나씩 모여 곁을 돕니다. 여섯이 차면 필살기로 한꺼번에 쏟아집니다. 영웅마다 다릅니다.
+- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌습니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 4.0.1
+月明かりの烽火 5.0.0
 
-- 初回は門の灯の部屋から:ルミに会い、唯一の冒険者の名を登録し、移動とダッシュを練習して出発。
-- 案内を終えたアカウントは部屋を飛ばして進行中の関門を再開し、中断した練習は部屋に戻り、敗北した旅は封印のままです。
-- 出席は12時間ごとにコンティニューコイン2枚、最大12時間に一度受け取れます。
-- コイン1枚で倒れた場所から復活。設定の出席リマインダーはコインを配りません。
+これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
+
+- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
+- 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
+- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
+- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
+- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
+- 戦うほど剣や扇や星が集まってまわりを回り、六つそろうと必殺技で一気に降りそそぎます。技は英雄ごとに違います。
+- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 5.0.0
 
-- 首次进入先到关口灯室:见露米，登记唯一的冒险者名字，练习移动与冲刺后再出发。
-- 完成引导的账号跳过灯室，继续进行中的月之门；中断的练习会回到灯室，战败的旅程保持封印。
-- 签到每十二小时可领2枚继续游戏金币，十二小时内最多领取一次。
-- 1枚金币可在倒下处复活。设置中的签到提醒不会发放金币。
+迄今最大的更新：整个夜晚变成了一个小小的3D世界。
+
+- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
+- 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
+- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
+- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
+- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
+- 越战越多的剑、扇子和星星围着你转，集齐六个就一口气砸出去。六位英雄的必杀技各不相同。
+- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 5.0.0
 
-- 首次進入先到關口燈室:見露米，登記唯一的冒險者名字，練習移動與衝刺後再出發。
-- 完成引導的帳號跳過燈室，繼續進行中的月之門；中斷的練習會回到燈室，戰敗的旅程保持封印。
-- 簽到每十二小時可領2枚繼續遊戲金幣，十二小時內最多領取一次。
-- 1枚金幣可在倒下處復活。設定中的簽到提醒不會發放金幣。
+迄今最大的更新：整個夜晚變成了一個小小的3D世界。
+
+- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
+- 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
+- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
+- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
+- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
+- 越戰越多的劍、扇子和星星圍著你轉，集齊六個就一口氣砸出去。六位英雄的必殺技各不相同。
+- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
 ```
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 4.0.1
+Moonlit Beacon 5.0.0
 
-- First entry opens the gate lodge: meet Lumi, claim a unique adventurer name, practice movement and dash, then depart.
-- A completed guide lesson skips the lodge and resumes the living gate; interrupted practice returns there, and defeated runs stay sealed.
-- Attendance grants two continue coins per rolling twelve hours, at most once per twelve hours.
-- One coin revives where you fell; optional Settings reminders never grant coins by themselves.
+The biggest update so far: the whole night is now a small 3D world.
+
+- All six places built again in 3D, with roads, rivers and trees you can walk behind, and a new beacon, Moon Gate and title screen.
+- A new story, "Why the Moon Sets": thirty nights in ten acts, then tales without end. The hero you play is a suspect.
+- Six heroes, twelve guardians and every spirit are 3D figures now, and every hero fights weapon in hand.
+- Something worth leaving the road for: moon chests, a chest with teeth, altars, a potion cart and a moon rabbit to chase.
+- Weave through the shots while you fight. Let them brush past and they fly back at the spirits; dash just before a blow and the night slows down.
+- Fight to fill the gauge and everything that circles your hero is thrown in one finisher, a different one for each of the six.
+- A small map shows the beacons and the next road. Words are larger, and effects and vibration can be switched off.
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 4.0.1
+달빛 봉화 5.0.0
 
-- 첫 입장은 관문 등불 방부터: 루미를 만나 고유한 모험가 이름을 정하고 이동과 대시를 연습한 뒤 출발하세요.
-- 첫 안내를 마친 계정은 등불 방을 건너뛰고 살아 있는 관문을 이어가고, 중단된 연습은 등불 방으로 돌아가며, 패배한 여정은 봉인된 채 남습니다.
-- 출석은 12시간마다 이어하기 코인 2개씩, 최대 12시간에 한 번 받을 수 있습니다.
-- 코인 1개로 쓰러진 자리에서 부활합니다. 설정의 출석 알림은 코인을 주지 않습니다.
+지금까지 가장 큰 업데이트입니다. 밤 전체가 작은 3D 세계가 되었습니다.
+
+- 여섯 지형을 3D로 모두 새로 만들었습니다. 길과 강이 있고 나무 뒤로도 걸을 수 있습니다. 봉화와 달빛 문, 첫 화면도 새 모습입니다.
+- 새 이야기 「달이 지는 까닭」. 열 막 서른 밤, 그 뒤로도 끝없이 이어집니다. 지금 고른 영웅도 용의자입니다.
+- 영웅 여섯, 수호자 열둘, 모든 정령이 3D로 움직입니다. 영웅은 무기를 손에 쥐고 싸웁니다.
+- 길을 벗어날 이유가 생겼습니다. 달 상자, 이빨 달린 상자, 제단, 물약 수레, 그리고 달아나는 달토끼.
+- 쏟아지는 탄을 요리조리 피하며 싸웁니다. 아슬아슬하게 스치면 탄을 되돌려 보내고, 맞기 직전에 대시하면 밤이 느려집니다.
+- 싸울수록 칼과 부채, 별이 하나씩 모여 곁을 돕니다. 여섯이 차면 필살기로 한꺼번에 쏟아집니다. 영웅마다 다릅니다.
+- 미니맵이 생겨 봉화와 다음 길이 바로 보입니다. 글자도 커졌고, 화면 효과와 진동은 설정에서 끌 수 있습니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 4.0.1
+月明かりの烽火 5.0.0
 
-- 初回は門の灯の部屋から:ルミに会い、唯一の冒険者の名を登録し、移動とダッシュを練習して出発。
-- 案内を終えたアカウントは部屋を飛ばして進行中の関門を再開し、中断した練習は部屋に戻り、敗北した旅は封印のままです。
-- 出席は12時間ごとにコンティニューコイン2枚、最大12時間に一度受け取れます。
-- コイン1枚で倒れた場所から復活。設定の出席リマインダーはコインを配りません。
+これまでで最大のアップデート。夜がまるごと小さな3Dの世界になりました。
+
+- 六つの土地をすべて3Dで作り直しました。道や川があり、木の後ろにも回れます。烽火も月の門もタイトルも新しくなりました。
+- 新しい物語「月がしずむわけ」。全十幕三十夜、その先も果てなく続きます。選んだ英雄も容疑者です。
+- 六人の英雄、十二体の守護者、すべての精霊が3Dで動きます。英雄は武器をしっかり手に握って戦います。
+- 道をそれる楽しみ。月の箱、牙のある箱、祭壇、薬の荷車、そして逃げる月うさぎ。
+- 降りそそぐ弾をすり抜けて戦います。ぎりぎりでかすめると弾を打ち返し、当たる直前にダッシュすると夜がゆっくりになります。
+- 戦うほど剣や扇や星が集まってまわりを回り、六つそろうと必殺技で一気に降りそそぎます。技は英雄ごとに違います。
+- ミニマップで烽火と次の道がすぐ見つかります。文字も大きくなり、画面効果と振動は設定で切れます。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 5.0.0
 
-- 首次进入先到关口灯室:见露米，登记唯一的冒险者名字，练习移动与冲刺后再出发。
-- 完成引导的账号跳过灯室，继续进行中的月之门；中断的练习会回到灯室，战败的旅程保持封印。
-- 签到每十二小时可领2枚继续游戏金币，十二小时内最多领取一次。
-- 1枚金币可在倒下处复活。设置中的签到提醒不会发放金币。
+迄今最大的更新：整个夜晚变成了一个小小的3D世界。
+
+- 六片土地全部以3D重制，有道路和河流，还能走到树后。烽火、月之门和标题画面也焕然一新。
+- 全新故事《月亮为什么会落下》：十幕三十夜，之后仍无尽延续。你选的英雄也是嫌疑人。
+- 六位英雄、十二位守护者和所有精灵都以3D行动，英雄真正把武器握在手中战斗。
+- 值得离开大路的理由：月亮宝箱、长牙的箱子、祭坛、药水推车，还有会逃跑的月兔。
+- 在漫天子弹中闪来闪去地战斗。擦身而过能把子弹弹回去，被打中前一刻冲刺，夜晚会变慢。
+- 越战越多的剑、扇子和星星围着你转，集齐六个就一口气砸出去。六位英雄的必杀技各不相同。
+- 新增小地图，烽火和下一条路一眼就能看到。文字更大，屏幕效果和振动可在设置中关闭。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 4.0.1
+月光烽火 5.0.0
 
-- 首次進入先到關口燈室:見露米，登記唯一的冒險者名字，練習移動與衝刺後再出發。
-- 完成引導的帳號跳過燈室，繼續進行中的月之門；中斷的練習會回到燈室，戰敗的旅程保持封印。
-- 簽到每十二小時可領2枚繼續遊戲金幣，十二小時內最多領取一次。
-- 1枚金幣可在倒下處復活。設定中的簽到提醒不會發放金幣。
+迄今最大的更新：整個夜晚變成了一個小小的3D世界。
+
+- 六片土地全部以3D重製，有道路和河流，還能走到樹後。烽火、月之門和標題畫面也煥然一新。
+- 全新故事《月亮為什麼會落下》：十幕三十夜，之後仍無盡延續。你選的英雄也是嫌疑人。
+- 六位英雄、十二位守護者和所有精靈都以3D行動，英雄真正把武器握在手中戰鬥。
+- 值得離開大路的理由：月亮寶箱、長牙的箱子、祭壇、藥水推車，還有會逃跑的月兔。
+- 在漫天子彈中閃來閃去地戰鬥。擦身而過能把子彈彈回去，被打中前一刻衝刺，夜晚會變慢。
+- 越戰越多的劍、扇子和星星圍著你轉，集齊六個就一口氣砸出去。六位英雄的必殺技各不相同。
+- 新增小地圖，烽火和下一條路一眼就能看到。文字更大，畫面效果和震動可在設定中關閉。
 ```
 
 ## Bug reports

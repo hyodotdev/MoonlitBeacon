@@ -601,8 +601,8 @@ func _test_consent_modal() -> void:
 			(panel.get_node("Center/Frame/Content/Rows/Title") as Label).text,
 			tr("ANALYTICS_CONSENT_TITLE"),
 			locale + " consent title")
-		var body_text: String = (
-			panel.get_node("Center/Frame/Content/Rows/Body") as Label).text
+		var body_text: String = Words.plain((
+			panel.get_node("Center/Frame/Content/Rows/Body") as Label).text)
 		_expect_equal(body_text, tr("ANALYTICS_CONSENT_BODY"), locale + " consent body")
 		for boundary_term: Variant in CONSENT_BODY_BOUNDARY_TERMS.get(locale, []):
 			_expect_true(str(boundary_term).to_lower() in body_text.to_lower(),

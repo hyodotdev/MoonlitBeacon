@@ -159,8 +159,8 @@ func _check_first_paint(production: ProductionEntry) -> void:
 		"first: title screen shows")
 	_expect_true((title.get_node("Ui/Screen/TapPrompt") as Control
 		).is_visible_in_tree(), "first: tap prompt shows")
-	_expect_true(gate.get_forecourt().actor_count() == 6,
-		"first: six heroes over the title")
+	_expect_true((title.get_node("Stage") as TitleStage).heroes_shown() == 6,
+		"first: six heroes on the hill of the title")
 	_expect_true(gate.is_title_rest(),
 		"first: gate card parked for the title")
 	_expect_true(not gate.is_selection_open(),
@@ -185,9 +185,6 @@ func _check_hit_pins(production: ProductionEntry) -> void:
 		"pins: title screen keeps its original pass-through")
 	_expect_true(gate.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"pins: gate root keeps its original pass-through")
-	_expect_true(gate.get_forecourt().mouse_filter \
-			== Control.MOUSE_FILTER_IGNORE,
-		"pins: hero forecourt never takes taps")
 	_expect_true(not (gate.get_node("Content/Scrim") as Control
 		).is_visible_in_tree(), "pins: no scrim over the title at rest")
 	_expect_true(not (gate.get_node("Content/StatusCard") as Control
@@ -375,7 +372,7 @@ func _check_hall_supersede() -> void:
 	await _frames(3)
 	_expect_true(panel.visible,
 		"hall-order: newer result opens the Hall")
-	_expect_true(_hall_headline(panel) == "#1 · 9000",
+	_expect_true(_hall_headline(panel) == "#1  9000",
 		"hall-order: newer result shows its score")
 	_expect_true(_hall_first_id(panel) == new_id,
 		"hall-order: newer result shows its id")
@@ -385,7 +382,7 @@ func _check_hall_supersede() -> void:
 		"hall-order: stale result closes nothing")
 	_expect_true(panel.row_count() == 1,
 		"hall-order: stale result adds no rows")
-	_expect_true(_hall_headline(panel) == "#1 · 9000",
+	_expect_true(_hall_headline(panel) == "#1  9000",
 		"hall-order: stale result replaces no score")
 	_expect_true(_hall_first_id(panel) == new_id,
 		"hall-order: stale result replaces no id")
@@ -420,7 +417,7 @@ func _check_hall_fresh_after_dismiss() -> void:
 		"hall-fresh: fresh result opens the Hall")
 	stub.release_hall(1, _hall_view(100, "MB-" + "a".repeat(32)))
 	await _frames(3)
-	_expect_true(_hall_headline(panel) == "#1 · 500",
+	_expect_true(_hall_headline(panel) == "#1  500",
 		"hall-fresh: dismissed result replaces no score")
 	_expect_true(_hall_first_id(panel) == fresh_id,
 		"hall-fresh: dismissed result replaces no id")

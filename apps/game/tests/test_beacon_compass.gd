@@ -15,7 +15,7 @@ const COMPASS_SCRIPT: Script = preload("res://scripts/ui/beacon_compass.gd")
 const SAFE_RECT: Rect2 = Rect2(0, 0, 808, 360)
 ## Half a guardian sheet (64×64) × body_scale 0.94, approximated.
 const GUARDIAN_EXTENT: float = 30.0
-const WORLD_CAMERA_ZOOM: float = 4.0 / 3.0
+const WORLD_CAMERA_ZOOM: float = 1.125
 ## One 60fps frame.
 const FRAME: float = 1.0 / 60.0
 
@@ -89,8 +89,8 @@ func _run() -> void:
 		float(compass.get("_show_wait_seconds")), -1.0,
 		"stray wait resets when there is no target")
 
-	# With a zoomed camera, a 30px world radius becomes a 40px screen radius. If the center is
-	# even if the center is 35px above the screen, 5px of body still shows, so an already-visible arrow must
+	# With a zoomed camera, a 30px world radius becomes a 34px screen radius:
+	# even if the center is 30px above the screen, some of the body still shows, so an already-visible arrow must
 	# Using the radius in world coords as-is keeps this case visible.
 	var camera := Camera2D.new()
 	camera.position = from
@@ -101,10 +101,36 @@ func _run() -> void:
 	for _i in 30:
 		_point_at_screen(compass, Vector2(404, -240), from, FRAME)
 	_expect_true(_showing(compass), "still points at a distant guardian with a zoomed camera")
-	_point_at_screen(compass, Vector2(404, -35), from)
+	_point_at_screen(compass, Vector2(404, -30), from)
 	_expect_false(
 		_showing(compass),
 		"arrow hides when a zoomed guardian body still overlaps the screen")
+
+	# Nothing is written over the lines on the left, and two pointers keep apart.
+	camera.queue_free()
+	await get_tree().process_frame
+	for _i in 30:
+		_point(compass, Vector2(-900, -500), from, FRAME)
+	_expect_true(compass.position.y >= BeaconCompass.LEFT_HUD_SAFE.y,
+		"an arrow at the top left stands below the ember gauge")
+	var second: BeaconCompass = BeaconCompass.new()
+	second.first = compass as BeaconCompass
+	add_child(second)
+	for _i in 30:
+		_point(second, Vector2(-920, -500), from, FRAME)
+	_expect_true(_showing(second) and second.position.distance_to(compass.position) \
+			>= BeaconCompass.APART - 0.1, "a second arrow makes way for the first")
+
+	# The lower right corner belongs to the dash button, and the bottom to the voice strip.
+	for _i in 30:
+		_point(compass, from + Vector2(1500, 700), from, FRAME)
+	_expect_true(compass.position.y + 31.0 <= SAFE_RECT.end.y - 66.0 + 0.1 \
+			or compass.position.x + 44.0 <= SAFE_RECT.end.x - 66.0,
+		"an arrow and its word stay off the dash button")
+	for _i in 30:
+		_point(compass, from + Vector2(0, 1500), from, FRAME)
+	_expect_true(compass.position.y <= SAFE_RECT.end.y - BeaconCompass.BOTTOM_HUD_SAFE_Y + 0.1,
+		"an arrow at the bottom stands over the voice strip")
 
 	if _failed > 0:
 		printerr("compass off-screen test failed — ", _failed, "/", _checked, " case(s)")

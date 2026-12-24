@@ -10,19 +10,19 @@ PAUSE_RESUME,이어서,Resume,再開,继续,繼續
 PAUSE_RESTART,처음부터,Restart,最初から,重新开始,重新開始
 PAUSE_SETTINGS,설정,Settings,設定,设置,設定
 PAUSE_TO_TITLE,타이틀로,To title,タイトルへ,回标题,回標題
-RESULT_WIN,빛을 지켜 귀환했다,You returned with the light,光を守り帰還した,守住光明并成功归来,守住光明並成功歸來
-RESULT_ESCAPE,빛을 품고 무사히 귀환했다,You returned safely with the light,光を抱いて無事に帰還した,带着光明平安归来,帶著光明平安歸來
+RESULT_WIN,빛을 끝까지 지켜 냈다,You kept the light all the way,光を最後まで守りきった,一路守住了光,一路守住了光
+RESULT_ESCAPE,빛을 품고 집에 돌아왔다,Home again with the light,光を抱いて家に帰った,带着光回到了家,帶著光回到了家
 RESULT_LOSE,어둠에 삼켜졌다,Swallowed by the dark,闇に呑まれた,被黑暗吞噬,被黑暗吞噬
 RESULT_TAP,화면을 탭하여 다시 시작,Tap to play again,タップして再挑戦,点击再次挑战,點擊再次挑戰
 RESULT_BEST_NEW,신기록!,New best!,新記録！,新纪录！,新紀錄！
 RESULT_BEST,최고 %d (%s),Best %d (%s),最高 %d (%s),最高 %d（%s）,最高 %d（%s）
-RESULT_SHARD_BALANCE,이번 판 +%d · 보유 %d조각,Run +%d · %d shards held,今回 +%d · 所持 %d個,本局 +%d · 持有 %d枚,本局 +%d · 持有 %d枚
-RESULT_GOAL_COMPLETE,제단의 모든 축복을 완성했습니다,Shrine collection complete,祭壇の加護をすべて最大まで強化しました,祭坛祝福已全部完成,祭壇祝福已全部完成
-RESULT_GOAL_READY,%s 구매 가능 · 제단에서 강화하세요,%s is ready · upgrade at the Shrine,%s 購入可能 · 祭壇で強化しよう,%s 可购买 · 前往祭坛强化,%s 可購買 · 前往祭壇強化
-RESULT_GOAL_PROGRESS,%s · 앞으로 %d조각,%s · %d shards to go,%s · あと%d個,%s · 还需%d枚碎片,%s · 還需%d枚碎片
-RESULT_RETRY,다시 출전,Retry,再挑戦,再次出战,再次出戰
+RESULT_SHARD_BALANCE,조각 +%d! 이제 %d개 모았어요,+%d shards! That makes %d,かけら +%d！ぜんぶで%d個,碎片 +%d！一共%d个,碎片 +%d！一共%d個
+RESULT_GOAL_COMPLETE,제단의 축복을 모두 모았어요!,You have every blessing in the Shrine!,祭壇の祝福をぜんぶ集めたよ！,祭坛的祝福全都集齐了！,祭壇的祝福全都集齊了！
+RESULT_GOAL_READY,"%s, 이제 살 수 있어요! 제단에 들러 봐요",%s is within reach! Drop by the Shrine,%s、もう手に入るよ！祭壇へどうぞ,%s可以买了！去祭坛看看吧,%s可以買了！去祭壇看看吧
+RESULT_GOAL_PROGRESS,%s까지 조각 %d개,%s in %d more shards,%sまであと%d個,%s还差%d个碎片,%s還差%d個碎片
+RESULT_RETRY,한 판 더,Go again,もう一回,再来一局,再來一局
 RESULT_START_OVER,처음부터 시작,Start over,はじめから始める,重新开始,重新開始
-RESULT_SHRINE,제단 강화,Upgrade,祭壇で強化,祭坛强化,祭壇強化
+RESULT_SHRINE,제단 가기,To the Shrine,祭壇へ,去祭坛,去祭壇
 RESULT_RECORD,기록 남기기,Record,記録を残す,留下记录,留下紀錄
 SCORE_BEACONS,봉화 %d,Beacons %d,烽火 %d,烽火 %d,烽火 %d
 SCORE_TIME,살아남은 시간 %d초,Survived %ds,生存時間 %d秒,存活时间 %d秒,存活時間 %d秒
@@ -36,8 +36,8 @@ SETTINGS_CREDITS,크레딧,Credits,クレジット,制作名单,製作名單
 SETTINGS_CLOSE,닫기,Close,閉じる,关闭,關閉
 SETTINGS_PRIVACY,개인정보 처리방침,Privacy Policy,プライバシーポリシー,隐私政策,隱私權政策
 SETTINGS_SUPPORT,고객지원,Support,サポート,客户支持,客戶支援
-SETTINGS_LINK_FAILED,링크를 열 수 없습니다,Could not open link,リンクを開けません,无法打开链接,無法開啟連結
-SETTINGS_SAVE_FAILED,설정을 저장하지 못했습니다 · 다시 시도해 주세요,Could not save settings · Please try again,設定を保存できません · もう一度お試しください,无法保存设置 · 请重试,無法儲存設定 · 請重試
+SETTINGS_LINK_FAILED,링크가 열리지 않아요,The link would not open,リンクを開けませんでした,链接打不开,連結打不開
+SETTINGS_SAVE_FAILED,설정을 저장하지 못했어요. 다시 눌러 주세요,Settings didn't save. Please try again,設定を保存できませんでした。もう一度お試しください,设置没有保存成功，请再试一次,設定沒有儲存成功，請再試一次
 SETTINGS_ANALYTICS,익명 분석,Analytics,匿名分析,匿名分析,匿名分析
 SETTINGS_ANALYTICS_UNKNOWN,선택 안 함,Not chosen,未選択,未选择,未選擇
 SETTINGS_ANALYTICS_ON,공유 켜짐,Sharing on,共有オン,已开启共享,已開啟分享
@@ -50,17 +50,17 @@ SETTINGS_REMINDERS_UNKNOWN,확인 필요,Check needed,確認が必要,需要检�
 SETTINGS_REMINDERS_UNSUPPORTED,이 기기 미지원,Not on this device,この端末は未対応,此设备不支持,此裝置不支援
 SETTINGS_REMINDERS_OPEN,알림 설정 열기,Open notification settings,通知設定を開く,打开通知设置,開啟通知設定
 REMINDER_TITLE,달빛 봉화,Moonlit Beacon,月明かりの烽火,月光烽火,月光烽火
-REMINDER_BODY,지금 출석하면 2코인을 받을 수 있어요,Check in now for 2 continue coins,今出席すると2コインがもらえます,现在签到可领取2枚续关币,現在簽到可領取2枚續關幣
+REMINDER_BODY,지금 출석하면 2코인을 받을 수 있어요,Check in now for 2 continue coins,今出席すると2コインがもらえます,现在签到可领取2枚继续游戏金币,現在簽到可領取2枚繼續遊戲金幣
 REMINDER_OFFER,출석 알림 받기,Get attendance reminders,出席リマインダーを受け取る,接收签到提醒,接收簽到提醒
 ANALYTICS_CONSENT_TITLE,익명 플레이 지표를 공유할까요?,Share anonymous gameplay metrics?,匿名のプレイ指標を共有しますか？,要分享匿名游玩指标吗？,要分享匿名遊玩指標嗎？
-ANALYTICS_CONSENT_BODY,익명 플레이 지표를 공유해 게임 개선을 돕습니다. 공유 지표에는 이름 · 구매 내역 · 기기 식별자가 포함되지 않습니다. 구매는 앱 스토어가 별도로 처리하며 공유 여부는 설정에서 언제든 바꿀 수 있습니다.,Share anonymous gameplay metrics to help improve the game. Shared metrics exclude your name · purchase history · and device ID. Purchases are processed separately by the app store. You can change sharing anytime in Settings.,ゲーム改善のため匿名のプレイ指標を共有します。共有される指標に名前・購入履歴・端末識別子は含まれません。購入はアプリストアが別途処理します。共有は設定でいつでも変更できます。,分享匿名游玩指标以帮助改进游戏。分享的指标不包含姓名・购买记录或设备标识符。购买由应用商店单独处理。你可以随时在设置中更改分享选择。,分享匿名遊玩指標以協助改善遊戲。分享的指標不包含姓名・購買紀錄或裝置識別碼。購買由應用程式商店另行處理。你可以隨時在設定中更改分享選擇。
+ANALYTICS_CONSENT_BODY,익명 플레이 지표를 공유해 게임 개선을 돕습니다. 공유 지표에는 이름도 구매 내역도 기기 식별자도 들어가지 않습니다. 구매는 앱 스토어가 별도로 처리하며 공유 여부는 설정에서 언제든 바꿀 수 있습니다.,Share anonymous gameplay metrics to help improve the game. Shared metrics contain no name or purchase history or device ID. Purchases are processed separately by the app store. You can change sharing anytime in Settings.,ゲーム改善のため匿名のプレイ指標を共有します。共有される指標に名前・購入履歴・端末識別子は含まれません。購入はアプリストアが別途処理します。共有は設定でいつでも変更できます。,分享匿名游玩指标以帮助改进游戏。分享的指标不包含姓名、购买记录或设备标识符。购买由应用商店单独处理。你可以随时在设置中更改分享选择。,分享匿名遊玩指標以協助改善遊戲。分享的指標不包含姓名、購買紀錄或裝置識別碼。購買由應用程式商店另行處理。你可以隨時在設定中更改分享選擇。
 ANALYTICS_CONSENT_PRIVACY,개인정보 처리방침,Privacy policy,プライバシーポリシー,隐私政策,隱私權政策
 ANALYTICS_CONSENT_SHARE,익명 지표 공유,Share anonymously,匿名で共有,匿名分享,匿名分享
 ANALYTICS_CONSENT_NOT_NOW,지금은 공유 안 함,Not now,今は共有しない,暂不分享,暫不分享
 CREDITS_TITLE,크레딧,Credits,クレジット,制作名单,製作名單
-CREDITS_INTRO,자체 제작 그림과 자유 라이선스 음원·글꼴로 만들었습니다,Original art with freely licensed audio and fonts,オリジナルアートと自由ライセンスの音源・フォントを使用,使用原创美术与自由授权的音频和字体制作,使用原創美術與自由授權的音訊和字型製作
-CREDITS_ART,그림 · UI,Art and UI,アート · UI,美术 · 界面,美術 · 介面
-CREDITS_SOUND,음악 · 효과음,Music and sound,音楽 · 効果音,音乐 · 音效,音樂 · 音效
+CREDITS_INTRO,그림은 직접 그리고 소리와 글꼴은 자유롭게 쓸 수 있는 것을 빌렸어요,We made the art ourselves and borrowed freely licensed sounds and fonts,絵は自分たちで描き、音とフォントは自由に使えるものを借りました,美术由我们自己制作，声音和字体借用了自由授权的作品,美術由我們自己製作，聲音和字型借用了自由授權的作品
+CREDITS_ART,그림과 화면,Art and UI,絵と画面,美术与界面,美術與介面
+CREDITS_SOUND,음악과 효과음,Music and sound,音楽と効果音,音乐与音效,音樂與音效
 CREDITS_FONT,글꼴,Font,フォント,字体,字型
 CREDITS_ENGINE,엔진,Engine,エンジン,引擎,引擎
 CREDITS_MADE_BY,만든 사람,Made by,制作,制作,製作
@@ -71,86 +71,85 @@ QUIT_TITLE,게임을 끝낼까요?,Quit the game?,ゲームを終了しますか
 QUIT_YES,끝내기,Quit,終了,退出,退出
 QUIT_NO,돌아가기,Cancel,戻る,取消,取消
 RELIC_PICK,달빛이 하나를 내민다,The moonlight offers a gift,月明かりが贈り物を差し出す,月光送来一份礼物,月光送來一份禮物
-RELIC_GAINED,%s Lv %d 강화,%s Lv %d upgraded,%s Lv %d 強化,%s Lv %d 已强化,%s Lv %d 已強化
+RELIC_GAINED,%s 하나 더! 이제 %d개,Another %s! That makes %d,%sをもう一つ！これで%d個,又得到%s！现在有%d个,又得到%s！現在有%d個
 RELIC_DEW_HUNTER_NAME,이슬 사냥꾼,Dew Hunter,露の狩人,月露猎手,月露獵手
-RELIC_DEW_HUNTER_DESC,달빛 이슬 확률 +50%,Moon Dew chance +50%,月露の確率 +50%,月露概率 +50%,月露機率 +50%
+RELIC_DEW_HUNTER_DESC,달빛 이슬이 1.5배 자주 떨어진다,Moon dew falls half again as often,月のしずくが1.5倍よく落ちる,月露掉落机会提高到1.5倍,月露掉落機會提高到1.5倍
 RELIC_HEAVY_ARROW_NAME,무거운 월륜,Heavy Moon Disc,重い月輪,重型月轮,重型月輪
-RELIC_HEAVY_ARROW_DESC,월륜 피해 +18% · 유성우 진화 경로,Moon Disc damage +18% · Starfall path,月輪ダメージ +18% · 流星雨への進化経路,月轮伤害 +18% · 流星雨进化路线,月輪傷害 +18% · 流星雨進化路線
+RELIC_HEAVY_ARROW_DESC,월륜이 18% 더 아프다,Moon Discs hit 18% harder,月輪の威力が18%上がる,月轮伤害提高18%,月輪傷害提高18%
 RELIC_LIGHT_STEP_NAME,잰걸음,Light Step,軽快な足さばき,轻捷步法,輕捷步法
-RELIC_LIGHT_STEP_DESC,걷는 속도 +18,Move speed +18,移動速度 +18,移动速度 +18,移動速度 +18
+RELIC_LIGHT_STEP_DESC,발걸음이 가벼워진다 (속도 +18),Your feet feel lighter (speed +18),足どりが軽くなる（速さ+18）,脚步变轻了（速度+18）,腳步變輕了（速度+18）
 RELIC_LONG_BLADE_NAME,긴 칼날,Long Blade,長い刃,长刃,長刃
-RELIC_LONG_BLADE_DESC,칼이 닿는 거리 +18% · 만월참 진화 경로,Slash reach +18% · Full Moon path,斬撃範囲 +18% · 満月斬りへの進化経路,斩击范围 +18% · 满月斩进化路线,斬擊範圍 +18% · 滿月斬進化路線
+RELIC_LONG_BLADE_DESC,칼이 18% 더 멀리 닿는다,Your blade reaches 18% further,刃が18%遠くまで届く,刀刃多够到18%远,刀刃多搆到18%遠
 RELIC_MOON_DASH_NAME,달빛 걸음,Moonlit Step,月影の歩み,月影步,月影步
-RELIC_MOON_DASH_DESC,대시가 35% 빨리 돌아온다,Dash cooldown -35%,ダッシュ再使用時間 -35%,冲刺冷却 -35%,衝刺冷卻 -35%
+RELIC_MOON_DASH_DESC,달걸음을 35% 더 자주 쓴다,Dash again 35% sooner,ダッシュが35%早く戻る,冲刺冷却缩短35%,衝刺冷卻縮短35%
 RELIC_MOON_RING_NAME,달빛 고리,Moon Ring,月光の輪,月光环,月光環
-RELIC_MOON_RING_DESC,달빛 고리 +1 · 파문과 만나면 월영무,Orbiting orb +1 · Pair with Ripple for Moon Dance,旋回する輪 +1 · 波紋と揃うと月影舞,环绕光球 +1 · 与波纹组合进化为月影舞,環繞光球 +1 · 與波紋組合進化為月影舞
+RELIC_MOON_RING_DESC,곁을 도는 달 친구가 하나 는다,One more moon charm circles you,まわりを回る月のお守りが一つ増える,多一个月亮护符绕着你转,多一個月亮護符繞著你轉
 RELIC_MOON_RIPPLE_NAME,달빛 파문,Moonlit Ripple,月光の波紋,月光波纹,月光波紋
-RELIC_MOON_RIPPLE_DESC,파문이 넓고 잦아짐 · 고리와 만나면 월영무,Wider faster ripples · Pair with Ring for Moon Dance,波紋が広がり、発生頻度が上がる · 輪と揃うと月影舞,波纹范围更广且触发更频繁 · 与光环组合进化为月影舞,波紋範圍更廣且觸發更頻繁 · 與光環組合進化為月影舞
+RELIC_MOON_RIPPLE_DESC,발밑에서 물결이 번져 적을 밀어낸다,Ripples spread from your feet and shove foes away,足もとから波紋が広がり敵を押し返す,脚下泛起涟漪，把敌人推开,腳下泛起漣漪，把敵人推開
 RELIC_PIERCE_ARROW_NAME,관통 월륜,Piercing Moon Disc,貫通月輪,穿透月轮,穿透月輪
-RELIC_PIERCE_ARROW_DESC,월륜 관통 +1 · 유성우 진화 경로,Moon Disc pierce +1 · Starfall path,月輪貫通 +1 · 流星雨への進化経路,月轮穿透 +1 · 流星雨进化路线,月輪穿透 +1 · 流星雨進化路線
+RELIC_PIERCE_ARROW_DESC,월륜이 하나를 더 꿰뚫고 날아간다,Moon Discs fly through one more foe,月輪がもう一体つらぬく,月轮多穿透一个敌人,月輪多穿透一個敵人
 RELIC_QUICK_ARROW_NAME,빠른 월륜,Swift Moon Disc,迅速な月輪,迅捷月轮,迅捷月輪
-RELIC_QUICK_ARROW_DESC,월륜 발사 간격 -14% · 유성우 진화 경로,Moon Disc interval -14% · Starfall path,月輪発射間隔 -14% · 流星雨への進化経路,月轮发射间隔 -14% · 流星雨进化路线,月輪發射間隔 -14% · 流星雨進化路線
+RELIC_QUICK_ARROW_DESC,월륜을 14% 더 빨리 던진다,Throw Moon Discs 14% faster,月輪を14%早く投げる,投掷月轮快14%,投擲月輪快14%
 RELIC_SHADOW_VEIL_NAME,그림자 장막,Shadow Veil,影の帳,暗影帷幕,暗影帷幕
-RELIC_SHADOW_VEIL_DESC,맞은 뒤 무적 +0.6초,Invulnerability after taking damage +0.6s,被弾後の無敵 +0.6秒,受伤后无敌 +0.6秒,受傷後無敵 +0.6秒
+RELIC_SHADOW_VEIL_DESC,맞은 뒤 0.6초 더 숨을 돌린다,0.6s more to catch your breath after a hit,当たったあと0.6秒長く無敵になる,受伤后多0.6秒无敌,受傷後多0.6秒無敵
 RELIC_SHARP_MOON_NAME,날카로운 달빛,Sharp Moonlight,鋭い月光,锋锐月光,鋒銳月光
-RELIC_SHARP_MOON_DESC,베는 피해 +18% · 만월참 진화 경로,Slash damage +18% · Full Moon path,斬撃ダメージ +18% · 満月斬りへの進化経路,斩击伤害 +18% · 满月斩进化路线,斬擊傷害 +18% · 滿月斬進化路線
+RELIC_SHARP_MOON_DESC,칼이 18% 더 아프다,Your blade hits 18% harder,刃の威力が18%上がる,刀刃伤害提高18%,刀刃傷害提高18%
 RELIC_SWIFT_HAND_NAME,빠른 손,Swift Hand,早業,快手,快手
-RELIC_SWIFT_HAND_DESC,휘두르는 간격 -14% · 만월참 진화 경로,Swing interval -14% · Full Moon path,斬撃間隔 -14% · 満月斬りへの進化経路,挥砍间隔 -14% · 满月斩进化路线,揮砍間隔 -14% · 滿月斬進化路線
+RELIC_SWIFT_HAND_DESC,칼을 14% 더 빨리 휘두른다,Swing your blade 14% faster,刃を14%早く振る,挥刀快14%,揮刀快14%
 RELIC_TOUGH_LIFE_NAME,질긴 목숨,Tenacious Life,不屈の命,坚韧生命,堅韌生命
-RELIC_TOUGH_LIFE_DESC,하트 칸 +1 · 즉시 한 칸 회복,Max hearts +1 · Restore 1 heart now,最大ハート +1 · 即座に1回復,生命上限 +1 · 立即恢复1颗心,生命上限 +1 · 立即恢復1顆心
+RELIC_TOUGH_LIFE_DESC,하트 칸이 하나 늘고 하나 채워진다,One more heart to hold and one filled now,ハートの枠が一つ増え、一つ回復する,心上限加一，并立刻恢复一颗,心上限加一，並立刻恢復一顆
 RELIC_TWIN_ARROW_NAME,쌍월륜,Twin Moon Discs,双月輪,双月轮,雙月輪
-RELIC_TWIN_ARROW_DESC,월륜 편대 총화력 +18% · 유성우 진화 경로,Moon Disc volley power +18% · Starfall path,月輪編隊の総火力 +18% · 流星雨への進化経路,月轮齐射火力 +18% · 流星雨进化路线,月輪齊射火力 +18% · 流星雨進化路線
+RELIC_TWIN_ARROW_DESC,월륜을 나란히 던져 18% 더 아프다,Discs fly in pairs for 18% more power,月輪を並べて投げ、威力が18%上がる,月轮成对飞出，威力提高18%,月輪成對飛出，威力提高18%
 RELIC_WARM_BEACON_NAME,봉화의 온기,Beacon's Warmth,烽火の温もり,烽火暖意,烽火暖意
-RELIC_WARM_BEACON_DESC,순환마다 첫 봉화를 켜면 한 칸 회복,Restore 1 heart at the first beacon of each wave,巡ごとに最初の烽火でハートを1回復,每轮点燃第一座烽火时恢复1颗心,每輪點燃第一座烽火時恢復1顆心
+RELIC_WARM_BEACON_DESC,첫 봉화를 켤 때마다 하트 하나가 돌아온다,The first beacon of each wave gives back a heart,巡ごとに最初の烽火でハートが一つ戻る,每轮第一座烽火会还你一颗心,每輪第一座烽火會還你一顆心
 RELIC_WIDE_ARC_NAME,넓은 베기,Wide Slash,広い斬撃,广域斩击,廣域斬擊
-RELIC_WIDE_ARC_DESC,베는 각도 +25% · 만월참 진화 경로,Slash arc +25% · Full Moon path,斬撃角度 +25% · 満月斬りへの進化経路,斩击角度 +25% · 满月斩进化路线,斬擊角度 +25% · 滿月斬進化路線
+RELIC_WIDE_ARC_DESC,칼을 25% 더 넓게 휘두른다,Swing 25% wider,刃を25%広く振る,挥刀范围宽25%,揮刀範圍寬25%
 GUARDIAN_REWARD,수호자의 전리품,Guardian's trove,守護者の戦利品,守护者战利品,守護者戰利品
 EVOLUTION_NONE,진화,Evolution,進化,进化,進化
 EVOLUTION_STARFALL,유성우,Starfall,流星雨,流星雨,流星雨
 EVOLUTION_FULL_MOON,만월참,Full Moon,満月斬り,满月斩,滿月斬
 EVOLUTION_MOON_DANCE,월영무,Moon Dance,月影舞,月影舞,月影舞
-CARD_EVOLUTION_PROGRESS,진화 · %s %d/%d,Evolve · %s %d/%d,進化 · %s %d/%d,进化 · %s %d/%d,進化 · %s %d/%d
-CARD_EVOLUTION_NOW,선택 시 진화 · %s,Evolves now · %s,選ぶと進化 · %s,选择后进化 · %s,選擇後進化 · %s
-CARD_RESONANCE_NOW,선택 시 공명 · %s,Resonates now · %s,選ぶと共鳴 · %s,选择后共鸣 · %s,選擇後共鳴 · %s
+CARD_EVOLUTION_PROGRESS,%s까지 %d/%d,%s %d/%d,%sまで %d/%d,%s %d/%d,%s %d/%d
+CARD_EVOLUTION_NOW,고르면 %s!,Pick it for %s!,選べば%s！,选它就能获得%s！,選它就能獲得%s！
+CARD_RESONANCE_NOW,고르면 %s 공명!,Pick it and %s resonates!,選べば%sが共鳴！,选它会引发%s共鸣！,選它會引發%s共鳴！
 CARD_EVOLUTION_TIER,%s %d단계,%s tier %d,%s 第%d段階,%s %d阶,%s %d階
-CARD_DOUBLE_SUFFIX, · ×2 획득, · Gain ×2, · ×2 獲得, · 获得×2, · 獲得×2
-EVOLUTION_UNLOCKED,진화 완성 · %s,Evolution complete · %s,進化完成 · %s,进化完成 · %s,進化完成 · %s
-RESONANCE_UNLOCKED,공명 발동 · %s,Resonance active · %s,共鳴発動 · %s,共鸣激活 · %s,共鳴啟動 · %s
-EVOLUTION_UPGRADED,%s %d단계 강화,%s upgraded to tier %d,%s 第%d段階に強化,%s 强化至%d阶,%s 強化至%d階
-EVOLUTION_PROGRESS_BANNER,%s %d/%d · 진화가 가까워진다,%s %d/%d · evolution draws closer,%s %d/%d · 進化が近づく,%s %d/%d · 即将进化,%s %d/%d · 即將進化
-EVOLUTION_WEAKENED,%s 약화 · 9초 안에 회수: %s,%s weakened · reclaim %s within 9 seconds,%s 弱体化 · 9秒以内に%sを回収,%s 已弱化 · 9秒内找回%s,%s 已弱化 · 9秒內找回%s
-EVOLUTION_RESTORED,%s 복원,%s restored,%s 復元,%s 已恢复,%s 已恢復
-CYCLE_REWARD_DOUBLE,%s %d단계 · 수호자 전리품 · %d순환,%s tier %d · Guardian reward · Wave %d,%s 第%d段階 · 守護者報酬 · 第%d巡,%s %d阶 · 守护者奖励 · 第%d轮,%s %d階 · 守護者獎勵 · 第%d輪
-CYCLE_REWARD_EVOLUTION,%s 진화 · 수호자 전리품 · %d순환,%s evolved · Guardian reward · Wave %d,%s 進化 · 守護者報酬 · 第%d巡,%s 进化 · 守护者奖励 · 第%d轮,%s 進化 · 守護者獎勵 · 第%d輪
-CYCLE_REWARD_RESONANCE,%s 공명 · 수호자 전리품 · %d순환,%s resonance · Guardian reward · Wave %d,%s 共鳴 · 守護者報酬 · 第%d巡,%s 共鸣 · 守护者奖励 · 第%d轮,%s 共鳴 · 守護者獎勵 · 第%d輪
-CYCLE_REWARD_PROGRESS,%s %d/%d · 수호자 전리품 · %d순환,%s %d/%d · Guardian reward · Wave %d,%s %d/%d · 守護者報酬 · 第%d巡,%s %d/%d · 守护者奖励 · 第%d轮,%s %d/%d · 守護者獎勵 · 第%d輪
-ARROW_EVOLVED,월륜이 유성우로 진화했다,Moon Discs evolved into Starfall,月輪が流星雨へ進化した,月轮进化为流星雨,月輪進化為流星雨
-DISC_UPGRADED,월륜 강화 %d/%d · 유성우가 가까워진다,Moon Disc %d/%d · Starfall draws closer,月輪強化 %d/%d · 流星雨が近づく,月轮强化 %d/%d · 即将进化为流星雨,月輪強化 %d/%d · 即將進化為流星雨
-STARFALL_UPGRADED,유성우 %d단계 강화,Starfall upgraded to tier %d,流星雨 第%d段階に強化,流星雨强化至%d阶,流星雨強化至%d階
-STARFALL_WEAKENED,유성우 약화 · 떨어진 유물을 되찾아라,Starfall weakened · reclaim the dropped relic,流星雨弱体化 · 落とした遺物を取り戻せ,流星雨已弱化 · 找回掉落的遗物,流星雨已弱化 · 找回掉落的遺物
-CYCLE_REWARD_GAINED,%s Lv %d · %d순환 · 체력 회복,%s Lv %d · Wave %d · health restored,%s Lv %d · 第%d巡 · 体力回復,%s Lv %d · 第%d轮 · 恢复生命,%s Lv %d · 第%d輪 · 恢復生命
-CYCLE_REWARD_EVOLVED,유성우 진화 · %d순환 · 체력 회복,Starfall evolved · Wave %d · health restored,流星雨進化 · 第%d巡 · 体力回復,流星雨进化 · 第%d轮 · 恢复生命,流星雨進化 · 第%d輪 · 恢復生命
+CARD_DOUBLE_SUFFIX, ×2, ×2, ×2, ×2, ×2
+EVOLUTION_UNLOCKED,"%s, 드디어 완성!",%s is yours!,%s、ついに完成！,%s，终于练成！,%s，終於練成！
+RESONANCE_UNLOCKED,"%s, 울리기 시작했다!",%s begins to ring!,%sが鳴りはじめた！,%s开始共鸣！,%s開始共鳴！
+EVOLUTION_UPGRADED,"%s, 이제 %d단계!",%s grew to level %d!,%sが%d段になった！,%s升到%d阶！,%s升到%d階！
+EVOLUTION_PROGRESS_BANNER,%s까지 %d/%d. 거의 다 왔어!,%s %d/%d. Getting closer!,%sまで %d/%d。もう少し！,%s %d/%d，快了！,%s %d/%d，快了！
+EVOLUTION_WEAKENED,%s 힘이 빠졌어! 9초 안에 %s 줍기,%s weakened! Grab %s within 9 seconds,%sが弱まった！9秒以内に%sを拾おう,%s变弱了！9秒内捡回%s,%s變弱了！9秒內撿回%s
+EVOLUTION_RESTORED,"%s, 되찾았다!",%s is back!,%sを取り戻した！,%s找回来了！,%s找回來了！
+CYCLE_REWARD_DOUBLE,%s %d단계! 수호자가 남긴 선물 (%d바퀴),%s level %d! A guardian's parting gift (wave %d),%s %d段！守護者の置きみやげ（%d巡）,%s %d阶！守护者留下的礼物（第%d轮）,%s %d階！守護者留下的禮物（第%d輪）
+CYCLE_REWARD_EVOLUTION,%s 완성! 수호자가 남긴 선물 (%d바퀴),%s is yours! A guardian's parting gift (wave %d),%s完成！守護者の置きみやげ（%d巡）,%s练成！守护者留下的礼物（第%d轮）,%s練成！守護者留下的禮物（第%d輪）
+CYCLE_REWARD_RESONANCE,%s 공명! 수호자가 남긴 선물 (%d바퀴),%s resonates! A guardian's parting gift (wave %d),%s共鳴！守護者の置きみやげ（%d巡）,%s共鸣！守护者留下的礼物（第%d轮）,%s共鳴！守護者留下的禮物（第%d輪）
+CYCLE_REWARD_PROGRESS,%s %d/%d! 수호자가 남긴 선물 (%d바퀴),%s %d/%d! A guardian's parting gift (wave %d),%s %d/%d！守護者の置きみやげ（%d巡）,%s %d/%d！守护者留下的礼物（第%d轮）,%s %d/%d！守護者留下的禮物（第%d輪）
+ARROW_EVOLVED,월륜이 유성우가 됐다!,Your Moon Discs became Starfall!,月輪が流星雨になった！,月轮化作流星雨！,月輪化作流星雨！
+DISC_UPGRADED,월륜 %d/%d. 유성우가 머지않았어!,Moon Disc %d/%d. Starfall is close!,月輪 %d/%d。流星雨まであと少し！,月轮 %d/%d，流星雨不远了！,月輪 %d/%d，流星雨不遠了！
+STARFALL_UPGRADED,"유성우, 이제 %d단계!",Starfall grew to level %d!,流星雨が%d段になった！,流星雨升到%d阶！,流星雨升到%d階！
+STARFALL_WEAKENED,유성우가 약해졌어! 떨어진 유물을 주워 와,Starfall weakened! Go grab what you dropped,流星雨が弱まった！落とした遺物を拾おう,流星雨变弱了！快捡回掉落的遗物,流星雨變弱了！快撿回掉落的遺物
+CYCLE_REWARD_GAINED,"%s %d단계! %d바퀴째, 하트도 돌아왔어",%s level %d! On to wave %d with hearts back,%s %d段！%d巡目、ハートも戻った,%s %d阶！第%d轮，心也恢复了,%s %d階！第%d輪，心也恢復了
+CYCLE_REWARD_EVOLVED,"유성우 완성! %d바퀴째, 하트도 돌아왔어",Starfall is yours! On to wave %d with hearts back,流星雨完成！%d巡目、ハートも戻った,流星雨练成！第%d轮，心也恢复了,流星雨練成！第%d輪，心也恢復了
 HUD_LEVEL,Lv %d,Lv %d,Lv %d,Lv %d,Lv %d
 HUD_LEVEL_INIT,Lv 1,Lv 1,Lv 1,Lv 1,Lv 1
-HUD_MOONFIRE,달불씨 0/10,Embers 0/10,月の火種 0/10,月火种 0/10,月火種 0/10
-HUD_EMBERS,달불씨 %d/10,Embers %d/10,月の火種 %d/10,月火种 %d/10,月火種 %d/10
-HUD_MOONFIRE_ACTIVE,월광 각성,Moonfire,月光覚醒,月光觉醒,月光覺醒
-HUD_MOONFIRE_LOCKED,보스전 각성,Boss Awakened,ボス戦覚醒,首领战觉醒,首領戰覺醒
-HUD_WAVE,%d순환,Wave %d,第%d巡,第%d轮,第%d輪
+HUD_MOONFIRE,불씨,Embers,火種,火种,火種
+HUD_EMBERS,불씨,Embers,火種,火种,火種
+HUD_MOONFIRE_ACTIVE,활활!,Ablaze!,燃える！,燃起来了！,燃起來了！
+HUD_MOONFIRE_LOCKED,끝까지 활활!,Ablaze to the end!,最後まで燃える！,一路燃到底！,一路燃到底！
+HUD_WAVE,%d바퀴째,Wave %d,%d巡目,第%d轮,第%d輪
 HUD_DISC_PROGRESS,월륜 %d/%d → 유성우,Moon Disc %d/%d → Starfall,月輪 %d/%d → 流星雨,月轮 %d/%d → 流星雨,月輪 %d/%d → 流星雨
 HUD_DISC_INIT,월륜 0/3 → 유성우,Moon Disc 0/3 → Starfall,月輪 0/3 → 流星雨,月轮 0/3 → 流星雨,月輪 0/3 → 流星雨
 HUD_STARFALL_LEVEL,유성우 %d단계,Starfall tier %d,流星雨 第%d段階,流星雨 %d阶,流星雨 %d階
-HUD_EVOLUTION_PICK,진화 선택,Choose evolution,進化を選択,选择进化,選擇進化
 HUD_EVOLUTION_PROGRESS,%s %d/%d,%s %d/%d,%s %d/%d,%s %d/%d,%s %d/%d
-HUD_EVOLUTION_LEVEL,%s %d단계,%s T%d,%s 第%d段階,%s %d阶,%s %d階
-HUD_MISSILE_POWER_INIT,미사일 0/8 · 코어 0/2,Missile 0/8 · core 0/2,ミサイル 0/8 · コア 0/2,导弹 0/8 · 核心 0/2,飛彈 0/8 · 核心 0/2
-HUD_MISSILE_POWER,미사일 %d/%d · 코어 %d/%d,Missile %d/%d · core %d/%d,ミサイル %d/%d · コア %d/%d,导弹 %d/%d · 核心 %d/%d,飛彈 %d/%d · 核心 %d/%d
-HUD_MISSILE_CORE_WAITING,미사일 %d/%d · 코어를 주워라,Missile %d/%d · pick up the core,ミサイル %d/%d · コアを拾え,导弹 %d/%d · 拾取核心,飛彈 %d/%d · 拾取核心
-HUD_MISSILE_MAX,미사일 %d/%d · 편대 완성,Missile %d/%d · volley complete,ミサイル %d/%d · 編隊完成,导弹 %d/%d · 齐射完成,飛彈 %d/%d · 齊射完成
-HUD_MISSILE_RECOVERY_INIT,회수 코어 9초,Recover core · 9s,コア回収 9秒,找回核心 · 9秒,找回核心 · 9秒
-HUD_MISSILE_RECOVERY,회수 코어 %d초,Recover core · %ds,コア回収 %d秒,找回核心 · %d秒,找回核心 · %d秒
-HUD_WORLD,%s · %s,%s · %s,%s · %s,%s · %s,%s · %s
-HUD_WORLD_INIT,밤 숲 · 밤,Night Forest · Night,夜の森 · 夜,夜之森林 · 夜晚,夜之森林 · 夜晚
+HUD_EVOLUTION_LEVEL,%s %d단계,%s Lv %d,%s %d段,%s %d阶,%s %d階
+HUD_MISSILE_POWER_INIT,폭죽,Fireworks,花火,烟花,煙花
+HUD_MISSILE_POWER,폭죽,Fireworks,花火,烟花,煙花
+HUD_MISSILE_CORE_WAITING,폭죽이 떨어졌어!,Fireworks dropped!,花火が落ちた！,掉了烟花！,掉了煙花！
+HUD_MISSILE_MAX,폭죽 가득!,Fireworks full!,花火まんたん！,烟花满了！,煙花滿了！
+HUD_MISSILE_RECOVERY_INIT,폭죽 줍기 9초,Grab it! 9s,拾って！9秒,快捡！9秒,快撿！9秒
+HUD_MISSILE_RECOVERY,폭죽 줍기 %d초,Grab it! %ds,拾って！%d秒,快捡！%d秒,快撿！%d秒
+HUD_WORLD,%s  %s,%s  %s,%s  %s,%s  %s,%s  %s
+HUD_WORLD_INIT,밤 숲  밤,Night Forest  Night,夜の森  夜,夜之森 夜晚,夜之森 夜晚
 WORLD_FOREST,밤 숲,Night Forest,夜の森,夜之森林,夜之森林
 WORLD_FIELD,달빛 들판,Moonlit Field,月明かりの野原,月光原野,月光原野
 WORLD_CAMP,버려진 야영지,Abandoned Camp,捨てられた野営地,废弃营地,廢棄營地
@@ -161,117 +160,118 @@ TIME_NIGHT,밤,Night,夜,夜晚,夜晚
 TIME_BLUE_DAWN,푸른 새벽,Blue Dawn,蒼い夜明け,蓝色黎明,藍色黎明
 TIME_SUNRISE,여명,Sunrise,暁,破晓,破曉
 TIME_DAY,낮,Day,昼,白昼,白晝
-BEACON_KINDLED,봉화 %d/3 · 달불씨 게이지 +1/3 · 탈출구 개방,Beacon %d/3 · Ember gauge +1/3 · Escape opened,烽火 %d/3 · 火種ゲージ +1/3 · 脱出口開放,烽火 %d/3 · 火种槽 +1/3 · 出口开启,烽火 %d/3 · 火種槽 +1/3 · 出口開啟
-BEACON_KINDLED_EXTENDED,봉화 %d/3 · 월광 각성 +0.5초 · 탈출구 개방,Beacon %d/3 · Moonfire +0.5s · Escape opened,烽火 %d/3 · 月光覚醒 +0.5秒 · 脱出口開放,烽火 %d/3 · 月光觉醒 +0.5秒 · 出口开启,烽火 %d/3 · 月光覺醒 +0.5秒 · 出口開啟
-EMBER_HELP,달불씨 %d/10 · 10개면 모든 무기 각성,Embers %d/10 · collect 10 to awaken every weapon,月の火種 %d/10 · 10個で全武器覚醒,月火种 %d/10 · 收集10个觉醒所有武器,月火種 %d/10 · 收集10個覺醒所有武器
-MISSILE_CORE_HELP,무기 코어! 주우면 미사일 출력 상승,Weapon core! Pick it up to increase missile power,武器コア！拾うとミサイル出力上昇,武器核心！拾取后提升导弹火力,武器核心！拾取後提升飛彈火力
-MISSILE_POWER_UP,미사일 출력 %d/%d,Missile power %d/%d,ミサイル出力 %d/%d,导弹火力 %d/%d,飛彈火力 %d/%d
-MISSILE_HOMING,미사일 출력 %d/%d · 각성 중 유도 편대,Missile power %d/%d · homing during Awakening,ミサイル出力 %d/%d · 覚醒中は追尾編隊,导弹火力 %d/%d · 觉醒时追踪齐射,飛彈火力 %d/%d · 覺醒時追蹤齊射
-MISSILE_COMPLETE,미사일 편대 완성 · 출력 %d/%d,Missile volley complete · power %d/%d,ミサイル編隊完成 · 出力 %d/%d,导弹齐射完成 · 火力 %d/%d,飛彈齊射完成 · 火力 %d/%d
-MISSILE_DROPPED,미사일 출력 %d→%d · 9초 안에 회수,Missile power %d→%d · reclaim within 9 seconds,ミサイル出力 %d→%d · 9秒以内に回収,导弹火力 %d→%d · 9秒内找回,飛彈火力 %d→%d · 9秒內找回
-MISSILE_RESTORED,코어 회수 · 출력 진행 +%d,Core reclaimed · power progress +%d,コア回収 · 出力進行 +%d,核心找回 · 火力进度 +%d,核心找回 · 火力進度 +%d
-MISSILE_LOST,코어 소실 · 미사일 출력 %d,Core lost · missile power remains %d,コア消失 · ミサイル出力 %d,核心丢失 · 导弹火力保持%d,核心遺失 · 飛彈火力保持%d
-MOONFIRE_AWAKENED,월광 각성! 모든 무기가 달아오른다,Moonfire awakened! All weapons surge,月光覚醒！すべての武器が燃え上がる,月光觉醒！所有武器全面爆发,月光覺醒！所有武器全面爆發
-GUARDIAN_APPEARS,각성 고정 · 붉은 수호자 표식을 따라가라,Awakening locked · follow the red Guardian marker,覚醒維持 · 赤い守護者マーカーを追え,觉醒锁定 · 跟随红色守护者标记,覺醒鎖定 · 跟隨紅色守護者標記
-GUARDIAN_INTRO,%s 출현 · %s,%s appears · %s,%s 出現 · %s,%s 出现 · %s,%s 出現 · %s
+BEACON_KINDLED,"봉화 %d/3, 불이 붙었다! 불씨도 듬뿍",Beacon %d/3 is lit! Embers pour in,烽火 %d/3、火がついた！火種もたっぷり,第%d/3座烽火点亮！火种也涨了不少,第%d/3座烽火點亮！火種也漲了不少
+BEACON_KINDLED_EXTENDED,"봉화 %d/3, 불이 붙었다! 더 오래 타오른다",Beacon %d/3 is lit! You burn a little longer,烽火 %d/3、火がついた！もう少し燃えていられる,第%d/3座烽火点亮！火焰烧得更久了,第%d/3座烽火點亮！火焰燒得更久了
+EMBER_HELP,불씨 %d/10. 열 개면 온몸이 활활 타올라!,Embers %d/10. Ten sets you ablaze!,火種 %d/10。十個そろうと燃え上がる！,火种 %d/10，集齐十个就会燃起来！,火種 %d/10，集齊十個就會燃起來！
+MISSILE_CORE_HELP,폭죽이다! 주우면 한 발 더 쏠 수 있어,Fireworks! Pick them up to fire more,花火だ！拾うともっと撃てる,是烟花！捡起来就能多放一发,是煙花！撿起來就能多放一發
+MISSILE_POWER_UP,폭죽이 늘었다! %d/%d,More fireworks! %d/%d,花火が増えた！%d/%d,烟花变多了！%d/%d,煙花變多了！%d/%d
+MISSILE_HOMING,폭죽 %d/%d! 활활 탈 때는 알아서 쫓아간다,Fireworks %d/%d! They chase foes while you are ablaze,花火 %d/%d！燃えている間は敵を追いかける,烟花 %d/%d！燃起来时会自己追敌人,煙花 %d/%d！燃起來時會自己追敵人
+MISSILE_COMPLETE,폭죽 가득! %d/%d,Fireworks full! %d/%d,花火まんたん！%d/%d,烟花满了！%d/%d,煙花滿了！%d/%d
+MISSILE_DROPPED,"폭죽을 흘렸어! %d→%d, 9초 안에 주워!","You dropped fireworks! %d→%d, grab them in 9 seconds!",花火を落とした！%d→%d、9秒以内に拾って！,烟花掉了！%d→%d，9秒内捡回来！,煙花掉了！%d→%d，9秒內撿回來！
+MISSILE_RESTORED,폭죽을 주워 왔다! +%d,Got them back! +%d,花火を拾った！+%d,烟花捡回来了！+%d,煙花撿回來了！+%d
+MISSILE_LOST,폭죽이 꺼져 버렸다. 남은 건 %d발,They fizzled out. %d left,花火が消えちゃった。残り%d発,烟花熄灭了，还剩%d发,煙花熄滅了，還剩%d發
+MOONFIRE_AWAKENED,온몸이 활활 타오른다!,You are ablaze!,全身が燃え上がる！,全身燃起来了！,全身燃起來了！
+GUARDIAN_APPEARS,수호자가 온다! 붉은 화살표를 따라가,A Guardian is coming! Follow the red arrow,守護者が来る！赤い矢印を追って,守护者来了！跟着红色箭头走,守護者來了！跟著紅色箭頭走
+GUARDIAN_INTRO,%s! %s,%s! %s,%s！%s,%s！%s,%s！%s
 GUARDIAN_FOREST_NAME,가시숲 추격자,Thornwood Pursuer,茨森の追跡者,荆棘林追猎者,荊棘林追獵者
-GUARDIAN_FOREST_RULE,연속 돌진을 옆 대시로 피해라,side-dash its chained charges,連続突進を横ダッシュで避けろ,侧向冲刺躲开连续突进,側向衝刺躲開連續突進
+GUARDIAN_FOREST_RULE,돌진해 오면 옆으로 뛰어!,"When it charges, dash sideways!",突進してきたら横へ跳べ！,它冲过来就往旁边闪！,它衝過來就往旁邊閃！
 GUARDIAN_FIELD_NAME,푸른 들판의 날개,Azure Fieldwing,蒼野の翼,苍蓝原野之翼,蒼藍原野之翼
-GUARDIAN_FIELD_RULE,교차 탄막의 빈 길을 선점하라,claim the gap in its crossfire,交差弾幕の隙間に先回りしろ,抢占交叉弹幕的空隙,搶占交叉彈幕的空隙
+GUARDIAN_FIELD_RULE,탄 사이 빈 길로 들어가!,Slip into the gap between its shots!,弾のすき間に入り込め！,钻进弹幕的空隙！,鑽進彈幕的空隙！
 GUARDIAN_CAMP_NAME,잿불 철갑장군,Emberclad Warden,残り火の鉄甲将,余烬铁甲将,餘燼鐵甲將
-GUARDIAN_CAMP_RULE,부채꼴 뒤 열린 갑옷을 노려라,strike its open armor after the fan,扇状攻撃の後、装甲の隙を狙え,扇形攻击后攻击装甲空隙,扇形攻擊後攻擊裝甲空隙
+GUARDIAN_CAMP_RULE,부채처럼 쏘고 나면 빈틈이 생겨!,It opens up right after it fans its shots!,扇に撃ったあとがすきだらけ！,它扇形射完就会露出破绽！,它扇形射完就會露出破綻！
 GUARDIAN_FOREST_THORN_NAME,가시왕 추격자,Thorn King Pursuer,茨王の追跡者,荆棘王追猎者,荊棘王追獵者
-GUARDIAN_FOREST_THORN_RULE,세 번 이어지는 돌진을 끊지 마라,do not stop between its triple charges,三段突進の間を止めるな,别在三段突进之间停下,別在三段突進之間停下
+GUARDIAN_FOREST_THORN_RULE,세 번 연달아 온다. 멈추지 마!,Three charges in a row. Keep moving!,三回続けて来る。止まるな！,连冲三次，别停下！,連衝三次，別停下！
 GUARDIAN_FIELD_STORM_NAME,벼락 들판의 날개,Storm Fieldwing,雷野の翼,雷原之翼,雷原之翼
-GUARDIAN_FIELD_STORM_RULE,더 촘촘한 탄막의 한 칸만 노려라,take the single gap in denser fire,より密な弾幕の隙間一つを狙え,只抢更密弹幕的那一格空隙,只搶更密彈幕的那一格空隙
+GUARDIAN_FIELD_STORM_RULE,길은 딱 하나. 잘 보고 들어가!,There is only one gap. Look before you leap!,道はひとつだけ。よく見て入れ！,只有一条缝，看准再进！,只有一條縫，看準再進！
 GUARDIAN_CAMP_SIEGE_NAME,공성 철갑장군,Siegeclad Warden,攻城の鉄甲将,攻城铁甲将,攻城鐵甲將
-GUARDIAN_CAMP_SIEGE_RULE,더 짧은 개방을 놓치지 마라,do not miss its shorter open window,より短い開放を逃すな,别错过更短的破绽,別錯過更短的破綻
+GUARDIAN_CAMP_SIEGE_RULE,빈틈이 짧아졌어. 바로 때려!,It rests less now. Hit it fast!,すきが短い。すぐに叩け！,破绽变短了，抓紧打！,破綻變短了，抓緊打！
 GUARDIAN_FROST_NAME,서리깃 부엉이,Hoarfrost Owl,霜羽のフクロウ,霜羽猫头鹰,霜羽貓頭鷹
-GUARDIAN_FROST_RULE,깃털 부채 뒤에 급강하가 온다,the dive comes right after the feather fans,羽根の扇の後に急降下が来る,羽扇之后会俯冲,羽扇之後會俯衝
+GUARDIAN_FROST_RULE,깃털을 뿌리고 나면 내리꽂는다!,"After the feathers, it dives!",羽根をまいたら急降下！,撒完羽毛就会俯冲！,撒完羽毛就會俯衝！
 GUARDIAN_FROST_RIME_NAME,서릿발 왕관 부엉이,Rimecrown Owl,霜冠のフクロウ,霜冠猫头鹰,霜冠貓頭鷹
-GUARDIAN_FROST_RIME_RULE,깃털 부채가 한 번 더 온다,one more feather fan than before,羽根の扇がもう一度来る,多一次羽扇,多一次羽扇
+GUARDIAN_FROST_RIME_RULE,이번엔 깃털을 한 번 더 뿌려!,This one throws feathers once more!,今度は羽根がもう一回来る！,这次羽毛会多来一轮！,這次羽毛會多來一輪！
 GUARDIAN_MARSH_NAME,늪숲 두꺼비,Mirewood Toad,沼森のヒキガエル,沼林蟾蜍,沼林蟾蜍
-GUARDIAN_MARSH_RULE,착지하기 전에 표시된 원을 벗어나라,leave the marked circle before it lands,着地する前に印の円から離れろ,在落地前离开标记圈,在落地前離開標記圈
+GUARDIAN_MARSH_RULE,뛰어오르면 그림자 밖으로!,"When it jumps, get out of its shadow!",跳んだら影の外へ！,它跳起来就离开它的影子！,牠跳起來就離開牠的影子！
 GUARDIAN_MARSH_GLOW_NAME,빛버섯 두꺼비,Glowcap Toad,光茸のヒキガエル,荧菇蟾蜍,螢菇蟾蜍
-GUARDIAN_MARSH_GLOW_RULE,세 번째 뛰기는 더 크게 덮친다,the third leap flops much wider,三度目の跳躍はずっと大きく落ちる,第三跳会扑得更大,第三跳會撲得更大
+GUARDIAN_MARSH_GLOW_RULE,세 번째 뛰기가 제일 커. 조심해!,The third jump is the big one. Careful!,三回目がいちばん大きい。気をつけて！,第三跳最大，小心！,第三跳最大，小心！
 GUARDIAN_RUINS_NAME,달석 파수꾼,Moonstone Sentinel,月石の番人,月石守卫,月石守衛
-GUARDIAN_RUINS_RULE,빛나는 원을 피해 고리의 틈에 서라,leave the glowing circles and stand in the ring's gap,光る円を離れ 輪の隙間に立て,离开发光圈 站进光环的缺口,離開發光圈 站進光環的缺口
+GUARDIAN_RUINS_RULE,돌 그림자는 피하고 탄 사이 빈 데로!,"Mind the falling stones, then slip through where no shot is!",石の影をよけて、弾のないところへ！,躲开石头的影子，钻进没有弹的地方！,躲開石頭的影子，鑽進沒有彈的地方！
 GUARDIAN_RUINS_HALO_NAME,후광 파수꾼,Halo Sentinel,光輪の番人,光环守卫,光環守衛
-GUARDIAN_RUINS_HALO_RULE,원은 더 많고 쉬는 틈은 더 짧다,more circles and a shorter rest,円は増え 休みは短い,光圈更多 休息更短,光圈更多 休息更短
-CYCLE_CLEARED,%d순환 시작 · 하트 1칸 회복,Wave %d · restore 1 heart,第%d巡開始 · ハート1回復,第%d轮开始 · 恢复1颗心,第%d輪開始 · 恢復1顆心
-BEACON_CHOICE_TITLE,봉화의 불꽃을 고르세요,CHOOSE THE BEACON FLAME,烽火の灯し方を選べ,选择烽火点燃方式,選擇烽火點燃方式
-BEACON_CHOICE_SUBTITLE,이번 순환 과충전 %d/3,Overcharges this wave %d/3,今回の過充電 %d/3,本轮过充能 %d/3,本輪過充能 %d/3
-BEACON_CHOICE_LEFT_TITLE,안정 점화,SAFE KINDLE,安定点火,稳定点燃,穩定點燃
-BEACON_CHOICE_LEFT_DESC,바로 점화 · 탈출 카운트 +1 · 싸움 없음,Kindle now · escape counts up · no fight,すぐ点火 · 脱出カウント+1 · 戦闘なし,立即点燃 · 逃脱计数+1 · 无需战斗,立即點燃 · 逃脫計數+1 · 無需戰鬥
-BEACON_CHOICE_RIGHT_TITLE,과충전,OVERCHARGE,過充電,过充能,過充能
-BEACON_CHOICE_RIGHT_DESC,고리 안에서 6.5초 방어 · 코어와 성장 획득,Hold the ring 6.5s · earn a core and growth,輪の中で6.5秒防衛 · コアと成長を得る,在光环内坚守6.5秒 · 获得核心和成长,在光環內堅守6.5秒 · 獲得核心和成長
-BEACON_CHOICE_RIGHT_DESC_MAX,고리 안에서 6.5초 방어 · 추가 성장 획득,Hold the ring 6.5s · earn extra growth,輪の中で6.5秒防衛 · 追加の成長を得る,在光环内坚守6.5秒 · 获得额外成长,在光環內堅守6.5秒 · 獲得額外成長
-CYCLE_CHOICE_TITLE,%d순환을 지켜냈다,WAVE %d SECURED,第%d巡を守り抜いた,守住第%d轮,守住第%d輪
-CYCLE_CHOICE_SUBTITLE,지금 정산하거나 보상을 들고 더 깊이 간다,Cash out now or carry the reward deeper,今精算するか報酬を持ってさらに奥へ進む,现在结算或带着奖励继续深入,現在結算或帶著獎勵繼續深入
-CYCLE_CHOICE_LEFT_TITLE,귀환 · 정산,RETURN · CASH OUT,帰還 · 精算,返回 · 结算,返回 · 結算
-CYCLE_CHOICE_LEFT_DESC,현재 기록과 조각을 안전하게 남긴다,Secure this score and every shard,現在の記録と欠片を確定する,保存当前记录和全部碎片,保存目前記錄和全部碎片
-CYCLE_CHOICE_RIGHT_TITLE,다음 순환,NEXT WAVE,次の巡,下一轮,下一輪
-CYCLE_CHOICE_RIGHT_DESC,하트 1칸을 회복하고 보상을 이어 간다,Restore 1 heart and carry the build onward,ハートを1回復してビルドを継ぐ,恢复1颗心并延续当前构筑,恢復1顆心並延續目前構築
-CYCLE_CHOICE_MAP_BEYOND_TITLE,나리가 돌아왔다,NARI IS HOME,ナリが帰ってきた,娜莉回家了,娜莉回家了
-CYCLE_CHOICE_MAP_BEYOND_SUBTITLE,주전자는 따뜻하다 · 여기서 쉬거나 계속 걷는다,The kettle is warm · rest now or walk on,やかんは温かい · ここで休むか 先へ進むか,水壶是暖的 · 在此歇息或继续走,水壺是暖的 · 在此歇息或繼續走
-CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE,전설로 귀환,RETURN AS LEGEND,伝説として帰還,作为传奇归来,作為傳奇歸來
-CYCLE_CHOICE_MAP_BEYOND_LEFT_DESC,여덟 순환의 승리를 기록한다,Record victory across eight waves,八巡の勝利を記録する,记录八轮胜利,記錄八輪勝利
-CYCLE_CHOICE_MAP_BEYOND_RIGHT_TITLE,다른 길,OTHER ROADS,他の道,别的路,別的路
-CYCLE_CHOICE_MAP_BEYOND_RIGHT_DESC,지도 밖 잊힌 길을 찾아 나선다,Seek forgotten roads beyond the map,地図の外の忘れられた道を探す,去地图之外寻找被遗忘的路,去地圖之外尋找被遺忘的路
-OVERCHARGE_STARTED,과충전 · 봉화 곁을 지켜라,Overcharge · defend the beacon,過充電 · 烽火のそばを守れ,过充能 · 守住烽火,過充能 · 守住烽火
-OVERCHARGE_SUCCEEDED,과충전 성공 %d/%d · 코어와 성장 획득,Overcharge %d/%d · core and growth gained,過充電成功 %d/%d · コアと成長を獲得,过充能成功 %d/%d · 获得核心和成长,過充能成功 %d/%d · 獲得核心和成長
-OVERCHARGE_SUCCEEDED_MAX,과충전 성공 %d/%d · 추가 성장 획득,Overcharge %d/%d · extra growth gained,過充電成功 %d/%d · 追加の成長を獲得,过充能成功 %d/%d · 获得额外成长,過充能成功 %d/%d · 獲得額外成長
-OVERCHARGE_FAILED,과충전 해제 · 봉화는 안전하게 켜졌다,Overcharge released · the beacon is safely lit,過充電解除 · 烽火は安全に灯った,过充能解除 · 烽火已安全点燃,過充能解除 · 烽火已安全點燃
-HUD_COMBO,%d 연속,%d chain,%d 連続,%d连击,%d連擊
-RAID,정령들이 몰려온다,The spirits swarm,精霊が押し寄せる,精灵蜂拥而至,精靈蜂擁而至
-RAID_AMBUSH,숲의 매복 · 봉화 쪽이 비었다,Forest ambush · the beacon path is open,森の待ち伏せ · 烽火への道が空いた,森林伏击 · 通往烽火的路空了,森林伏擊 · 通往烽火的路空了
-RAID_CROSSFIRE,들판의 교차사격 · 한쪽 술사를 먼저 끊어라,Crossfire · break one caster line,野原の交差射撃 · 片方の術師を先に倒せ,原野交叉火力 · 先击败一侧的术师,原野交叉火力 · 先擊敗一側的術師
-RAID_CARAVAN,불씨 호송대 · 정예 운반자를 노려라,Ember caravan · strike the elite carrier,火種の輸送隊 · 精鋭運搬者を狙え,火种护送队 · 攻击精英运送者,火種護送隊 · 攻擊精英運送者
-RAID_SQUALL,눈보라의 벽 · 틈을 찾아 빠져나가라,Whiteout wall · slip through the gap,吹雪の壁 · 隙間をすり抜けろ,暴风雪之墙 · 从缺口穿过去,暴風雪之牆 · 從缺口穿過去
-RAID_TIDE,늪의 밀물 · 세 무리 사이로 빠져라,Bog tide · slip between the three pods,沼の満ち潮 · 三つの群れの間を抜けろ,沼泽涨潮 · 从三群之间穿出,沼澤漲潮 · 從三群之間穿出
-RAID_VIGIL,달빛 파수 · 첫 무리 뒤로 두 번째가 온다,Moon vigil · a second group follows behind,月明かりの番 · 二つ目の群れが背後から来る,月光守夜 · 第二批会从身后逼近,月光守夜 · 第二批會從身後逼近
+GUARDIAN_RUINS_HALO_RULE,돌을 더 많이 던져. 쉴 틈도 없어!,More stones and hardly any rest!,石が増えた。休むひまもない！,石头更多了，几乎不让人歇！,石頭更多了，幾乎不讓人歇！
+CYCLE_CLEARED,%d바퀴째 시작! 하트 하나 돌아왔어,Wave %d! You got a heart back,%d巡目スタート！ハートが一つ戻った,第%d轮开始！恢复了一颗心,第%d輪開始！恢復了一顆心
+BEACON_CHOICE_TITLE,불을 어떻게 붙일까?,How shall we light it?,どうやって火をつける？,怎么点这把火？,怎麼點這把火？
+BEACON_CHOICE_SUBTITLE,크게 피운 불 %d/3,Big fires so far %d/3,大きく燃やした火 %d/3,烧旺的火 %d/3,燒旺的火 %d/3
+BEACON_CHOICE_LEFT_TITLE,얌전히 붙이기,LIGHT IT GENTLY,そっとつける,轻轻点燃,輕輕點燃
+BEACON_CHOICE_LEFT_DESC,바로 불이 붙는다. 싸움은 없다,It lights right away. No fight,すぐに火がつく。戦いはなし,立刻点着，不用打,立刻點著，不用打
+BEACON_CHOICE_RIGHT_TITLE,활활 피우기,MAKE IT ROAR,大きく燃やす,烧得旺旺的,燒得旺旺的
+BEACON_CHOICE_RIGHT_DESC,몰려오는 정령을 6.5초 막으면 폭죽과 유물을 준다,Hold off the spirits for 6.5s to win fireworks and a relic,6.5秒守りきれば花火と遺物がもらえる,挡住精灵6.5秒，就能得到烟花和遗物,擋住精靈6.5秒，就能得到煙花和遺物
+BEACON_CHOICE_RIGHT_DESC_MAX,몰려오는 정령을 6.5초 막으면 유물을 더 준다,Hold off the spirits for 6.5s to win an extra relic,6.5秒守りきれば遺物がもう一つもらえる,挡住精灵6.5秒，就能多得一件遗物,擋住精靈6.5秒，就能多得一件遺物
+CYCLE_CHOICE_TITLE,%d바퀴를 지켜 냈다!,YOU HELD WAVE %d!,%d巡を守りきった！,守住了第%d轮！,守住了第%d輪！
+CYCLE_CHOICE_SUBTITLE,"여기서 집에 갈까, 더 가 볼까?","Head home now, or keep walking?",ここで帰る？それとももっと進む？,现在回家，还是继续走？,現在回家，還是繼續走？
+CYCLE_CHOICE_LEFT_TITLE,집에 가기,HEAD HOME,家に帰る,回家,回家
+CYCLE_CHOICE_LEFT_DESC,지금까지 모은 걸 모두 챙겨 간다,Keep everything you have gathered,集めたものをぜんぶ持って帰る,把收集到的都带回去,把收集到的都帶回去
+CYCLE_CHOICE_RIGHT_TITLE,더 가 보기,KEEP GOING,もっと進む,继续走,繼續走
+CYCLE_CHOICE_RIGHT_DESC,하트 하나를 채우고 다음 길로,Take a heart and walk on,ハートを一つ回復して次の道へ,恢复一颗心，走向下一段路,恢復一顆心，走向下一段路
+CYCLE_CHOICE_MAP_BEYOND_TITLE,여덟 바퀴를 쉬지 않고 걸었다,EIGHT WAVES WITHOUT A STOP,休まず八巡を歩いた,一口气走完了八轮,一口氣走完了八輪
+CYCLE_CHOICE_MAP_BEYOND_SUBTITLE,이제 쉬어도 돼. 더 깊이 가도 되고,You may rest now. Or go deeper,もう休んでもいい。もっと深く行ってもいい,可以休息了，也可以再往深处走,可以休息了，也可以再往深處走
+CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE,웃으며 돌아가기,GO HOME SMILING,笑って帰る,笑着回家,笑著回家
+CYCLE_CHOICE_MAP_BEYOND_LEFT_DESC,여덟 바퀴를 이긴 밤으로 남긴다,Remember this as the night you won,八巡に勝った夜として残す,把今晚记作胜利之夜,把今晚記作勝利之夜
+CYCLE_CHOICE_MAP_BEYOND_RIGHT_TITLE,더 깊은 밤으로,INTO THE DEEP NIGHT,もっと深い夜へ,走进更深的夜,走進更深的夜
+CYCLE_CHOICE_MAP_BEYOND_RIGHT_DESC,밤비가 내리지만 점수도 훨씬 커진다,"Night rain falls, but the scores grow big",夜の雨が降るけれど、点もぐんと増える,会下夜雨，但分数也会大涨,會下夜雨，但分數也會大漲
+OVERCHARGE_STARTED,불이 커진다! 봉화 곁을 지켜!,The fire is growing! Guard the beacon!,火が大きくなる！烽火を守れ！,火越烧越旺！守住烽火！,火越燒越旺！守住烽火！
+OVERCHARGE_SUCCEEDED,지켜 냈다! %d/%d 폭죽과 유물을 받았어,You held it! %d/%d Fireworks and a relic are yours,守りきった！%d/%d 花火と遺物をもらった,守住了！%d/%d 得到烟花和遗物,守住了！%d/%d 得到煙花和遺物
+OVERCHARGE_SUCCEEDED_MAX,지켜 냈다! %d/%d 유물을 더 받았어,You held it! %d/%d One more relic is yours,守りきった！%d/%d 遺物をもう一つもらった,守住了！%d/%d 又得到一件遗物,守住了！%d/%d 又得到一件遺物
+OVERCHARGE_FAILED,아쉽다! 그래도 불은 켜졌어,So close! The beacon is lit anyway,おしい！でも火はついたよ,可惜！不过火还是点着了,可惜！不過火還是點著了
+HUD_COMBO,%d연속!,%d in a row!,%d連続！,%d连击！,%d連擊！
+RAID,정령들이 몰려온다!,Here come the spirits!,精霊たちが押し寄せる！,精灵们涌来了！,精靈們湧來了！
+RAID_AMBUSH,숨어 있었구나! 봉화 쪽이 비었어,An ambush! The way to the beacon is open,待ちぶせだ！烽火のほうが空いてる,有埋伏！烽火那边是空的,有埋伏！烽火那邊是空的
+RAID_CROSSFIRE,양쪽에서 쏜다! 한쪽부터 쓰러뜨려,Shots from both sides! Take out one side first,両側から撃ってくる！片方から倒そう,两边都在射！先解决一边,兩邊都在射！先解決一邊
+RAID_CARAVAN,불씨를 나르는 녀석이다! 놓치지 마,Someone is hauling embers! Don't let them go,火種を運ぶやつだ！逃がすな,有家伙在运火种！别放跑它,有傢伙在運火種！別放跑它
+RAID_SQUALL,눈보라다! 틈을 찾아 빠져나가,A blizzard! Find the gap and slip out,吹雪だ！すき間を見つけて抜けよう,暴风雪！找到空隙钻出去,暴風雪！找到空隙鑽出去
+RAID_TIDE,늪에서 올라온다! 사이로 빠져나가,They rise from the bog! Slip between them,沼から上がってくる！間を抜けよう,从沼泽里冒出来了！从中间穿过去,從沼澤裡冒出來了！從中間穿過去
+RAID_VIGIL,뒤에서도 온다! 돌아봐!,Behind you too! Turn around!,後ろからも来る！ふり向いて！,后面也有！快回头！,後面也有！快回頭！
 RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
-RELIC_DROPPED,유물 드롭 · %s · 9초 안에 회수,Dropped %s · reclaim within 9 seconds,遺物落下 · %s · 9秒以内に回収,遗物掉落 · %s · 9秒内找回,遺物掉落 · %s · 9秒內找回
-RELIC_RECLAIMED,%s 회수,Reclaimed %s,%s 回収,%s 已找回,%s 已找回
-RELIC_LOST,%s 소실,%s was lost,%s 消失,%s 已丢失,%s 已遺失
-TUTORIAL_MOVE,화면 아무 곳을 눌러 이동 · 화살표를 따라 봉화로,Touch anywhere to move · follow the arrow,画面のどこでもタッチして移動 · 矢印に沿って烽火へ,触摸任意位置移动 · 跟随箭头前往烽火,觸碰任意位置移動 · 跟隨箭頭前往烽火
-TUTORIAL_DASH,오른쪽 버튼으로 대시,Dash with the right button,右のボタンでダッシュ,点击右侧按钮冲刺,點擊右側按鈕衝刺
-TUTORIAL_BEACON,봉화 곁에 머무르면 불이 붙습니다 · 셋을 지피면 어둠이 수호자를 보냅니다,Stay beside a beacon to kindle it · light all three and the dark sends its Guardian,烽火のそばに留まると火がつく · 三つ灯すと闇が守護者を送る,在烽火旁停留即可点燃 · 点亮三座后黑暗会派出守护者,在烽火旁停留即可點燃 · 點亮三座後黑暗會派出守護者
-TUTORIAL_AUTO_ATTACK,공격은 저절로 나갑니다 · 피하는 데만 집중하세요,You attack automatically · just focus on dodging,攻撃は自動で出ます · 回避だけに集中しよう,攻击会自动发出 · 只需专心闪避,攻擊會自動發出 · 只需專心閃避
-TUTORIAL_HEART,부딪히면 하트가 하나 줄어듭니다 · 다 닳으면 어둠이 이깁니다,Each hit costs a heart · lose them all and the dark wins,当たるとハートが一つ減る · 尽きると闇の勝ちだ,被撞到会少一颗心 · 心耗尽黑暗就赢了,被撞到會少一顆心 · 心耗盡黑暗就贏了
-TUTORIAL_CORE,떨어진 코어를 주우면 달빛 미사일이 늘어납니다,Pick up dropped cores to gain more moonlight missiles,落ちたコアを拾うと月光ミサイルが増える,拾取掉落的核心可增加月光导弹,拾取掉落的核心可增加月光導彈
-COMPASS_BEACON,봉화,BEACON,烽火,烽火,烽火
-COMPASS_EXIT,탈출구,ESCAPE,脱出口,出口,出口
-COMPASS_GUARDIAN,수호자,GUARDIAN,守護者,守护者,守護者
-ZONE_TRAVEL,추격을 뚫고 다음 지형으로,Escaping to the next region,追跡を振り切り次の地域へ,突破追击前往下一区域,突破追擊前往下一區域
-ZONE_ENTER,%s 진입,Entering %s,%sに進入,进入%s,進入%s
-SCORE_CYCLES,순환 %d,Waves %d,巡 %d,轮数 %d,輪數 %d
+RELIC_DROPPED,%s 떨어뜨렸어! 9초 안에 주워!,You dropped %s! Grab it in 9 seconds!,%sを落とした！9秒以内に拾って！,%s掉了！9秒内捡回来！,%s掉了！9秒內撿回來！
+RELIC_RECLAIMED,%s 되찾았다!,Got %s back!,%sを取り戻した！,%s找回来了！,%s找回來了！
+RELIC_LOST,%s 사라졌다…,%s is gone…,%sが消えてしまった…,%s消失了……,%s消失了……
+TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 바닥의 빛을 따라가요,Touch anywhere and drag to walk. Follow the light on the ground,どこでも押して動かすと歩けるよ。地面の光をたどろう,按住任意处拖动就能走，跟着地上的光,按住任意處拖動就能走，跟著地上的光
+TUTORIAL_DASH,오른쪽 달 버튼을 누르면 휙 피해요,Tap the moon on the right to dash,右の月のボタンでさっとよける,点右边的月亮按钮就能闪开,點右邊的月亮按鈕就能閃開
+TUTORIAL_BEACON,봉화 곁에 가만히 서면 불이 붙어요. 세 개를 켜면 수호자가 나와요,Stand by a beacon to light it. Light all three and a Guardian comes,烽火のそばに立つと火がつくよ。三つともすと守護者が出る,站在烽火旁就会点燃，点亮三座守护者就会出现,站在烽火旁就會點燃，點亮三座守護者就會出現
+TUTORIAL_AUTO_ATTACK,공격은 알아서 나가요. 분홍색 탄만 잘 피해요,You attack by yourself. Just dodge what is pink,攻撃は自動だよ。ピンクの弾だけよけよう,攻击会自动进行，只要躲开粉色的子弹,攻擊會自動進行，只要躲開粉色的子彈
+TUTORIAL_HEART,맞으면 하트가 줄어요. 다 떨어지면 밤이 끝나요,A hit costs a heart. Lose them all and the night is over,当たるとハートが減るよ。なくなると夜はおしまい,被打中会掉一颗心，掉光夜晚就结束了,被打中會掉一顆心，掉光夜晚就結束了
+TUTORIAL_CORE,떨어진 폭죽을 주우면 한 번에 더 많이 쏴요,Pick up fireworks to shoot more at once,落ちた花火を拾うと一度にたくさん撃てるよ,捡起掉落的烟花，一次能放更多,撿起掉落的煙花，一次能放更多
+COMPASS_BEACON,봉화,Beacon,烽火,烽火,烽火
+COMPASS_STEPS,%s %d걸음,%s %d steps,%s %d歩,%s %d步,%s %d步
+COMPASS_EXIT,다음 길,Next road,次の道,下一段路,下一段路
+COMPASS_GUARDIAN,수호자,Guardian,守護者,守护者,守護者
+ZONE_TRAVEL,뛰어! 다음 길로!,Run! On to the next road!,走れ！次の道へ！,快跑！去下一段路！,快跑！去下一段路！
+ZONE_ENTER,%s,%s,%s,%s,%s
+SCORE_CYCLES,%d바퀴,Waves %d,%d巡,%d轮,%d輪
 SCORE_LEVEL,레벨 %d,Level %d,レベル %d,等级 %d,等級 %d
 SHRINE_TITLE,달빛 제단,Moonlit Shrine,月光の祭壇,月光祭坛,月光祭壇
 SHRINE_OPEN,제단,Shrine,祭壇,祭坛,祭壇
 SHRINE_HEROES,영웅,HEROES,英雄,英雄,英雄
 SHRINE_BOONS,영구 은혜,PERMANENT BOONS,永続の加護,永久祝福,永久祝福
-SHRINE_NEXT_READY,%s 구매 가능,%s is ready,%s 購入可能,%s 可购买,%s 可購買
-SHRINE_NEXT_GOAL,%s · 앞으로 %d조각,%s · %d shards to go,%s · あと%d個,%s · 还需%d枚碎片,%s · 還需%d枚碎片
-SHRINE_ALL_OWNED,모든 영웅과 은혜를 완성했습니다,Every hero and boon is complete,すべての英雄を解放し、加護を最大まで強化しました,所有英雄与祝福已完成,所有英雄與祝福已完成
-SHRINE_NEXT_EFFECT,다음 효과 · %s,Next · %s,次の効果 · %s,下一效果 · %s,下一效果 · %s
+SHRINE_NEXT_READY,"%s, 이제 살 수 있어요",%s is within reach,%s、もう手に入るよ,%s可以买了,%s可以買了
+SHRINE_NEXT_GOAL,%s까지 조각 %d개,%s in %d more shards,%sまであと%d個,%s还差%d个碎片,%s還差%d個碎片
+SHRINE_ALL_OWNED,영웅도 은혜도 모두 모았어요,You have every hero and every boon,英雄も恩恵もぜんぶそろったよ,英雄和恩惠全都集齐了,英雄和恩惠全都集齊了
+SHRINE_NEXT_EFFECT,다음은 %s,Next: %s,次は%s,下一级：%s,下一級：%s
 SHRINE_PRICE,%d조각,%d shards,%d個,%d枚碎片,%d枚碎片
-SHRINE_SHORT,%d조각 부족,Short %d shards,あと%d個,还差%d枚碎片,還差%d枚碎片
+SHRINE_SHORT,%d조각 더,%d more,あと%d個,还差%d个,還差%d個
 SHRINE_OWNED,해금됨,Unlocked,解放済み,已解锁,已解鎖
 SHRINE_SELECTED,선택 중,Selected,選択中,已选择,已選擇
 SHRINE_SELECT,이 영웅 선택,Select hero,この英雄を選ぶ,选择这位英雄,選擇這位英雄
 SHRINE_UNLOCK,영웅 해금,Unlock hero,英雄を解放,解锁英雄,解鎖英雄
 HERO_PREVIEW_VIEW,%s 크게 보기,View %s,%s を拡大表示,查看%s大图,查看%s大圖
-HERO_PREVIEW_LOCKED,잠김 · %d조각으로 해금,Locked · unlock for %d shards,未解放 · %d個で解放,未解锁 · 使用%d枚碎片解锁,未解鎖 · 使用%d枚碎片解鎖
-HERO_PREVIEW_IAP_LOCKED,잠김 · 기기 스토어에서 구매,Locked · purchase in device store,未購入 · 端末ストアで購入,未购买 · 在设备商店购买,未購買 · 在裝置商店購買
+HERO_PREVIEW_LOCKED,달빛 조각 %d개로 만날 수 있어요,Unlock for %d shards,月光のかけら%d個で会えるよ,用%d个月光碎片解锁,用%d個月光碎片解鎖
+HERO_PREVIEW_IAP_LOCKED,기기 스토어에서 살 수 있어요,Available in your device's store,端末のストアで購入できます,可在设备商店购买,可在裝置商店購買
 SHRINE_BUY,은혜 구매,Buy boon,加護を購入,购买祝福,購買祝福
-SHRINE_BOON_BOUGHT,%s %d단계 구매,%s tier %d purchased,%s 第%d段階を購入,已购买%s第%d阶,已購買%s第%d階
-SHRINE_HERO_UNLOCKED,%s 해금 완료,%s unlocked,%s 解放完了,%s 已解锁,%s 已解鎖
-SHRINE_HERO_SELECTED,%s 선택 완료,%s selected,%s を選択,%s 已选择,%s 已選擇
-SHRINE_SAVE_FAILED,저장하지 못했습니다 · 다시 시도하세요,Could not save · try again,保存できません · もう一度お試しください,保存失败 · 请重试,儲存失敗 · 請重試
-SHRINE_REFRESHED,상품 정보가 바뀌어 새로 불러왔습니다,Shop changed · refreshed,商品情報が変わったため更新しました,商品信息已变更 · 已刷新,商品資訊已變更 · 已重新整理
-SHRINE_INVALID,이 항목은 지금 구매할 수 없습니다,This item is not available,この項目は現在購入できません,此项目目前无法购买,此項目目前無法購買
-SHRINE_NEED_MORE,달빛 조각이 %d개 더 필요합니다,Need %d more shards,月光の欠片があと%d個必要です,还需要%d枚月光碎片,還需要%d枚月光碎片
+SHRINE_BOON_BOUGHT,"%s, %d단계가 됐어요!",%s is now level %d!,%sが%d段になった！,%s升到%d阶了！,%s升到%d階了！
+SHRINE_HERO_UNLOCKED,이제 %s 함께 가요!,%s joins you!,%sが仲間になった！,%s加入了！,%s加入了！
+SHRINE_HERO_SELECTED,%s 출발 준비 끝!,%s is ready to go!,%s、準備できたよ！,%s准备好了！,%s準備好了！
+SHRINE_SAVE_FAILED,저장하지 못했어요. 다시 눌러 주세요,Could not save. Please try again,保存できませんでした。もう一度どうぞ,保存失败，请再试一次,儲存失敗，請再試一次
+SHRINE_REFRESHED,상품 정보가 바뀌어서 새로 불러왔어요,"The shop changed, so we refreshed it",商品情報が変わったので読み直しました,商品信息有变化，已重新加载,商品資訊有變化，已重新載入
+SHRINE_INVALID,지금은 살 수 없어요,You cannot buy this right now,今は買えません,现在还不能购买,現在還不能購買
+SHRINE_NEED_MORE,달빛 조각이 %d개 모자라요,You need %d more shards,月光のかけらがあと%d個足りません,还差%d个月光碎片,還差%d個月光碎片
 SHARDS,달빛 조각 %d,%d shards,月光の欠片 %d,月光碎片 %d,月光碎片 %d
 BOON_MAXED,끝까지 올림,Maxed,最大,已满级,已滿級
 BOON_STEADY_HEART_NAME,단단한 심장,Steady Heart,強い心,坚韧之心,堅韌之心
@@ -281,28 +281,28 @@ BOON_KEEN_EDGE_DESC,시작 피해 +%s%%,Starting damage +%s%%,開始時ダメー
 BOON_LIGHT_FOOT_NAME,가벼운 발,Light Foot,軽い足取り,轻盈步伐,輕盈步伐
 BOON_LIGHT_FOOT_DESC,걷는 속도 +%s,Move speed +%s,移動速度 +%s,移动速度 +%s,移動速度 +%s
 BOON_FIRST_GIFT_NAME,첫 선물,First Gift,最初の贈り物,初始赠礼,初始贈禮
-BOON_FIRST_GIFT_DESC,생존 유물 %s개를 쥐고 시작,Begin with support relics ×%s,支援遺物を%s個持って開始,携带%s件生存遗物开始,攜帶%s件生存遺物開始
+BOON_FIRST_GIFT_DESC,유물 %s개를 들고 출발,Starting relics: %s,遺物を%s個持って出発,带着%s件遗物出发,帶著%s件遺物出發
 BOON_DEW_SENSE_NAME,이슬 냄새,Dew Sense,露の気配,月露感知,月露感知
 BOON_DEW_SENSE_DESC,이슬 확률 +%s%%,Moon Dew chance +%s%%,月露の確率 +%s%%,月露概率 +%s%%,月露機率 +%s%%
 BOON_SHARD_SENSE_NAME,조각 감각,Shard Sense,欠片の気配,碎片感知,碎片感知
-BOON_SHARD_SENSE_DESC,조각 획득 +%s%%,Shard gain +%s%%,欠片獲得量 +%s%%,碎片获取 +%s%%,碎片獲取 +%s%%
+BOON_SHARD_SENSE_DESC,조각을 %s%% 더 줍는다,Find %s%% more shards,かけらを%s%%多く拾う,多捡到%s%%的碎片,多撿到%s%%的碎片
 HERO_WARDEN_NAME,달빛 파수꾼,Moonlit Warden,月光の番人,月光守望者,月光守望者
-HERO_WARDEN_DESC,넓은 검 베기 · 하트 5칸 · 고른 성능,Wide sword cuts · 5 hearts · balanced,広い剣の斬撃 · ハート5 · バランス型,宽阔剑斩 · 5颗心 · 均衡型,寬闊劍斬 · 5顆心 · 均衡型
+HERO_WARDEN_DESC,긴 칼을 넓게 휘두른다. 하트 5칸. 처음이라면 이 친구,Swings a sword wide. 5 hearts. A good first friend,剣を大きく振る。ハート5。はじめてならこの子,大剑一挥一大片。5颗心。第一次玩就选这位,大劍一揮一大片。5顆心。第一次玩就選這位
 HERO_DANCER_NAME,그림자 무희,Shadow Dancer,影の舞姫,暗影舞者,暗影舞者
-HERO_DANCER_DESC,쌍검 연타 · 하트 3칸 · 이속 +41.07% · 대시 쿨 -40% · 달빛 고리·잰걸음,Twin-blade flurry · 3 hearts · move +41.07% · dash CD -40% · Moon Ring/Light Step,双剣の連撃 · ハート3 · 移速 +41.07% · ダッシュCD -40% · 月光の輪・軽快な足さばき,双刃连击 · 3颗心 · 移速 +41.07% · 冲刺冷却 -40% · 月光环·轻捷步法,雙刃連擊 · 3顆心 · 移速 +41.07% · 衝刺冷卻 -40% · 月光環·輕捷步法
+HERO_DANCER_DESC,"쌍검으로 작은 탄까지 벤다. 하트 4칸, 이속 +41%, 대시 쿨 -40%. 달빛 고리, 잰걸음","Twin blades cut shots. 4 hearts, move +41%, dash CD -40%. Moon Ring, Light Step",双剣で小さな弾も斬る。ハート4、移速 +41%、ダッシュCD -40%。月光の輪、軽快な足さばき,双剑连子弹也能砍。4颗心，移速 +41%，冲刺冷却 -40%。月光环、轻捷步法,雙劍連子彈也能砍。4顆心，移速 +41%，衝刺冷卻 -40%。月光環、輕捷步法
 HERO_KEEPER_NAME,봉화지기,Beacon Keeper,烽火の守り人,烽火守护者,烽火守護者
-HERO_KEEPER_DESC,랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨,Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life,ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命,灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命,燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命
+HERO_KEEPER_DESC,"랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨","Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life",ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命,灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命,燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命
 HERO_KNIGHT_NAME,백월 기사,Silver Moon Knight,白月の騎士,白月骑士,白月騎士
-HERO_KNIGHT_DESC,중형 캐넌 · 하트 5칸 · 이속 -12% · 대시 쿨 +25% · 긴 칼날·그림자 장막,Heavy cannon blast · 5 hearts · move -12% · dash CD +25% · Long Blade/Shadow Veil,重カノン · ハート5 · 移速 -12% · ダッシュCD +25% · 長い刃・影の帳,重型火炮 · 5颗心 · 移速 -12% · 冲刺冷却 +25% · 长刃·暗影帷幕,重型火炮 · 5顆心 · 移速 -12% · 衝刺冷卻 +25% · 長刃·暗影帷幕
+HERO_KNIGHT_DESC,"대포 한 방이 묵직하다. 하트 5칸, 이속 -12%, 대시 쿨 +25%. 긴 칼날, 그림자 장막","Heavy cannon. 5 hearts, move -12%, dash CD +25%. Long Blade, Shadow Veil",大砲の一発が重い。ハート5、移速 -12%、ダッシュCD +25%。長い刃、影の帳,大炮一发顶几发。5颗心，移速 -12%，冲刺冷却 +25%。长刃、暗影帷幕,大砲一發頂幾發。5顆心，移速 -12%，衝刺冷卻 +25%。長刃、暗影帷幕
 HERO_ECLIPSE_NAME,월식 마도사,Eclipse Mage,月蝕の魔導士,月蚀法师,月蝕法師
-HERO_ECLIPSE_DESC,궤도 낫 고리 · 하트 3칸 · 이속 +8% · 대시 쿨 -31.75% · 빠른 손·달빛 걸음,Orbiting scythe ring · 3 hearts · move +8% · dash CD -31.75% · Swift Hand/Moonlit Step,周回する鎌の輪 · ハート3 · 移速 +8% · ダッシュCD -31.75% · 早業・月影の歩み,环绕镰刀 · 3颗心 · 移速 +8% · 冲刺冷却 -31.75% · 快手·月影步,環繞鐮刀 · 3顆心 · 移速 +8% · 衝刺冷卻 -31.75% · 快手·月影步
+HERO_ECLIPSE_DESC,"낫을 빙글빙글 돌린다. 하트 3칸, 이속 +8%, 대시 쿨 -31.75%. 빠른 손, 달빛 걸음","Whirling scythe. 3 hearts, move +8%, dash CD -31.75%. Swift Hand, Moonlit Step",鎌をぐるぐる回す。ハート3、移速 +8%、ダッシュCD -31.75%。早業、月影の歩み,镰刀转个不停。3颗心，移速 +8%，冲刺冷却 -31.75%。快手、月影步,鐮刀轉個不停。3顆心，移速 +8%，衝刺冷卻 -31.75%。快手、月影步
 HERO_SAGE_NAME,성좌 현자,Constellation Sage,星座の賢者,星座贤者,星座賢者
-HERO_SAGE_DESC,관통 라이플 · 하트 4칸 · 이속 -8% · 대시 쿨 +15% · 쌍월륜·관통 월륜,Piercing rifle · 4 hearts · move -8% · dash CD +15% · Piercing Moon Disc/Twin Moon Discs,貫通ライフル · ハート4 · 移速 -8% · ダッシュCD +15% · 双月輪・貫通月輪,穿透步枪 · 4颗心 · 移速 -8% · 冲刺冷却 +15% · 双月轮·穿透月轮,穿透步槍 · 4顆心 · 移速 -8% · 衝刺冷卻 +15% · 雙月輪·穿透月輪
-HERO_SWIPE_HINT,‹ 밀어서 영웅 6명 보기 ›,‹ Swipe to view all 6 heroes ›,‹ スワイプして6人を見る ›,‹ 滑动查看全部6名英雄 ›,‹ 滑動查看全部6名英雄 ›
+HERO_SAGE_DESC,"라이플 한 발로 줄줄이 꿰뚫는다. 하트 4칸, 이속 -8%, 대시 쿨 +15%. 쌍월륜, 관통 월륜","Piercing rifle. 4 hearts, move -8%, dash CD +15%. Piercing Moon Disc, Twin Moon Discs",ライフル一発でまとめて貫く。ハート4、移速 -8%、ダッシュCD +15%。双月輪、貫通月輪,步枪一发穿一排。4颗心，移速 -8%，冲刺冷却 +15%。双月轮、穿透月轮,步槍一發穿一排。4顆心，移速 -8%，衝刺冷卻 +15%。雙月輪、穿透月輪
+HERO_SWIPE_HINT,‹ 옆으로 밀면 다른 친구도 있어요 ›,‹ Swipe to meet the others ›,‹ 横にずらすとほかの仲間も ›,‹ 左右滑动看看其他伙伴 ›,‹ 左右滑動看看其他夥伴 ›
 SCORE_SHARDS,얻은 조각,Shards earned,獲得した欠片,获得碎片,獲得碎片
 LADDER_TITLE,순위표,High Scores,ハイスコア,最高分,最高分
 LADDER_NEW,기록을 남긴다,New record,記録を残す,留下记录,留下紀錄
-LADDER_PENDING,캐릭터 %s · 버전 v%s · 점수 %d,Hero %s · version v%s · score %d,キャラクター %s・バージョン v%s・スコア %d,角色 %s · 版本 v%s · 分数 %d,角色 %s · 版本 v%s · 分數 %d
+LADDER_PENDING,"%s, v%s, %d점","%s, v%s, %d points",%s v%s %d点,%s v%s %d分,%s v%s %d分
 LADDER_UNKNOWN_HERO,알 수 없음,Unknown,不明,未知,未知
 LADDER_NAME,이름,Name,名前,名字,名字
 LADDER_SUBMIT,등록,Submit,登録,提交,送出
@@ -312,13 +312,13 @@ LADDER_OPEN,순위,Ranks,順位,排名,排名
 LADDER_GLOBAL,전역 순위,Global Ranks,世界ランキング,全球排名,全球排名
 IAP_TITLE,달빛 상점,Moonlit Store,月光の店,月光商店,月光商店
 IAP_OPEN,상점,Store,ストア,商店,商店
-IAP_PRINCIPLE,승리 판매 없음 · 캐릭터는 영구 소유,No pay-to-win · heroes are yours to keep,勝利は販売しません · 英雄は永久所有,不出售胜利 · 英雄永久拥有,不販售勝利 · 英雄永久擁有
+IAP_PRINCIPLE,돈으로 이기는 물건은 없어요. 한 번 산 캐릭터는 계속 내 거예요,Nothing here buys a win. A hero you buy is yours for good,お金で勝てるものはありません。買ったキャラクターはずっとあなたのもの,这里没有花钱就能赢的东西。买下的角色永远属于你,這裡沒有花錢就能贏的東西。買下的角色永遠屬於你
 IAP_SUPPORTER_TITLE,달빛 후원자,Moonlit Supporter,月明かりの支援者,月光支持者,月光贊助者
 IAP_SUPPORTER_DESC,개발을 후원하고 크레딧에 순위표 이름과 후원자 표식을 영구히 새깁니다,Support development and add your leaderboard name to the credits,開発を支援しランキング名と支援者印をクレジットに永久表示します,支持开发并在制作名单中永久显示排行榜名称与支持者标记,贊助開發並在製作名單中永久顯示排行榜名稱與贊助者標記
 IAP_HERO_BUNDLE_TITLE,영웅 묶음,Hero Bundle,英雄セット,英雄组合包,英雄組合包
-IAP_HERO_BUNDLE_DESC,과거 구매를 복원해 그림자 무희와 봉화지기를 다시 엽니다,Restore a past purchase to unlock Dancer and Keeper again,過去の購入を復元して影の舞姫と烽火守を再解放します,恢复历史购买以再次解锁暗影舞者与烽火守护者,恢復歷史購買以再次解鎖暗影舞者與烽火守護者
+IAP_HERO_BUNDLE_DESC,과거 구매를 복원해 그림자 무희와 봉화지기를 다시 엽니다,Restore a past purchase to unlock Dancer and Keeper again,過去の購入を復元して影の舞姫と烽火の守り人を再解放します,恢复历史购买以再次解锁暗影舞者与烽火守护者,恢復歷史購買以再次解鎖暗影舞者與烽火守護者
 IAP_LANTERN_TITLE,봉화 색상 꾸러미,Lantern Colors,烽火カラーパック,烽火颜色包,烽火顏色包
-IAP_LANTERN_DESC,봉화 불빛 4색을 고릅니다 · 감지 범위와 전투 성능은 변하지 않습니다,Choose four flame colors · no range or combat advantage,烽火の炎を4色から選択 · 範囲や戦闘性能は変わりません,可从4种烽火颜色中选择 · 不改变范围或战斗性能,可從4種烽火顏色中選擇 · 不改變範圍或戰鬥性能
+IAP_LANTERN_DESC,봉화 불빛을 네 가지 색으로 바꿔요. 세기는 똑같아요,Four colors for your beacon fire. It plays exactly the same,烽火の灯りを4色から選べます。強さは変わりません,烽火的火光有四种颜色可选，强度完全一样,烽火的火光有四種顏色可選，強度完全一樣
 IAP_BUY,구매,Buy,購入,购买,購買
 IAP_OWNED,보유 중,Owned,所有済み,已拥有,已擁有
 IAP_ALREADY_EARNED,이미 해금,Already unlocked,解放済み,已解锁,已解鎖
@@ -327,31 +327,31 @@ IAP_DEVICE_ONLY,기기 스토어 전용,Device store only,端末ストア専用,
 IAP_PRODUCT_UNAVAILABLE,상품 준비 중,Product unavailable,商品準備中,商品尚未就绪,商品尚未就緒
 IAP_OPENING_STORE,안전한 기기 결제창을 여는 중입니다,Opening the secure device checkout,安全な端末決済画面を開いています,正在打开安全支付页面,正在開啟安全付款頁面
 IAP_RESTORE,구매 복원,Restore purchases,購入を復元,恢复购买,恢復購買
-IAP_RESTORING,이 계정의 영구 구매를 확인하고 있습니다,Checking permanent purchases for this account,このアカウントの永久購入を確認しています,正在检查此账号的永久购买,正在檢查此帳號的永久購買
+IAP_RESTORING,예전에 산 것들을 찾고 있어요,Looking for what you bought before,以前の購入を探しています,正在查找你以前买过的内容,正在尋找你以前買過的內容
 IAP_RETRY,다시 연결,Retry connection,再接続,重新连接,重新連線
-IAP_RETRYING,기기 스토어와 상품 정보를 다시 확인하고 있습니다,Reconnecting to the device store and products,端末ストアと商品情報を再確認しています,正在重新连接设备商店并检查商品,正在重新連線裝置商店並檢查商品
-IAP_PURCHASED,%s 구매가 저장되었습니다,%s purchase saved,%sの購入を保存しました,%s 购买已保存,%s 購買已儲存
-IAP_PENDING,결제가 승인 대기 중입니다 · 완료되면 자동으로 지급합니다,Payment pending · benefit will arrive after approval,決済承認待ち · 完了後に自動付与,付款待处理 · 批准后将自动发放权益,付款待處理 · 核准後將自動發放權益
-IAP_CANCELLED,결제를 취소했습니다,Purchase cancelled,購入をキャンセルしました,购买已取消,購買已取消
-IAP_FAILED,결제를 완료하지 못했습니다 · 잠시 뒤 다시 시도하세요,Could not complete purchase · please try again,購入を完了できません · 後でもう一度お試しください,无法完成购买 · 请稍后重试,無法完成購買 · 請稍後重試
-IAP_VERIFY_RETRY,결제 확인 서버가 잠시 응답하지 않습니다 · 지급하지 않고 안전하게 다시 확인합니다,Purchase verification is temporarily unavailable · no benefit was granted and we will retry safely,購入確認サーバーが一時応答しません · 付与せず安全に再確認します,购买验证服务暂时无响应 · 暂不发放权益并将安全重试,購買驗證服務暫時無回應 · 暫不發放權益並將安全重試
-IAP_VERIFY_SUPPORT,구매를 확인하지 못했습니다 · 혜택 미지급 · 스토어 구매 내역을 확인한 뒤 지원팀에 문의해 주세요,Could not verify the purchase · nothing was granted · check your store purchase history and contact support,購入を確認できませんでした · 特典は未付与 · ストアの購入履歴を確認してサポートへご連絡ください,无法验证购买 · 未发放权益 · 请检查商店购买记录并联系支持团队,無法驗證購買 · 未發放權益 · 請檢查商店購買記錄並聯絡支援團隊
-IAP_REVOKED,환불된 구매의 영구 혜택을 안전하게 회수했습니다,The refunded purchase benefit has been removed,返金された商品の永久特典を取り消しました,已撤销退款商品的永久权益,已撤銷退款商品的永久權益
-IAP_RESTORE_FOUND,영구 구매 %d개를 복원했습니다,Restored %d permanent purchases,永久購入を%d件復元しました,已恢复%d项永久购买,已恢復%d項永久購買
-IAP_RESTORE_EMPTY,복원할 새 구매가 없습니다,No new purchases to restore,復元する新しい購入はありません,没有新的购买可恢复,沒有新的購買可恢復
-IAP_CONNECTING_LONG,기기 스토어와 상품 정보를 연결하고 있습니다,Connecting to the device store and loading products,端末ストアに接続して商品を読み込んでいます,正在连接设备商店并加载商品,正在連線裝置商店並載入商品
-IAP_DEVICE_STORE_NOTE,실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다,Prices and purchases are available through the App Store or Google Play,実際の価格と購入はApp Store・Google Playで確認できます,实际价格与购买请在App Store或Google Play中确认,實際價格與購買請在App Store或Google Play中確認
-IAP_PRODUCT_LOAD_FAILED,스토어 상품을 불러오지 못했습니다 · 스토어 배포본과 테스트 계정을 확인하세요,Products could not load · check the store build and test account,ストア商品を読み込めません · 配布ビルドとテストアカウントをご確認ください,无法加载商店商品 · 请检查商店版本与测试账号,無法載入商店商品 · 請檢查商店版本與測試帳號
+IAP_RETRYING,스토어에 다시 물어보고 있어요,Asking the store again,ストアにもう一度確認しています,正在重新连接商店,正在重新連接商店
+IAP_PURCHASED,고마워요! 이제 %s 쓸 수 있어요,Thank you! %s is yours,ありがとう！%sが使えるようになりました,谢谢！%s现在是你的了,謝謝！%s現在是你的了
+IAP_PENDING,결제 승인을 기다리고 있어요. 끝나면 바로 넣어 드려요,Waiting for the payment to be approved. It arrives as soon as that is done,決済の承認を待っています。終わりしだいお届けします,正在等待付款批准，完成后马上送到,正在等待付款核准，完成後馬上送到
+IAP_CANCELLED,결제를 그만뒀어요,Purchase cancelled,購入をやめました,已取消购买,已取消購買
+IAP_FAILED,결제가 되지 않았어요. 잠시 뒤에 다시 해 주세요,The purchase did not go through. Please try again in a moment,購入できませんでした。少したってからもう一度お試しください,购买没有成功，请稍后再试,購買沒有成功，請稍後再試
+IAP_VERIFY_RETRY,결제를 확인하지 못해서 아직 넣어 드리지 못했어요. 곧 다시 확인할게요,"We could not check the payment yet, so nothing was added. We will check again soon",決済を確認できず、まだお届けできていません。すぐにもう一度確認します,暂时无法确认付款，所以还没有发放。我们会很快再次确认,暫時無法確認付款，所以還沒有發放。我們會很快再次確認
+IAP_VERIFY_SUPPORT,구매를 확인하지 못해서 넣어 드리지 못했어요. 스토어 구매 내역을 보고 저희에게 알려 주세요,"We could not confirm the purchase, so nothing was added. Please check your store purchase history and write to us",購入を確認できず、お届けできませんでした。ストアの購入履歴を確認してご連絡ください,无法确认这次购买，所以没有发放。请查看商店购买记录后联系我们,無法確認這次購買，所以沒有發放。請查看商店購買紀錄後聯絡我們
+IAP_REVOKED,환불된 구매를 정리했어요,The refunded purchase has been removed,返金された購入を取り消しました,已移除退款的购买内容,已移除退款的購買內容
+IAP_RESTORE_FOUND,예전에 산 %d개를 되찾았어요,Brought back %d purchases,以前の購入%d件を戻しました,找回了%d项购买,找回了%d項購買
+IAP_RESTORE_EMPTY,되찾을 구매가 없어요,There is nothing to bring back,戻せる購入はありません,没有可恢复的购买,沒有可恢復的購買
+IAP_CONNECTING_LONG,스토어를 여는 중이에요,Opening the store,ストアを開いています,正在打开商店,正在開啟商店
+IAP_DEVICE_STORE_NOTE,가격과 구매는 App Store나 Google Play에서 볼 수 있어요,You can see prices and buy on the App Store or Google Play,価格の確認と購入はApp StoreかGoogle Playでできます,价格和购买请前往App Store或Google Play查看,價格和購買請前往App Store或Google Play查看
+IAP_PRODUCT_LOAD_FAILED,상품을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요,The products did not load. Check your connection and open the store again,商品を読み込めませんでした。通信を確認してもう一度開いてください,商品加载失败，请检查网络后重新打开,商品載入失敗，請檢查網路後重新開啟
 IAP_STORE_READY,가격은 기기 스토어가 현지 통화로 표시합니다,Prices are localized by your device store,価格は端末ストアで現地通貨により表示されます,设备商店将以当地货币显示价格,裝置商店將以當地貨幣顯示價格
 IAP_PALETTE_TITLE,봉화 색상,LANTERN COLOR,烽火の色,烽火颜色,烽火顏色
-IAP_PALETTE_READY,원하는 색을 선택하세요,Choose any unlocked color,解放済みの色を選んでください,选择任意已解锁颜色,選擇任意已解鎖顏色
-IAP_PALETTE_LOCKED,기본 불씨 · 색상 꾸러미로 3색 추가,Ember · three more with Lantern Colors,基本の残り火 · カラーパックで3色追加,默认余烬色 · 颜色包增加3种,預設餘燼色 · 顏色包增加3種
-IAP_PALETTE_SELECTED,%s 불빛을 선택했습니다,%s light selected,%s の光を選択しました,已选择%s光芒,已選擇%s光芒
+IAP_PALETTE_READY,마음에 드는 색을 골라요,Pick the color you like,好きな色を選んでね,选一个喜欢的颜色吧,選一個喜歡的顏色吧
+IAP_PALETTE_LOCKED,지금은 불씨 색이에요. 꾸러미를 사면 세 가지가 더 생겨요,Ember is yours. Lantern Colors adds three more,今は火種の色。カラーセットで三色増えます,现在是余烬色，购买套装可再添三色,現在是餘燼色，購買套裝可再添三色
+IAP_PALETTE_SELECTED,이제 봉화가 %s 빛으로 타올라요,Your beacons now burn %s,烽火が%sの色で燃えるよ,烽火现在燃着%s的光,烽火現在燃著%s的光
 IAP_COLOR_EMBER,불씨,Ember,残り火,余烬,餘燼
 IAP_COLOR_MOON,달빛,Moon,月光,月光,月光
 IAP_COLOR_VIOLET,보랏빛,Violet,紫,紫罗兰,紫羅蘭
 IAP_COLOR_JADE,비취빛,Jade,翡翠,翡翠,翡翠
-IAP_NOTICE,캐릭터·색상은 영구 소유이며 구매 복원을 지원합니다 · 이어하기 코인은 쓰면 사라집니다,Heroes and colors are permanent and restorable · continue coins are used up when spent,英雄と色は永久所有で購入の復元に対応 · コンティニューコインは使うとなくなります,英雄与颜色永久拥有并支持恢复购买 · 继续游戏金币使用后消失,英雄與顏色永久擁有並支援恢復購買 · 繼續遊戲金幣使用後消失
+IAP_NOTICE,캐릭터와 색은 한 번 사면 계속 쓰고 언제든 되찾을 수 있어요. 이어하기 코인은 쓰면 사라져요,Heroes and colors stay yours and can be restored anytime. Continue coins are gone once used,キャラクターと色は一度買えばずっと使え、いつでも復元できます。コンティニューコインは使うとなくなります,角色和颜色买一次就永久拥有，随时可以恢复。继续游戏金币用掉就没了,角色和顏色買一次就永久擁有，隨時可以恢復。繼續遊戲金幣用掉就沒了
 HERO_MOTION_ROUND,크게 원을 그리는 부메랑,Wide boomerang arc,大きく回るブーメラン,大幅回旋的回力镖,大幅迴旋的回力鏢
 HERO_MOTION_WEAVE,좌우로 감기는 쌍호,Twin arcs that weave,左右に絡む双弧,左右交织的双弧,左右交織的雙弧
 HERO_MOTION_HEAVY,흔들림 없는 묵직한 직진,Heavy and steady,ぶれない重い直進,厚重笔直推进,厚重筆直推進
@@ -360,107 +360,107 @@ HERO_MOTION_ORBIT,한쪽으로 감기는 궤도,Orbit that curls,片側へ巻く
 HERO_MOTION_STEP,툭툭 꺾이는 각진 계단,Sharp zigzag steps,カクカク折れる階段,棱角分明的折线,稜角分明的折線
 RESULT_CONTINUE,이어하기,Continue,コンティニュー,继续游戏,繼續遊戲
 RESULT_CONTINUE_COINS,이어하기 (코인 %d),Continue (%d coins),コンティニュー (コイン %d),继续游戏（金币 %d）,繼續遊戲（金幣 %d）
-ATTENDANCE_RECEIPT,출석 보상 · 이어하기 코인 +%d,Attendance reward · Continue coins +%d,出席報酬 · コンティニューコイン +%d,出勤奖励 · 继续游戏金币 +%d,出勤獎勵 · 繼續遊戲金幣 +%d
+ATTENDANCE_RECEIPT,와 줘서 고마워요! 이어하기 코인 +%d,Thanks for coming! Continue coins +%d,来てくれてありがとう！コンティニューコイン +%d,谢谢你来！继续游戏金币 +%d,謝謝你來！繼續遊戲金幣 +%d
 RESULT_CONTINUE_BUY,판 끝내고 상점으로,End run & open Store,ランを終了してストアへ,结束本局并前往商店,結束本局並前往商店
 RESULT_CONTINUE_RETRY,저장 다시 시도,Retry Save,セーブを再試行,重试保存,重試保存
 CONTINUE_RESUMED,다시 일어섰다,Back on your feet,再び立ち上がった,重新站起来了,重新站起來了
 IAP_CONTINUE_TITLE,이어하기 코인,Continue Coin,コンティニューコイン,继续游戏金币,繼續遊戲金幣
-IAP_CONTINUE_DESC,코인 한 개 · 쓰러진 자리에서 이어간다,One coin · resume where you fell,コイン1枚 · 倒れた場所から再開,金币一枚 · 在倒下之处继续,金幣一枚 · 在倒下之處繼續
+IAP_CONTINUE_DESC,쓰러진 자리에서 한 번 더 일어나요,"Get back up once, right where you fell",倒れた場所からもう一度立ち上がれます,在倒下的地方再站起来一次,在倒下的地方再站起來一次
 IAP_CONTINUE_5_TITLE,이어하기 코인 5개,Continue Coins ×5,コンティニューコイン 5個,继续游戏金币 5 个,繼續遊戲金幣 5 個
-IAP_CONTINUE_5_DESC,코인 다섯 개 묶음 · 개당 값이 내려간다,Five coins in one · lower price each,コイン5枚セット · 1枚あたりが安い,五枚金币一组 · 单价更低,五枚金幣一組 · 單價更低
+IAP_CONTINUE_5_DESC,다섯 번 다시 일어나요. 하나씩 살 때보다 싸요,Get back up five times. Cheaper per coin,五回立ち上がれます。一つずつ買うよりお得,可以站起来五次，比单买便宜,可以站起來五次，比單買便宜
 IAP_CONTINUE_10_TITLE,이어하기 코인 10개,Continue Coins ×10,コンティニューコイン 10個,继续游戏金币 10 个,繼續遊戲金幣 10 個
-IAP_CONTINUE_10_DESC,코인 열 개 묶음 · 개당 값이 가장 싸다,Ten coins in one · best price each,コイン10枚セット · 1枚あたり最安,十枚金币一组 · 单价最低,十枚金幣一組 · 單價最低
-IAP_COIN_BALANCE,이어하기 코인 %d개 보유,Continue coins: %d,コンティニューコイン %d個,继续游戏金币 %d 个,繼續遊戲金幣 %d 個
-VOICE_BEACON_FIRST_1,하나. 여기는 어둠이 못 넘는다,One. The dark stops here,一つ。ここは闇が越えられない,第一座。黑暗过不来了,第一座。黑暗過不來了
-VOICE_BEACON_FIRST_2,불이 붙었다. 어둠이 한 걸음 물러난다,It caught. The dark steps back,火がついた。闇が一歩下がる,点着了。黑暗退了一步,點著了。黑暗退了一步
-VOICE_BEACON_MID_1,둘. 아직 한쪽이 열려 있다,Two. One side is still open,二つ。まだ片側が開いている,第二座。还有一边是敞的,第二座。還有一邊是敞的
-VOICE_BEACON_MID_2,조금만 더. 손이 아직 밝다,A little more. My hands still glow,もう少し。手はまだ明るい,再一点。手还亮着,再一點。手還亮著
-VOICE_BEACON_LAST_1,셋. 선이 그어졌다,Three. The line is drawn,三つ。線が引かれた,第三座。界线画好了,第三座。界線畫好了
-VOICE_BEACON_LAST_2,경계가 닫혔다. 숨 쉴 수 있다,The border is closed. I can breathe,境界が閉じた。息ができる,界线合上了。可以喘口气,界線合上了。可以喘口氣
-VOICE_SWARM_1,빛에 끌려온 것들이다,They came for the light,光に引かれて来たものたちだ,是被光引来的,是被光引來的
-VOICE_SWARM_2,어둠이 뱉어냈다. 곧 더 온다,The dark spat them out. More are coming,闇が吐き出した。すぐもっと来る,黑暗吐出来的。马上还有,黑暗吐出來的。馬上還有
-VOICE_SWARM_3,베어도 줄지 않는다. 밀어내야 한다,Cutting won't thin them. Push instead,斬っても減らない。押し返すんだ,砍不完的。得推回去,砍不完的。得推回去
-VOICE_GUARDIAN_1,삼킨 빛이 뭉쳐 저 꼴이 됐구나,The swallowed light clotted into that,飲み込んだ光が固まってあの姿か,吞下的光凝成了那副模样,吞下的光凝成了那副模樣
-VOICE_GUARDIAN_2,빛날수록 크다. 조심하자,The brighter it shines the bigger it is. Careful,光るほど大きい。気をつけよう,越亮越大。小心,越亮越大。小心
-VOICE_GUARDIAN_DOWN_1,삼킨 빛을 돌려받았다,I took the light back,飲まれた光を取り返した,吞下的光要回来了,吞下的光要回來了
-VOICE_GUARDIAN_DOWN_2,이 자리는 이제 조용하다,This ground is quiet now,この場所はもう静かだ,这块地方安静了,這塊地方安靜了
-VOICE_LOW_1,아직… 불씨가 남았어,Still… the flame holds,まだ…火は残ってる,还…火还没灭,還…火還沒滅
-VOICE_LOW_2,여기서 꺼지면 이 땅은 어둠이 된다,If I go out here this land goes dark,ここで消えればこの土地は闇になる,我熄灭之时这片地就归黑暗,我熄滅之時這片地就歸黑暗
-VOICE_MOONFIRE_1,보인다. 길이 보여,I see it. The path,見える。道が見える,看见了。路,看見了。路
-VOICE_MOONFIRE_2,봉화 초가 답한다,The beacon candle answers,烽火の蝋燭が応える,烽火之烛回应了,烽火之燭回應了
-VOICE_CYCLE_1,다음 봉우리로. 어둠이 더 깊다,Next ridge. The dark runs deeper,次の峰へ。闇が深い,去下一座山。黑暗更深,去下一座山。黑暗更深
-VOICE_CYCLE_2,여기는 지켰다. 더 안쪽으로 간다,This ground is held. Deeper in now,ここは守った。もっと奥へ行く,这里守住了。往更里面走,這裡守住了。往更裡面走
-STORY_CYCLE_1_A,한 순환에 봉화 셋을 밝히면 길이 스스로를 기억한다,Light three beacons a Wave and the road remembers itself,一巡に三つの灯を灯せば 道が自分を思い出す,每一轮点亮三座灯 路就会记起自己,每一輪點亮三座燈 路就會記起自己
-STORY_CYCLE_1_B,그녀가 걷던 길을 되찾자 · 이 숲부터,Take back her trail. Start with this forest,彼女の足跡を取り戻そう · この森から,找回她走过的路 · 从这片森林开始,找回她走過的路 · 從這片森林開始
-STORY_CYCLE_2_A,길이 응답하자 어둠이 커다란 것을 보냈다,The road answered. So the dark sent something big,道が応えた · だから闇は大きなものを送った,路回应了 · 黑暗便派来了庞大的东西,路回應了 · 黑暗便派來了龐大的東西
-STORY_CYCLE_2_B,몸을 입은 잃어버린 빛 · 부드럽게 되찾자,Lost light wearing a body. Take it back gently,体を得た迷子の光 · 優しく取り戻そう,穿上身体的迷失之光 · 温柔地把它带回来,穿上身體的迷失之光 · 溫柔地把它帶回來
-STORY_CYCLE_3_A,제 빛을 잃었기에 내 빛을 쫓는다,It chases my light because it lost its own,自分の光を失くしたから 私の光を追う,它追逐我的光 因为它弄丢了自己的光,它追逐我的光 因為它弄丟了自己的光
-STORY_CYCLE_3_B,여기서 나를 미워하는 것은 없다 · 그저 길을 잃었을 뿐,Nothing here hates me. It is only lost,ここに私を憎むものはない · ただ迷っているだけ,这里没有恨我的东西 · 它们只是迷路了,這裡沒有恨我的東西 · 它們只是迷路了
-STORY_CYCLE_4_A,사람들이 살던 곳 · 화덕이 아직 서 있다,People lived here. The hearth is still standing,人が暮らした場所 · かまどがまだ立っている,这里曾有人住 · 火塘还立着,這裡曾有人住 · 火塘還立著
-STORY_CYCLE_4_B,누군가 나보다 먼저 이 길을 지켰다 · 그 발자국을 걷는다,Someone kept this road before me. I walk their line,誰かが私より先にこの道を守った · その足跡を歩く,有人比我先守着这条路 · 我沿着他们的足迹走,有人比我先守著這條路 · 我沿著他們的足跡走
-STORY_CYCLE_5_A,나리가 표시한 들판 · 어둠이 그 표시를 삼켰다,Nari charted this field. The dark ate her marks,ナリが印した野原 · 闇がその印を飲んだ,娜莉标记过的田野 · 印记被黑暗吞掉了,娜莉標記過的田野 · 印記被黑暗吞掉了
-STORY_CYCLE_5_B,다시 밝히면 그녀의 지도가 돌아온다,Light it again and her map comes back,灯し直せば 彼女の地図が戻る,重新点亮它 她的地图就会回来,重新點亮它 她的地圖就會回來
-STORY_CYCLE_6_A,봉화 하나는 그저 불꽃 · 나리는 알고 있었다,One beacon is a fire. Nari knew that,一つの灯はただの火 · ナリは知っていた,一座灯只是火 · 娜莉早就知道,一座燈只是火 · 娜莉早就知道
-STORY_CYCLE_6_B,봉화는 서로를 기억해야 길이 된다,Beacons must remember each other to make a road,灯は互いを覚えてこそ 道になる,灯记住彼此 才能连成路,燈記住彼此 才能連成路
-STORY_CYCLE_7_A,이제 알겠다 · 불꽃마다 다음 불꽃의 이름을 품는다,I see it now. Each flame holds the next one's name,わかった · 炎は次の炎の名を宿す,我懂了 · 每团火都记着下一团火的名字,我懂了 · 每團火都記著下一團火的名字
-STORY_CYCLE_7_B,그것이 어둠이 넘지 못하는 선이다,That is the line the dark cannot cross,それが闇の越えられない線だ,那就是黑暗无法越过的线,那就是黑暗無法越過的線
-STORY_CYCLE_8_A,마지막 순환 · 주전자가 충분히 기다렸다,Last Wave. The kettle has waited long enough,最後の一巡 · やかんはもう十分待った,最后一轮 · 水壶已经等得够久了,最後一輪 · 水壺已經等得夠久了
-STORY_CYCLE_8_B,봉화를 이으라 · 집으로 가는 길을 밝혀라,Join the beacons. Light the road home,灯をつなげ · 家への道を灯せ,连起灯火 · 点亮回家的路,連起燈火 · 點亮回家的路
-STORY_CYCLE_9_A,집으로 가는 길이 타오른다 · 주전자는 따뜻하다,The road home burns. The kettle is warm,家への道が燃える · やかんは温かい,回家的路亮起来了 · 水壶是暖的,回家的路亮起來了 · 水壺是暖的
-STORY_CYCLE_9_B,여기 너머 다른 길들이 기다린다 · 부드럽게 걷자,Past here other roads wait. Walk gently,この先に他の道が待つ · 優しく歩こう,前面还有别的路在等 · 轻轻地走吧,前面還有別的路在等 · 輕輕地走吧
+IAP_CONTINUE_10_DESC,열 번 다시 일어나요. 하나당 값이 가장 싸요,Get back up ten times. The best price for each,十回立ち上がれます。一つあたりいちばんお得,可以站起来十次，单价最低,可以站起來十次，單價最低
+IAP_COIN_BALANCE,이어하기 코인 %d개,Continue coins: %d,コンティニューコイン %d個,继续游戏金币 %d个,繼續遊戲金幣 %d個
+VOICE_BEACON_FIRST_1,하나! 여기부터는 못 넘어와,One! You don't get past here,一つ！ここから先は通さない,一座！从这里开始不许过来,一座！從這裡開始不許過來
+VOICE_BEACON_FIRST_2,붙었다! 어둠이 주춤하네,It caught! The dark is backing off,ついた！闇がたじろいでる,点着了！黑暗退缩了,點著了！黑暗退縮了
+VOICE_BEACON_MID_1,둘! 하나만 더 켜면 돼,Two! Just one more to go,二つ！あと一つだけ,两座！再点一座就好,兩座！再點一座就好
+VOICE_BEACON_MID_2,조금만 더 힘내자,"Come on, a little more",もうちょっとがんばろう,再加把劲,再加把勁
+VOICE_BEACON_LAST_1,셋! 다 이어졌다,Three! They are all joined up,三つ！ぜんぶつながった,三座！全都连起来了,三座！全都連起來了
+VOICE_BEACON_LAST_2,"후, 이제 숨 좀 돌리겠다",Phew. Now I can breathe,ふう、やっと息がつける,呼，总算能喘口气了,呼，總算能喘口氣了
+VOICE_SWARM_1,불빛 보고 몰려왔구나,They saw the light and came running,灯りを見て集まってきたんだね,都是看到火光跑来的,都是看到火光跑來的
+VOICE_SWARM_2,우르르 온다! 뒤에도 더 있어,Here comes the crowd! There are more behind,どっと来た！後ろにもまだいる,一大群来了！后面还有,一大群來了！後面還有
+VOICE_SWARM_3,끝도 없네. 밀어내면서 가자,There's no end to them. Push through,きりがないな。押しのけて進もう,没完没了的，推开它们往前走,沒完沒了的，推開牠們往前走
+VOICE_GUARDIAN_1,저 안에 빛이 잔뜩 갇혀 있어,There is so much light trapped in there,あの中に光がいっぱい閉じこめられてる,那里面困着好多光,那裡面困著好多光
+VOICE_GUARDIAN_2,크다… 조심하자,It's huge… careful now,大きい……気をつけよう,好大……小心点,好大……小心點
+VOICE_GUARDIAN_DOWN_1,이제 푹 자. 빛은 내가 가져갈게,Sleep well now. I'll take the light from here,もうおやすみ。光は私がもらっていくね,好好睡吧，光由我带走,好好睡吧，光由我帶走
+VOICE_GUARDIAN_DOWN_2,"휴, 조용해졌다","Phew, it's quiet now",ふう、静かになった,呼，安静下来了,呼，安靜下來了
+VOICE_LOW_1,아직… 아직 괜찮아,Not yet… I'm still all right,まだ……まだ大丈夫,还……还撑得住,還……還撐得住
+VOICE_LOW_2,여기서 꺼지면 안 돼!,I can't go out here!,ここで消えるわけにはいかない！,不能在这里熄灭！,不能在這裡熄滅！
+VOICE_MOONFIRE_1,"좋아, 다 보인다!",Yes! I can see everything!,よし、ぜんぶ見える！,好，全都看得见！,好，全都看得見！
+VOICE_MOONFIRE_2,온몸이 뜨거워! 가자!,I'm burning up! Let's go!,体が熱い！行くよ！,浑身发烫！冲啊！,渾身發燙！衝啊！
+VOICE_CYCLE_1,저 언덕 너머로 가자. 좀 더 어둡네,Over that hill next. It's darker there,あの丘の向こうへ行こう。少し暗いね,翻过那座山坡吧，那边更暗一些,翻過那座山坡吧，那邊更暗一些
+VOICE_CYCLE_2,여긴 됐어. 더 들어가 보자,This place is safe. Let's go further in,ここはもう大丈夫。もっと奥へ行こう,这里没事了，再往里走走,這裡沒事了，再往裡走走
+STORY_CYCLE_1_A,봉화 셋을 밝히면 길이 다시 나를 알아본다,Light three beacons and the road knows me again,烽火を三つともせば、道はまた私を思い出す,点亮三座烽火，路就会重新认出我,點亮三座烽火，路就會重新認出我
+STORY_CYCLE_1_B,나리가 걷던 길이야. 이 숲부터 시작하자,This was Nari's road. Let's start with this forest,ナリが歩いた道だ。この森から始めよう,这是娜莉走过的路，就从这片森林开始吧,這是娜莉走過的路，就從這片森林開始吧
+STORY_CYCLE_2_A,불을 켰더니 어둠이 커다란 녀석을 보냈다,We lit a fire and the dark sent something big,火をともしたら、闇が大きなやつを送ってきた,我们点了火，黑暗就派来了一个大家伙,我們點了火，黑暗就派來了一個大傢伙
+STORY_CYCLE_2_B,저 안에 잃어버린 빛이 있어. 살살 꺼내 주자,There is lost light inside it. Let's get it out gently,あの中になくした光がある。そっと取り出そう,它身体里有丢失的光，轻轻地取出来吧,牠身體裡有遺失的光，輕輕地取出來吧
+STORY_CYCLE_3_A,제 빛을 잃어버려서 내 빛을 쫓아오는 거야,It lost its own light and so it follows mine,自分の光をなくしたから、私の光を追ってくるんだ,它丢了自己的光，才会追着我的光,牠丟了自己的光，才會追著我的光
+STORY_CYCLE_3_B,날 미워하는 게 아니야. 길을 잃었을 뿐이야,It doesn't hate me. It is only lost,私を憎んでいるんじゃない。道に迷っただけ,它不是恨我，只是迷了路,牠不是恨我，只是迷了路
+STORY_CYCLE_4_A,여기 사람들이 살았어. 화덕이 아직 서 있네,"People lived here. Look, the hearth is still standing",ここに人が住んでいたんだ。かまどがまだ立ってる,这里住过人，你看，炉灶还立着呢,這裡住過人，你看，爐灶還立著呢
+STORY_CYCLE_4_B,나보다 먼저 이 길을 지킨 사람이 있었구나,Someone was keeping this road before me,私より先に、この道を守っていた人がいたんだ,原来在我之前，就有人守着这条路,原來在我之前，就有人守著這條路
+STORY_CYCLE_5_A,나리가 지도에 그려 둔 들판이야. 표시가 다 지워졌어,Nari drew this field on her map. All her marks are gone,ナリが地図に描いた野原だ。しるしがみんな消えてる,这是娜莉画在地图上的原野，标记全都不见了,這是娜莉畫在地圖上的原野，標記全都不見了
+STORY_CYCLE_5_B,불을 켜면 지도도 돌아올 거야,Light the fires and her map will come back,火をともせば、地図も戻ってくるよ,点亮火光，她的地图也会回来,點亮火光，她的地圖也會回來
+STORY_CYCLE_6_A,하나만 켜면 그냥 모닥불이야. 나리가 그랬어,One alone is just a campfire. Nari used to say so,一つだけならただのたき火。ナリがそう言ってた,只点一座，不过是堆篝火。娜莉说过的,只點一座，不過是堆篝火。娜莉說過的
+STORY_CYCLE_6_B,서로 보여야 길이 되는 거래,They have to see each other to make a road,おたがいが見えて、はじめて道になるんだって,要彼此看得见，才能连成路,要彼此看得見，才能連成路
+STORY_CYCLE_7_A,이제 알겠어. 불마다 다음 불을 기다리는 거였어,Now I see. Every fire was waiting for the next one,やっとわかった。どの火も、次の火を待っていたんだ,我明白了，每一堆火都在等下一堆火,我明白了，每一堆火都在等下一堆火
+STORY_CYCLE_7_B,그래서 어둠이 이 줄을 못 넘었던 거야,That is why the dark never crossed this line,だから闇はこの線を越えられなかったんだ,所以黑暗才跨不过这条线,所以黑暗才跨不過這條線
+STORY_CYCLE_8_A,마지막 바퀴다. 주전자가 너무 오래 기다렸어,Last wave. The kettle has waited far too long,最後の一巡だ。やかんがずいぶん待ってる,最后一轮了，水壶等得太久了,最後一輪了，水壺等得太久了
+STORY_CYCLE_8_B,이제 다 이어 주자. 집까지 환하게,Let's join them all. Bright all the way home,ぜんぶつなごう。家までずっと明るく,把它们都连起来吧，一路亮到家,把它們都連起來吧，一路亮到家
+STORY_CYCLE_9_A,집까지 불이 켜졌다. 주전자도 따뜻해,The lights reach home. The kettle is warm,家まで灯りがついた。やかんもあったかい,灯一直亮到了家，水壶也暖暖的,燈一直亮到了家，水壺也暖暖的
+STORY_CYCLE_9_B,저 너머에도 길이 있네. 천천히 가 보자,There are more roads out there. Let's take it slow,向こうにも道があるね。ゆっくり行こう,那边还有路呢，慢慢走吧,那邊還有路呢，慢慢走吧
 STORY_OPEN_A,나리는 봉화길을 고치러 떠났다가 돌아오지 못했다,Nari went to mend the beacon road and never came home,ナリは灯の道を直しに出て 帰らなかった,娜莉去修灯路 一去就没有回来,娜莉去修燈路 一去就沒有回來
-STORY_OPEN_B,집으로 가는 길을 밝혀달라는 부탁 · 주전자는 올려두었으니 식지 않게,Keep the road home lit she wrote. The kettle is on — keep it warm,家への道を灯してと書き残した · やかんを火にかけたから 冷まさないで,她留下字条说 点亮回家的路 · 水壶在炉上 别让它凉了,她留下字條說 點亮回家的路 · 水壺在爐上 別讓它涼了
-STORY_EPITAPH_WIN,나리의 신호가 답했다 · 집에 돌아왔고 주전자는 따뜻하다,Her signal answers · Nari is home and the kettle is warm,ナリの信号が応えた · 家に帰って やかんは温かい,娜莉的信号回应了 · 她到家了 水壶是暖的,娜莉的信號回應了 · 她到家了 水壺是暖的
-STORY_EPITAPH_ESCAPE,오늘 밤은 여기까지 · 등불은 네 귀환을 기다리며 켜져 있다,Tonight ends here. The lamp stays lit for your return,今夜はここまで · ランプは帰りを待って灯っている,今晚就到这里 · 灯为你的归来留着,今晚就到這裡 · 燈為你的歸來留著
-STORY_EPITAPH_LOSE,어둠이 오늘 밤을 가져갔다 · 그녀의 등불은 아직 기다린다 · 다시 나서자,The dark took tonight. Her lamp still waits — try again,闇が今夜を奪った · 彼女のランプはまだ待つ · もう一度進もう,黑暗夺走了今晚 · 她的灯还在等 · 再出发吧,黑暗奪走了今晚 · 她的燈還在等 · 再出發吧
-VOICE_MEET_DRIFTER_1,밤나방이다 · 움직이는 빛에 들러붙는다,Night moths · they cling to what glows,夜蛾だ · 動く光にまとわりつく,夜蛾 · 专扑会动的光,夜蛾 · 專撲會動的光
-VOICE_MEET_EMBER_1,꺼지지 않은 불씨다 · 타는 데 동무를 구한다,A cinder unquenched · it wants company in burning,消え残った火種だ · 燃える仲間を求めている,没熄透的火种 · 想找个一起烧的伴,沒熄透的火種 · 想找個一起燒的伴
-VOICE_MEET_CASTER_1,주목을 구해 주문을 외운다 · 그 탄은 기도다,It chants to be noticed · its shots are prayers,注目を求めて呪文を唱える · その弾は祈りだ,它念咒求关注 · 那些弹是祷告,它念咒求關注 · 那些彈是禱告
-VOICE_MEET_WEAVER_1,빛 위에 어둠을 깁는다 · 꿰매는 중이라 믿는다,Stitching dark over light · it thinks it mends,光の上に闇を縫う · 繕っているつもりだ,它把黑暗缝在光上 · 以为自己在缝补,它把黑暗縫在光上 · 以為自己在縫補
-VOICE_MEET_STALKER_1,지기였던 걸 기억한다 · 잃은 불을 사냥한다,Once a keeper · it hunts the flame it lost,守り人だったことを覚えている · 失くした火を狩る,它记得自己当过守烽人 · 在猎它弄丢的火,它記得自己當過守烽人 · 在獵它弄丟的火
-VOICE_MEET_SWARM_1,바람 타는 허기다 · 생각 없이 입만 있다,Hunger on the wind · mouths without minds,風に乗る飢えだ · 考えはなく口だけだ,乘风的饥饿 · 没脑子只有嘴,乘風的飢餓 · 沒腦子只有嘴
-VOICE_MEET_WISP_1,호기심 많은 구름 · 몰리면 무서워 쏜다,Curious little cloud · it stings when crowded,好奇心の強い小さな雲 · 群れると怖くて刺す,好奇的小云 · 被围住吓到就蜇人,好奇的小雲 · 被圍住嚇到就蜇人
-VOICE_MEET_GUARDIAN_FOREST_1,숲 추적자 · 옛 순찰길을 아직 달린다,Forest pursuer · it still runs the old patrol paths,森の追跡者 · 昔の巡回路をまだ走る,森林追猎者 · 还在跑旧的巡逻路,森林追獵者 · 還在跑舊的巡邏路
-VOICE_MEET_GUARDIAN_FIELD_1,들판 날개 · 옛 신호 십자로 답한다,Field wings · it answers with the old signal cross,野の翼 · 古の信号十字で応える,田野之翼 · 用旧的信号十字应答,田野之翼 · 用舊的信號十字應答
-VOICE_MEET_GUARDIAN_CAMP_1,화덕삼킴이 · 훔친 화덕을 감싸고 웅크린다,Hearthswallower · it curls round a stolen hearth,かまど飲み · 奪ったかまどを抱いて丸まる,吞炉者 · 蜷缩在偷来的火塘上,吞爐者 · 蜷縮在偷來的火塘上
-VOICE_MEET_GUARDIAN_FOREST_THORN_1,가시왕 · 오래된 빛일수록 가시가 깊다,The Thorn King · older light · deeper thorns,茨王 · 古い光ほど茨は深い,荆棘王 · 光越老刺越深,荊棘王 · 光越老刺越深
-VOICE_MEET_GUARDIAN_FIELD_STORM_1,폭풍의 날개 · 화가 난 밤이 벼락을 얹었다,Storm wings · the angry night loaded lightning,嵐の翼 · 怒った夜が雷を載せた,风暴之翼 · 发怒的夜装上了雷,風暴之翼 · 發怒的夜裝上了雷
-VOICE_MEET_GUARDIAN_CAMP_SIEGE_1,공성 장군 · 문을 두드리던 게 이제 문을 부순다,Siege general · what knocked now breaks in,攻城将 · 叩いていたものが今は押し入る,攻城将军 · 从前敲门的如今破门,攻城將軍 · 從前敲門的如今破門
-VOICE_MEET_GUARDIAN_FROST_1,서리 부엉이 · 삼킨 고개를 아직 지킨다,Hoarfrost owl · it still guards the pass it swallowed,霜の梟 · 飲んだ峠をまだ守る,霜枭 · 还守着它吞掉的山口,霜梟 · 還守著它吞掉的山口
-VOICE_MEET_GUARDIAN_FROST_RIME_1,서릿발 왕관 · 얼음이 자라 뿔이 되었다,Rimecrown · the ice grew into antlers,霜冠 · 氷が伸びて角になった,霜冠 · 冰长成了角,霜冠 · 冰長成了角
-VOICE_MEET_GUARDIAN_MARSH_1,늪 두꺼비 · 옛 나루 돌을 아직 뛴다,Mirewood toad · it hops the old ferry stones,沼の蝦蟇 · 古の渡し石をまだ跳ぶ,沼泽蟾蜍 · 还在跳旧的渡口石,沼澤蟾蜍 · 還在跳舊的渡口石
-VOICE_MEET_GUARDIAN_MARSH_GLOW_1,빛버섯 두꺼비 · 머리 위에 작은 등불이 돋았다,Glowcap toad · little lamps grew on its head,光茸のヒキガエル · 頭に小さな灯りが生えた,荧菇蟾蜍 · 头上长出了小灯,螢菇蟾蜍 · 頭上長出了小燈
-VOICE_MEET_GUARDIAN_RUINS_1,달돌 파수꾼 · 아무도 명하지 않은 파수를 선다,Moonstone sentinel · it keeps a vigil no one set,月石の番人 · 誰も命じない見張りを続ける,月石哨兵 · 守着无人安排的夜,月石哨兵 · 守著無人安排的夜
-VOICE_MEET_GUARDIAN_RUINS_HALO_1,후광 파수꾼 · 돌들이 고리가 되어 돈다,Halo sentinel · the stones circle it now,光輪の番人 · 石が輪になって回る,光环守卫 · 石头围成圈转动,光環守衛 · 石頭圍成圈轉動
-VOICE_CYCLE_3,지도 밖 밤은 깊이를 모른다 · 한 선씩 긋자,No bottom out here · draw one line at a time,地図外れの夜に底はない · 一本ずつ線を引こう,地图外的夜没底 · 一条一条画线吧,地圖外的夜沒底 · 一條一條畫線吧
-VOICE_CYCLE_4,꺼진 봉화가 밤을 먹인다 · 굶겨라,Each snuffed beacon feeds the night · starve it,消える烽火が夜を肥やす · 飢えさせろ,灭一座烽火夜就饱一分 · 饿着它,滅一座烽火夜就飽一分 · 餓著它
-VOICE_CYCLE_5,수호자도 지친다 · 빛은 지치지 않는다,Even guardians tire · light does not,守護者も疲れる · 光は疲れない,守护者也会累 · 光不会,守護者也會累 · 光不會
-VOICE_CYCLE_6,몇 번째 밤인지 세지 마라 · 선이 몇 개인지 세라,Do not count the nights · count the lines,夜を数えるな · 線を数えろ,别数第几夜 · 数几条线,別數第幾夜 · 數幾條線
-VOICE_CALL_DARK_1,어둠을 부른다 · 날개들이 대답한다,It calls the dark · wings answer,闇を呼ぶ · 翼が答える,它在喊黑暗 · 翅膀应了,它在喊黑暗 · 翅膀應了
-VOICE_CALL_DARK_2,혼자 못 이기겠지 · 그래서 무리를 부른다,It cannot win alone · so it calls the pack,独りでは勝てない · だから群れを呼ぶ,单挑赢不了 · 所以喊群,單挑贏不了 · 所以喊群
-VOICE_FORK_1,문 둘 · 길마다 기억하는 것이 있다,Two gates. Each road remembers something,二つの門 · 道ごとに覚えているものがある,两道门 · 每条路都记得些什么,兩道門 · 每條路都記得些什麼
-VOICE_FORK_2,길이 갈라진다 · 필요한 기억을 따라가자,The way splits. Follow the memory you need,道が分かれる · 必要な記憶を追おう,路分岔了 · 跟着你需要的记忆走,路分岔了 · 跟著你需要的記憶走
-VOICE_OMEN_1,이 밤은 규칙이 다르다,This night keeps other rules,この夜は決まりが違う,这一夜规矩不同,這一夜規矩不同
-VOICE_OMEN_2,달이 평소와 다르게 움직인다,The moon moves strangely tonight,今夜の月は様子がおかしい,今夜的月亮有点异样,今夜的月亮有點異樣
+STORY_OPEN_B,편지에는 이렇게 적혀 있었다. 집으로 가는 길을 밝혀 줘. 주전자 올려 뒀어,Her letter said this. Keep the road home lit. The kettle is on,手紙にはこうあった。家への道を照らしてね。やかんは火にかけてあるよ,信上写着：请照亮回家的路，水已经烧上了,信上寫著：請照亮回家的路，水已經燒上了
+STORY_EPITAPH_WIN,여덟 바퀴를 걷는 동안 등불은 한 번도 꺼지지 않았다,Eight waves on foot and the lantern never once went out,八巡を歩くあいだ、灯りは一度も消えなかった,走了整整八轮，灯火一次也没有熄灭,走了整整八輪，燈火一次也沒有熄滅
+STORY_EPITAPH_ESCAPE,"오늘은 여기까지. 등불은 켜 둘게, 또 와",That's all for tonight. I'll leave the lamp on for you,今夜はここまで。灯りはつけておくから、またおいで,今晚就到这里，灯给你留着，下次再来,今晚就到這裡，燈給你留著，下次再來
+STORY_EPITAPH_LOSE,오늘 밤은 어둠이 이겼다. 그래도 등불은 기다린다,The dark won tonight. The lantern is still waiting for you,今夜は闇の勝ち。それでも灯りは待っている,今晚是黑暗赢了，但灯火还在等你,今晚是黑暗贏了，但燈火還在等你
+VOICE_MEET_DRIFTER_1,밤나방이다! 불빛만 보면 달라붙어,Night moths! They stick to anything that glows,夜の蛾だ！灯りを見るとくっついてくる,是夜蛾！看到光就会贴上来,是夜蛾！看到光就會貼上來
+VOICE_MEET_EMBER_1,아직 안 꺼진 불씨네. 같이 탈 친구를 찾나 봐,A cinder that never went out. It wants company,まだ消えてない火種だ。一緒に燃える友だちを探してるのかな,是没熄灭的火星，好像在找伙伴一起烧,是沒熄滅的火星，好像在找夥伴一起燒
+VOICE_MEET_CASTER_1,좀 봐 달라고 자꾸 주문을 던지네,It keeps throwing spells so someone will look at it,かまってほしくて呪文を投げてくるんだ,它一直丢咒语，是想让人看看它,牠一直丟咒語，是想讓人看看牠
+VOICE_MEET_WEAVER_1,불빛에 어둠을 꿰매고 있어. 도와주는 줄 아나 봐,It's sewing dark over the light. It thinks it's helping,灯りに闇を縫いつけてる。手伝ってるつもりみたい,它在往光上缝黑暗，还以为自己在帮忙,牠在往光上縫黑暗，還以為自己在幫忙
+VOICE_MEET_STALKER_1,옛날엔 봉화지기였대. 제 불을 찾는 거야,They say it was a beacon keeper once. It wants its fire back,昔は烽火の番人だったんだって。自分の火を探してるんだ,听说它以前是烽火看守，在找自己的火,聽說牠以前是烽火看守，在找自己的火
+VOICE_MEET_SWARM_1,배고픈 녀석들이다! 떼로 온다!,Here come the hungry ones! A whole pack!,腹ぺこの群れだ！まとめて来る！,是一群饿鬼！成群来了！,是一群餓鬼！成群來了！
+VOICE_MEET_WISP_1,궁금한 게 많은 구름이야. 놀라면 톡 쏴,A curious little cloud. It stings when startled,知りたがりの雲だよ。びっくりするとちくっとする,是朵好奇的小云，受惊了会蜇人,是朵好奇的小雲，受驚了會螫人
+VOICE_MEET_GUARDIAN_FOREST_1,아직도 옛날 순찰길을 뛰고 있네,It is still running its old patrol,まだ昔の見回り道を走ってるんだ,它还在跑以前的巡逻路线,牠還在跑以前的巡邏路線
+VOICE_MEET_GUARDIAN_FIELD_1,날개로 신호를 보내던 새야. 그 신호를 아직 기억해,This bird used to send signals. It still remembers how,翼で合図を送っていた鳥だ。まだ覚えてるんだね,这只鸟以前用翅膀发信号，它还记得,這隻鳥以前用翅膀發信號，牠還記得
+VOICE_MEET_GUARDIAN_CAMP_1,화덕을 통째로 삼켰어! 배가 따뜻하겠다,It swallowed a whole hearth! Its belly must be warm,かまどを丸ごとのんだんだ！おなかがあったかそう,它把整个炉灶吞下去了！肚子一定很暖,牠把整個爐灶吞下去了！肚子一定很暖
+VOICE_MEET_GUARDIAN_FOREST_THORN_1,가시가 더 길어졌잖아. 가까이 가면 따갑겠다,Its thorns got longer. That is going to sting,とげが伸びてる。近づいたら痛そう,刺变得更长了，靠近会很疼,刺變得更長了，靠近會很疼
+VOICE_MEET_GUARDIAN_FIELD_STORM_1,이번엔 벼락까지 달고 왔어!,This time it brought lightning along!,今度は雷までつれてきた！,这次连闪电都带来了！,這次連閃電都帶來了！
+VOICE_MEET_GUARDIAN_CAMP_SIEGE_1,"전에는 문을 두드리더니, 이젠 부수네!",It used to knock. Now it breaks doors down!,前は門をたたいてたのに、今度は壊してる！,以前还敲门，现在直接撞开了！,以前還敲門，現在直接撞開了！
+VOICE_MEET_GUARDIAN_FROST_1,이 고개를 아직도 혼자 지키고 있었구나,It's been guarding this pass all alone,この峠をまだ一人で守ってたんだ,原来它还一个人守着这道山口,原來牠還一個人守著這道山口
+VOICE_MEET_GUARDIAN_FROST_RIME_1,깃털이 꽁꽁 얼었네. 춥겠다,Its feathers are frozen solid. Poor thing,羽根がかちこちだ。寒そう,羽毛都冻硬了，一定很冷吧,羽毛都凍硬了，一定很冷吧
+VOICE_MEET_GUARDIAN_MARSH_1,나루터 돌을 아직도 폴짝폴짝 뛰네,Still hopping along the ferry stones,渡し場の石をまだぴょんぴょん跳んでる,它还在渡口的石头上蹦蹦跳跳,牠還在渡口的石頭上蹦蹦跳跳
+VOICE_MEET_GUARDIAN_MARSH_GLOW_1,반딧불처럼 빛난다! 예쁘긴 한데…,"It glows like a firefly! Pretty, but…",蛍みたいに光ってる！きれいだけど……,像萤火虫一样亮！漂亮是漂亮……,像螢火蟲一樣亮！漂亮是漂亮……
+VOICE_MEET_GUARDIAN_RUINS_1,아무도 시키지 않았는데 계속 서 있었대,Nobody told it to and it stood here all this time,だれも頼んでないのに、ずっと立ってたんだって,没人吩咐它，它却一直站在这里,沒人吩咐牠，牠卻一直站在這裡
+VOICE_MEET_GUARDIAN_RUINS_HALO_1,돌 틈에서 금빛이 새어 나와!,Gold light is leaking out of the cracks!,石のすき間から金色の光がもれてる！,石缝里漏出金光来了！,石縫裡漏出金光來了！
+VOICE_CYCLE_3,지도에도 없는 곳이야. 한 걸음씩 가자,This isn't on any map. One step at a time,地図にもない場所だ。一歩ずつ行こう,这里连地图上都没有，一步一步来,這裡連地圖上都沒有，一步一步來
+VOICE_CYCLE_4,꺼진 봉화를 그냥 두면 밤이 자꾸 커져,Leave a beacon dark and the night keeps growing,消えた烽火を放っておくと、夜がどんどん大きくなる,熄灭的烽火放着不管，夜就会越长越大,熄滅的烽火放著不管，夜就會越長越大
+VOICE_CYCLE_5,수호자들도 지쳤나 봐. 나는 아직 멀쩡해,The Guardians look tired. I'm still fine,守護者も疲れてるみたい。私はまだ平気,守护者好像也累了，我还好着呢,守護者好像也累了，我還好著呢
+VOICE_CYCLE_6,"며칠 밤째더라? 됐어, 불이나 세자","How many nights is it? Never mind, count the fires",何日目の夜だっけ？いいや、火を数えよう,这是第几夜了？算了，数火堆吧,這是第幾夜了？算了，數火堆吧
+VOICE_CALL_DARK_1,친구들을 부른다! 하늘을 봐!,It's calling its friends! Look up!,仲間を呼んでる！空を見て！,它在叫同伴！看天上！,牠在叫同伴！看天上！
+VOICE_CALL_DARK_2,혼자선 안 되겠나 보지? 떼로 부르네,Can't do it alone? Now it wants a crowd,一人じゃかなわないんだ？群れを呼んだよ,一个人打不过吧？叫来一群呢,一個人打不過吧？叫來一群呢
+VOICE_FORK_1,길이 둘이네. 어느 쪽이 좋을까?,Two roads. Which one looks better?,道が二つだ。どっちにしよう？,有两条路，走哪边好呢？,有兩條路，走哪邊好呢？
+VOICE_FORK_2,갈림길이다! 마음 가는 데로 가자,A fork! Go where your heart goes,分かれ道だ！気の向くほうへ行こう,是岔路！跟着感觉走吧,是岔路！跟著感覺走吧
+VOICE_OMEN_1,오늘 밤은 어딘가 이상한데?,Something is odd about tonight,今夜はなんだか変だな,今晚有点不对劲,今晚有點不對勁
+VOICE_OMEN_2,달이 평소랑 다르네,The moon looks different tonight,月がいつもと違うね,月亮和平时不一样呢,月亮和平時不一樣呢
 ACT_1_LABEL,1막,ACT I,第一幕,第一幕,第一幕
-ACT_1_TITLE,약속,The Promise,約束,约定,約定
-ACT_1_EPIGRAPH,집으로 가는 길을 밝히라,Keep the road home lit,家への道を灯せ,点亮回家的路,點亮回家的路
+ACT_1_TITLE,꺼진 봉화,The Beacons Gone Dark,消えた烽火,熄灭的烽火,熄滅的烽火
+ACT_1_EPIGRAPH,불은 저절로 꺼지지 않는다.,Fires do not go out by themselves,火は、ひとりでには消えない。,火不会自己熄灭。,火不會自己熄滅。
 ACT_2_LABEL,2막,ACT II,第二幕,第二幕,第二幕
-ACT_2_TITLE,길을 잃은 것들,The Lost,迷えるもの,迷失者,迷失者
-ACT_2_EPIGRAPH,미워하지 않는다 · 길을 잃었을 뿐,It does not hate. It is only lost,憎まない · ただ迷っている,没有恨 · 只是迷路了,沒有恨 · 只是迷路了
+ACT_2_TITLE,여섯 개의 거짓말,Six Lies,六つのうそ,六个谎言,六個謊言
+ACT_2_EPIGRAPH,모두가 집에 있었다고 말했다. 창에 불은 셋뿐이었다.,Everyone said they were home. Only three windows were lit,みんな家にいたと言った。明かりの窓は三つだけだった。,人人都说自己在家。亮着灯的窗，却只有三扇。,人人都說自己在家。亮著燈的窗，卻只有三扇。
 ACT_3_LABEL,3막,ACT III,第三幕,第三幕,第三幕
-ACT_3_TITLE,길,The Road,道,路,路
-ACT_3_EPIGRAPH,봉화는 서로를 기억해야 한다,Beacons must remember one another,灯は互いを覚えねばならない,灯必须记住彼此,燈必須記住彼此
-ACT_4_LABEL,에필로그,EPILOGUE,エピローグ,尾声,尾聲
-ACT_4_TITLE,집으로 가는 길,The Road Home,家への道,回家的路,回家的路
-ACT_4_EPIGRAPH,지도 너머 다른 빛들이 아직 기다린다,Other lights still wait beyond the map,地図の先に他の光がまだ待つ,地图之外还有别的光在等,地圖之外還有別的光在等
+ACT_3_TITLE,이름을 먹는 숲,The Forest That Eats Names,名前を食べる森,吃名字的森林,吃名字的森林
+ACT_3_EPIGRAPH,세어 보면 늘 하나가 모자란다.,"Count them, and one is always missing",数えてみると、いつもひとつ足りない。,数来数去，总是少一个。,數來數去，總是少一個。
+ACT_4_LABEL,4막,ACT IV,第四幕,第四幕,第四幕
+ACT_4_TITLE,두 장의 편지,Two Letters,二通の手紙,两封信,兩封信
+ACT_4_EPIGRAPH,거짓말은 대개 다정한 얼굴을 하고 있다.,Most lies wear a kind face,うそはたいてい、やさしい顔をしている。,谎言，多半长着一张温柔的脸。,謊言，多半長著一張溫柔的臉。
 ACT_TAP,탭하여 계속,Tap to continue,タップで続ける,点击继续,點擊繼續
 STORY_CYCLE_10_A,나는 계속 어둠이라고만 불렀다. 그건 이름이 아니었다,I kept calling it the dark. That was never its name,私はずっと闇と呼んできた。それは名前ではなかった,我一直叫它黑暗。那从来不是它的名字,我一直叫它黑暗。那從來不是它的名字
 STORY_CYCLE_10_B,달이 하나도 없다. 그럼 달 없는 밤이라고 부르자,No moon in it at all. Then it is the Moonless,月がひとつもない。ならば月なき夜と呼ぼう,里面连一点月光都没有。那就叫它无月之夜,裡面連一點月光都沒有。那就叫它無月之夜
 STORY_CYCLE_12_A,달 없는 밤은 우리를 미워하지 않는다. 빛을 잊었을 뿐이다,The Moonless does not hate us. It only forgot light,月なき夜は私たちを憎んでいない。光を忘れただけだ,无月之夜并不恨我们。它只是忘了光,無月之夜並不恨我們。它只是忘了光
 STORY_CYCLE_12_B,그러니 한 길씩 기억나게 해 주자,So we remind it one road at a time,だから一本の道ずつ思い出させてやろう,那我们就一条路一条路地让它想起来,那我們就一條路一條路地讓它想起來
-VOICE_CYCLE_7,달 없는 밤이 숨을 쉰다. 우리도 숨을 고르자,The Moonless breathes. So will we,月なき夜が息をしている。私たちも息を整えよう,无月之夜在呼吸。我们也喘口气,無月之夜在呼吸。我們也喘口氣
-VOICE_CYCLE_8,어디까지 내려왔는지는 세지 않는다. 선만 센다,I do not count how deep. I count lines,どこまで降りたかは数えない。線だけ数える,不数走到多深，只数连了几条线,不數走到多深，只數連了幾條線
+VOICE_CYCLE_7,밤도 쉬는 모양이야. 우리도 좀 쉬자,Even the night is resting. Let's rest a bit too,夜もひと休みみたい。私たちも少し休もう,连夜晚都在休息，我们也歇会儿吧,連夜晚都在休息，我們也歇會兒吧
+VOICE_CYCLE_8,얼마나 깊이 왔는지 이제 모르겠어. 그래도 가자,I've lost track of how deep we are. On we go,どれだけ深く来たのか、もうわからない。それでも行こう,已经不知道走了多深，还是继续吧,已經不知道走了多深，還是繼續吧
 CHRONICLE_OPEN,연대기,Chronicle,年代記,编年史,編年史
 CHRONICLE_TITLE,연대기,Chronicle,年代記,编年史,編年史
 CHRONICLE_PROGRESS,기록 %d/%d,Recorded %d/%d,記録 %d/%d,已记录 %d/%d,已記錄 %d/%d
@@ -470,37 +470,27 @@ CHRONICLE_CLOSE,닫기,Close,閉じる,关闭,關閉
 CHRONICLE_SPIRITS,정령,Spirits,精霊,精灵,精靈
 CHRONICLE_GUARDIANS,수호자,Guardians,守護者,守护者,守護者
 CHRONICLE_ENDINGS,끝맺음,Endings,結末,结局,結局
-CHRONICLE_ENDING_WIN,나리가 돌아온 밤,Nari is home,ナリが帰った夜,娜莉回家的夜,娜莉回家的夜
+CHRONICLE_ENDING_WIN,여덟 밤을 이어 걸은 밤,Eight nights without a stop,八つの夜を歩きつないだ夜,连着走过八夜的那一晚,連著走過八夜的那一晚
 CHRONICLE_ENDING_ESCAPE,불씨를 안고 돌아온 밤,Home with the ember,火種を抱えて帰った夜,带着火种回来的夜,帶著火種回來的夜
 CHRONICLE_ENDING_LOSE,등불이 아직 기다리는 밤,The lamp still waits,ランプがまだ待つ夜,灯还在等的夜,燈還在等的夜
-HVOICE_DANCER_OPEN_A,등불마을은 점화제마다 춤을 추었다,Lantern Hollow danced at every lighting festival,灯の里は点火祭ごとに踊った,灯村的每次点灯节都有舞蹈,燈村的每次點燈節都有舞蹈
-HVOICE_DANCER_OPEN_B,나리의 길을 춤으로 다시 밝히겠다,I will dance Nari's road back alight,ナリの道を踊りで再び灯す,我要用舞蹈重新点亮娜莉的路,我要用舞蹈重新點亮娜莉的路
 HVOICE_DANCER_BEACON_FIRST,하나! 축제는 여기서 시작이야,One! The festival starts here,ひとつ！ 祭りはここから,一座！ 节日从这里开始,一座！ 節日從這裡開始
 HVOICE_DANCER_GUARDIAN_DOWN,너무 느려. 스텝을 못 배웠나 봐,Too slow. It never learned the steps,遅いよ。ステップを覚えなかったね,太慢了。它没学过舞步,太慢了。它沒學過舞步
 HVOICE_DANCER_LOW,조심해… 한 걸음만 틀려도 춤이 끝나,Careful now... one wrong step and the dance ends,気をつけて…一歩間違えば踊りは終わり,小心…错一步舞就结束了,小心…錯一步舞就結束了
-HVOICE_KEEPER_OPEN_A,나리는 이 길의 모든 화덕을 지켰다,Nari kept every hearth on this road,ナリはこの道のすべてのかまどを守った,娜莉守着这条路上的每一座火塘,娜莉守著這條路上的每一座火塘
-HVOICE_KEEPER_OPEN_B,그녀가 집으로 걸어올 때까지 내가 지키겠다,I will tend them till she walks home,彼女が家に歩いて帰るまで 私が守る,在她走回家之前 我来守着它们,在她走回家之前 我來守著它們
-HVOICE_KEEPER_BEACON_FIRST,화덕 하나에 불이 붙었다 · 주전자가 노래한다,One hearth lit. The kettle sings,ひとつのかまどに火がついた · やかんが歌う,一座火塘点亮了 · 水壶唱起歌来,一座火塘點亮了 · 水壺唱起歌來
-HVOICE_KEEPER_GUARDIAN_DOWN,쉬어라 오래된 빛 · 화덕은 무사하다,Rest now old light. The hearth is safe,休め古い光 · かまどは無事だ,歇吧 古老的光 · 火塘安然无恙,歇吧 古老的光 · 火塘安然無恙
-HVOICE_KEEPER_LOW,아직이야. 지기는 불이 안전할 때까지 서 있어,Not yet. A keeper stands until the fire is safe,まだだ。守り人は火が安全になるまで立つ,还不行。守护者要站到火安全为止,還不行。守護者要站到火安全為止
-HVOICE_KNIGHT_OPEN_A,수호자들이 쓰러지기 전부터 이 길을 지켰다,I guarded this road before the Wardens fell,守り手が倒れる前から この道を守った,在守望者倒下之前 我就守着这条路,在守望者倒下之前 我就守著這條路
-HVOICE_KNIGHT_OPEN_B,나리가 돌아올 길을 지키겠다,I will guard Nari's trail home,ナリの帰る道を守る,我要守住娜莉回家的路,我要守住娜莉回家的路
-HVOICE_KNIGHT_BEACON_FIRST,첫 봉화 · 길이 다시 이어진다,First beacon. The road reforms,最初の灯 · 道が結び直す,第一座灯 · 路重新连起来了,第一座燈 · 路重新連起來了
-HVOICE_KNIGHT_GUARDIAN_DOWN,빛을 내어라 · 이 길을 지키는 빛이다,Yield the light. It guards this road,光を返せ · この道を守る光だ,交出光来 · 它属于这条路,交出光來 · 它屬於這條路
-HVOICE_KNIGHT_LOW,기사는 불을 다시 지필 때만 무릎을 꿇는다,A knight kneels only to relight a flame,騎士が膝をつくのは火を灯し直すときだけ,骑士只在重燃火焰时才会下跪,騎士只在重燃火焰時才會下跪
-HVOICE_ECLIPSE_OPEN_A,처음으로 꺼진 빛을 월식에서 읽었다,I read the first missing light in the eclipse,最初に消えた光を蝕に読んだ,我在月食里读到了第一盏熄灭的灯,我在月食裡讀到了第一盞熄滅的燈
-HVOICE_ECLIPSE_OPEN_B,나리의 신호 · 어디로 갔는지 찾겠다,Nari's signal. I will find where it went,ナリの信号 · 行方を見つける,娜莉的信号 · 我要找到它的去向,娜莉的信號 · 我要找到它的去向
-HVOICE_ECLIPSE_BEACON_FIRST,빛 하나 · 별자리가 다시 이어진다,One point of light. The pattern resumes,ひとつの光 · 星図が再びつながる,一点光 · 星图重新连上了,一點光 · 星圖重新連上了
-HVOICE_ECLIPSE_GUARDIAN_DOWN,월식은 내 쪽으로 끝났다,The eclipse ended in my favor,月蝕は私の側で終わった,这场月蚀以我的胜利收场,這場月蝕以我的勝利收場
-HVOICE_ECLIPSE_LOW,흥미롭군. 승산이 줄어들고 있어,Interesting. The odds are getting short,面白い。勝ち目が細くなってきた,有意思。胜算在变小,有意思。勝算在變小
-HVOICE_SAGE_OPEN_A,나리가 밝힌 모든 신호를 지도에 그렸다,I charted every signal Nari ever lit,ナリが灯した信号をすべて図に描いた,娜莉点过的每一处信号 我都画进了星图,娜莉點過的每一處信號 我都畫進了星圖
-HVOICE_SAGE_OPEN_B,별 하나씩 그녀의 길을 다시 그리겠다,I will redraw her road star by star,星ひとつずつ彼女の道を描き直す,我要一颗星一颗星地重画她的路,我要一顆星一顆星地重畫她的路
-HVOICE_SAGE_BEACON_FIRST,첫 별이 켜졌다 · 지도가 눈을 뜬다,First star lit. The chart wakes,最初の星が灯った · 図が目覚める,第一颗星亮了 · 星图醒来了,第一顆星亮了 · 星圖醒來了
-HVOICE_SAGE_GUARDIAN_DOWN,삼켜진 빛이 제 하늘로 돌아갔다,A swallowed light returned to its sky,飲まれた光が空へ帰った,被吞下的光回到了它的天空,被吞下的光回到了它的天空
-HVOICE_SAGE_LOW,별도 더 밝게 타오르기 전엔 깜빡인다,Even a star flickers before it burns brighter,星も明るく燃える前には瞬く,星星在燃得更亮之前也会闪烁,星星在燃得更亮之前也會閃爍
+HVOICE_KEEPER_BEACON_FIRST,불 하나 피웠다! 주전자 올려도 되겠어,One fire lit! Time to put the kettle on,火が一つついた！やかんをかけるか,生好一堆火了！可以烧水了,生好一堆火了！可以燒水了
+HVOICE_KEEPER_GUARDIAN_DOWN,"푹 쉬게, 오랜 친구. 불은 내가 보지","Rest well, old friend. I'll mind the fire",ゆっくり休め、古い友よ。火はわしが見とる,好好休息吧，老朋友，火我来看着,好好休息吧，老朋友，火我來看著
+HVOICE_KEEPER_LOW,아직이야! 불 끄고 누울 순 없지,Not yet! I'm not lying down with the fire out,まだまだ！火を消して寝られるか,还早呢！火没看好怎么能躺下,還早呢！火沒看好怎麼能躺下
+HVOICE_KNIGHT_BEACON_FIRST,첫 봉화 점화! 길이 보입니다!,First beacon lit! I can see the road!,最初の烽火、点火！道が見えます！,第一座烽火点燃！看得见路了！,第一座烽火點燃！看得見路了！
+HVOICE_KNIGHT_GUARDIAN_DOWN,좋은 승부였습니다! 푹 쉬십시오!,A fine match! Rest well!,いい勝負でした！ゆっくりお休みください！,真是场好比试！请好好休息！,真是場好比試！請好好休息！
+HVOICE_KNIGHT_LOW,"괘, 괜찮습니다! 아직 싸울 수 있어요!","I'm, I'm fine! I can still fight!",だ、大丈夫です！まだ戦えます！,没、没事！我还能打！,沒、沒事！我還能打！
+HVOICE_ECLIPSE_BEACON_FIRST,"빛이 하나… 뭐, 나쁘지 않네","One light… well, not bad",光が一つ……まあ、悪くない,一点光……嗯，还不赖,一點光……嗯，還不賴
+HVOICE_ECLIPSE_GUARDIAN_DOWN,"훗, 내 계산대로야",Heh. Just as I calculated,ふっ、計算どおり,哼，和我算的一样,哼，和我算的一樣
+HVOICE_ECLIPSE_LOW,"잠깐, 이건 계산에 없었는데","Wait, this was not in my calculations",待て、これは計算になかった,等等，这可没算进去,等等，這可沒算進去
+HVOICE_SAGE_BEACON_FIRST,별 하나 켜졌다… 하암,One star lit… *yawn*,星が一つついた……ふぁあ,亮了一颗星……哈啊,亮了一顆星……哈啊
+HVOICE_SAGE_GUARDIAN_DOWN,잘 자. 나도 자고 싶다…,Sleep tight. I want to sleep too…,おやすみ。私も寝たいな……,晚安，我也好想睡……,晚安，我也好想睡……
+HVOICE_SAGE_LOW,졸고 있을 때가 아니네!,No time for a nap!,居眠りしてる場合じゃない！,现在可不是打瞌睡的时候！,現在可不是打瞌睡的時候！
 HUD_DEPTH,심층 %d,Depth %d,深層 %d,深度 %d,深度 %d
 OMEN_BLOOD_MOON,핏빛 달,Blood Moon,血の月,血月,血月
-OMEN_BLOOD_MOON_DESC,정예가 늘고 불씨가 많이 나온다,More elites and more embers,精鋭が増え 残り火も多く落ちる,精英增多 火种掉落更多,精英增多 火種掉落更多
+OMEN_BLOOD_MOON_DESC,정예가 늘고 불씨가 많이 나온다,More elites and more embers,精鋭が増え 火種も多く落ちる,精英增多 火种掉落更多,精英增多 火種掉落更多
 OMEN_SWARM_TIDE,정령 물결,Swarm Tide,精霊の潮,精灵潮,精靈潮
 OMEN_SWARM_TIDE_DESC,더 빨리 몰려오지만 더 빨리 쓰러진다,They arrive faster and fall faster,早く押し寄せるが 早く倒れる,来得更快 倒得也更快,來得更快 倒得也更快
 OMEN_IRON_NIGHT,강철 밤,Iron Night,鉄の夜,铁之夜,鐵之夜
@@ -508,7 +498,7 @@ OMEN_IRON_NIGHT_DESC,수는 줄지만 훨씬 단단하다,Fewer spirits and much
 OMEN_LANTERN_BLOOM,등불 만개,Lantern Bloom,灯の開花,灯火绽放,燈火綻放
 OMEN_LANTERN_BLOOM_DESC,봉화가 훨씬 빨리 켜진다,Beacons kindle much faster,烽火がずっと早く灯る,烽火点燃快得多,烽火點燃快得多
 OMEN_DEW_RAIN,이슬비,Dew Rain,露の雨,露雨,露雨
-OMEN_DEW_RAIN_DESC,달이슬이 훨씬 자주 떨어진다,Moon dew falls much more often,月露がよく降る,月露更常掉落,月露更常掉落
+OMEN_DEW_RAIN_DESC,달빛 이슬이 훨씬 자주 떨어진다,Moon dew falls much more often,月露がよく降る,月露更常掉落,月露更常掉落
 OMEN_GALE,질풍,Gale,疾風,疾风,疾風
 OMEN_GALE_DESC,정령이 더 빠르게 움직인다,Spirits move faster,精霊の動きが速い,精灵移动更快,精靈移動更快
 MUTATION_ECHO,메아리,Echo,こだま,回响,回響
@@ -521,8 +511,8 @@ MUTATION_FRENZY,광란,Frenzy,狂乱,狂乱,狂亂
 MUTATION_FRENZY_DESC,모든 동작이 더 빨라진다,Everything it does is faster,すべての動きが速くなる,一切动作都更快,一切動作都更快
 MUTATION_AEGIS,수호막,Aegis,守りの輪,护盾,護盾
 MUTATION_AEGIS_DESC,보호막이 떠 있는 동안 상처 입지 않는다,Unhurtable while its shield ring shows,盾の輪がある間は傷つかない,护盾环存在时无法受伤,護盾環存在時無法受傷
-MUTATION_METEORS,유성우,Meteors,流星雨,流星雨,流星雨
-MUTATION_METEORS_DESC,표시된 원 위로 유성이 떨어진다,Marked circles rain meteors,印の円に流星が降る,标记的圆圈会落下流星,標記的圓圈會落下流星
+MUTATION_METEORS,유성 낙하,Meteors,流星落下,流星坠落,流星墜落
+MUTATION_METEORS_DESC,쉬는 동안 하늘에서 유성이 떨어진다,Meteors fall while it rests,休んでいる間に流星が降る,它休息时会落下流星,牠休息時會落下流星
 TRIAL_NAME,달 없는 시련,Moonless Trial,月なき試練,无月试炼,無月試煉
 GUARDIAN_MUTATIONS,변이: %s,Mutations: %s,変異: %s,变异: %s,變異: %s
 GUARDIAN_PACK,무리를 불러냈다!,It calls its pack!,群れを呼んだ！,它召唤了援军！,它召喚了援軍！
@@ -530,51 +520,852 @@ SKILL_WARD_HOLDS,달빛 보호막이 막아냈다!,The Moon Ward held!,月光の
 SKILL_SECOND_LIGHT,두 번째 빛이 일으켜 세웠다!,The Second Light lifts you up!,二つ目の光が立ち上がらせた！,第二道光让你重新站起！,第二道光讓你重新站起！
 CARD_NEW_SKILL,새 스킬,New skill,新スキル,新技能,新技能
 RELIC_LANTERN_FAMILIAR_NAME,등불 요정,Lantern Familiar,灯りの相棒,灯笼伙伴,燈籠夥伴
-RELIC_LANTERN_FAMILIAR_DESC,불꽃을 쏘는 등불 요정 +1 · 최대 3,Spark-shooting lantern spirit +1 · max 3,火花を撃つ灯りの精 +1 · 最大3,发射火花的灯笼精灵 +1 · 最多3,發射火花的燈籠精靈 +1 · 最多3
+RELIC_LANTERN_FAMILIAR_DESC,불꽃을 쏘는 등불 요정이 따라온다 (셋까지),A little lantern spirit follows you and shoots sparks (up to 3),火花を撃つ灯りの精がついてくる（三体まで）,会射火花的灯笼精灵跟着你（最多三只）,會射火花的燈籠精靈跟著你（最多三隻）
 RELIC_MOON_WARD_NAME,달빛 보호막,Moon Ward,月光の守り,月光护盾,月光護盾
-RELIC_MOON_WARD_DESC,한 번 막고 다시 충전 · 겹칠수록 빠르게,Blocks 1 hit then recharges · faster per stack,1回防いで再充填 · 重ねるほど早く,挡下1次伤害后充能 · 每层更快,擋下1次傷害後充能 · 每層更快
+RELIC_MOON_WARD_DESC,한 번은 대신 맞아 주고 다시 채워진다,"Takes one hit for you, then fills up again",一度だけ身代わりになり、また満ちる,替你挡一次，然后重新充满,替你擋一次，然後重新充滿
 RELIC_COMET_CALL_NAME,혜성 호출,Comet Call,彗星召喚,彗星召唤,彗星召喚
-RELIC_COMET_CALL_DESC,가장 빽빽한 무리에 혜성 낙하 · 겹칠수록 잦게,A comet hits the thickest pack · more often per stack,密集した群れへ彗星が落ちる · 重ねるほど頻繁に,彗星落向最密集的敌群 · 每层更频繁,彗星落向最密集的敵群 · 每層更頻繁
+RELIC_COMET_CALL_DESC,제일 많이 모인 곳에 혜성이 떨어진다,A comet falls where the crowd is thickest,いちばん混んだ場所に彗星が落ちる,彗星会砸向敌人最多的地方,彗星會砸向敵人最多的地方
 RELIC_STAR_MAGNET_NAME,별 자석,Star Magnet,星の磁石,星之磁石,星之磁石
-RELIC_STAR_MAGNET_DESC,획득물이 더 멀리서 날아온다 · 범위 +1,Pickups fly to you from further · reach +1,アイテムがより遠くから飛んでくる · 範囲 +1,拾取物从更远处飞来 · 范围 +1,拾取物從更遠處飛來 · 範圍 +1
+RELIC_STAR_MAGNET_DESC,떨어진 것들이 더 멀리서 날아온다,Pickups fly to you from further away,落とし物がもっと遠くから飛んでくる,掉落物会从更远处飞来,掉落物會從更遠處飛來
 RELIC_THORN_BLOOM_NAME,가시 꽃,Thorn Bloom,棘の花,荆棘之花,荊棘之花
-RELIC_THORN_BLOOM_DESC,맞으면 가시가 터져 적을 찌르고 밀어낸다,A hit bursts thorns that hurt and push foes back,被弾で棘が弾け 敵を刺して押し返す,受击时荆棘爆开 伤敌并击退,受擊時荊棘爆開 傷敵並擊退
+RELIC_THORN_BLOOM_DESC,맞으면 가시가 터져 둘레의 적을 밀어낸다,When you are hit thorns burst out and shove foes back,当たるととげがはじけ、まわりの敵を押し返す,受伤时荆棘炸开，推开周围的敌人,受傷時荊棘炸開，推開周圍的敵人
 RELIC_SECOND_LIGHT_NAME,두 번째 빛,Second Light,二つ目の光,第二道光,第二道光
-RELIC_SECOND_LIGHT_DESC,순환마다 한 번 치명타에서 살아남는다,Once a wave survive a lethal hit,巡ごとに一度 致命傷から生き残る,每轮一次 在致命一击中幸存,每輪一次 在致命一擊中倖存
+RELIC_SECOND_LIGHT_DESC,쓰러져도 한 바퀴에 한 번은 다시 일어난다,Get back up once a wave when you fall,倒れても一巡に一度だけ立ち上がれる,每轮可以倒下后再站起来一次,每輪可以倒下後再站起來一次
 RELIC_MOON_BURST_NAME,달빛 폭발,Moon Burst,月光の爆発,月光爆发,月光爆發
-RELIC_MOON_BURST_DESC,카드를 고를 때 달빛이 터져 주변을 다치게 하고 밀어낸다,Choosing a card bursts moonlight that hurts and pushes back what is near,カードを選ぶと月光が弾け 周りを傷つけて押し返す,选择卡牌时月光爆开 伤害并击退周围敌人,選擇卡牌時月光爆開 傷害並擊退周圍敵人
+RELIC_MOON_BURST_DESC,카드를 고를 때마다 달빛이 펑 터진다,Moonlight goes boom each time you pick a card,カードを選ぶたびに月の光がはじける,每次选卡时月光都会炸开,每次選卡時月光都會炸開
 RELIC_WINTER_BELL_NAME,겨울 종,Winter Bell,冬の鐘,冬之钟,冬之鐘
-RELIC_WINTER_BELL_DESC,종이 울리면 서리 고리가 번져 닿은 정령을 느리게 한다,The bell tolls and a ring of frost slows every spirit it reaches,鐘が鳴ると霜の輪が広がり 触れた精霊を遅くする,钟声响起 霜环扩散 使触及的精灵变慢,鐘聲響起 霜環擴散 使觸及的精靈變慢
+RELIC_WINTER_BELL_DESC,종이 울리면 둘레의 정령이 느려진다,The bell rings and spirits around you slow down,鐘が鳴るとまわりの精霊が遅くなる,钟声一响，周围的精灵就会变慢,鐘聲一響，周圍的精靈就會變慢
 RELIC_COMET_TRAIL_NAME,혜성 자국,Comet Trail,彗星の軌跡,彗星轨迹,彗星軌跡
-RELIC_COMET_TRAIL_DESC,대시가 지나간 자리에 달빛 표식이 남았다가 터진다,A dash leaves marks of moonlight that burst behind you,ダッシュの跡に月光の印が残り 遅れて弾ける,冲刺留下月光印记 稍后爆开,衝刺留下月光印記 稍後爆開
+RELIC_COMET_TRAIL_DESC,달려 나간 자리에 달빛이 남아 뒤늦게 터진다,Your dash leaves moonlight behind that bursts a moment later,ダッシュの跡に月の光が残り、あとからはじける,冲刺过的地方留下月光，稍后炸开,衝刺過的地方留下月光，稍後炸開
 PLACE_NAME_FOREST,길 리본,Trail Ribbons,道のリボン,路标彩带,路標綵帶
 PLACE_CLUE_FOREST,오솔길의 리본,ribbons on the trail,小道のリボン,小径上的彩带,小徑上的綵帶
-PLACE_MEMORY_FOREST,나리가 묶은 리본 · 아직 흔들린다,Nari's trail ribbons · still fluttering,ナリの結んだリボン · まだ揺れる,娜莉系的彩带 · 还在这里飘,娜莉繫的綵帶 · 還在這裡飄
+PLACE_MEMORY_FOREST,나리가 묶어 둔 리본이야. 아직도 팔랑거리네,Nari tied these ribbons. They are still fluttering,ナリが結んだリボンだ。まだひらひらしてる,这是娜莉系的丝带，还在飘呢,這是娜莉繫的絲帶，還在飄呢
 PLACE_NAME_FIELD,바람 종,Wind Chimes,風鈴,风铃,風鈴
 PLACE_CLUE_FIELD,풀잎 속 바람 종,chimes in the grass,草むらの風鈴,草丛里的风铃,草叢裡的風鈴
-PLACE_MEMORY_FIELD,바람 종 · 그녀의 신호를 되울린다,Wind chimes · ringing her signal back,風鈴 · 彼女の信号を奏で返す,风铃 · 又奏响了她的信号,風鈴 · 又奏響了她的信號
+PLACE_MEMORY_FIELD,나리의 바람 종이 울린다. 나 왔다고 알려 줬나 봐,Nari's wind chimes. I think they told her I'm here,ナリの風鈴が鳴ってる。私が来たって知らせたのかな,娜莉的风铃响了，像是在说我来了,娜莉的風鈴響了，像是在說我來了
 PLACE_NAME_CAMP,야영지 주전자,Camp Kettle,野営のやかん,营地水壶,營地水壺
 PLACE_CLUE_CAMP,화덕 옆 주전자,a kettle by the hearth,かまどの脇のやかん,火塘边的水壶,火塘邊的水壺
-PLACE_MEMORY_CAMP,그녀의 주전자 · 데우면 야영지가 숨쉰다,Her kettle · the camp breathes again,彼女のやかん · 温めれば野営が息づく,她的水壶 · 烧暖它营地就活了,她的水壺 · 燒暖它營地就活了
+PLACE_MEMORY_CAMP,"나리 주전자다! 물 끓는 소리, 오랜만이야",Nari's kettle! I missed that sound,ナリのやかんだ！お湯のわく音、久しぶり,是娜莉的水壶！好久没听到水开的声音了,是娜莉的水壺！好久沒聽到水開的聲音了
 PLACE_NAME_FROST,신호 종,Signal Bell,信号の鐘,信号钟,信號鐘
 PLACE_CLUE_FROST,눈 속의 종,a bell under the snow,雪の下の鐘,雪下的钟,雪下的鐘
-PLACE_MEMORY_FROST,눈 속의 종 · 바람을 가른다,A bell under the snow · cutting the wind,雪の下の鐘 · 風を切る,雪下的钟 · 划破寒风,雪下的鐘 · 劃破寒風
+PLACE_MEMORY_FROST,눈 속에 종이 있었네. 소리가 참 맑다,A bell under all this snow. What a clear sound,雪の中に鐘があった。澄んだ音だね,雪里埋着一口钟，声音真清亮,雪裡埋著一口鐘，聲音真清亮
 PLACE_NAME_MARSH,종이배,Paper Boat,紙の舟,纸船,紙船
 PLACE_CLUE_MARSH,떠다니는 종이배,a paper boat adrift,漂う紙の舟,漂着的纸船,漂著的紙船
-PLACE_MEMORY_MARSH,종이배 · 그녀의 소원이 아직 뜬다,A paper boat · her wish still floats,紙の舟 · 彼女の願いがまだ浮かぶ,纸船 · 载着她的心愿,紙船 · 載著她的心願
+PLACE_MEMORY_MARSH,종이배에 소원이 적혀 있어. 나리 글씨야,There is a wish on this paper boat. It's Nari's writing,紙の舟に願いごとが書いてある。ナリの字だ,纸船上写着愿望，是娜莉的字,紙船上寫著願望，是娜莉的字
 PLACE_NAME_RUINS,신호 렌즈,Signal Lens,信号のレンズ,信号透镜,信號透鏡
 PLACE_CLUE_RUINS,돌무지 속 렌즈,a lens in the stones,石積みのレンズ,石堆里的透镜,石堆裡的透鏡
-PLACE_MEMORY_RUINS,돌무지 속 렌즈 · 달빛을 붙잡는다,A lens in the stones · catching the moon,石積みのレンズ · 月を捉える,石堆里的透镜 · 接住了月光,石堆裡的透鏡 · 接住了月光
+PLACE_MEMORY_RUINS,돌무지에서 렌즈를 찾았다. 달이 쏙 들어왔어,A lens in the rubble. The whole moon fits inside,石の中からレンズを見つけた。月がすっぽり入ってる,在石堆里找到一块透镜，月亮正好装在里面,在石堆裡找到一塊透鏡，月亮正好裝在裡面
 CHRONICLE_PLACES,기억된 장소,Places Remembered,思い出された場所,被记住的地方,被記住的地方
 OBJECTIVE_ROAD,집으로 가는 길을 밝히자,Keep the road home lit,家への道を灯そう,点亮回家的路,點亮回家的路
-OBJECTIVE_PLACES,6곳 중 %d곳 기억됨,%d of 6 places remembered,6か所中%dか所思い出した,6处地方记起了%d处,6處地方記起了%d處
-RESULT_ROAD,집으로 가는 길 · %s · 6곳 중 %d곳,Road home · %s · %d of 6 places,家への道 · %s · 6か所中%dか所,回家的路 · %s · 6处中%d处,回家的路 · %s · 6處中%d處
+OBJECTIVE_PLACES,여섯 곳 가운데 %d곳을 떠올렸다,%d of 6 places remembered,六か所のうち%dか所を思い出した,六处地方想起了%d处,六處地方想起了%d處
+RESULT_ROAD,"집으로 가는 길, %s. 여섯 곳 가운데 %d곳","The road home, %s. %d of 6 places",家への道 %s。六か所のうち%dか所,回家的路，%s。六处中的%d处,回家的路，%s。六處中的%d處
 JOURNEY_CONTINUE,계속하기,Continue,つづきから,继续,繼續
 JOURNEY_NEW,새로 시작,New Journey,はじめから,新的旅程,新的旅程
 JOURNEY_CONFIRM_TITLE,처음부터 시작할까요,Start over?,はじめから始める?,要重新开始吗,要重新開始嗎
 JOURNEY_CONFIRM_DESC,저장된 문이 지워지고 새 여정이 시작됩니다,The saved gate is erased and a new journey begins,保存された門は消えて 新しい旅が始まる,已保存的门将被删除并开始新的旅程,已儲存的門將被刪除並開始新的旅程
 JOURNEY_CONFIRM_ERASE,지우고 시작,Erase and start,消して始める,删除并开始,刪除並開始
 JOURNEY_CONFIRM_KEEP,여정 유지,Keep journey,旅をつづける,保留旅程,保留旅程
-JOURNEY_SAVE_FAILED,여정을 저장하지 못했습니다 · 마지막 문 이후의 기록이 위험합니다,Could not save the journey · progress past the last gate is at risk,旅を保存できなかった · 最後の門からの記録が危険だ,无法保存旅程 · 上一道门之后的进度面临风险,無法儲存旅程 · 上一道門之後的進度面臨風險
-JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못했습니다 · 새로 시작합니다,The saved journey could not be read · starting over,保存された旅を読めなかった · はじめから始める,无法读取已保存的旅程 · 重新开始,無法讀取已儲存的旅程 · 重新開始
-JOURNEY_RESUMED,마지막 문으로 · %d순환,Back at the last gate · Wave %d,最後の門へ · 第%d巡,回到上一道门 · 第%d轮,回到上一道門 · 第%d輪
+JOURNEY_SAVE_FAILED,여정을 저장하지 못했어요. 지금 끄면 마지막 문부터 다시 걸어야 해요,Could not save the journey. If you quit now you start again from the last gate,旅を保存できませんでした。今やめると最後の門からやり直しです,旅程没有保存成功，现在退出就要从上一道门重新走,旅程沒有儲存成功，現在退出就要從上一道門重新走
+JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못해서 처음부터 시작해요,"The saved journey could not be read, so we start over",保存した旅を読めなかったので、最初から始めます,无法读取保存的旅程，从头开始,無法讀取儲存的旅程，從頭開始
+JOURNEY_RESUMED,마지막 문 앞이다. %d바퀴째!,Back at the last gate. Wave %d!,最後の門の前だ。%d巡目！,回到上一道门前，第%d轮！,回到上一道門前，第%d輪！
+MOONSTEP,달걸음!,Moonstep!,月渡り!,踏月!,踏月!
+GUARDIAN_BROKEN,무너졌다!,Broken!,崩れた!,破防!,破防!
+TUTORIAL_MOONSTEP,맞기 바로 전에 달 버튼! 밤이 느려져요,Dash just before a hit and the night slows down,当たる寸前に月のボタン！夜がゆっくりになるよ,快被打中时按月亮按钮！夜晚会变慢,快被打中時按月亮按鈕！夜晚會變慢
+TUTORIAL_NOVA,쉬지 않고 쓰러뜨리면 달빛이 펑 터져요,Keep knocking them down and moonlight goes boom,続けて倒すと月の光がどかんとはじけるよ,连着打倒敌人，月光就会砰地炸开,連著打倒敵人，月光就會砰地炸開
+TUTORIAL_BREAK,수호자가 숨을 고를 때 마구 때리면 쓰러져요,Hit a Guardian hard while it rests and it topples,守護者が休んでいるときにたたくとひっくり返るよ,趁守护者喘气时猛打，它就会倒下,趁守護者喘氣時猛打，它就會倒下
+TUTORIAL_GRAZE,탄을 아슬아슬하게 피할수록 발밑 고리가 차올라요,"The closer you dodge, the more the ring at your feet fills",ぎりぎりでよけるほど足もとの輪がたまるよ,躲得越惊险，脚下的光环涨得越快,躲得越驚險，腳下的光環漲得越快
+TUTORIAL_SOLO,혼자 멈춰 선 정령을 쓰러뜨리면 탄도 같이 사라져요,Knock down the spirit standing still and its bullets go too,立ち止まった精霊を倒すと弾も消えるよ,打倒站着不动的精灵，子弹也会一起消失,打倒站著不動的精靈，子彈也會一起消失
+TUTORIAL_FINISHER,곁을 도는 친구가 여섯이 되면 필살기가 터져요,Fill all six charms round you and your finisher goes off,まわりのお守りが六つそろうと必殺技が出るよ,身边的护符集齐六个就会放必杀技,身邊的護符集齊六個就會放必殺技
+TUTORIAL_TOSS,바닥에 그림자가 지면 얼른 비켜요. 위에서 떨어져요!,A shadow on the floor? Step out. Something is coming down!,地面に影が落ちたらすぐどいて。上から落ちてくるよ！,地上出现影子就快让开，上面有东西掉下来！,地上出現影子就快讓開，上面有東西掉下來！
+HUD_FINISHER,필살기,Finisher,必殺技,必杀技,必殺技
+FINISHER_WARDEN,칼비 내려라!,Raining swords!,剣の雨だ！,下剑雨啦！,下劍雨啦！
+FINISHER_DANCER,부채 돌개바람!,Fan whirlwind!,扇のつむじ風！,扇子旋风！,扇子旋風！
+FINISHER_KEEPER,등불 던지기!,Lanterns away!,ちょうちん投げ！,灯笼飞出去！,燈籠飛出去！
+FINISHER_KNIGHT,방패로 밀어!,Shields out!,盾でどーん！,盾牌推开！,盾牌推開！
+FINISHER_ECLIPSE,달이 꿀꺽!,Moon gulp!,月がごくり！,月亮一口吞！,月亮一口吞！
+FINISHER_SAGE,별 쏟아진다!,Star downpour!,星がざあざあ！,星星哗啦啦！,星星嘩啦啦！
+MOONLIT_RETURN,달빛 되받기!,Moonlit Return!,月光返し!,月光反击!,月光反擊!
+SOLO_SILENCED,연주 끝!,Silenced!,演奏終了!,演奏终止!,演奏終止!
+SETTINGS_EFFECTS,화면 효과,Screen effects,画面効果,屏幕效果,畫面效果
+SETTINGS_NUMBERS,피해 숫자,Damage numbers,ダメージ数字,伤害数字,傷害數字
+SETTINGS_VIBRATION,진동,Vibration,振動,振动,震動
+SETTINGS_ON,켜짐,On,オン,开,開
+SETTINGS_OFF,꺼짐,Off,オフ,关,關
+DETOUR_CHEST,달 상자,Moon chest,月の箱,月亮宝箱,月亮寶箱
+DETOUR_CHEST_HINT,달 상자다! 곁에 서면 열려,A moon chest! Stand by it to open it,月の箱だ！そばに立つと開くよ,是月亮宝箱！站到旁边就会打开,是月亮寶箱！站到旁邊就會打開
+DETOUR_CHEST_OPEN,열렸다! 잠든 정령도 깨어난다,Open! The sleepers wake too,開いた！眠っていた精霊も起きる,打开了！沉睡的精灵也醒了,打開了！沉睡的精靈也醒了
+DETOUR_TABLE,하트 제단,Heart altar,ハートの祭壇,献心祭坛,獻心祭壇
+DETOUR_TABLE_HINT,하트 하나를 올리면 유물 하나를 준대,Offer one heart and it gives you a relic,ハートを一つ供えると遺物を一つくれるって,献上一颗心，就给你一件遗物,獻上一顆心，就給你一件遺物
+DETOUR_TABLE_WEAK,지금은 바칠 하트가 모자라다,You have no heart to spare,今は捧げるハートが足りない,现在没有多余的心可以献上,現在沒有多餘的心可以獻上
+DETOUR_CART,물약 수레,Potion cart,薬の荷車,药水推车,藥水推車
+DETOUR_CART_HINT,물약 수레다! 한 병은 공짜래,A potion cart! One bottle is free,薬売りの荷車だ！一本はただだって,是药水车！说是有一瓶免费,是藥水車！說是有一瓶免費
+DETOUR_RABBIT,달토끼,Moon rabbit,月うさぎ,月兔,月兔
+DETOUR_RABBIT_HINT,달토끼다! 달아나기 전에 잡아라,A moon rabbit! Catch it,月うさぎだ！逃げる前に捕まえろ,是月兔！快抓住它,是月兔！快抓住牠
+DETOUR_CAUGHT,잡았다!,Caught it!,捕まえた！,抓住了！,抓住了！
+DETOUR_GONE,놓쳤다! 다음엔 꼭 잡자,It got away! Next time for sure,逃げられた！次こそつかまえよう,跑掉了！下次一定抓住,跑掉了！下次一定抓住
+DETOUR_POTION_HEART,빨간 물약! 하트가 하나 찼어,The red one! You got a heart back,赤い薬！ハートが一つ戻った,红色药水！恢复了一颗心,紅色藥水！恢復了一顆心
+DETOUR_POTION_MOON,파란 물약! 온몸이 활활!,The blue one! You are ablaze!,青い薬！全身が燃え上がる！,蓝色药水！全身燃起来了！,藍色藥水！全身燃起來了！
+DETOUR_POTION_GROWTH,초록 물약! 쑥 자랐어,The green one! You shot right up,緑の薬！ぐんと育った,绿色药水！一下子长大了,綠色藥水！一下子長大了
+DEPTH_RAIN,밤비가 온다! 바닥의 그림자를 피해,Night rain! Keep out of the shadows,夜の雨だ！地面の影をよけて,下夜雨了！避开地上的影子,下夜雨了！避開地上的影子
+DEPTH_HIT_WEIGHT,밤이 무거워졌다. 이제 한 번에 하트 %d칸이야,The night grows heavy. A hit now costs %d hearts,夜が重くなった。一度にハート%dつ減る,夜更沉了，现在被打中一次掉%d颗心,夜更沉了，現在被打中一次掉%d顆心
+CYCLE_CHOICE_SCORE,지금 %s점. 한 바퀴 더 돌면 +%s점,%s points now. One more wave adds %s,今 %s点。もう一巡で +%s点,现在%s分，再走一轮 +%s分,現在%s分，再走一輪 +%s分
+N01_TITLE,따뜻한 주전자,The Warm Kettle,あたたかいやかん,温热的水壶,溫熱的水壺
+N01_START_1,나리가 사라진 지 사흘. 남은 건 쪽지 한 장이다,Nari has been gone three days. All she left is a note,ナリがいなくなって三日。残っていたのは、書き置き一枚,娜莉不见三天了。只留下一张字条,娜莉不見三天了。只留下一張字條
+N01_START_2,"""길을 밝혀 둬. 주전자는 불에 올려 두고.""","""Keep the road lit. And leave the kettle on the fire.""",「道を灯しておいて。やかんは火にかけたまま」,“把路点亮。水壶就放在火上。”,「把路點亮。水壺就放在火上。」
+N01_BEACON_1,재가 차갑다. 바람에 꺼진 게 아니야,The ashes are cold. This wasn't the wind,灰が冷たい。風で消えたんじゃない,灰是冷的。这不是被风吹灭的,灰是冷的。這不是被風吹滅的
+N01_BEACON_2,흩어진 정령들이 자꾸 위로 올라가네,The scattered spirits keep drifting upward,散った精霊たち、どうして上へ上へとのぼるんだろう,散开的精灵，怎么总往天上飘呢,散開的精靈，怎麼總往天上飄呢
+N01_GUARDIAN_1,삼킨 빛이 뭉쳐서 몸이 됐어. 돌려받자,All that swallowed light has grown a body. Let's get it back,飲みこんだ光が固まって、体になったんだ。返してもらおう,吞下的光聚成了身体。去要回来吧,吞下的光聚成了身體。去要回來吧
+N01_END_1,무사했구나! 봉화가 켜지니까 나도 기운이 나,"You're safe! When the beacons light up, I perk up too",無事だったんだね！烽火が灯ると、わたしまで元気が出るよ,你没事，太好了！烽火一亮，我也有精神了,你沒事，太好了！烽火一亮，我也有精神了
+N01_END_2,나리네 집에 들렀어. 주전자가 아직 따뜻하더라,I stopped by Nari's house. The kettle was still warm,ナリの家に寄ってきた。やかんが、まだあたたかかった,我去了趟娜莉家。水壶居然还是热的,我去了一趟娜莉家。水壺居然還是熱的
+N01_END_3,…사흘이나 비었는데?,…But it's been empty for three days?,…三日も留守なのに？,……不是都空了三天吗？,……不是都空了三天嗎？
+N01_ASK,빈집의 주전자를 누가 데웠을까?,Who warmed the kettle in an empty house?,空き家のやかんを、だれがあたためたんだろう？,空屋里的水壶，是谁烧热的？,空屋裡的水壺，是誰燒熱的？
+N02_TITLE,잘린 심지,The Cut Wick,切られた芯,剪断的灯芯,剪斷的燈芯
+N02_START_1,어제 켠 봉화 하나가 또 꺼져 있다,One of the beacons I lit yesterday is dark again,きのう灯した烽火が、ひとつ、また消えている,昨天点亮的烽火，又灭了一座,昨天點亮的烽火，又滅了一座
+N02_BEACON_1,심지가 반듯해. 탄 게 아니라 잘렸어,The wick ends in a neat line. It didn't burn out. It was cut,芯の先がまっすぐだ。燃えたんじゃない。切られてる,灯芯断得真整齐。不是烧完的，是剪断的,燈芯斷得真整齊。不是燒完的，是剪斷的
+N02_BEACON_2,나리의 댕기다. 매듭이 숲 쪽을 보고 있어,Nari's hair ribbon. The knot points toward the forest,ナリの髪のリボンだ。結び目が森のほうを向いてる,是娜莉的发带。绳结正朝着森林那边,是娜莉的髮帶。繩結正朝著森林那邊
+N02_GUARDIAN_1,너도 길을 지키던 버릇이 남았구나,"You still have the habit of guarding the road, don't you",きみにも、道を守っていたころの癖が残ってるんだね,原来你也还留着守路的习惯啊,原來你也還留著守路的習慣啊
+N02_END_1,어둠은 가위질을 못 해,The dark can't use scissors,闇は、はさみを使えない,黑暗可不会用剪刀,黑暗可不會用剪刀
+N02_END_2,그럼… 손이 있는 누군가란 말이야?,Then… it's someone with hands?,それって…手のあるだれか、ってこと？,那……你是说，是有手的谁干的？,那……你是說，是有手的誰做的？
+N02_END_3,문 잘 잠그고 자,Lock your door tonight,戸じまり、ちゃんとして寝てね,睡觉要把门锁好哦,睡覺要把門鎖好哦
+N02_ASK,봉화를 끈 건 누구의 손일까?,Whose hands put out the beacon?,烽火を消したのは、だれの手だろう？,熄灭烽火的，是谁的手？,熄滅烽火的，是誰的手？
+N03_TITLE,숲으로 난 발자국,Footprints into the Forest,森へつづく足あと,通向森林的脚印,通向森林的腳印
+N03_START_1,오늘은 켜는 대신 숨어서 지켜봤다,Tonight I didn't light anything. I hid and watched,今夜は灯さずに、隠れて見張ってみた,今天不点火，我躲起来悄悄看着,今天不點火，我躲起來悄悄看著
+N03_BEACON_1,불이 꺼졌다! 발소리가 숲으로 갔어,It went out! I heard footsteps heading for the forest,火が消えた！足音が森へ向かってる,火灭了！脚步声往森林里去了,火滅了！腳步聲往森林裡去了
+N03_BEACON_2,지도에 없는 숲이다. 달이 뜬 쪽으로만 길이 나 있어,This forest isn't on the map. The only path runs toward the moon,地図にない森だ。月の出ているほうにだけ、道がある,地图上没有这片森林。只有月亮升起的那边有路,地圖上沒有這片森林。只有月亮升起的那邊有路
+N03_GUARDIAN_1,비켜 줘. 저 발자국을 놓치면 안 돼,Let me through. I can't lose those footprints,どいて。あの足あとを見失うわけにはいかない,让一让。那串脚印可不能跟丢,讓一讓。那串腳印可不能跟丟
+N03_END_1,발자국은 들어가기만 하고 나오지 않아,"The footprints go in, but they never come out",足あとは森へ入ったきり。出てきたあとがない,脚印只有进去的，没有出来的,腳印只有進去的，沒有出來的
+N03_END_2,짐승 발자국이겠지?,"It's just some animal, right?",けものの足あと、だよね？,是野兽的脚印吧？,是野獸的腳印吧？
+N03_END_3,아니. 우리 마을 신발이야,No. Those are shoes from our village,ちがう。うちの村のくつだ,不。是我们村里的鞋,不。是我們村裡的鞋
+N03_ASK,봉화를 끄는 사람이 우리 마을에 있다,Someone from our own village is putting out the beacons,烽火を消す人は、この村にいる,熄灭烽火的人，就在我们村里,熄滅烽火的人，就在我們村裡
+N04_TITLE,모두 집에 있었다,Everyone Was Home,みんな家にいた,大家都在家,大家都在家
+N04_START_1,마을 사람들에게 그 밤에 어디 있었는지 물었다,I asked everyone in the village where they were that night,あの夜どこにいたのか、村のみんなに聞いてまわった,我问了村里的人，那天晚上都在哪儿,我問了村裡的人，那天晚上都在哪裡
+N04_BEACON_1,다들 집에 있었대. 그런데 불 켜진 창은 셋이었어,They all say they were home. But only three windows were lit,みんな家にいたって。でも、明かりのついた窓は三つだった,都说在家。可亮着灯的窗只有三扇,都說在家。可亮著燈的窗只有三扇
+N04_BEACON_2,아… 잠깐 어지러웠어. 봉화가 또 꺼졌나 봐,Oh… I got dizzy for a second. Another beacon must have gone out,あ…ちょっと、くらっとした。また烽火が消えたのかな,啊……刚才有点头晕。是不是又有烽火灭了,啊……剛才有點頭暈。是不是又有烽火滅了
+N04_GUARDIAN_1,물어볼 게 많은 밤이야. 빨리 끝내자,I have a lot of questions tonight. Let's make this quick,聞きたいことの多い夜だ。早く終わらせよう,今晚要问的事可多了。快点结束吧,今晚要問的事好多。快點結束吧
+N04_END_1,문은 내가 지켰다. 아무도 나가지 않았어,I held the gate. No one went out,門は私が守っていた。だれも出ていない,门是我守的。没有人出去,門是我守的。沒有人出去
+N04_END_2,"어머, 기사님. 그날 코 고는 소리 다 들렸는데?","Oh my, sir knight. Then who was it I heard snoring that night?",あら、騎士さん。あの夜のいびき、よーく聞こえてたけど？,哎哟，骑士大人。那晚的呼噜声，我可全听见了哦？,哎喲，騎士大人。那晚的打呼聲，我全都聽見了哦？
+N04_END_3,…,…,…,……,……
+N04_ASK,왜 기사는 졸았다는 말을 숨겼을까?,Why did the knight hide that he fell asleep?,騎士はなぜ、居眠りしたことを隠したんだろう？,骑士为什么不肯说自己睡着了？,騎士為什麼不肯說自己睡著了？
+N05_TITLE,주전자의 주인,Whose Kettle,やかんの主,水壶的主人,水壺的主人
+N05_START_1,나리네 집 앞에서 밤을 새우기로 했다,I decided to sit up all night outside Nari's house,ナリの家の前で、夜を明かすことにした,我决定在娜莉家门前守一整夜,我決定在娜莉家門前守一整夜
+N05_BEACON_1,굴뚝에 연기다. 누가 들어갔어,Smoke from the chimney. Someone's inside,煙突から煙だ。だれか中に入った,烟囱冒烟了。有人进去了,煙囪冒煙了。有人進去了
+N05_BEACON_2,도망치지 않네. 물만 끓이고 있어,They're not running. They're just boiling water,逃げようともしない。ただお湯をわかしてる,居然不逃。只是在烧水,居然不逃。只是在燒水
+N05_GUARDIAN_1,집으로 가는 길은 내가 지킨다,I'm the one guarding the road home,家へ帰る道は、私が守る,回家的路，由我来守,回家的路，由我來守
+N05_END_1,들켰구먼. 주전자는 내가 데웠네,"Well, you caught me. I'm the one who kept the kettle warm",見つかっちまったねえ。やかんをあたためてたのは、私だよ,哎呀，被逮着啦。水壶是我烧的,哎呀，被抓到啦。水壺是我燒的
+N05_END_2,돌아왔을 때 집이 식어 있으면… 서럽잖나,"Coming home to a cold house… now that's a sad thing, isn't it",帰ってきたとき家が冷えきってたら…さみしいじゃないか,回来的时候，家里要是冷冰冰的……多让人难过呀,回來的時候，家裡要是冷冰冰的……多讓人難過呀
+N05_END_3,나도 말하지. 그 밤 차 한 잔을 얻어 마시고 잠들었다,My turn. That night I accepted a cup of tea. Then I slept,私も話そう。あの夜、茶を一杯もらって、眠った,我也说吧。那晚我喝了别人给的一杯茶，就睡着了,我也說吧。那晚我喝了別人給的一杯茶，就睡著了
+N05_END_4,누가 준 차였어?,Who gave you the tea?,そのお茶、だれがくれたの？,谁给的茶？,誰給的茶？
+N05_ASK,문지기를 재운 차는 누가 건넸을까?,Who handed the gatekeeper the tea that put him to sleep?,門番を眠らせたお茶は、だれが渡したんだろう？,让守门人睡着的茶，是谁递的？,讓守門人睡著的茶，是誰遞的？
+N06_TITLE,도깨비는 잊지 않는다,A Dokkaebi Never Forgets,トッケビは忘れない,小妖怪从不忘事,小妖怪從不忘事
+N06_START_1,차를 파는 이는 한 사람뿐이다. 수레를 끄는 도깨비,Only one person around here sells tea. The dokkaebi with the cart,お茶を売る者はひとりだけ。荷車を引くトッケビだ,卖茶的只有一位。就是拉着推车的小妖怪,賣茶的只有一位。就是拉著推車的小妖怪
+N06_BEACON_1,수레바퀴 자국이 꺼진 봉화마다 있어,There are cart tracks at every beacon that went out,消えた烽火のそばに、かならず車輪のあとがある,每座熄灭的烽火旁，都有车轮印,每座熄滅的烽火旁，都有車輪印
+N06_BEACON_2,나? 난 장사만 해. 끄는 건 손님이고,Me? I just sell things. Putting out fires is up to the customer,オイラ？オイラは商売してるだけ。消すのはお客さんさ,我？我只管做买卖。灭火的是客人，又不是我,我？我只管做買賣。滅火的是客人，又不是我
+N06_GUARDIAN_1,두리! 거기서 기다려,Duri! You wait right there,トゥリ！そこで待ってて,豆里！你在那儿等着,豆里！你在那裡等著
+N06_END_1,심지 가위를 판 적은 있지. 이름은 안 돼. 약속이거든,"Sure, I sold some wick scissors. No names, though. I promised",芯切りばさみなら売ったよ。名前はだめ。約束だからな,灯芯剪刀嘛，是卖过一把。名字不能说，我答应过的,燈芯剪刀嘛，是賣過一把。名字不能說，我答應過的
+N06_END_2,그럼 언제 팔았는데?,Then when did you sell them?,じゃあ、いつ売ったの？,那，是什么时候卖的？,那，是什麼時候賣的？
+N06_END_3,나리가 사라지기 전날,The day before Nari disappeared,ナリがいなくなる、前の日,娜莉不见的前一天,娜莉不見的前一天
+N06_END_4,하나 더 줄게. 산 사람은 울고 있었어,Here's one more for free. Whoever bought them was crying,おまけにもうひとつ。買った人は、泣いてたよ,再送你一句。买剪刀的人在哭,再送你一句。買剪刀的人在哭
+N06_ASK,울면서 가위를 산 사람은 누구일까?,Who bought the scissors in tears?,泣きながらはさみを買ったのは、だれだろう？,一边哭一边买剪刀的，是谁？,一邊哭一邊買剪刀的，是誰？
+N07_TITLE,빈 문패,The Blank Nameplate,からっぽの表札,空白的门牌,空白的門牌
+N07_START_1,떡집 문패가 비어 있다. 아무도 주인 이름을 모른다,The rice cake shop's nameplate is blank. No one knows the owner's name,餅屋の表札がからっぽだ。だれも主人の名前を知らない,年糕铺的门牌空了。谁也想不起主人的名字,年糕鋪的門牌空了。誰也想不起主人的名字
+N07_BEACON_1,어제까지 부르던 이름인데… 혀끝에서 사라졌어,I was saying that name just yesterday… and it slipped right off my tongue,きのうまで呼んでた名前なのに…舌の先から消えちゃった,昨天还在叫的名字……到嘴边就没了,昨天還在叫的名字……到嘴邊就沒了
+N07_BEACON_2,불은 밝아지는데 마을은 흐려져,"The fires get brighter, and the village gets blurrier",火は明るくなるのに、村はぼやけていく,火越来越亮，村子却越来越模糊,火越來越亮，村子卻越來越模糊
+N07_GUARDIAN_1,네가 삼킨 게 이름이니?,Was it names you swallowed?,きみが飲みこんだのは、名前なの？,你吞下去的，是名字吗？,你吞下去的，是名字嗎？
+N07_END_1,봉화를 더 켜자! 밝으면 다들 생각날 거야,"Let's light more beacons! Once it's bright, everyone will remember",もっと烽火を灯そうよ！明るくなれば、みんな思い出すって,再多点几座烽火！亮堂了，大家就会想起来的,再多點幾座烽火！亮起來，大家就會想起來的
+N07_END_2,이상하군. 이름이 사라진 건 봉화를 켠 다음 날이다,Odd. The names vanish the day after a beacon is lit,妙だな。名前が消えるのは、烽火を灯した翌日だ,奇怪。名字消失，都在点亮烽火的第二天,奇怪。名字消失，都在點亮烽火的第二天
+N07_END_3,우연이야. 우연이지?,"It's a coincidence. It is a coincidence, right?",ぐうぜんだよ。ぐうぜん…だよね？,碰巧啦。是碰巧吧？,碰巧啦。是碰巧吧？
+N07_ASK,불을 켤수록 왜 이름이 사라질까?,Why do more names vanish the more fires we light?,火を灯すほど名前が消えるのは、なぜだろう？,为什么火点得越多，名字丢得越多？,為什麼火點得越多，名字丟得越多？
+N08_TITLE,지워진 별,The Erased Star,消された星,被抹去的星星,被抹去的星星
+N08_START_1,현자의 지도에 긁어낸 자국이 있다,There's a scraped-out spot on the Sage's map,賢者の地図に、けずり取ったあとがある,贤者的地图上，有一处刮掉的痕迹,賢者的地圖上，有一處刮掉的痕跡
+N08_BEACON_1,봉화는 아홉. 그런데 점선은 열째로 이어져,Nine beacons. But the dotted line runs on to a tenth,烽火は九つ。なのに点線は、十番目へつづいてる,烽火有九座。可虚线一直连向第十座,烽火有九座。可虛線一直連向第十座
+N08_BEACON_2,마을 노래도 아홉에서 끝나. 박자가 하나 남는데,The village song stops at nine too. There's one beat left over,村の歌も九つで終わる。一拍だけ余るんだ,村里的歌也只唱到九。拍子却还多出一拍,村裡的歌也只唱到九。拍子卻還多出一拍
+N08_GUARDIAN_1,넌 무엇을 지키고 있었어?,What were you guarding?,きみは、何を守っていたの？,你一直在守着什么呢？,你一直在守著什麼呢？
+N08_END_1,"내가 지웠다. 스승이 시켰고, 스승도 까닭을 몰랐다","I erased it. My teacher told me to, and my teacher did not know why",私が消した。師に命じられてな。師も理由は知らなかった,是我抹掉的。老师吩咐的，老师也不知道原因,是我抹掉的。老師吩咐的，老師也不知道原因
+N08_END_2,모르는데 지웠어?,"You didn't know why, and you erased it anyway?",知らないのに、消したの？,不知道原因，就抹掉了？,不知道原因，就抹掉了？
+N08_END_3,백 년 동안 모두가 그렇게 했다. 그게 가장 무섭지,"For a hundred years, everyone did just that. That is what frightens me most",百年、だれもがそうしてきた。それがいちばん怖いのだ,一百年来，人人都是这么做的。这才最可怕,一百年來，人人都是這麼做的。這才最可怕
+N08_ASK,열째 봉화는 왜 지워졌을까?,Why was the tenth beacon erased?,十番目の烽火は、なぜ消されたんだろう？,第十座烽火，为什么会被抹去？,第十座烽火，為什麼會被抹去？
+N09_TITLE,장승의 귓속말,What the Jangseung Whispered,チャンスンの耳打ち,长生柱的悄悄话,長生柱的悄悄話
+N09_START_1,비밀의 숲에 장승이 하나 서 있다,A single jangseung stands in the Secret Forest,秘密の森に、チャンスンがひとつ立っている,秘密森林里，立着一根长生柱,秘密森林裡，立著一根長生柱
+N09_BEACON_1,아홉 이름이 새겨져 있어. 열째는 손톱으로 긁혔고,Nine names are carved here. The tenth was clawed out with fingernails,名前が九つ彫ってある。十番目は、爪でけずられてる,上面刻着九个名字。第十个被指甲刮掉了,上面刻著九個名字。第十個被指甲刮掉了
+N09_BEACON_2,입 안에 뭔가 있다. 접힌 종이야,There's something in its mouth. A folded piece of paper,口の中に何かある。折りたたんだ紙だ,嘴里有东西。是一张折起来的纸,嘴裡有東西。是一張折起來的紙
+N09_GUARDIAN_1,…몇 번째… 이름을… 대라…,…Which one… Say… the name…,…何番目の…名を…言え…,……第几个……名字……报上来……,……第幾個……名字……報上來……
+N09_END_1,나리의 글씨다. 나한테 쓴 거야,It's Nari's handwriting. She wrote it to me,ナリの字だ。私にあてて書いてある,是娜莉的字。是写给我的,是娜莉的字。是寫給我的
+N09_END_2,"""이걸 읽는다면 부탁이야. 봉화를 켜지 마.""","""If you're reading this, please. Don't light the beacons.""",「これを読んでいたら、お願い。烽火を灯さないで」,“如果你读到了，求你一件事。别点烽火。”,「如果你讀到了，求你一件事。別點烽火。」
+N09_END_3,가짜야! 나리가 그럴 리 없잖아,It's a fake! Nari would never say that,にせものだよ！ナリがそんなこと書くはずない,是假的！娜莉才不会这么说呢,是假的！娜莉才不會這麼說呢
+N09_ASK,"""밝혀 둬""와 ""켜지 마"", 어느 쪽이 나리일까?","""Keep the road lit"" or ""Don't light the beacons"": which one is Nari?",「灯しておいて」と「灯さないで」、どっちがナリ？,“把路点亮”和“别点烽火”，哪句才是娜莉写的？,「把路點亮」和「別點烽火」，哪句才是娜莉寫的？
+N10_TITLE,줄을 서는 정령,Spirits in Line,列をつくる精霊,排队的精灵,排隊的精靈
+N10_START_1,오늘은 봉화를 켜고 한 걸음 물러나 봤다,"Tonight I lit the beacon, then took one step back",今夜は烽火を灯して、一歩下がってみた,今天点亮烽火以后，我往后退了一步,今天點亮烽火以後，我往後退了一步
+N10_BEACON_1,정령들이 덤비지 않아. 불 앞에 줄을 섰어,The spirits aren't attacking. They've lined up in front of the fire,精霊たちが襲ってこない。火の前に並んでる,精灵没有扑过来。它们在火前排起了队,精靈沒有撲過來。它們在火前排起了隊
+N10_BEACON_2,꼭… 집에 데려다 달라는 것 같아,It's almost like… they want someone to take them home,なんだか…家へ連れて帰ってって、言ってるみたい,就好像……在求我们送它们回家,就好像……在求我們送它們回家
+N10_GUARDIAN_1,"너희, 무엇을 기다리는 거야",What are you all waiting for?,きみたち、何を待ってるの,你们到底在等什么呀,你們到底在等什麼呀
+N10_END_1,우리가 싸운 게 맞을까?,Were we ever really fighting?,私たち、戦ってよかったのかな,我们之前，真的是在战斗吗？,我們之前，真的是在戰鬥嗎？
+N10_END_2,모르겠네. 난 추운 아이들로 보이는구먼,Couldn't tell you. They just look like cold little ones to me,どうだろうねえ。私には、寒がってる子らに見えるよ,说不好哟。在我看来，就是一群冻着的孩子,不好說喲。在我看來，就是一群凍著的孩子
+N10_END_3,그런 말 하지 마! 불이 꺼지면 우린 다…,"Don't say that! If the fires go out, we'll all…",そんなこと言わないで！火が消えたら、わたしたちみんな…,别说这种话！火要是灭了，我们就都……,別說這種話！火要是滅了，我們就都……
+N10_ASK,루미는 무엇을 그렇게 무서워할까?,What is Lumi so afraid of?,ルミは、何をあんなに怖がっているんだろう？,露米到底在害怕什么？,露米到底在害怕什麼？
+N11_TITLE,마지막 춤,The Last Dance,最後の踊り,最后一支舞,最後一支舞
+N11_START_1,무희가 먼저 찾아왔다. 할 말이 있다고,The dancer came to me first. There was something to tell,舞姫のほうから訪ねてきた。話があるという,舞者先来找我了。说是有话要讲,舞者先來找我了。說是有話要講
+N11_BEACON_1,그 밤에 나리를 만났어. 말 못 해서 미안,I met Nari that night. Sorry I kept it from you,あの夜、ナリに会ったの。黙っててごめんなさいね,那天晚上我见过娜莉。一直没说，对不起啦,那天晚上我見過娜莉。一直沒說，對不起啦
+N11_BEACON_2,매듭 묶는 법을 가르쳐 주더라. 혼자서도 풀 수 있게,She taught me a knot of hers. And how to undo it all by myself,結び方を教えてくれたわ。ひとりでも、ほどけるようにって,她教我打绳结。一个人也解得开的那种,她教我打繩結。一個人也解得開的那種
+N11_GUARDIAN_1,조금만 비켜 줘. 다 왔단 말이야,Just let me by. I'm almost there,ちょっとだけ通して。もうすぐそこなんだ,就让一小会儿。我马上就到了,讓我過一下下就好。我馬上就到了
+N11_END_1,"나리가 그랬어. ""내가 돌아왔는데 매듭을 못 풀면""","Nari told me, ""If I come back and can't undo this knot,""",ナリが言ったの。「帰ってきたわたしに結び目がほどけなかったら」,娜莉说：“要是我回来了，却解不开这个结，”,娜莉說：「要是我回來了，卻解不開這個結，」
+N11_END_2,"""그건 내가 아니야""","""then it isn't me.""",「それは、わたしじゃない」,“那就不是我。”,「那就不是我。」
+N11_END_3,돌아온 게 자기가 아닐 수도 있다고?,She thought someone else might come back as her?,帰ってくるのが、自分じゃないかもしれないって？,她是说，回来的可能不是她自己？,她是說，回來的可能不是她自己？
+N11_ASK,나리는 무엇이 올 거라고 생각했을까?,What did Nari think was going to come?,ナリは、何が来ると思っていたんだろう？,娜莉觉得，会是什么东西回来？,娜莉覺得，會是什麼東西回來？
+N12_TITLE,먹이 마르지 않은 글씨,Before the Ink Was Dry,墨の乾かない文字,墨迹未干的字,墨跡未乾的字
+N12_START_1,두 장의 편지를 나란히 놓았다,I laid the two letters side by side,二通の手紙を、並べて置いた,我把两封信并排摆在一起,我把兩封信並排擺在一起
+N12_BEACON_1,나리는 왼손잡이야. 먹이 오른쪽으로 번져야 해,Nari is left-handed. Her ink should smear to the right,ナリは左利き。墨は右へにじむはずだ,娜莉是左撇子。墨迹应该往右边蹭花才对,娜莉是左撇子。墨跡應該往右邊抹糊才對
+N12_BEACON_2,"하나는 번졌고, 하나는… 깨끗해",One is smeared. The other one is… clean,片方はにじんでる。もう片方は…きれいなまま,一封蹭花了，另一封……干干净净,一封抹糊了，另一封……乾乾淨淨
+N12_GUARDIAN_1,이제 알겠어. 가짜가 어느 쪽인지,Now I know which one is the fake,わかった。にせものが、どっちなのか,我明白了。哪一封是假的,我明白了。哪一封是假的
+N12_END_1,처음부터 글씨가 이상했어. 말했어야 했는데,The writing looked off to me from the start. I should have said so,はじめから字が変だった。言うべきだったのに,从一开始字迹就不对劲。我早该说的,從一開始字跡就不對勁。我早該說的
+N12_END_2,"가짜는 첫 번째야. ""길을 밝혀 둬""","The fake is the first one. ""Keep the road lit""",にせものは一通目だ。「道を灯しておいて」のほう,假的是第一封。“把路点亮”,假的是第一封。「把路點亮」
+N12_END_3,난 처음부터 누군가의 거짓말을 따라 걸었어,I've been following somebody's lie from the very beginning,私は最初から、だれかのうそについて歩いていたんだ,从第一步起，我就跟着某个人的谎言在走,從第一步起，我就跟著某個人的謊言在走
+N12_ASK,누가 나리인 척 나를 밤길로 보냈을까?,Who pretended to be Nari and sent me out into the night?,ナリのふりで私を夜道へ送り出したのは、だれ？,是谁假装娜莉，把我送上了夜路？,是誰假裝娜莉，把我送上了夜路？
+ACT_5_TITLE,보름달,Full Moon,満月,满月,滿月
+ACT_5_EPIGRAPH,"달이 다 차면, 문이 하나 열린다.","When the moon is full, a door opens",月が満ちると、扉がひとつ、ひらく。,月亮圆满的时候，会有一扇门打开。,月亮圓滿的時候，會有一扇門打開。
+N13_TITLE,별 읽는 이의 셈,The Stargazer's Sums,星読みの計算,读星人的算术,讀星人的算術
+N13_START_1,마도사는 아무것도 묻지 않았다. 그게 이상했다,The mage didn't ask me a single thing. That was the odd part,魔導士は何も聞いてこなかった。それが気になった,法师什么都没问。这反而很奇怪,法師什麼都沒問。這反而很奇怪
+N13_BEACON_1,"달이 줄고 있다. 백 년째, 아주 조금씩","The moon is shrinking. A hundred years now, a sliver at a time",月が減っている。百年のあいだ、ほんの少しずつ,月亮在变小。一百年了，每次只少一点点,月亮在變小。一百年了，每次只少一點點
+N13_BEACON_2,나리에게만 말했지. 그 다음 날 사라졌고,I told only Nari. She was gone the next day,ナリにだけ話した。翌日、いなくなったがね,我只告诉过娜莉。第二天，她就不见了,我只告訴過娜莉。第二天，她就不見了
+N13_GUARDIAN_1,내 탓이라고 말하고 싶은 거구나,"You're trying to say it was your fault, aren't you",自分のせいだって、言いたいんだね,原来你是想说，这都怪你自己,原來你是想說，這都怪你自己
+N13_END_1,보름엔 문이 열린다. 옛 책의 마지막 줄이다,"At the full moon, a door opens. Last line of an old book",満月には扉がひらく。古い本の、最後の一行だ,满月之夜，门会打开。这是古书的最后一行,滿月之夜，門會打開。這是古書的最後一行
+N13_END_2,무슨 문?,What door?,何の扉？,什么门？,什麼門？
+N13_END_3,그 뒷장은 찢겨 있었다. 너희 산장의 장부처럼,The next page was torn out. Much like the ledger at your lodge,次のページは破られていた。きみらの山荘の帳簿と同じにね,后面那页被撕了。和你们山庄的账本一样,後面那頁被撕了。和你們山莊的帳本一樣
+N13_ASK,산장의 장부는 누가 찢었을까?,Who tore the page out of the lodge ledger?,山荘の帳簿を破ったのは、だれだろう？,山庄的账本，是谁撕的？,山莊的帳本，是誰撕的？
+N14_TITLE,재워 준 차,A Cup of Sleep,眠らせたお茶,催人入睡的茶,催人入睡的茶
+N14_START_1,두리가 수레를 세우고 기다리고 있다,Duri has parked the cart and is waiting for me,トゥリが荷車をとめて待っている,豆里停下推车，正在等我,豆里停下推車，正在等我
+N14_BEACON_1,약속은 보름까지였어. 이제 말해도 되지,I only promised till the full moon. So I can tell you now,約束は満月までだったんだ。もう話してもいいよな,说好了保密到满月。现在可以讲啦,說好了保密到滿月。現在可以講啦
+N14_BEACON_2,"가위도, 잠 오는 차도, 산 사람은 나리야",The scissors and the sleepy tea. Nari bought them both,はさみも、眠くなるお茶も、買ったのはナリさ,剪刀也好，让人犯困的茶也好，买的人都是娜莉,剪刀也好，讓人想睡的茶也好，買的人都是娜莉
+N14_GUARDIAN_1,"거짓말… 아니, 도깨비는 거짓말을 못 하지",That's a lie… no. A dokkaebi can't tell lies,うそ…いや、トッケビはうそがつけないんだった,骗人……不对，小妖怪是不会说谎的,騙人……不對，小妖怪是不會說謊的
+N14_END_1,"나리가 기사를 재우고, 제 발로 나갔어",Nari put the knight to sleep and walked out on her own,ナリは騎士を眠らせて、自分の足で出ていったんだ,娜莉让骑士睡着，然后自己走了出去,娜莉讓騎士睡著，然後自己走了出去
+N14_END_2,그럼 끌려간 게 아니군,Then no one took her,ならば、さらわれたのではないな,那就不是被带走的,那就不是被帶走的
+N14_END_3,응. 내일은 보름이야. 데리러 가자,Right. Tomorrow is the full moon. Let's go and bring her home,うん。あしたは満月だ。迎えに行こう,嗯。明天就是满月了。去接她吧,嗯。明天就是滿月了。去接她吧
+N14_ASK,나리는 왜 혼자 가야 했을까?,Why did Nari have to go alone?,ナリはなぜ、ひとりで行かなきゃいけなかった？,娜莉为什么非要一个人去？,娜莉為什麼非要一個人去？
+N15_TITLE,돌아온 나리,Nari Comes Home,帰ってきたナリ,娜莉回来了,娜莉回來了
+N15_START_1,보름달이다. 숲길이 대낮처럼 환하다,A full moon. The forest path is bright as day,満月だ。森の道が昼間みたいに明るい,满月了。林间小路亮得像白天,滿月了。林間小路亮得像白天
+N15_BEACON_1,아홉째 봉화. 저 앞에 누가 서 있어,The ninth beacon. Someone is standing up ahead,九つ目の烽火。向こうに、だれか立ってる,第九座烽火。前面站着一个人,第九座烽火。前面站著一個人
+N15_BEACON_2,댕기가 없네. 그래도 저 뒷모습은…,The ribbon's gone. But I'd know that back anywhere…,髪のリボンがない。でも、あのうしろ姿は…,没有系发带。可是那个背影……,沒有系髮帶。可是那個背影……
+N15_GUARDIAN_1,(탈을 쓴 사자가 길을 막고 춤춘다),"(A masked lion blocks the road, dancing)",（面をつけた獅子が、道をふさいで踊っている）,（戴面具的狮子拦住去路，跳起舞来）,（戴面具的獅子攔住去路，跳起舞來）
+N15_END_1,오래 걸렸지? 다녀왔어,"Took me a while, didn't it? I'm home",待たせちゃったね。ただいま,等很久了吧？我回来啦,等很久了吧？我回來啦
+N15_END_2,나리!,Nari!,ナリ！,娜莉！,娜莉！
+N15_END_3,어서 와. 주전자는 따뜻해,"Come in, come in. The kettle's warm",おかえり。やかんは、あたたかいよ,快进来。水壶还热着呢,快進來。水壺還熱著呢
+N15_END_4,"…차가 식었는데, 나리의 잔은 그대로다","…The tea has gone cold, and Nari's cup hasn't been touched",…お茶は冷めたのに、ナリの湯のみは減っていない,……茶都凉了，娜莉那杯却一口没动,……茶都涼了，娜莉那杯卻一口沒動
+N15_END_5,달이 이렇게 밝은데,The moon is this bright,月が、こんなに明るいのに,月光明明这么亮,月光明明這麼亮
+N15_END_6,왜 나리만 그림자가 없지?,So why is Nari the only one without a shadow?,どうしてナリだけ、影がないんだろう？,为什么只有娜莉没有影子？,為什麼只有娜莉沒有影子？
+N15_ASK,우리 집에 돌아온 건 누구일까?,Who is it that came home to us?,うちに帰ってきたのは、だれなんだろう？,回到我们家的，到底是谁？,回到我們家的，到底是誰？
+ACT_6_TITLE,그림자 없는 손님,The Guest Without a Shadow,影のないお客さん,没有影子的客人,沒有影子的客人
+ACT_6_EPIGRAPH,"모든 것을 기억하는 사람은, 기억을 외운 사람이다.",Whoever remembers everything has only learned it by heart,何もかも覚えている人は、思い出を丸暗記した人だ。,什么都记得的人，是把回忆背下来的人。,什麼都記得的人，是把回憶背下來的人。
+N16_TITLE,너무 잘 아는 아이,The One Who Knows Too Much,知りすぎている子,知道得太多的孩子,知道得太多的孩子
+N16_START_1,나리는 모든 걸 기억한다. 내가 잊은 것까지,Nari remembers everything. Even things I forgot,ナリは何でも覚えている。私が忘れたことまで,娜莉什么都记得。连我忘掉的事也记得,娜莉什麼都記得。連我忘掉的事也記得
+N16_BEACON_1,어제 화덕 셋이 식었어. 나리가 지나간 자리마다,Three hearths went cold yesterday. Everywhere Nari had been,きのう、かまどが三つ冷えた。ナリが通ったところばかり,昨天有三座火塘凉了。都是娜莉走过的地方,昨天有三座火塘涼了。都是娜莉走過的地方
+N16_BEACON_2,달이… 조금 이지러졌네,The moon… has started to wane a little,月が…少し欠けたね,月亮……好像缺了一点点,月亮……好像缺了一點點
+N16_GUARDIAN_1,밤이 다시 길어진다,The nights are getting long again,夜が、また長くなっていく,夜晚又开始变长了,夜晚又開始變長了
+N16_END_1,밖은 춥잖아. 나가지 마. 여기 있자,It's cold out there. Don't go. Let's stay here,外は寒いよ。行かないで。ここにいよう,外面多冷啊。别出去。就待在这儿嘛,外面多冷啊。別出去。就待在這裡嘛
+N16_END_2,넌 누구보다 밤길을 좋아했잖아,You used to love night roads more than anyone,だれより夜道が好きだったのに,可你以前比谁都喜欢走夜路呀,可你以前比誰都喜歡走夜路呀
+N16_END_3,내가… 그랬어?,I… did?,そう…だった？,我……有吗？,我……有嗎？
+N16_ASK,나리는 왜 밤길을 잊었을까?,How could Nari forget the night roads?,ナリはなぜ、夜道のことを忘れたんだろう？,娜莉为什么忘了夜路？,娜莉為什麼忘了夜路？
+N17_TITLE,풀지 못하는 매듭,The Knot That Stayed Tied,ほどけない結び目,解不开的绳结,解不開的繩結
+N17_START_1,무희가 매듭을 하나 묶어 식탁에 올려 두었다,The dancer tied a knot and left it on the table,舞姫が結び目をひとつ作って、食卓に置いておいた,舞者打了一个绳结，放在饭桌上,舞者打了一個繩結，放在飯桌上
+N17_BEACON_1,나리가 매듭을 한참 보더니 웃기만 했어,"Nari looked at the knot for a long time, and only smiled",ナリは結び目をじっと見て、笑っただけだった,娜莉盯着绳结看了好久，最后只是笑了笑,娜莉盯著繩結看了好久，最後只是笑了笑
+N17_BEACON_2,풀지 못한 거야,That knot never came undone,ほどけなかったんだ,是解不开啊,是解不開啊
+N17_GUARDIAN_1,그건 내가 아니야… 나리가 그랬지,"""Then it isn't me""… Nari said so herself",「それは、わたしじゃない」…ナリはそう言ったんだ,“那就不是我”……娜莉这么说过,「那就不是我」……娜莉這麼說過
+N17_END_1,그림자 없는 사람을 또 본 적 있어?,"Ever seen anyone else without a shadow, darling?",影のない人、ほかにも見たことある？,没有影子的人，你还见过别的吗？,沒有影子的人，你還見過別的嗎？
+N17_END_2,있을 리가…,There couldn't be…,いるわけが…,怎么会有……,怎麼會有……
+N17_END_3,(등불 옆의 루미를 본다),"(I look at Lumi, there beside the lamp)",（あかりのそばにいるルミを見る）,（看向灯笼旁的露米）,（看向燈籠旁的露米）
+N17_END_4,"루미도, 그림자가 없다",Lumi doesn't have a shadow either,ルミにも、影がない,露米也没有影子,露米也沒有影子
+N17_ASK,루미는 무엇일까?,What is Lumi?,ルミは、何者なんだろう？,露米到底是什么？,露米到底是什麼？
+N18_TITLE,얼굴 아래,Under the Face,顔の下,那张脸下面,那張臉下面
+N18_START_1,오늘 밤은 내가 그 애를 따라간다,Tonight I'm the one doing the following,今夜は、私があの子のあとをつける,今晚，换我跟着那孩子走,今晚，換我跟著那孩子走
+N18_BEACON_1,연못 앞에 앉아 물에 비친 달을 만지고 있어,"Sitting by the pond, touching the moon on the water",池のほとりにすわって、水に映る月をさわってる,那孩子坐在池塘边，摸着水里的月亮,那孩子坐在池塘邊，摸著水裡的月亮
+N18_BEACON_2,물에 비친 얼굴이 텅 비어 있어,The face in the water is completely blank,水に映った顔が、からっぽだ,映在水里的脸，空空的什么也没有,映在水裡的臉，空空的什麼也沒有
+N18_GUARDIAN_1,(달을 문 채 물속에서 솟는다),(It rises from the water with the moon in its jaws),（月をくわえて、水の中からせり上がる）,（衔着月亮，从水中腾起）,（銜著月亮，從水中騰起）
+N18_END_1,"너, 나리가 아니지","You're not Nari, are you",きみ、ナリじゃないよね,你不是娜莉，对吧,你不是娜莉，對吧
+N18_END_2,"나도 몰라. 추웠는데, 창에 불이 있었어","I don't know either. I was cold, and there was a light in the window",わからない。寒くて…そしたら、窓に火が見えたの,我也不知道。好冷，后来看见窗里有火光,我也不知道。好冷，後來看見窗裡有火光
+N18_END_3,그 집에서 기다리는 이름이 나리였어,And the name that house was waiting for was Nari,あの家で待たれている名前が、ナリだった,那个家里在等的名字，就是娜莉,那個家裡在等的名字，就是娜莉
+N18_END_4,"(연못 건너편 불빛이 깜빡인다. 짧게, 길게, 짧게)","(A light blinks across the pond. Short, long, short)",（池の向こうで明かりがまたたく。短く、長く、短く）,（池塘对岸的灯光一闪一闪。短，长，短）,（池塘對岸的燈光一閃一閃。短，長，短）
+N18_END_5,저 신호는… 나리만 아는 거야,That signal… only Nari knows it,あの合図は…ナリしか知らない,那个信号……只有娜莉才知道,那個信號……只有娜莉才知道
+N18_ASK,진짜 나리는 연못 건너에 있다,The real Nari is across the pond,本物のナリは、池の向こうにいる,真正的娜莉，就在池塘对岸,真正的娜莉，就在池塘對岸
+ACT_7_TITLE,연못 건너의 불빛,The Light Across the Pond,池の向こうの明かり,池塘对岸的灯光,池塘對岸的燈光
+ACT_7_EPIGRAPH,답은 처음부터 하늘에 떠 있었다.,The answer was up in the sky all along,答えは、はじめから空に浮かんでいた。,答案从一开始，就挂在天上。,答案從一開始，就掛在天上。
+N19_TITLE,종이배 우편,Paper Boat Post,紙の舟の便り,纸船邮局,紙船郵局
+N19_START_1,종이배에 물음을 하나 적어 띄웠다,I wrote one question on a paper boat and set it afloat,紙の舟に、問いをひとつ書いて浮かべた,我在纸船上写了一个问题，放进水里,我在紙船上寫了一個問題，放進水裡
+N19_BEACON_1,"배가 돌아왔어! ""살아 있어. 건너오지는 마""","The boat came back! ""I'm alive. Just don't cross over""",舟がもどってきた！「生きてるよ。こっちへは来ないで」,船回来了！“我还活着。但是别过来”,船回來了！「我還活著。但是別過來」
+N19_BEACON_2,"둘째 배. ""그 애는 잘 있니? 추위를 많이 타""","A second boat. ""Is the little one all right? That child gets so cold""",二そう目。「あの子は元気？とても寒がりなの」,第二只船。“那孩子还好吗？很怕冷的”,第二艘船。「那孩子還好嗎？很怕冷的」
+N19_GUARDIAN_1,나리가 저 애를 걱정하고 있어,Nari is worried about that child,ナリが、あの子を心配してる,娜莉在担心那个孩子呢,娜莉在擔心那個孩子呢
+N19_END_1,어디야? 데리러 갈게,Where are you? I'll come and get you,どこ？迎えに行くよ,你在哪儿？我去接你,你在哪裡？我去接你
+N19_END_2,"""열째 봉화. 손을 놓을 수가 없어""","""The tenth beacon. I can't let go""",「十番目の烽火。手をはなせないの」,“第十座烽火。我不能松手”,「第十座烽火。我不能鬆手」
+N19_END_3,뭘 붙들고 있는데?,What are you holding on to?,何をつかんでるの？,你到底抓着什么呀？,你到底抓著什麼呀？
+N19_ASK,나리는 무엇을 붙들고 있을까?,What is Nari holding on to?,ナリは、何をつかまえているんだろう？,娜莉紧紧抓着的，是什么？,娜莉緊緊抓著的，是什麼？
+N20_TITLE,불씨 도둑,The Ember Thief,火種どろぼう,偷火种的贼,偷火種的賊
+N20_START_1,달토끼를 따라갔다. 오늘은 잡지 않고,I followed the moon rabbit. No catching it tonight,月うさぎのあとを追った。今夜は、つかまえずに,我跟在月兔后面。今天不抓它,我跟在月兔後面。今天不抓牠
+N20_BEACON_1,불씨를 물고 언덕 끝까지 올라가,It's carrying the ember all the way to the top of the hill,火種をくわえて、丘のてっぺんまでのぼっていく,它叼着火种，一直跑到了山坡顶上,牠叼著火種，一直跑到了山坡頂上
+N20_BEACON_2,하늘에 놓아줬어. 달이 반짝 했다,"It let the ember go, up into the sky. The moon gave a little flash",空へ放した。月が、きらっとした,它把火种放回了天上。月亮闪了一下,牠把火種放回了天上。月亮閃了一下
+N20_GUARDIAN_1,정령들도 위로 갔지. 모두 저기로 돌아가는 거야,The spirits went up too. They're all going back there,精霊たちも上へ行った。みんな、あそこへ帰るんだ,精灵也是往天上去的。大家都要回那里呀,精靈也是往天上去的。大家都要回那裡呀
+N20_END_1,백 년이야! 너희가 훔친 걸 부스러기로 돌려놓은 게!,A hundred years! That's how long I've hauled back crumbs of what you stole!,百年だよ！あんたたちが盗んだのを、かけらで返しつづけて！,一百年啦！你们偷走的，我一粒一粒往回搬！,一百年啦！你們偷走的，我一粒一粒往回搬！
+N20_END_2,훔쳐? 우리가 무엇을?,Stole? What did we steal?,盗んだ？私たちが、何を？,偷？我们偷了什么？,偷？我們偷了什麼？
+N20_END_3,정말 몰라? …그 애 이름도 잊었구나,You really don't know? …You even forgot the poor thing's name,ほんとに知らないの？…あの子の名前も忘れたんだ,真不知道？……连那孩子的名字都忘了啊,真不知道？……連那孩子的名字都忘了啊
+N20_ASK,마을은 백 년 전 무엇을 훔쳤을까?,What did the village steal a hundred years ago?,百年前、村は何を盗んだんだろう？,一百年前，村子到底偷了什么？,一百年前，村子到底偷了什麼？
+N21_TITLE,범인,The Culprit,犯人,犯人,犯人
+N21_START_1,"마지막 종이배에 한 줄만 적었다. ""누가 봉화를 껐어?""","My last paper boat carries just one line. ""Who put out the beacons?""",最後の舟には一行だけ書いた。「だれが烽火を消したの？」,最后一只纸船上，我只写了一行：“谁灭了烽火？”,最後一艘紙船上，我只寫了一行：「誰滅了烽火？」
+N21_BEACON_1,"비밀의 숲 끝, 맞은편 언덕에 작은 등불",The far edge of the Secret Forest. A small lantern on the hill across,秘密の森のはずれ。向かいの丘に、小さな明かり,秘密森林的尽头，对面山坡上有一盏小灯,秘密森林的盡頭，對面山坡上有一盞小燈
+N21_BEACON_2,신발 뒤축이 닳았네. 3밤에 본 그 자국이야,Shoes with a worn-down heel. The same prints I saw on the third night,かかとのすり減ったくつ。三夜目に見た、あの足あとだ,鞋跟磨平了。就是第三夜看到的那串脚印,鞋跟磨平了。就是第三夜看到的那串腳印
+N21_GUARDIAN_1,비켜. 저기 내 친구가 있어,Move. My friend is over there,どいて。あそこに友だちがいるんだ,让开。我的朋友在那边,讓開。我的朋友在那邊
+N21_END_1,내가 껐어. 전부 다,I put them out. All of them,わたしが消したの。ぜんぶ,是我灭的。全都是我,是我滅的。全都是我
+N21_END_2,…왜?,…Why?,…どうして？,……为什么？,……為什麼？
+N21_END_3,하늘을 봐. 네가 봉화를 켤 때마다,Look at the sky. Every time you light a beacon,空を見て。きみが烽火を灯すたびに,你看天上。每次你点亮烽火的时候,你看天上。每次你點亮烽火的時候
+N21_END_4,달이… 얇아졌어,The moon… got thinner,月が…細くなってる,月亮……变薄了,月亮……變薄了
+N21_END_5,"보름까지 찬 건, 네가 하나 켤 때 내가 둘을 껐기 때문이야","It only grew full because for every one you lit, I put out two",満月まで満ちたのは、きみが一つ灯すたび、わたしが二つ消したから,月亮能一直圆到满月，是因为你点一座，我就灭两座,月亮能一直圓到滿月，是因為你點一座，我就滅兩座
+N21_END_6,봉화는 달을 태워. 우린 백 년 동안 달을 태웠어,The beacons burn the moon. We've been burning it for a hundred years,烽火は月を燃やすの。百年、みんなで月を燃やしてきたんだよ,烽火烧的是月亮。我们烧了它整整一百年,烽火燒的是月亮。我們燒了它整整一百年
+N21_ASK,"내가 켠 불을, 내 손으로 꺼야 할까?","Do I have to put out the fires I lit, with my own hands?",私が灯した火を、私の手で消すべきなのかな？,我点的火，要由我亲手熄灭吗？,我點的火，要由我親手熄滅嗎？
+ACT_8_TITLE,첫 불,The First Fire,はじまりの火,最初的火,最初的火
+ACT_8_EPIGRAPH,부끄러운 일은 잊은 척하다가 정말로 잊힌다.,"Pretend to forget a shame, and one day you truly will",恥ずかしいことは、忘れたふりのうちに本当に忘れられる。,羞愧的事，装着装着，就真的忘了。,羞愧的事，裝著裝著，就真的忘了。
+N22_TITLE,할머니의 노래,Grandma's Song,おばあちゃんの歌,奶奶的歌,奶奶的歌
+N22_START_1,솔 할머니는 당산나무 아래에서 기다리고 있었다,Grandma Sol was waiting under the old guardian tree,ソルばあちゃんは、村の神木の下で待っていた,松奶奶一直在老神树下等着,松奶奶一直在老神樹下等著
+N22_BEACON_1,"옛날 옛적, 달의 아이가 놀러 왔단다","Once upon a time, the moon's child came down to play",むかしむかし、月の子が遊びに来たんだよ,很久很久以前，月亮的孩子来村里玩哟,很久很久以前，月亮的孩子來村裡玩喲
+N22_BEACON_2,돌아갈 길을 밝혀 주기로 했지. 봉화 열 개로,We said we'd light the way back. With ten beacons,帰り道を照らしてやることにしてね。十の烽火で,说好了要照亮回去的路。用十座烽火,說好了要照亮回去的路。用十座烽火
+N22_GUARDIAN_1,"할머니, 끝까지 들려주세요","Grandma, please tell me the whole story",おばあちゃん、最後まで聞かせてください,奶奶，请把故事讲到最后吧,奶奶，請把故事講到最後吧
+N22_END_1,"아홉까지 켜고 나니, 보내기가 싫더구나","We'd lit nine of them, and then we couldn't bear to say goodbye",九つまで灯したら、帰すのがいやになってねえ,点到第九座，就舍不得送那孩子走喽,點到第九座，就捨不得送那孩子走囉
+N22_END_2,하도 따뜻해서. 하나만 켜지 말자고 했지,"Such a warm little thing. Let's leave just one unlit, we said",あんまりあったかくて。ひとつだけ、灯さずにおこうって,那孩子实在太暖和。就说，留一座别点了吧,那孩子實在太暖和。就說，留一座別點了吧
+N22_END_3,그 아이는 어떻게 됐어요?,What happened to the child?,その子は、どうなったんですか？,那个孩子后来怎么样了？,那個孩子後來怎麼樣了？
+N22_END_4,…네가 매일 밤 이야기하지 않니,"…Why, don't the two of you talk every night, dear?",…おまえさん、毎晩その子と話してるじゃないか,……你不是每天晚上都在跟那孩子说话吗,……你不是每天晚上都在跟那孩子說話嗎
+N22_ASK,달의 아이는 지금 어디에 있을까?,Where is the moon's child now?,月の子は今、どこにいるんだろう？,月亮的孩子，现在在哪里？,月亮的孩子，現在在哪裡？
+N23_TITLE,찢긴 장부,The Torn Ledger,破られた帳簿,撕下的账页,撕下的帳頁
+N23_START_1,루미가 산장 문을 잠갔다. 처음 있는 일이다,Lumi has locked the lodge door. That's never happened before,ルミが山荘の戸に鍵をかけた。はじめてのことだ,露米锁上了山庄的门。这还是头一回,露米鎖上了山莊的門。這還是第一次
+N23_BEACON_1,문틈으로 장부 한 쪽이 밀려 나왔어,A page of the ledger came sliding out under the door,戸のすきまから、帳簿が一枚すべり出てきた,门缝里塞出来一页账本,門縫裡塞出來一頁帳本
+N23_BEACON_2,"글씨 연습한 자국이다. ""길을 밝혀 둬"" 열두 번","Handwriting practice. ""Keep the road lit"", twelve times",字を練習したあとだ。「道を灯しておいて」が十二回,是练字的痕迹。“把路点亮”，写了十二遍,是練字的痕跡。「把路點亮」，寫了十二遍
+N23_GUARDIAN_1,돌아가면 물어봐야 해. 꼭,I have to ask when I get back. I have to,帰ったら聞かなくちゃ。かならず,回去以后得问清楚。一定要问,回去以後得問清楚。一定要問
+N23_END_1,내가 썼어. 나리 글씨를 따라 해서,I wrote it. I copied Nari's handwriting,わたしが書いたの。ナリの字をまねして,是我写的。我学了娜莉的字,是我寫的。我學了娜莉的字
+N23_END_2,봉화가 꺼지면 내가 자꾸 흐려져. 무서웠어,"When the beacons go out, I start to fade. I was scared",烽火が消えると、わたし、どんどん薄くなるの。怖かった,烽火一灭，我就会变淡。我好害怕,烽火一滅，我就會變淡。我好害怕
+N23_END_3,네가 켜 줄 때마다 살 것 같았어. 미안해,"Every time you lit one, I felt alive again. I'm sorry",灯してくれるたび、息ができる気がした。ごめんね,你每点亮一座，我就觉得又活过来了。对不起,你每點亮一座，我就覺得又活過來了。對不起
+N23_END_4,"왜 흐려지는지, 정말 몰라?",You really don't know why you fade?,どうして薄くなるのか、ほんとに知らない？,为什么会变淡，你真的不知道吗？,為什麼會變淡，你真的不知道嗎？
+N23_ASK,루미에게 말해야 할까?,Should I tell Lumi?,ルミに、話すべきだろうか？,该不该告诉露米呢？,該不該告訴露米呢？
+N24_TITLE,첫 불의 이름,The Name of the First Fire,はじまりの火の名前,初火的名字,初火的名字
+N24_START_1,마을 한가운데 첫 화덕. 백 년째 꺼진 적이 없다,"The first hearth, in the middle of the village. A hundred years, never out",村のまん中の、最初のかまど。百年、消えたことがない,村子正中央的第一座火塘。一百年没熄过,村子正中央的第一座火塘。一百年沒熄過
+N24_BEACON_1,이 불에서 모든 봉화를 옮겨 붙였대,They say every beacon was lit from this one fire,烽火はみんな、この火から移したんだって,听说所有的烽火，都是从这里引去的,聽說所有的烽火，都是從這裡引去的
+N24_BEACON_2,불꽃 속에 누가 웅크린 모양이야,"There's a shape in the flames, like someone curled up small",炎の中に、だれかがうずくまってるみたい,火焰里，好像有谁缩成了一团,火焰裡，好像有誰縮成了一團
+N24_GUARDIAN_1,(화덕을 지키던 돌짐승이 눈을 뜬다),(The stone beast guarding the hearth opens its eyes),（かまどを守っていた石の獣が、目をあける）,（守着火塘的石兽睁开了眼睛）,（守著火塘的石獸睜開了眼睛）
+N24_END_1,"나, 이 자리를 알아. 여기서 울었어",I… know this spot. I cried here,わたし、ここ知ってる。ここで泣いてた,我认得这里。我在这里哭过,我認得這裡。我在這裡哭過
+N24_END_2,내가… 그 아이구나,So that child… is me,わたしが…その子なんだね,原来……我就是那个孩子,原來……我就是那個孩子
+N24_END_3,"응. 집에 가자, 루미","Yes. Let's get you home, Lumi",うん。おうちへ帰ろう、ルミ,嗯。回家吧，露米,嗯。回家吧，露米
+N24_END_4,"내가 가면, 마을의 불은 다 꺼져","If I go, every fire in the village goes out",わたしが帰ったら、村の火はぜんぶ消えちゃうよ,我要是走了，村里的火就全灭了,我要是走了，村裡的火就全滅了
+N24_ASK,루미를 보내면 마을은 어떻게 될까?,What happens to the village if we send Lumi home?,ルミを帰したら、村はどうなるんだろう？,送走露米，村子会变成什么样？,送走露米，村子會變成什麼樣？
+ACT_9_TITLE,그믐,The Dark of the Moon,晦の夜,晦夜,晦夜
+ACT_9_EPIGRAPH,아무도 부르지 않은 이름은 어둠이 된다.,A name that no one calls turns into the dark,だれにも呼ばれない名前は、闇になる。,没有人呼唤的名字，会变成黑暗。,沒有人呼喚的名字，會變成黑暗。
+N25_TITLE,이름 없는 아이,The Child with No Name,名前のない子,没有名字的孩子,沒有名字的孩子
+N25_START_1,나리의 얼굴을 한 아이가 문 앞에 서 있다,A child with Nari's face is standing at the door,ナリの顔をした子が、戸の前に立っている,长着娜莉的脸的孩子，站在门前,長著娜莉的臉的孩子，站在門前
+N25_BEACON_1,나도 저 달에서 왔어. 루미가 빠져나간 자리야,I came from the moon too. I'm the empty spot Lumi left behind,ぼくも、あの月から来たの。ルミが抜けたあとの場所だよ,我也是从月亮来的。露米走后，空出来的那块地方,我也是從月亮來的。露米走後，空出來的那塊地方
+N25_BEACON_2,배고픈 게 아니야. 비어 있는 거야,I'm not hungry. I'm just empty,おなかがすいてるんじゃない。からっぽなの,不是肚子饿。是里面空空的,不是肚子餓。是裡面空空的
+N25_GUARDIAN_1,이 어둠도 누가 불러 주길 기다렸구나,"So this dark was waiting for someone to call it, too",この闇も、だれかに呼ばれるのを待ってたんだね,原来这片黑暗，也在等人叫它一声,原來這片黑暗，也在等人叫它一聲
+N25_END_1,이름이 뭐야?,What's your name?,名前は、なんていうの？,你叫什么名字？,你叫什麼名字？
+N25_END_2,"없어. 다들 ""달 없는 밤""이라고만 불러","Don't have one. Everybody just says ""the Moonless""",ないよ。みんな「月なき夜」って呼ぶだけ,没有。大家只叫我“无月之夜”,沒有。大家只叫我「無月之夜」
+N25_END_3,그럼 그믐. 그믐이 어때?,Then how about Geumeum? It means the last dark night of the moon,じゃあ、クムム。月が隠れる、晦の夜の名前。クムムはどう？,月底没有月亮的那晚，叫“晦”。叫你晦晦，好不好？,月底沒有月亮的那晚，叫「晦」。叫你晦晦，好不好？
+N25_END_4,그믐. …따뜻하다,Geumeum. …It's warm,クムム。…あったかい,晦晦。……好暖和,晦晦。……好暖和
+N25_ASK,그믐과 루미가 만나면 어떻게 될까?,What will happen when Geumeum and Lumi meet?,クムムとルミが出会ったら、どうなるんだろう？,晦晦和露米见了面，会怎么样？,晦晦和露米見了面，會怎麼樣？
+N26_TITLE,나_,Na__,ナ＿,娜＿,娜＿
+N26_START_1,친구를 찾으러 나섰다. 친구의 이름은… 나…,I set out to find my friend. My friend's name is… Na…,友だちを探しに出た。友だちの名前は…ナ…,我出门去找朋友。朋友的名字是……娜……,我出門去找朋友。朋友的名字是……娜……
+N26_BEACON_1,달이 거의 없어. 불이 이제 이름을 태우고 있어,There's hardly any moon left. Now the fires are burning names,月はもうほとんどない。火が、名前を燃やしはじめてる,月亮快没了。火开始烧名字了,月亮快沒了。火開始燒名字了
+N26_BEACON_2,댕기에 내가 적어 뒀다. 나리. 나리. 나리,I wrote it down on the ribbon. Nari. Nari. Nari,髪のリボンに書いておいた。ナリ。ナリ。ナリ,我写在发带上了。娜莉。娜莉。娜莉,我寫在髮帶上了。娜莉。娜莉。娜莉
+N26_GUARDIAN_1,이것만은 못 줘,You can't have this one,これだけは、あげられない,只有这个，不能给你,只有這個，不能給你
+N26_END_1,"자네, 내 이름을 아나? 난 방금 잊었네","Do you know my name, by any chance? I have just forgotten it",きみ、私の名を知らないか。たった今、忘れてしまった,你可知道我的名字？我刚刚忘了,你可知道我的名字？我剛剛忘了
+N26_END_2,"더 켜면 다 잊고, 안 켜면 길이 없구먼","Light more and we forget it all. Don't, and there's no road",灯せばみんな忘れる。灯さなきゃ道がない、か。困ったねえ,再点就全忘光，不点又没路走，难办哟,再點就全忘光，不點又沒路走，難辦喲
+N26_END_3,셋째 길이 있을 거야. 나리라면 찾았을 거야,There has to be a third way. Nari would have found it,三つ目の道があるはずだ。ナリなら、きっと見つけた,一定有第三条路。换作娜莉，早就找到了,一定有第三條路。換作娜莉，早就找到了
+N26_ASK,달도 이름도 태우지 않는 불이 있을까?,Is there a fire that burns neither the moon nor our names?,月も名前も燃やさない火は、あるのかな？,有没有既不烧月亮，也不烧名字的火？,有沒有既不燒月亮，也不燒名字的火？
+N27_TITLE,문을 붙든 손,The Hands on the Door,扉をおさえる手,抵住门的手,抵住門的手
+N27_START_1,달이 한 가닥 남았다. 열째 봉화로 간다,One thread of moon is left. I'm going to the tenth beacon,月はあと一すじ。十番目の烽火へ行く,月亮只剩一丝了。去第十座烽火,月亮只剩一絲了。去第十座烽火
+N27_BEACON_1,숲이 숨을 죽였어. 정령들이 길을 비켜 줘,The forest is holding its breath. The spirits are making way for me,森が息をひそめてる。精霊たちが道をあけてくれた,森林屏住了呼吸。精灵们在给我让路,森林屏住了呼吸。精靈們在給我讓路
+N27_BEACON_2,저 문이구나. 하늘로 난 문,So that's the door. The one that opens onto the sky,あの扉だ。空へつづく扉,就是那扇门啊。通往天上的门,就是那扇門啊。通往天上的門
+N27_GUARDIAN_1,(그림자 개가 달 조각을 물고 놓지 않는다),(A shadow hound has a piece of the moon and won't let go),（影の犬が月のかけらをくわえて、はなさない）,（影子般的狗叼着月亮碎片，怎么也不松口）,（影子般的狗叼著月亮碎片，怎麼也不鬆口）
+N27_END_1,왔네. 악수는 못 해. 두 손이 다 바빠서,"You came. Sorry, can't shake hands. Both of mine are busy",来たね。握手はむり。両手がふさがってて,你来啦。没法跟你握手。两只手都忙着呢,你來啦。沒辦法跟你握手。兩隻手都忙著呢
+N27_END_2,이제 놔도 돼. 집에 가자,You can let go now. Let's go home,もう、はなしていいよ。家へ帰ろう,可以放手了。回家吧,可以放手了。回家吧
+N27_END_3,놓으면 밤이 다 쏟아져. 누군가는 여기 있어야 해,"If I let go, the whole night pours out. Someone has to stay here",はなしたら夜がぜんぶあふれちゃう。だれかがいなきゃ,一放手，夜就全涌出来了。总得有人留在这儿,一放手，夜就全湧出來了。總得有人留在這裡
+N27_END_4,그럼 내가…,Then I'll…,じゃあ、ぼくが…,那我来……,那我來……
+N27_END_5,"아니, 내가…","No, I'll…",ううん、わたしが…,不，我来……,不，我來……
+N27_END_6,아무도 안 남아. 다 같이 켜자,Nobody's staying. We'll light it together,だれも残らない。みんなで灯そう,谁都不用留下。大家一起点亮它,誰都不用留下。大家一起點亮它
+N27_ASK,열째 봉화는 무엇으로 켤까?,What can we light the tenth beacon with?,十番目の烽火は、何で灯せばいい？,第十座烽火，要用什么来点亮？,第十座烽火，要用什麼來點亮？
+ACT_10_TITLE,달이 지는 까닭,Why the Moon Sets,月がしずむわけ,月亮为什么会落下,月亮為什麼會落下
+ACT_10_EPIGRAPH,"빼앗긴 이름은 사라지고, 건넨 이름은 남는다.",A name taken is gone. A name given stays,奪われた名前は消え、手渡した名前は残る。,被夺走的名字会消失，送出去的名字会留下。,被奪走的名字會消失，送出去的名字會留下。
+N28_TITLE,건네는 이름,"A Name, Given",手渡す名前,送出名字,送出名字
+N28_START_1,불씨도 달빛도 쓰지 않고 봉화 앞에 섰다,I stood before the beacon with no ember and no moonlight,火種も月あかりも使わずに、烽火の前に立った,不用火种，也不用月光，我站到了烽火前,不用火種，也不用月光，我站到了烽火前
+N28_BEACON_1,내 이름을 줄게. 대신 나를 기억해 줘,"I'll give you my name. In return, remember me",私の名前をあげる。かわりに、私を覚えていて,我把名字送给你。你要记住我哦,我把名字送給你。你要記住我哦
+N28_BEACON_2,켜졌다! 달은 그대로야. 줄지 않았어,It's lit! And the moon's the same. It didn't shrink at all,ついた！月はそのままだ。減ってない,亮了！月亮还是原样，一点都没少,亮了！月亮還是原樣，一點都沒少
+N28_GUARDIAN_1,이건 빼앗은 불이 아니야. 건넨 불이야,This fire wasn't taken. It was given,これは奪った火じゃない。手渡した火だ,这不是抢来的火。是送出来的火,這不是搶來的火。是送出來的火
+N28_END_1,첫 봉화의 불이 네 이름을 부르고 있어. 여기까지 들려,The first beacon is calling your name. I can hear it all the way out here,最初の烽火がきみの名前を呼んでる。ここまで聞こえるよ,第一座烽火在喊你的名字。我在这里都听得见,第一座烽火在喊你的名字。我在這裡都聽得見
+N28_END_2,이름을 받은 불이 다음 이름을 부르면…,And if a fire with a name calls out the next name…,名前をもらった火が、次の名前を呼べば…,收下名字的火，再去喊下一个名字……,收下名字的火，再去喊下一個名字……
+N28_END_3,길이 되지. 열 사람이 필요해,It becomes a road. We'll need ten people,道になる。十人、必要だね,就连成路了。要有十个人才行,就連成路了。要有十個人才行
+N28_ASK,열 번째 이름은 누가 건넬까?,Who will give the tenth name?,十番目の名前は、だれが手渡すんだろう？,第十个名字，由谁来送？,第十個名字，由誰來送？
+N29_TITLE,아홉 개의 등불,Nine Lanterns,九つのあかり,九盏灯笼,九盞燈籠
+N29_START_1,마을이 모두 나왔다. 저마다 등을 하나씩 들고,"The whole village came out, each one carrying a lantern",村じゅうが出てきた。めいめい、あかりをひとつ持って,全村的人都来了。一人提着一盏灯,全村的人都來了。一人提著一盞燈
+N29_BEACON_1,"식은 집에 불을 지피던 사람, 여기 있네","The one who kept a cold house warm? That's me, right here",冷えた家に火を入れてた者なら、ここにいるよ,给冷屋子生火的那个人，在这儿呢,給冷屋子生火的那個人，在這裡呢
+N29_BEACON_2,도깨비 이름은 비싼데. 오늘은 거저야,A dokkaebi's name doesn't come cheap. Tonight it's free,トッケビの名前は高いんだぜ。今日はタダだ,小妖怪的名字，可是很贵的。今天白送,小妖怪的名字，可是很貴的。今天免費送
+N29_GUARDIAN_1,마지막 하나만 더 지나게 해 줘,"Just let us past, one last time",あとひとつだけ、通らせて,就差最后一座了，让我过去吧,就差最後一座了，讓我過去吧
+N29_END_1,"백 년 전에 켰어야 할 불을, 이제 켜는구나","A hundred years late, and we're lighting it at last",百年前に灯すはずだった火を、やっと灯すんだねえ,一百年前就该点的火，今天总算要点啦,一百年前就該點的火，今天總算要點啦
+N29_END_2,"여섯에 할머니, 도깨비, 나까지 아홉!","Six of you, plus Grandma, the dokkaebi and me. That's nine!",六人と、ばあちゃんとトッケビと、このオギさまで九人！,六个人，加上奶奶、小妖怪，再加我，九个！,六個人，加上奶奶、小妖怪，再加我，九個！
+N29_END_3,하나가 모자라,We're one short,ひとり、足りない,还差一个,還差一個
+N29_END_4,(모두가 루미 뒤에 숨은 작은 아이를 본다),(Everyone looks at the small child hiding behind Lumi),（みんなが、ルミのうしろに隠れた小さな子を見る）,（大家都看向躲在露米身后的小小孩子）,（大家都看向躲在露米身後的小小孩子）
+N29_END_5,내 이름도… 돼?,Is my name… okay too?,ぼくの名前でも…いい？,我的名字……也可以吗？,我的名字……也可以嗎？
+N29_ASK,백 년 만의 열째 봉화,"The tenth beacon, a hundred years late",百年ぶりの、十番目の烽火,时隔百年的第十座烽火,時隔百年的第十座烽火
+N30_TITLE,달이 지는 까닭,Why the Moon Sets,月がしずむわけ,月亮为什么会落下,月亮為什麼會落下
+N30_START_1,달이 없는 밤이다. 그런데 하나도 어둡지 않다,There's no moon tonight. And it isn't dark at all,月のない夜だ。なのに、ちっとも暗くない,没有月亮的夜晚。可是一点都不黑,沒有月亮的夜晚。可是一點都不黑
+N30_BEACON_1,"여덟, 아홉. 봉화가 서로의 이름을 부르며 이어져","Eight, nine. The beacons are linking up, each calling the next by name",八つ、九つ。烽火がたがいの名前を呼んで、つながっていく,第八座，第九座。烽火喊着彼此的名字，连起来了,第八座，第九座。烽火喊著彼此的名字，連起來了
+N30_BEACON_2,열! 내 이름은 그믐이야!,Ten! My name is Geumeum!,十！ぼくの名前は、クムムだよ！,第十座！我的名字叫晦晦！,第十座！我的名字叫晦晦！
+N30_GUARDIAN_1,(백 년 동안 삼킨 이름을 한꺼번에 부른다),"(It calls out a hundred years of swallowed names, all at once)",（百年のあいだ飲みこんだ名前を、いっせいに呼ぶ）,（把吞了一百年的名字，一口气全喊出来）,（把吞了一百年的名字，一口氣全喊出來）
+N30_END_1,손 놓을게. …안 쏟아진다. 길이 섰어,I'm letting go. …Nothing's pouring out. The road is holding,手、はなすね。…あふれない。道が立った,我松手啦。……没有涌出来。路搭好了,我鬆手啦。……沒有湧出來。路搭好了
+N30_END_2,가기 싫다. 그런데 가고 싶어. 이상하지,I don't want to go. But I do want to go. Isn't that funny?,帰りたくない。でも帰りたい。へんだね,我不想走。可是又好想走。真奇怪呢,我不想走。可是又好想走。真奇怪呢
+N30_END_3,놀러 와. 길은 우리가 켜 둘게,Come and visit. We'll keep the road lit,遊びにおいで。道は、私たちが灯しておくから,再来玩吧。路我们会一直点着的,再來玩吧。路我們會一直點著的
+N30_END_4,매달 와도 돼?,Can I come every month?,毎月、来てもいい？,每个月都能来吗？,每個月都能來嗎？
+N30_END_5,매달 와,Come every month,毎月おいで,每个月都来吧,每個月都來吧
+N30_END_6,그래서 달은 한 달에 한 번 진단다. 우리 마을에 놀러 오느라고,"And that's why the moon sets once a month, dear. It's off to play in our village",だから月は、ひと月に一度しずむんだよ。うちの村へ遊びに来るからね,所以啊，月亮每个月都要落下一回。是来咱们村里玩呢,所以啊，月亮每個月都要落下一回。是來我們村裡玩呢
+N30_END_7,다녀왔어. …주전자 소리 나는데?,I'm home. …Is that the kettle I hear?,ただいま。…やかんの音、してない？,我回来啦。……是不是水壶在响？,我回來啦。……是不是水壺在響？
+N30_END_8,"나리, 저 신호 너야?","Nari, is that signal you?",ナリ、あの合図、きみ？,娜莉，那个信号是你发的吗？,娜莉，那個信號是你發的嗎？
+N30_END_9,나 여기 있잖아,But I'm right here,わたしなら、ここにいるよ,我不就在这儿嘛,我不就在這裡嗎
+N30_ASK,열한 번째 불빛은 누구일까?,Who is the eleventh light?,十一番目の明かりは、だれだろう？,第十一处灯光，是谁呢？,第十一處燈光，是誰呢？
+TALE_01_TITLE,열한 번째 불빛,The Eleventh Light,十一番目の明かり,第十一处灯光,第十一處燈光
+N31_TITLE,아무도 없는 언덕,The Hill with No One on It,だれもいない丘,没有人的山坡,沒有人的山坡
+N31_START_1,"지도 밖 언덕에서 나리의 신호가 온다. 짧게, 길게, 짧게","Nari's signal, from a hill off the map. Short, long, short",地図の外の丘から、ナリの合図が届く。短く、長く、短く,地图外的山坡上，传来娜莉的信号。短，长，短,地圖外的山坡上，傳來娜莉的信號。短，長，短
+N31_BEACON_1,언덕엔 발자국이 없어. 불빛만 깜빡여,"No footprints on the hill. Just a light, blinking",丘に足あとはない。明かりだけがまたたいてる,山坡上没有脚印。只有灯光一闪一闪,山坡上沒有腳印。只有燈光一閃一閃
+N31_END_1,저건 내 박자가 맞아. 그런데 내가 안 보냈어,"That's my rhythm, all right. But I didn't send it",あれ、わたしの拍子だ。でも、わたしは送ってない,那确实是我的拍子。可是，我没有发,那確實是我的拍子。可是，我沒有發
+N31_END_2,나리가 둘이면 어떡해? 한 번 겪어 봤잖아!,What if there are two Naris? We've been through that once already!,ナリがふたりだったらどうしよう？前にもあったよね！,要是有两个娜莉怎么办？咱们可是碰上过一回的！,要是有兩個娜莉怎麼辦？我們可是碰上過一回的！
+N31_END_3,이번엔 나 아니야. 정말이야,It's not me this time. Honest,今度はぼくじゃないよ。ほんとだよ,这次不是我。真的,這次不是我。真的
+N32_TITLE,늦은 대답,A Late Reply,おそい返事,迟来的回答,遲來的回答
+N32_START_1,신호를 보내 봤다. 대답은 한참 뒤에 왔다,I tried sending a signal. The answer took a long while to come,合図を送ってみた。返事はずいぶんたってから来た,我试着发了信号。过了好久才有回答,我試著發了信號。過了好久才有回答
+N32_BEACON_1,내가 보낸 박자가 그대로 돌아왔어,"It's the very same rhythm I sent, come back to me",私が送った拍子が、そのまま返ってきた,我发的拍子，原样回来了,我發的拍子，原樣回來了
+N32_END_1,그런데 끝에 하나가 더 붙었어. 짧게,But there's one extra at the end. A short one,でも、終わりにひとつ多い。短いのが,可是最后多了一下。短的,可是最後多了一下。短的
+N32_END_2,그 짧은 건 우리 신호에 없는 거야,That short one isn't in any signal of ours,その短いの、わたしたちの合図にはないよ,我们的信号里，没有那一下短的,我們的信號裡，沒有那一下短的
+N33_TITLE,어린 신호,A Child's Signal,おさない合図,小时候的信号,小時候的信號
+N33_START_1,나리의 옛 공책을 폈다. 삐뚤빼뚤한 신호표다,I opened Nari's old notebook. A wobbly little signal chart,ナリの古い帳面をひらいた。がたがたの字の合図表だ,翻开娜莉的旧本子。是歪歪扭扭的信号表,翻開娜莉的舊筆記本。是歪歪扭扭的信號表
+N33_BEACON_1,여섯 살 때 산에 대고 매일 신호를 보냈어,"When I was six, I signaled the mountain every single day",六つのとき、毎日、山に向かって合図を送ってたの,六岁的时候，我每天都对着山发信号,六歲的時候，我每天都對著山發信號
+N33_END_1,뭐라고 보냈는데?,What did you say?,なんて送ったの？,发的是什么？,發的是什麼？
+N33_END_2,"""거기 누구 있어요?"" 아무도 대답 안 했지만","""Is anybody there?"" Not that anybody answered",「だれかいますか？」返事は一度もなかったけどね,“那里有人吗？”不过，谁也没回答我,「那裡有人嗎？」不過，誰也沒回答我
+N34_TITLE,산 너머 산,Mountains Beyond Mountains,山の向こうの山,山的那边还是山,山的那邊還是山
+N34_START_1,불빛은 산과 산 사이를 오래 떠돌았다,The light had wandered from mountain to mountain for years,明かりは山と山のあいだを、長いことさまよっていた,那道光在山与山之间，流浪了好久好久,那道光在山與山之間，流浪了好久好久
+N34_BEACON_1,메아리다. 빛에도 메아리가 있어,It's an echo. Light has echoes too,こだまだ。光にも、こだまがあるんだ,是回声。原来光也有回声,是回聲。原來光也有回聲
+N34_END_1,그럼 저건 여섯 살의 나야. 이제야 돌아왔네,Then that's me at six. Only just getting back,じゃあ、あれは六つのわたし。今ごろ帰ってきたんだ,那么，那就是六岁的我呀。现在才回来,那麼，那就是六歲的我呀。現在才回來
+N34_END_2,끝에 붙은 짧은 하나는?,And the extra short one at the end?,終わりについてた、短いひとつは？,最后多出来的那一下短的呢？,最後多出來的那一下短的呢？
+N34_END_3,…메아리가 답장을 붙인 거야,…The echo added a reply of its own,…こだまが、返事をつけてくれたんだよ,……是回声给我写的回信,……是回聲給我寫的回信
+N35_TITLE,거기 누구 있어요,Is Anybody There,だれかいますか,那里有人吗,那裡有人嗎
+N35_START_1,오늘은 나리가 직접 신호를 보낸다,Tonight Nari sends the signal herself,今夜は、ナリが自分で合図を送る,今天，由娜莉亲自发信号,今天，由娜莉親自發信號
+N35_BEACON_1,"""여기 있어요. 늦게 대답해서 미안해요""","""I'm here. Sorry it took me so long to answer""",「ここにいますよ。返事がおそくなって、ごめんなさい」,“我在这里。回答晚了，对不起”,「我在這裡。回答晚了，對不起」
+N35_END_1,언덕의 불빛이 한 번 크게 웃고 멈췄다,"The light on the hill gave one great big laugh, then went still",丘の明かりは一度大きく笑って、止まった,山坡上的灯光大大地笑了一下，然后停了,山坡上的燈光大大地笑了一下，然後停了
+N35_END_2,저 산 너머엔 대답을 기다리는 불이 더 있을 거야,"There must be more lights past that mountain, waiting for an answer",あの山の向こうに、返事を待ってる火がまだあると思う,山的那边，一定还有别的灯在等回答,山的那邊，一定還有別的燈在等回答
+TALE_02_TITLE,그림자를 판 떡장수,The Seller Who Sold a Shadow,影を売った餅売り,卖掉影子的年糕师傅,賣掉影子的年糕師傅
+N36_TITLE,그림자 없는 손님,A Customer with No Shadow,影のないお客,没有影子的来客,沒有影子的來客
+N36_START_1,해가 떠도 그림자가 없는 떡장수가 왔다,"A rice cake seller came by, with no shadow even in the sun",日がのぼっても影のない、餅売りがやって来た,来了位年糕师傅，大太阳底下也没有影子,來了位年糕師傅，大太陽底下也沒有影子
+N36_BEACON_1,그림자 없는 이는 달에서 온 줄 알았는데,I thought only people from the moon had no shadow,影のない人は、月から来たんだと思ってたけど,我还以为，没有影子的都是从月亮来的,我還以為，沒有影子的都是從月亮來的
+N36_END_1,난 사람이라오. 그림자는 팔았지,"Oh, I'm human, friend. I sold my shadow, that's all",あたしは人間ですよ。影は、売っちまいました,我可是人哪。影子嘛，卖掉喽,我可是人哪。影子嘛，賣掉囉
+N36_END_2,그걸 누가 사요?,Who buys a thing like that?,そんなもの、だれが買うんですか？,那种东西谁会买呀？,那種東西誰會買呀？
+N37_TITLE,떡 한 접시 값,The Price of a Plate,餅ひと皿の値段,一碟年糕的价钱,一碟年糕的價錢
+N37_START_1,떡장수는 판 까닭을 말하지 않는다,The rice cake seller won't say why it was sold,餅売りは、売ったわけを話そうとしない,年糕师傅不肯说为什么要卖,年糕師傅不肯說為什麼要賣
+N37_BEACON_1,"장부에 ""그림자 하나, 떡 한 접시""라고 적혀 있어","The ledger says, ""One shadow, one plate of rice cakes""",帳簿に「影ひとつ、餅ひと皿」って書いてある,账本上写着：“影子一个，年糕一碟”,帳本上寫著：「影子一個，年糕一碟」
+N37_END_1,난 그런 거 안 사. 너무 싸잖아,I don't buy that sort of thing. Way too cheap,オイラはそんなの買わないよ。安すぎるもん,我可不收那玩意儿。也太便宜了吧,我才不收那種東西。也太便宜了吧
+N37_END_2,떡을 받은 게 아니라 떡을 준 거네. 거꾸로야,The seller didn't get the rice cakes. The seller gave them. It's backwards,餅をもらったんじゃなくて、あげたんだ。逆だよ,不是收了年糕，是送出了年糕。正好反过来,不是收了年糕，是送出了年糕。正好反過來
+N38_TITLE,그림자를 쓴 아이,The Child Wearing a Shadow,影をかぶった子,披着影子的孩子,披著影子的孩子
+N38_START_1,숲에 그림자가 둘인 아이가 있다는 소문,They say there's a child in the forest with two shadows,森に、影がふたつある子がいるといううわさ,听说森林里有个孩子，有两个影子,聽說森林裡有個孩子，有兩個影子
+N38_BEACON_1,큰 그림자가 작은 아이를 감싸고 있어,A big shadow is wrapped around a small child,大きな影が、小さな子をくるんでる,大大的影子，裹着小小的孩子,大大的影子，裹著小小的孩子
+N38_END_1,이거 안 돌려줄래요. 따뜻하단 말이에요,I'm not giving it back. It's warm,これ、返さない。だって、あったかいんだもん,这个我不还。它可暖和了,這個我不還。它很暖和的
+N38_END_2,그림자가… 이불이었구나,The shadow… was a blanket,影は…おふとんだったんだ,原来影子……是被子啊,原來影子……是被子啊
+N39_TITLE,주지 않은 값,The Price No One Paid,もらっていない値段,没有付的价钱,沒有付的價錢
+N39_START_1,떡장수에게 아이 이야기를 했다,I told the rice cake seller about the child,餅売りに、あの子の話をした,我跟年糕师傅说了那个孩子的事,我跟年糕師傅說了那個孩子的事
+N39_BEACON_1,떡장수가 떡을 떨어뜨렸어. 처음 보는 얼굴이야,The seller dropped the rice cakes. I've never seen that look before,餅売りが餅を落とした。はじめて見る顔だ,年糕师傅的年糕掉在了地上。头一回见到那种表情,年糕師傅的年糕掉在了地上。第一次見到那種表情
+N39_END_1,추워 보여서 덮어 줬소. 떡은 덤이고,"The little one looked cold, so I tucked it in. The cakes were extra",寒そうだったから、かけてやったんです。餅はおまけでね,看着怪冷的，就给盖上了。年糕是添头,看著怪冷的，就幫忙蓋上了。年糕是附送的
+N39_END_2,"준 거라 하면 도로 가져올까 봐, 팔았다 했지",Call it a gift and it might've come back to me. So I said I sold it,あげたと言えば返しに来そうで、売ったことにしたんです,要说是送的，怕人家还回来。就说是卖了,要說是送的，怕人家還回來。就說是賣了
+N40_TITLE,아침 떡집,The Rice Cake Shop at Dawn,朝の餅屋,清晨的年糕铺,清晨的年糕鋪
+N40_START_1,아이 손을 잡고 떡집까지 걸어간다,I take the child's hand and we walk to the rice cake shop,子どもの手を引いて、餅屋まで歩いていく,我牵着孩子的手，一路走到年糕铺,我牽著孩子的手，一路走到年糕鋪
+N40_BEACON_1,"여기서 나는 냄새, 그림자 냄새예요",That smell in here. It smells like the shadow,ここのにおい、影のにおいとおんなじだ,这里的味道，就是影子的味道,這裡的味道，就是影子的味道
+N40_END_1,떡집엔 불이 늘 있단다. 이불은 필요 없을 게야,There's always a fire going at my shop. You won't need a blanket,餅屋にはいつも火があるよ。もう、ふとんはいらないさ,年糕铺的火一直烧着呢。用不着被子喽,年糕鋪的火一直燒著呢。用不著被子囉
+N40_END_2,"그럼 이거, 돌려드릴게요",Then here. You can have this back,じゃあこれ、お返しします,那，这个还给您,那，這個還給您
+N40_END_3,떡집 창에 그림자가 둘 비친다,Two shadows show in the window of the rice cake shop,餅屋の窓に、影がふたつ映っている,年糕铺的窗上，映出两个影子,年糕鋪的窗上，映出兩個影子
+TALE_03_TITLE,거꾸로 흐르는 나루,The Ferry That Ran Backward,さかさに流れる渡し場,倒着走的渡口,倒著走的渡口
+N41_TITLE,돌아오는 배,The Boat That Comes Back,もどってくる舟,又回来的船,又回來的船
+N41_START_1,"건너려고 탔는데, 내린 곳이 떠난 곳이다","I got on to cross the river, and got off right where I started",渡るつもりで乗ったのに、降りたら元の岸だった,上船是想过河，下船却还在原来的地方,上船是想過河，下船卻還在原來的地方
+N41_BEACON_1,물은 앞으로 흐르는데 배만 뒤로 가,The water runs forward. Only the boat goes backward,水は前へ流れるのに、舟だけうしろへ進む,水往前流，只有船在往后走,水往前流，只有船在往後走
+N41_END_1,오늘은 물살이 그렇소. 차나 더 드시오,That's just how the river runs today. Have some more tea,今日はこういう流れでね。まあ、お茶でももう一杯,今天水流就这样。再喝杯茶吧,今天水流就這樣。再喝杯茶吧
+N41_END_2,어제도 그 말을 하셨다던데요,I hear you said that yesterday too,きのうも、そうおっしゃったそうですけど,听说您昨天也是这么说的,聽說您昨天也是這麼說的
+N42_TITLE,노 하나,One Oar,櫂が一本,一支桨,一支槳
+N42_START_1,배에 노가 하나뿐이다. 하나는 어디 갔을까,The boat has only one oar. Where did the other one go?,舟に櫂が一本しかない。もう一本はどこへ行ったんだろう,船上只有一支桨。另一支去哪儿了呢,船上只有一支槳。另一支去哪裡了呢
+N42_BEACON_1,강가 갈대밭에 노가 묻혀 있어. 일부러,There's an oar buried in the reeds. Someone did it on purpose,岸のアシ原に、櫂が埋めてある。わざとだ,河边的芦苇丛里埋着一支桨。是故意的,河邊的蘆葦叢裡埋著一支槳。是故意的
+N42_END_1,노가 하나면 배는 동그라미만 그려,"With one oar, a boat just goes in circles",櫂が一本だと、舟はぐるぐる回るだけだよ,只有一支桨，船就只会转圈圈,只有一支槳，船就只會轉圈圈
+N42_END_2,뱃사공이 숨긴 거야,The boatman hid it,船頭さんが隠したんだ,是船夫自己藏起来的,是船夫自己藏起來的
+N43_TITLE,마지막 손님,The Last Passenger,最後のお客,最后的客人,最後的客人
+N43_START_1,나루에 다리가 놓인다는 방이 붙었다,A notice went up at the landing. They're building a bridge,渡し場に橋がかかる、という貼り紙が出た,渡口贴出告示，说要架桥了,渡口貼出告示，說要架橋了
+N43_BEACON_1,다리가 생기면 배를 탈 사람이 없지,"Once there's a bridge, no one will need the boat",橋ができたら、舟に乗る人はいなくなる,有了桥，就没人坐船了吧,有了橋，就沒人坐船了吧
+N43_END_1,저희가 마지막 손님인가요?,Are we your last passengers?,私たちが、最後のお客ですか？,我们是最后的客人吗？,我們是最後的客人嗎？
+N43_END_2,…내려 주면 그걸로 끝이잖소,"…Once I let you off, that's the end of it",…降ろしたら、それで終わりだからねえ,……让你们下了船，就都结束了嘛,……讓你們下了船，就都結束了嘛
+N44_TITLE,강 이야기,River Stories,川の話,河的故事,河的故事
+N44_START_1,오늘은 내릴 생각 없이 배에 탔다,Tonight I got on the boat with no plan to get off,今日は降りるつもりなしで、舟に乗った,今天坐上船，压根没打算下去,今天坐上船，一開始就沒打算下去
+N44_BEACON_1,저 바위는 웃는 바위. 저긴 비 맞던 자리,That's Laughing Rock. And there's where we all got rained on,あれは笑い岩。あっちは、雨にふられたところ,那块石头叫笑笑石。那边是淋过雨的地方,那塊石頭叫笑笑石。那邊是淋過雨的地方
+N44_END_1,다리로 건너면 이 이야긴 못 듣겠네,You'd never hear these stories crossing a bridge,橋を渡ったら、この話は聞けないね,从桥上走，就听不到这些故事了,從橋上走，就聽不到這些故事了
+N44_END_2,그럼 이야기를 들으러 타면 되잖아!,Then people can ride for the stories!,じゃあ、お話を聞きに乗ればいいんだよ！,那就为了听故事来坐船嘛！,那就為了聽故事來坐船嘛！
+N45_TITLE,건너지 않는 배,The Boat That Doesn't Cross,渡らない舟,不过河的船,不過河的船
+N45_START_1,"다리가 열리는 밤, 나루에 줄이 섰다","The night the bridge opens, there's a line at the landing",橋がひらく夜、渡し場に列ができた,桥通了的那晚，渡口排起了队,橋通了的那晚，渡口排起了隊
+N45_BEACON_1,다들 건너려는 게 아니야. 타려는 거야,They don't want to get across. They want to ride,みんな渡りたいんじゃない。乗りたいんだ,大家不是要过河，是想坐船,大家不是要過河，是想坐船
+N45_END_1,어디까지 모실까?,"Where to, then?",どちらまで行きましょう？,送您到哪儿呀？,送您到哪裡呀？
+N45_END_2,한 바퀴요!,"Once around, please!",ぐるっと一周！,转一圈！,轉一圈！
+N45_END_3,노 두 개가 나란히 물을 젓는다,"Two oars dip into the water, side by side",二本の櫂が、並んで水をかいている,两支桨并排划着水,兩支槳並排划著水
+TALE_04_TITLE,울지 않는 종,The Bell That Wouldn't Ring,鳴らない鐘,不响的钟,不響的鐘
+N46_TITLE,소리 없는 종,A Bell Without a Sound,音のない鐘,没有声音的钟,沒有聲音的鐘
+N46_START_1,산마루의 종을 쳐도 아무 소리가 없다,"I struck the bell on the ridge, and it made no sound at all",峠の鐘は、ついても音がしない,敲了山顶上的钟，却一点声音也没有,敲了山頂上的鐘，卻一點聲音也沒有
+N46_BEACON_1,손끝은 떨리는데 귀에는 안 들려,"I can feel it humming in my fingers, but I can't hear a thing",指先はふるえるのに、耳には聞こえない,指尖明明在发麻，耳朵却听不见,指尖明明在發麻，耳朵卻聽不見
+N46_END_1,그 종은 십 년 전부터 울지 않는단다,"That bell hasn't rung for ten years, dear",あの鐘は、十年前から鳴らないんだよ,那口钟啊，十年前就不响喽,那口鐘啊，十年前就不響囉
+N46_END_2,그런데 밧줄은 새것이에요,But the rope is brand new,でも、綱は新しいですよ,可是，绳子是新的呀,可是，繩子是新的呀
+N47_TITLE,새 밧줄,The New Rope,新しい綱,新绳子,新繩子
+N47_START_1,아무도 듣지 못하는 종을 누가 날마다 칠까,Who rings a bell every day when no one can hear it?,だれにも聞こえない鐘を、毎日だれがついているんだろう,谁也听不见的钟，是谁天天在敲呢,誰也聽不見的鐘，是誰天天在敲呢
+N47_BEACON_1,종 아래 나무 부스러기. 나무꾼이 다녀갔어,Wood chips under the bell. The woodcutter's been here,鐘の下に木くず。木こりが来たんだ,钟下面有木屑。樵夫来过,鐘下面有木屑。樵夫來過
+N47_END_1,산에 혼자 사는 나무꾼은 귀가 먹었어,"The woodcutter who lives alone up there? Can't hear a thing, hon",山にひとりで住む木こりはね、耳が聞こえないのよ,独自住在山上的樵夫呀，耳朵听不见了,獨自住在山上的樵夫呀，耳朵聽不見了
+N47_END_2,못 듣는 사람이 못 우는 종을 친다고?,"Someone who can't hear, ringing a bell that can't ring?",聞こえない人が、鳴らない鐘をつくの？,听不见的人，去敲不会响的钟？,聽不見的人，去敲不會響的鐘？
+N48_TITLE,나무꾼의 고개,The Woodcutter's Nod,木こりのうなずき,点头的樵夫,點頭的樵夫
+N48_START_1,나무꾼을 지켜봤다. 종을 치고 고개를 끄덕인다,"I watched the woodcutter ring the bell, then nod along",木こりを見守った。鐘をついては、うなずいている,我悄悄看着樵夫。他敲完钟，点了点头,我悄悄看著樵夫。他敲完鐘，點了點頭
+N48_BEACON_1,박자를 맞추고 있어. 들리는 사람처럼,Keeping time with it. Like someone who can hear,拍子を取ってる。聞こえてる人みたいに,他在合着拍子。就像听得见一样,他在合著拍子。就像聽得見一樣
+N48_END_1,저 사람한테는 들려. 나도 조금 들려,"The woodcutter hears it. I hear it too, a little",あの人には聞こえてる。ぼくにも、ちょっと聞こえる,那个人听得见。我也听见一点点,那個人聽得見。我也聽見一點點
+N48_END_2,어떤 소리인데?,What does it sound like?,どんな音？,是什么声音呀？,是什麼聲音呀？
+N48_END_3,"""밥 먹어라"" 하는 소리","It goes, ""Come and eat""",「ごはんだよ」っていう音,是在说“回来吃饭啦”,是在說「回來吃飯啦」
+N49_TITLE,밥 먹어라,Come and Eat,ごはんだよ,回来吃饭啦,回來吃飯啦
+N49_START_1,십 년 전 종을 치던 이는 나무꾼의 어머니였다,"Ten years ago, the one who rang it was the woodcutter's mother",十年前に鐘をついていたのは、木こりの母親だった,十年前敲钟的，是樵夫的母亲,十年前敲鐘的，是樵夫的母親
+N49_BEACON_1,저녁마다 산에 있는 아들을 부르던 종이야,Every evening it called her son down from the mountain,夕方になると、山にいる息子を呼んでいた鐘だ,每天傍晚，她就敲钟叫山上的儿子回家,每天傍晚，她就敲鐘叫山上的兒子回家
+N49_END_1,종은 고장 난 게 아니야. 한 사람만 부르는 거지,The bell isn't broken. It only calls one person,鐘は壊れてない。たったひとりを呼んでるだけなんだ,钟没有坏。它只叫一个人,鐘沒有壞。它只叫一個人
+N49_END_2,그 한 사람이 스스로 치고 있었구나,And that one person has been ringing it all alone,そのひとりが、自分でついてたんだね,那个人，一直在自己敲给自己听啊,那個人，一直在自己敲給自己聽啊
+N50_TITLE,답하는 종,The Bell That Answered,こたえる鐘,会回答的钟,會回答的鐘
+N50_START_1,오늘은 우리가 종을 쳐 보기로 했다,Tonight we're going to ring the bell ourselves,今日は、私たちが鐘をついてみることにした,今天，换我们来敲钟,今天，換我們來敲鐘
+N50_BEACON_1,"마을 사람 모두가 줄을 잡았어. 하나, 둘","The whole village is holding the rope. One, two",村じゅうで綱をにぎった。いち、に,全村的人都握住了绳子。一，二,全村的人都握住了繩子。一，二
+N50_END_1,울렸다! 온 산이 다 듣도록,It rang! Loud enough for the whole mountain to hear,鳴った！山じゅうに聞こえるくらい,响了！整座山都听见了,響了！整座山都聽見了
+N50_END_2,"저 봐라, 나무꾼이 내려온다","Look there, dears. The woodcutter's coming down",ほらごらん、木こりが下りてくるよ,快瞧，樵夫下山来啦,快看，樵夫下山來啦
+N50_END_3,밥이 식기 전에 왔구먼,"And before the rice got cold, too",ごはんが冷める前に来たねえ,饭还没凉就到了，正好正好,飯還沒涼就到了，正好正好
+TALE_05_TITLE,눈사람의 편지,Letters from a Snowman,雪だるまの手紙,雪人的信,雪人的信
+N51_TITLE,봄의 편지,The Spring Letter,春の手紙,春天的信,春天的信
+N51_START_1,봄이면 같은 편지가 온다고 한다. 보낸 이는 눈사람,They say the same letter comes every spring. From a snowman,春になると同じ手紙が届くそうだ。差出人は、雪だるま,听说每年春天都会来一样的信。寄信的是雪人,聽說每年春天都會來一樣的信。寄信的是雪人
+N51_BEACON_1,"""올해도 잘 녹았습니다""라고 쓰여 있어","It says, ""I have melted nicely again this year""",「今年も元気にとけました」って書いてある,上面写着：“今年也化得很好”,上面寫著：「今年也融化得很好」
+N51_END_1,전 나르기만 합니다. 다음 집이 바빠서,"I only deliver them. Next house is waiting, so if you'll excuse me",私は運ぶだけです。次のお宅がありますので,我只管送信。下一家还等着呢,我只管送信。下一家還等著呢
+N51_END_2,녹은 눈사람이 편지를 어떻게 써?,How does a melted snowman write a letter?,とけた雪だるまが、どうやって手紙を書くの？,化掉的雪人怎么写信呀？,融化的雪人怎麼寫信呀？
+N52_TITLE,젖지 않은 종이,Paper That Never Got Wet,ぬれていない紙,没有湿的信纸,沒有濕的信紙
+N52_START_1,편지 일곱 장을 모두 펼쳐 놓았다,I spread out all seven letters,七通の手紙を、ぜんぶ広げてみた,我把七封信全都摊开了,我把七封信全都攤開了
+N52_BEACON_1,눈사람이 썼다면 젖었을 텐데 바싹 말랐어,"If a snowman wrote these they'd be damp, but they're bone dry",雪だるまが書いたならぬれてるはず。なのに、からからだ,雪人写的话，应该是湿的。可纸干得很,雪人寫的話，應該是濕的。可紙乾得很
+N52_END_1,글씨가 해마다 조금씩 어른이 돼,The handwriting grows up a little every year,字が、年ごとに少しずつ大人になってる,字迹一年比一年像个大人,字跡一年比一年像個大人
+N52_END_2,눈사람은 자라지 않는데,But snowmen don't grow,雪だるまは、大きくならないのに,雪人又不会长大,雪人又不會長大
+N53_TITLE,첫 편지,The First Letter,最初の手紙,第一封信,第一封信
+N53_START_1,맨 처음 편지만 물에 번져 있다,Only the very first letter has water-blurred ink,いちばん最初の手紙だけ、水でにじんでいる,只有最早的那封信，被水晕开了,只有最早的那封信，被水暈開了
+N53_BEACON_1,이건 진짜야. 눈이 녹은 물이 배어 있어,This one's real. It's soaked with melted snow,これは本物だ。雪どけ水がしみてる,这封是真的。里面渗着雪化的水,這封是真的。裡面滲著融雪的水
+N53_END_1,그럼 두 번째부터는 다른 사람이네,"Then from the second one on, it's someone else",じゃあ、二通目からは別の人だね,那从第二封起，就是别人写的了,那從第二封起，就是別人寫的了
+N53_END_2,우린 글씨 따라 쓰는 사람을 좀 알지,We do know a thing or two about copied handwriting,人の字をまねて書く子なら、ひとり知ってるけど,会学别人笔迹的人，我们倒认识一位,會學別人筆跡的人，我們倒認識一位
+N53_END_3,이번엔 나 아니야!,It wasn't me this time!,今度はわたしじゃないよ！,这次可不是我！,這次可不是我！
+N54_TITLE,기다리는 집,The House That Waits,待っている家,等信的人家,等信的人家
+N54_START_1,편지를 받는 집엔 아픈 아이가 있었다,There was a sick child in the house that gets the letters,手紙が届く家には、病気の子がいた,收信的那户人家，有过一个生病的孩子,收信的那戶人家，有過一個生病的孩子
+N54_BEACON_1,창가에 털모자가 걸려 있어. 눈사람 거래,A woolly hat hangs by the window. It was the snowman's,窓ぎわに毛糸の帽子がある。雪だるまのなんだって,窗边挂着一顶毛线帽。说是雪人的,窗邊掛著一頂毛線帽。說是雪人的
+N54_END_1,그다음 봄에… 편지가 안 왔다고 울더군요,The next spring… the child was crying. No letter had come,その次の春…手紙が来ないと、泣いていたんです,第二年春天……那孩子哭着说，信没有来,第二年春天……那孩子哭著說，信沒有來
+N54_END_2,가방에 없는 편지는 처음이었습니다. 그래서,I'd never not had a letter in my bag before. And so,かばんにない手紙は、はじめてでした。それで,包里没有要送的信，那是第一次。所以我就……,包裡沒有要送的信，那是第一次。所以我就……
+N55_TITLE,답장,The Reply,返事,回信,回信
+N55_START_1,다 나은 아이가 편지를 들고 찾아왔다,"The child, all better now, came to see us with a letter",すっかり治ったあの子が、手紙を持って訪ねてきた,病好了的孩子，拿着信找来了,病好了的孩子，拿著信找來了
+N55_BEACON_1,"받는 이가 ""편지꾼 아저씨""로 되어 있어","It's addressed to ""Mr. Postman""",宛名が「ゆうびん屋さんへ」になってる,收信人写的是“信差叔叔”,收信人寫的是「信差叔叔」
+N55_END_1,저한테… 온 편지는 처음입니다,For me…? I've never had a letter before,私に…届いた手紙は、はじめてです,寄给我的……信，这还是第一封,寄給我的……信，這還是第一封
+N55_END_2,뭐라고 쓰여 있어요?,What does it say?,なんて書いてありますか？,上面写了什么？,上面寫了什麼？
+N55_END_3,"""올해도 잘 자랐습니다""","""I have grown nicely again this year""",「今年も元気に育ちました」,“今年也长得很好”,「今年也長得很好」
+TALE_06_TITLE,달집 태우는 밤,The Night of the Moon Bonfire,月の家を燃やす夜,点燃月亮草垛的夜晚,點燃月亮草垛的夜晚
+N56_TITLE,남는 초대장,One Invitation Too Many,あまった招待状,多出来的请柬,多出來的請帖
+N56_START_1,그믐 잔치 초대장이 하나 남는다. 이름 칸이 비었다,There's one dark-moon feast invitation left over. The name is blank,晦の宴の招待状が一枚あまる。名前のところは白いまま,晦夜宴的请柬多出一张。名字那栏是空的,晦夜宴的請帖多出一張。名字那欄是空的
+N56_BEACON_1,우린 서른 장을 썼는데 서른한 장이 됐어,"We wrote thirty of them, and now there are thirty-one",三十枚書いたのに、三十一枚になってる,我们写了三十张，却变成了三十一张,我們寫了三十張，卻變成了三十一張
+N56_END_1,난 안 훔쳤어. 하나 늘렸다면 몰라도,"I didn't steal any. Now, adding one, that I might have done",オイラは盗んでないよ。ふやしたなら、ともかくな,我可没偷。要说多添了一张嘛，那就难讲了,我可沒偷。要說多添了一張嘛，那就難講了
+N56_END_2,두리가 누굴 부른 거야?,"Who did you invite, Duri?",トゥリ、だれを呼んだの？,豆里，你到底请了谁？,豆里，你到底請了誰？
+N57_TITLE,백 년 전 글씨,Hundred-Year-Old Handwriting,百年前の字,百年前的字,百年前的字
+N57_START_1,초대장 뒤에 옛 글씨가 비쳐 보인다,Old writing shows through from the back of the invitation,招待状の裏に、古い字がすけて見える,请柬背面，透出了旧时的字迹,請帖背面，透出了舊時的字跡
+N57_BEACON_1,"""나는 갈 수 없소. 부끄러워서""","""I cannot come. I am ashamed""",「私は行けぬ。恥ずかしくて」,“我不能去。没有脸去”,「我不能去。沒有臉去」
+N57_END_1,백 년 전 봉화를 켜지 말자고 한 이의 필체다,"The hand of whoever said not to light the beacon, a hundred years ago",百年前、烽火を灯すまいと言った者の筆跡だ,这是百年前提议别点亮烽火的那个人的笔迹,這是百年前提議別點亮烽火的那個人的筆跡
+N57_END_2,그 사람은 어떻게 됐는데?,What happened to that person?,その人は、どうなったの？,那个人后来怎么样了？,那個人後來怎麼樣了？
+N58_TITLE,문 앞의 자리,A Place by the Door,戸の前の席,门外的座位,門外的座位
+N58_START_1,잔치 때마다 문밖에 빈 그릇이 하나 놓인다,"At every feast, one empty bowl is set outside the door",宴のたび、戸の外にからの器がひとつ置かれる,每次摆宴，门外都会放一只空碗,每次擺宴，門外都會放一個空碗
+N58_BEACON_1,할머니가 백 년 가까이 놓아 온 그릇이야,Grandma has been putting that bowl out for nearly a hundred years,おばあちゃんが、百年近く置いてきた器だ,这只碗，奶奶放了快一百年了,這個碗，奶奶放了快一百年了
+N58_END_1,들어오라고 해도 늘 문 앞에서 돌아섰지,"I'd say come in, and always that back would turn at the door",お入りって言っても、いつも戸の前で引き返してねえ,叫了多少回，总是走到门口又转身回去,叫了多少回，總是走到門口又轉身回去
+N58_END_2,할머니는 그 사람을 아시는군요,"You know who it is, Grandma",おばあちゃん、その人を知ってるんですね,原来奶奶认识那个人呀,原來奶奶認識那個人呀
+N59_TITLE,돌아선 발자국,Footprints That Turned Back,引き返した足あと,转身的脚印,轉身的腳印
+N59_START_1,눈밭에 문 앞까지 왔다 돌아간 발자국,"Footprints in the snow, up to the door and away again",雪の上に、戸の前まで来て引き返した足あと,雪地上有一串脚印，走到门前又折回去了,雪地上有一串腳印，走到門前又折回去了
+N59_BEACON_1,정령이다. 작은 등을 들고 멀리서 보고 있어,"It's a spirit. Holding a little lamp, watching from far off",精霊だ。小さなあかりを持って、遠くから見てる,是精灵。提着小小的灯，远远地望着这边,是精靈。提著小小的燈，遠遠地望著這邊
+N59_END_1,저 사람이… 나를 못 가게 한 사람?,Is that… the one who wouldn't let me go home?,あの人が…わたしを帰さなかった人？,那个人……就是不让我回家的人？,那個人……就是不讓我回家的人？
+N59_END_2,"부르지 않아도 돼, 루미","You don't have to invite them, Lumi",呼ばなくてもいいんだよ、ルミ,不请也没关系的，露米,不請也沒關係的，露米
+N59_END_3,아니. 초대장엔 내가 이름을 쓸래,No. I want to write the name on the invitation myself,ううん。招待状の名前は、わたしが書く,不。请柬上的名字，我来写,不。請帖上的名字，我來寫
+N60_TITLE,달집에 불을,Light the Bonfire,月の家に火を,点燃月亮草垛,點燃月亮草垛
+N60_START_1,루미가 문밖으로 나가 손을 내밀었다,Lumi went outside and held out a hand,ルミが戸の外へ出て、手をさし出した,露米走到门外，伸出了手,露米走到門外，伸出了手
+N60_BEACON_1,나 화 많이 났어. 그래도 밥은 먹고 가,"I'm really, really mad at you. But eat before you go",わたし、すっごく怒ってる。でも、ごはんは食べてって,我可生气了。不过，吃了饭再走吧,我真的很生氣。不過，吃了飯再走吧
+N60_END_1,백 년 만에 그릇이 비었다,"For the first time in a hundred years, the bowl is empty",百年ぶりに、器がからになった,时隔百年，那只碗终于吃空了,時隔百年，那個碗終於吃空了
+N60_END_2,달집이 탄다. 하나도 안 무섭다,The moon bonfire's burning. It's not scary at all,わらの月の家が燃えてる。ちっとも怖くない,月亮草垛烧起来了。一点都不可怕,月亮草垛燒起來了。一點都不可怕
+N60_END_3,첫 달이 저문다. 다음 달에도 길은 켜져 있을 거야,The first moon is setting. Next month the road will still be lit,最初の月が暮れる。来月も、道は灯っているはずだ,第一个月过完了。下个月，路也会一直亮着,第一個月過完了。下個月，路也會一直亮著
+TALE_07_TITLE,도깨비의 외상 장부,The Dokkaebi's Tab,トッケビのつけ帳,小妖怪的赊账本,小妖怪的賒帳本
+N61_TITLE,멈춘 수레,The Cart That Stopped,止まった荷車,停下的推车,停下的推車
+N61_START_1,두리의 수레만 길가에 서 있다. 두리는 없다,Duri's cart is standing by the road. There's no Duri,トゥリの荷車だけが道ばたにある。トゥリはいない,只有豆里的推车停在路边。豆里不见了,只有豆里的推車停在路邊。豆里不見了
+N61_BEACON_1,병은 그대로인데 외상 장부만 사라졌어,The bottles are all here. Only the tab book is gone,びんはそのまま。つけ帳だけがなくなってる,瓶瓶罐罐都在，只有赊账本没了,瓶瓶罐罐都在，只有賒帳本沒了
+N61_END_1,빚 받으러 갔겠지! 도깨비가 다 그렇지!,Off collecting debts! Dokkaebi are all like that!,借金取りに行ったんでしょ！トッケビなんてそんなもん！,肯定是讨债去了！小妖怪都这样！,肯定是討債去了！小妖怪都這樣！
+N61_END_2,수레를 두고 갈 두리가 아니야,Duri would never leave the cart behind,荷車を置いていくトゥリじゃないよ,豆里才不会丢下推车不管呢,豆里才不會丟下推車不管呢
+N62_TITLE,거꾸로 적은 장부,The Backward Ledger,さかさのつけ帳,写反的账本,寫反的帳本
+N62_START_1,장부에서 떨어진 한 쪽을 찾았다,I found a page that fell out of the tab book,つけ帳から落ちた一枚を見つけた,找到了从赊账本上掉下来的一页,找到了從賒帳本上掉下來的一頁
+N62_BEACON_1,줄 돈 칸과 받을 돈 칸이 바뀌어 있어,"The ""I owe"" and ""owes me"" columns are switched",払うお金ともらうお金の欄が、入れかわってる,“该付”和“该收”两栏，位置换过来了,「該付」和「該收」兩欄，位置換過來了
+N62_END_1,"셈이 맞다면, 빚진 쪽은 두리다","If the sums are correct, Duri is the one in debt",計算が正しければ、借りがあるのはトゥリのほうだ,如果没算错，欠债的是豆里,如果沒算錯，欠債的是豆里
+N62_END_2,두리가 누구한테?,Duri owes somebody? Who?,トゥリが、だれに？,豆里欠了谁的呢？,豆里欠了誰的呢？
+N63_TITLE,메밀묵 한 그릇,A Bowl of Buckwheat Jelly,そばムク一杯,一碗荞麦凉粉,一碗蕎麥涼糕
+N63_START_1,산골 외딴집 마루에 메밀묵 그릇이 놓여 있다,A bowl of buckwheat jelly sits on the porch of a lonely mountain house,山あいの一軒家の縁側に、そばムクの器が置いてある,山沟里孤零零的一户，廊上放着一碗荞麦凉粉,山溝裡孤零零的一戶，廊上放著一碗蕎麥涼糕
+N63_BEACON_1,도깨비가 좋아하는 거야. 누가 늘 차려 뒀대,Dokkaebi love this stuff. Someone here always used to set it out,トッケビの好物だ。いつもだれかが用意してたんだって,是小妖怪爱吃的。听说一直有人备着,是小妖怪愛吃的。聽說一直有人備著
+N63_END_1,할머니가 돌아가신 뒤로는 비어 있었대,They say it's been empty ever since the old lady passed away,おばあさんが亡くなってからは、からだったそうだよ,听说那家的奶奶走了以后，碗就一直空着,聽說那家的奶奶走了以後，碗就一直空著
+N63_END_2,그런데 오늘은 가득 차 있어,But today it's full,でも、今日は山もりだ,可是今天，盛得满满的,可是今天，盛得滿滿的
+N64_TITLE,백 년 묵은 외상,A Hundred-Year-Old Tab,百年もののつけ,百年的老账,百年的老帳
+N64_START_1,외딴집 굴뚝에서 연기가 난다,There's smoke rising from the lonely house,一軒家の煙突から煙が出ている,那户人家的烟囱冒烟了,那戶人家的煙囪冒煙了
+N64_BEACON_1,두리가 묵을 쑤고 있어. 엄청 못 쑤네,Duri is making buckwheat jelly. And is terrible at it,トゥリがムクを練ってる。ものすごくへただ,是豆里在熬凉粉。熬得可真够糟的,是豆里在熬涼糕。熬得可真夠糟的
+N64_END_1,백 그릇을 얻어먹었어. 갚는다 하고 잊었지,"I ate a hundred bowls here. Said I'd pay, then I forgot",百杯ごちそうになった。返すって言って、忘れたんだ,我白吃了一百碗。说好要还，结果忘了,我白吃了一百碗。說好要還，結果忘了
+N64_END_2,도깨비는 잊지 않는다며,I thought dokkaebi never forget,トッケビは忘れないんじゃなかった？,不是说小妖怪从不忘事吗,不是說小妖怪從不忘事嗎
+N64_END_3,…그래서 그게 제일 부끄럽단 말이야,"…That's why it's the most embarrassing thing ever, okay?",…だから、それがいちばん恥ずかしいんだってば,……所以这才最丢脸嘛,……所以這才最丟臉嘛
+N65_TITLE,백한 그릇,A Hundred and One Bowls,百と一杯,一百零一碗,一百零一碗
+N65_START_1,그 집 손주들과 마을 사람을 다 불렀다,We invited the old lady's grandchildren and the whole village,あの家の孫たちと、村の人をみんな呼んだ,把那家的孙儿们和全村的人都请来了,把那家的孫兒們和全村的人都請來了
+N65_BEACON_1,"자, 백 그릇! 하나는 덤이야!","Here you go, a hundred bowls! Plus one extra!",さあ、百杯！もう一杯はおまけだ！,来喽，一百碗！多的那碗是送的！,來囉，一百碗！多的那碗是送的！
+N65_END_1,맛은… 정성이 가득하네,It tastes… very heartfelt,味は…心がこもってるね,味道嘛……心意很足,味道嘛……心意很足
+N65_END_2,외상 장부에 줄 하나 긋는다. 시원하다!,"One line crossed off the tab. Ahh, that feels good!",つけ帳に線を一本。あー、すっきりした！,赊账本上划掉一笔。真痛快！,賒帳本上劃掉一筆。真痛快！
+N65_END_3,두리의 수레에 등불 하나가 더 걸렸다,One more lantern hangs on Duri's cart,トゥリの荷車に、あかりがひとつふえた,豆里的推车上，又多挂了一盏灯,豆里的推車上，又多掛了一盞燈
+TALE_08_TITLE,장승의 하루 휴가,The Jangseung's Day Off,チャンスンの一日休み,长生柱的一天假,長生柱的一天假
+N66_TITLE,빈자리,The Empty Spot,空いた場所,空出来的位置,空出來的位置
+N66_START_1,마을 어귀 장승 하나가 자리를 비웠다,One of the jangseung at the village gate has left its post,村の入口のチャンスンが、ひとつ留守にしている,村口的长生柱，有一根不见了,村口的長生柱，有一根不見了
+N66_BEACON_1,구덩이만 남았어. 걸어 나간 자국이야,There's only a hole. It looks like it walked away,穴だけ残ってる。歩いて出ていったあとだ,只剩一个土坑。看样子是自己走出去的,只剩一個土坑。看樣子是自己走出去的
+N66_END_1,같은 문지기로서 말하지. 큰일이다,I say this as a fellow gatekeeper. This is serious,同じ門番として言う。一大事だ,同为守门人，我得说一句。出大事了,同為守門人，我得說一句。出大事了
+N66_END_2,남은 장승은 왠지 웃고 있는데,"The one still here seems to be smiling, though",残ったチャンスン、なんだか笑ってるけど,剩下的那根，怎么好像在笑,剩下的那根，怎麼好像在笑
+N67_TITLE,등 뒤의 이웃,The Neighbor You Never See,見えないおとなりさん,没见过面的邻居,沒見過面的鄰居
+N67_START_1,남은 장승에게 물어봤다. 대답은 없다,I asked the jangseung that stayed. It didn't answer,残ったチャンスンに聞いてみた。返事はない,问了剩下的那根长生柱。没有回答,問了剩下的那根長生柱。沒有回答
+N67_BEACON_1,둘은 백 년 동안 나란히 앞만 봤어,"A hundred years side by side, both facing straight ahead",ふたりは百年、並んで前だけを見てきたんだ,它们俩肩并肩，朝前看了一百年,它們倆肩並肩，朝前看了一百年
+N67_END_1,서로 얼굴을 본 적이 없겠네,So they've never seen each other's faces,おたがいの顔、見たことないんだね,那就是说，从来没见过对方的脸,那就是說，從來沒見過對方的臉
+N67_END_2,바로 옆에 있는데도,And they're right next to each other,すぐとなりにいるのに,明明就在旁边,明明就在旁邊
+N68_TITLE,물가의 장승,The Jangseung by the Water,水辺のチャンスン,水边的长生柱,水邊的長生柱
+N68_START_1,연못가에 장승이 쪼그려 앉아 있다,A jangseung is crouching at the edge of the pond,池のほとりに、チャンスンがしゃがんでいる,长生柱蹲在池塘边上,長生柱蹲在池塘邊上
+N68_BEACON_1,자기 얼굴을 비춰 보고 있어. 웃는 연습이야,It's looking at its reflection. It's practicing a smile,自分の顔を映してる。笑う練習だ,它在照自己的脸。是在练习笑呢,它在照自己的臉。是在練習笑呢
+N68_END_1,…이렇게… 웃는 게… 맞나…,…Is this… how you… smile…,…こう…笑えば…いいのか…,……笑……是这样……笑吗……,……笑……是這樣……笑嗎……
+N68_END_2,누구한테 보여 주려고?,Who's it for?,だれに見せるの？,你是想笑给谁看呀？,你是想笑給誰看呀？
+N69_TITLE,대신 선 문지기,The Stand-In,かわりの門番,替班的守门人,替班的守門人
+N69_START_1,장승이 올 때까지 기사가 그 자리에 섰다,"Until the jangseung comes back, the knight is standing in",チャンスンがもどるまで、騎士がその場所に立った,长生柱回来之前，骑士替它站在那里,長生柱回來之前，騎士替它站在那裡
+N69_BEACON_1,서 있어 보니 알겠다. 옆이 궁금하군,"Standing here, I see it now. You do wonder about the one beside you",立ってみてわかった。となりが気になる,站一站就懂了。会好奇旁边是谁,站一站就懂了。會好奇旁邊是誰
+N69_END_1,하루쯤은 마주 봐도 되지 않을까?,"Couldn't they face each other, just for one day?",一日くらい、向かい合ってもいいんじゃない？,面对面待上一天，也没关系吧？,面對面待上一天，也沒關係吧？
+N69_END_2,하루라면. 문은 내가 본다. 안 존다,One day. I'll watch the gate. I won't doze,一日ならな。門は私が見る。居眠りはしない,一天的话，可以。门我看着。不打瞌睡,一天的話，可以。門我看著。不會打瞌睡
+N70_TITLE,마주 본 하루,A Day Face to Face,向かい合った一日,面对面的一天,面對面的一天
+N70_START_1,두 장승을 마주 보게 돌려 세웠다,We turned the two jangseung to face each other,ふたつのチャンスンを、向かい合わせに立てた,我们把两根长生柱转过来，让它们面对面,我們把兩根長生柱轉過來，讓它們面對面
+N70_BEACON_1,아무 말도 없어. 둘 다 웃고 있어,Not a word between them. They're both smiling,何も言わない。どっちも笑ってる,谁也没说话。两个都在笑,誰也沒說話。兩個都在笑
+N70_END_1,…생각한… 그대로다…,…Just like… I imagined…,…思った…とおりだ…,……和我想的……一模一样……,……和我想的……一模一樣……
+N70_END_2,내년에도 하루 휴가 주자!,Let's give them a day off next year too!,来年も一日、お休みをあげようよ！,明年也给它们放一天假吧！,明年也給它們放一天假吧！
+N70_END_3,"기사님, 정말 안 졸았네요","Sir knight, you really didn't doze off",騎士さん、ほんとに居眠りしませんでしたね,骑士大人，真的没打瞌睡呢,騎士大人，真的沒打瞌睡呢
+TALE_09_TITLE,세 번째 문지기,The Third Gatekeeper,三人目の門番,第三位守门人,第三位守門人
+N71_TITLE,기사가 둘,Two Knights,騎士がふたり,两位骑士,兩位騎士
+N71_START_1,문 앞에 백월 기사가 둘 서 있다,There are two Silver Moon Knights standing at the gate,門の前に、白月の騎士がふたり立っている,门前站着两位白月骑士,門前站著兩位白月騎士
+N71_BEACON_1,투구도 창도 똑같아. 하나는 눈을 안 떠,"Same helmet, same spear. But one of them keeps both eyes shut",かぶとも槍もそっくり。ひとりは目をあけない,头盔和长枪都一模一样。有一位不睁眼,頭盔和長槍都一模一樣。有一位不睜眼
+N71_END_1,저건 내가 아니다. 난 안 졸았다,That is not me. I was not dozing,あれは私ではない。私は居眠りなどしていない,那不是我。我没打瞌睡,那不是我。我沒打瞌睡
+N71_END_2,아무도 졸았다고 안 했어요,Nobody said you were,だれも居眠りしたなんて言ってませんよ,没有人说您打瞌睡呀,沒有人說您打瞌睡呀
+N72_TITLE,잠든 파수,The Sleeping Guard,眠る見張り,睡着的守卫,睡著的守衛
+N72_START_1,눈 감은 기사는 말을 걸어도 코만 곤다,The knight with closed eyes only snores when I say hello,目を閉じた騎士は、話しかけてもいびきをかくだけ,跟闭着眼的骑士说话，只听见呼噜声,跟閉著眼的騎士說話，只聽見打呼聲
+N72_BEACON_1,그런데 정령이 오니까 벌떡 막아섰어,"But when a spirit came, up jumped the knight to block the way",なのに精霊が来たら、ぱっと立ちふさがった,可是精灵一来，猛地就挡上去了,可是精靈一來，猛地就擋上去了
+N72_END_1,"자면서도 지키네. 원래보다 낫다, 얘","On guard even while asleep. Better than the original, hon",寝てても守るのね。本物より頼もしいんじゃない？,哎哟，睡着了还在守门。比本人还能干呢,哎喲，睡著了還在守門。比本人還能幹呢
+N72_END_2,…,…,…,……,……
+N73_TITLE,그 밤의 꿈,That Night's Dream,あの夜の夢,那一夜的梦,那一夜的夢
+N73_START_1,기사가 차를 마시고 잠든 밤을 다시 물었다,I asked the knight again about that night of tea and sleep,騎士がお茶を飲んで眠った夜のことを、もう一度たずねた,我又问起骑士喝了茶睡着的那一晚,我又問起騎士喝了茶睡著的那一晚
+N73_BEACON_1,꿈을 꿨다. 꿈에서는 문을 지키고 있었지,"I had a dream. In it, I was guarding the gate",夢を見た。夢の中では、門を守っていた,我做了梦。梦里，我一直守着门,我做了夢。夢裡，我一直守著門
+N73_END_1,그 꿈이 아직 안 깬 거야,That dream still hasn't woken up,その夢が、まだ覚めてないんだ,那个梦，到现在还没醒啊,那個夢，到現在還沒醒啊
+N73_END_2,"내가 준 차 때문이네. 미안해요, 정말",It was my tea that did it. I'm sorry. I really am,わたしがあげたお茶のせいだね。本当に、ごめんなさい,都怪我给的那杯茶。真的很对不起,都怪我給的那杯茶。真的很對不起
+N74_TITLE,자책하는 창,The Spear That Blames Itself,自分を責める槍,自责的长枪,自責的長槍
+N74_START_1,꿈의 기사는 그 밤을 끝없이 되풀이한다,The dream knight lives that night over and over again,夢の騎士は、あの夜をいつまでもくり返している,梦里的骑士，一遍又一遍重复着那一夜,夢裡的騎士，一遍又一遍重複著那一夜
+N74_BEACON_1,"나리를 붙잡으려다 놓치고, 또 붙잡아","Reaching for Nari, losing her, and reaching again",ナリをつかまえようとして逃がし、またつかまえようとする,想拉住娜莉，没拉住，又伸手去拉,想拉住娜莉，沒拉住，又伸手去拉
+N74_END_1,내가 나를 용서하지 못했군,So I never forgave myself,私が、私を許していなかったのだな,原来是我没有原谅自己,原來是我沒有原諒自己
+N74_END_2,이제 나리는 집에 있는데도요,Even though Nari is home now,ナリはもう、家にいるんですよ,可是娜莉现在已经在家了呀,可是娜莉現在已經在家了呀
+N75_TITLE,교대,Changing of the Guard,交代,换岗,換班
+N75_START_1,나리가 꿈의 기사 앞에 섰다,Nari stood before the dream knight,ナリが、夢の騎士の前に立った,娜莉站到了梦里的骑士面前,娜莉站到了夢裡的騎士面前
+N75_BEACON_1,다녀왔어요. 문 지켜 줘서 고마워요,I'm back. Thank you for guarding the gate,ただいま。門を守ってくれて、ありがとう,我回来了。谢谢您一直守着门,我回來了。謝謝您一直守著門
+N75_END_1,꿈의 기사가 처음으로 눈을 떴다,"For the first time, the dream knight's eyes opened",夢の騎士が、はじめて目をあけた,梦里的骑士，第一次睁开了眼睛,夢裡的騎士，第一次睜開了眼睛
+N75_END_2,수고했다. 교대하지,Well done. I'll take over,ご苦労だった。交代しよう,辛苦了。换岗吧,辛苦了。換班吧
+N75_END_3,그날 밤 기사는 처음으로 푹 잤다,"That night, for the first time, the knight slept soundly",その夜、騎士ははじめてぐっすり眠った,那天晚上，骑士第一次睡了个好觉,那天晚上，騎士第一次睡了個好覺
+TALE_10_TITLE,없는 집의 밥 냄새,Supper from No House,ない家のごはんのにおい,没有家的饭香,沒有家的飯香
+N76_TITLE,빈터의 저녁,Evening on the Empty Lot,空き地の夕暮れ,空地的傍晚,空地的傍晚
+N76_START_1,아무것도 없는 빈터에서 저녁마다 밥 냄새가 난다,"Every evening, an empty lot smells of cooking rice",何もない空き地から、夕方になるとごはんのにおいがする,什么都没有的空地上，每到傍晚就飘来饭香,什麼都沒有的空地上，每到傍晚就飄來飯香
+N76_BEACON_1,집도 솥도 없는데 배가 고파져,"There's no house and no pot, and still I'm getting hungry",家も釜もないのに、おなかがすいてくる,没有房子也没有锅，肚子却饿了起来,沒有房子也沒有鍋，肚子卻餓了起來
+N76_END_1,이 냄새는 콩밥이구먼. 뜸도 잘 들었고,"That's rice with beans, that is. Steamed just right, too",このにおいは豆ごはんだね。蒸らしも上出来だよ,这味道是豆子饭哪。焖得也正好,這味道是豆子飯哪。燜得也正好
+N76_END_2,누가 짓는 밥인데요?,But who's cooking it?,だれが炊いてるごはんなんでしょう？,是谁在做饭呢？,是誰在煮飯呢？
+N77_TITLE,땅 밑의 온기,Warmth Under the Ground,土の下のぬくもり,地底下的暖意,地底下的暖意
+N77_START_1,빈터에 앉아 보니 땅이 따뜻하다,"I sat down on the empty lot, and the ground was warm",空き地にすわってみると、地面があたたかい,在空地上坐下来，才发现地是暖的,在空地上坐下來，才發現地是暖的
+N77_BEACON_1,흙을 걷어 냈어. 아궁이가 있어. 불도 있고,I brushed off the dirt. There's a hearth down here. Still lit,土をどけたら、かまどがあった。火もある,扒开土，下面有个灶。里面还有火,扒開土，下面有個灶。裡面還有火
+N77_END_1,아무도 때지 않은 불이 십 년을 살았다고?,"A fire no one's fed, still alive after ten years?",だれも薪をくべない火が、十年も生きてたのかい？,没人添柴的火，自己活了十年？,沒人添柴的火，自己活了十年？
+N77_END_2,누굴 기다리나 봐요,I think it's waiting for someone,だれかを待ってるみたいです,它好像在等什么人,它好像在等什麼人
+N78_TITLE,떠난 가족,The Family That Left,散り散りの家族,离散的一家,離散的一家
+N78_START_1,"큰물이 났던 해, 이 집 식구는 뿔뿔이 흩어졌다","The year of the big flood, this family was scattered far and wide",大水の出た年、この家の家族は散り散りになった,发大水的那年，这家人各奔东西了,淹大水的那年，這家人各奔東西了
+N78_BEACON_1,숟가락이 다섯 개. 가지런히 묻어 뒀어,Five spoons. Someone buried them in a neat row,さじが五本。きちんとそろえて埋めてある,有五把勺子。整整齐齐地埋在一起,有五支湯匙。整整齊齊地埋在一起
+N78_END_1,"주소가 ""우리 집""인 편지를 세 통 갖고 있습니다","I'm carrying three letters addressed only to ""Our House""",宛先が「わが家」の手紙を、三通あずかっています,我手上有三封信，地址写的都是“我们家”,我手上有三封信，地址寫的都是「我們家」
+N78_END_2,다들 여기로 편지를 보냈구나,So they've all been writing here,みんな、ここへ手紙を出してたんだ,原来大家都在往这里寄信啊,原來大家都在往這裡寄信啊
+N79_TITLE,냄새를 따라,Follow the Smell,においをたどって,跟着香味走,跟著香味走
+N79_START_1,봉화를 높이 켜고 밥 냄새를 바람에 실었다,I lit the beacon high and let the wind carry the smell of rice,烽火を高く灯して、ごはんのにおいを風に乗せた,把烽火点得高高的，让风带走饭香,把烽火點得高高的，讓風帶走飯香
+N79_BEACON_1,"멀리서 누가 뛰어와. 하나, 둘, 셋","Someone's running this way from far off. One, two, three",遠くからだれか走ってくる。ひとり、ふたり、三人,远远地有人跑来了。一个，两个，三个,遠遠地有人跑來了。一個，兩個，三個
+N79_END_1,이 냄새… 나 이 냄새 알아요!,That smell… I know that smell!,このにおい…このにおい、知ってる！,这个味道……我认得这个味道！,這個味道……我認得這個味道！
+N79_END_2,너희 집이었어?,This was your house?,きみのおうちだったの？,这里原来是你的家？,這裡原來是你的家？
+N80_TITLE,다섯 숟가락,Five Spoons,五本のさじ,五把勺子,五支湯匙
+N80_START_1,마을이 모두 나와 빈터에 기둥을 세웠다,The whole village came out to raise posts on the empty lot,村じゅうが出てきて、空き地に柱を立てた,全村的人都来了，在空地上立起柱子,全村的人都來了，在空地上立起柱子
+N80_BEACON_1,아궁이가 그대로니 집은 금방이지,"The hearth's still here, so the house won't take long",かまどが無事なら、家なんてすぐ建つよ,灶还好好的，盖房子就快喽,灶還好好的，蓋房子就快囉
+N80_END_1,숟가락 다섯 개가 다 상에 올랐다,All five spoons are on the table,五本のさじが、みんな食卓にそろった,五把勺子，全都摆上了饭桌,五支湯匙，全都擺上了飯桌
+N80_END_2,떡은 덤이라오. 우리 애도 여기서 먹겠소,The rice cakes are extra. My little one and I will eat here too,餅はおまけですよ。うちの子も、ここで食べますから,年糕是送的。我家孩子也要在这儿吃哪,年糕是送的。我家孩子也要在這裡吃哪
+N80_END_3,지붕보다 먼저 연기가 올랐다,The smoke went up before the roof did,屋根より先に、煙があがった,屋顶还没盖好，炊烟先升起来了,屋頂還沒蓋好，炊煙先升起來了
+TALE_11_TITLE,이름이 둘인 별,The Star with Two Names,名前がふたつの星,有两个名字的星星,有兩個名字的星星
+N81_TITLE,"별 하나, 마을 둘","One Star, Two Villages",星ひとつ、村ふたつ,一颗星，两个村,一顆星，兩個村
+N81_START_1,강 건너 마을이 우리 별을 훔쳤다고 화를 낸다,The village across the river is angry. They say we stole their star,川向こうの村が、星を盗まれたと怒っている,河对岸的村子很生气，说我们偷了他们的星星,河對岸的村子很生氣，說我們偷了他們的星星
+N81_BEACON_1,"우린 ""길잡이별"", 저긴 ""늦둥이별""이라 불러",We call it the Guide Star. They call it the Latecomer Star,こっちは「道しるべ星」、あっちは「おそい子星」と呼ぶ,我们叫它“引路星”，那边叫它“晚归星”,我們叫它「引路星」，那邊叫它「晚歸星」
+N81_END_1,틀림없이 길잡이별이다. 지도에도 있다,"It is the Guide Star, without question. It is on my map",まちがいなく道しるべ星だ。地図にもある,毫无疑问，是引路星。地图上写着呢,毫無疑問，是引路星。地圖上寫著呢
+N81_END_2,지도는 저 마을에도 있대요,They say they have a map too,地図なら、あっちの村にもあるそうですよ,听说那边的村子也有地图,聽說那邊的村子也有地圖
+N82_TITLE,두 장의 지도,Two Maps,二枚の地図,两张地图,兩張地圖
+N82_START_1,두 마을의 별 지도를 겹쳐 보았다,I laid the two villages' star maps one over the other,ふたつの村の星の地図を、重ねてみた,把两个村子的星图叠在一起看,把兩個村子的星圖疊在一起看
+N82_BEACON_1,다른 별은 다 어긋나는데 그 별만 딱 맞아,"All the other stars are off, but that one lines up exactly",ほかの星はみんなずれるのに、あの星だけぴったりだ,别的星星全对不上，只有那颗刚刚好,別的星星全對不上，只有那顆剛剛好
+N82_END_1,이름이 둘이면 별도 둘이어야 한다. 흥미롭군,Two names ought to mean two stars. Interesting,名がふたつなら、星もふたつのはずだ。興味深いね,名字有两个，星星也该有两颗。有意思,名字有兩個，星星也該有兩顆。有意思
+N82_END_2,흥미로울 일이 아니다!,There is nothing interesting about it!,興味深がっている場合ではない！,这有什么可有意思的！,這有什麼可有意思的！
+N83_TITLE,부르면 깜빡,Call It and It Blinks,呼べば、ちかっ,一叫就眨眼,一叫就眨眼
+N83_START_1,별을 불러 보기로 했다. 먼저 우리 이름으로,We decided to call the star. Our name for it first,星を呼んでみることにした。まずは、こっちの名前で,决定喊一喊那颗星。先用我们的名字,決定喊一喊那顆星。先用我們的名字
+N83_BEACON_1,깜빡했어! 저쪽 이름으로도… 또 깜빡,It blinked! And with their name… it blinked again,ちかっとした！あっちの名前でも…また、ちかっ,眨眼了！用那边的名字……又眨了一下,眨眼了！用那邊的名字……又眨了一下
+N83_END_1,별은 부르는 말 다 알아들어! 바보들!,Stars know when you're calling them! Any name! Dummies!,星はね、呼ばれたらぜーんぶわかるの！おばかさんたち！,叫什么星星都听得懂！你们这些笨蛋！,叫什麼星星都聽得懂！你們這些笨蛋！
+N83_END_2,두 이름 모두에 대답하고 있었어,It was answering to both names all along,どっちの名前にも、返事をしてたんだ,原来两个名字，它都在答应,原來兩個名字，它都在答應
+N84_TITLE,늦둥이의 까닭,"Why ""Latecomer""",おそい子星のわけ,晚归星的由来,晚歸星的由來
+N84_START_1,강 건너 노인이 별 이름의 까닭을 들려줬다,An elder from across the river told us how the star got its name,川向こうのお年寄りが、星の名のわけを聞かせてくれた,河对岸的老人，讲了那个名字的由来,河對岸的老人，講了那個名字的由來
+N84_BEACON_1,"늦게 뜨는 게 아니라, 늦는 아이를 기다리는 별이래",It isn't late to rise. It's the star that waits for a child who's late,おそく出る星じゃない。帰りのおそい子を待つ星なんだって,不是升得晚，是在等晚归的孩子,不是升得晚，是在等晚歸的孩子
+N84_END_1,"길 잃은 사람에겐 길잡이, 기다리는 사람에겐…","For the lost, it's a guide. And for the ones who wait…",道に迷った人には道しるべ、待っている人には…,对迷路的人是引路，对等待的人是……,對迷路的人是引路，對等待的人是……
+N84_END_2,같은 별이군. 보는 자리가 달랐을 뿐,"The same star, then. We were only standing in different places",同じ星だ。見る場所がちがっていただけだな,是同一颗星。只是看的地方不同,是同一顆星。只是看的地方不同
+N85_TITLE,다리 위의 이름,Names on the Bridge,橋の上の名前,桥上的名字,橋上的名字
+N85_START_1,두 마을이 강 한가운데서 만났다,The two villages met in the middle of the river,ふたつの村が、川のまん中で出会った,两个村子的人，在河中央碰了面,兩個村子的人，在河中央碰了面
+N85_BEACON_1,"하나, 둘, 셋. 두 이름을 한꺼번에 불러","One, two, three. We all call both names at once",いち、に、さん。ふたつの名前をいっしょに呼ぶ,一，二，三。两个名字一起喊,一，二，三。兩個名字一起喊
+N85_END_1,별이 이렇게 밝은 건 처음 봐,I've never seen that star so bright,こんなに明るい星、はじめて見た,星星这么亮，我还是第一次见,星星這麼亮，我還是第一次見
+N85_END_2,지도를 고치지. 이름 칸을 두 줄로,I shall correct the map. Two lines in the name box,地図を直そう。名前の欄を、二行にな,改地图吧。名字那栏，写成两行,改地圖吧。名字那欄，寫成兩行
+N85_END_3,강을 따라 두 마을의 등불이 이어졌다,Lanterns from both villages joined up along the river,川にそって、ふたつの村のあかりがつながった,沿着河，两个村子的灯连成了一线,沿著河，兩個村子的燈連成了一線
+TALE_12_TITLE,옥이의 절굿공이,Oki's Pestle,オギのきね,玉儿的捣杵,玉兒的搗杵
+N86_TITLE,멎은 소리,The Thumping Stops,やんだ音,停下的声音,停下的聲音
+N86_START_1,달에서 들리던 쿵쿵 소리가 멎었다,The thump-thump we used to hear from the moon has stopped,月から聞こえていた、ぺったんという音がやんだ,月亮上咚咚的声音，忽然停了,月亮上咚咚的聲音，忽然停了
+N86_BEACON_1,조용하니까 이상해. 달이 비어 보여,It's strange when it's this quiet. The moon looks empty,静かだと、へんな感じ。月がからっぽに見える,太安静了，好不习惯。月亮看着空空的,太安靜了，好不習慣。月亮看著空空的
+N86_END_1,나? 떡 찧는 법 잊어버렸어. 끝!,Me? I forgot how to pound rice cakes. The end!,え？餅のつき方なんて忘れちゃった。おしまい！,我？我忘了怎么捣年糕了。说完了！,我？我忘了怎麼搗年糕了。說完了！
+N86_END_2,백 년을 찧어 놓고?,After a hundred years of pounding?,百年もついてきたのに？,都捣了一百年了，还会忘？,都搗了一百年了，還會忘？
+N87_TITLE,숨긴 절굿공이,The Hidden Pestle,隠したきね,藏起来的捣杵,藏起來的搗杵
+N87_START_1,옥이가 뭔가를 끌고 덤불로 들어갔다,Oki dragged something into the bushes,オギが何かを引きずって、やぶの中へ入っていった,玉儿拖着个什么东西，钻进了草丛,玉兒拖著個什麼東西，鑽進了草叢
+N87_BEACON_1,절굿공이다. 반질반질한데 잊었을 리가,It's the pestle. Polished smooth with use. No way Oki forgot,きねだ。こんなにつやつやで、忘れたはずがない,是捣杵。磨得锃亮，怎么可能忘呢,是搗杵。磨得亮晶晶，怎麼可能忘呢
+N87_END_1,저건 못 쓰는 척하는 물건이네. 내가 잘 알지,That's a thing pretending it can't be used. I know the type,ありゃ、使えないふりをしてる品だね。オイラにはわかる,那是个装坏的东西。这种事我最在行,那是個裝壞的東西。這種事我最懂了
+N87_END_2,왜 그런 척을 할까,"Why pretend, though?",どうして、そんなふりをするんだろう,为什么要装呢,為什麼要裝呢
+N88_TITLE,한 그릇,One Bowl,ひとり分,一只碗,一隻碗
+N88_START_1,달에서 내려온 떡 상자를 열어 보았다,I opened the rice cake box that came down from the moon,月から届いた餅の箱を、あけてみた,打开了从月亮上送下来的年糕盒,打開了從月亮上送下來的年糕盒
+N88_BEACON_1,늘 한 그릇뿐이야. 젓가락도 한 벌,It's always just one bowl. And one pair of chopsticks,いつもひとり分だけ。おはしも一膳,每次都只有一碗。筷子也只有一双,每次都只有一碗。筷子也只有一雙
+N88_END_1,내가 백 년 동안 없었잖아,"I was gone for a hundred years, remember",わたし、百年いなかったもんね,因为我一百年都不在嘛,因為我一百年都不在嘛
+N88_END_2,옥이는 그동안 내내 혼자 먹었구나,Oki was eating alone that whole time,オギはそのあいだ、ずっとひとりで食べてたんだ,原来这么久，玉儿一直是自己一个人吃的,原來這麼久，玉兒一直是自己一個人吃的
+N89_TITLE,잊은 척,Pretending to Forget,忘れたふり,装作忘记,裝作忘記
+N89_START_1,루미가 옥이에게 떡 찧는 법을 물었다,Lumi asked Oki how you pound rice cakes,ルミがオギに、餅のつき方をたずねた,露米去问玉儿，年糕要怎么捣,露米去問玉兒，年糕要怎麼搗
+N89_BEACON_1,그건 이렇게! …아차,You do it like this! …Oops,そんなの、こうやって！…あっ,那个要这样捣！……哎呀,那個要這樣搗！……哎呀
+N89_END_1,혼자 먹는 떡은 맛없단 말이야!,"Rice cakes taste bad when you eat alone, okay?!",ひとりで食べる餅は、おいしくないんだもん！,一个人吃的年糕，一点都不好吃嘛！,一個人吃的年糕，一點都不好吃嘛！
+N89_END_2,너희가 또 가 버릴까 봐… 내려올 핑계가 필요했어,I thought you'd all go away again… I needed an excuse to come down,またみんな行っちゃいそうで…下りてくる口実がほしかったの,我怕你们又走掉……得有个借口才能下来呀,我怕你們又走掉……得有個藉口才能下來呀
+N89_END_3,핑계 없이 와도 돼,You don't need an excuse,口実なんかなくても、来ていいんだよ,没有借口，也可以来的,沒有藉口，也可以來的
+N90_TITLE,쿵덕쿵,"Thump, Thump, Thump",ぺったん、ぺったん,咚哒咚,咚噠咚
+N90_START_1,달과 마을이 박자를 맞춰 떡을 찧는다,The moon and the village pound rice cakes to the same beat,月と村が拍子を合わせて、餅をつく,月亮和村子合着拍子，一起捣年糕,月亮和村子合著拍子，一起搗年糕
+N90_BEACON_1,쿵! 이거 재밌다. 쿵!,Thump! This is fun. Thump!,ぺったん！これ、おもしろい。ぺったん！,咚！这个好好玩。咚！,咚！這個好好玩。咚！
+N90_END_1,"허, 달떡이 우리 떡보다 낫네그려","Well, I'll be. The moon's rice cakes beat ours",おやまあ、月の餅はうちのよりおいしいですねえ,嗬，月亮年糕比咱家的还好吃哪,呵，月亮年糕比我們家的還好吃哪
+N90_END_2,당연하지! …같이 찧었으니까,Of course they do! …We pounded them together,あったりまえ！…いっしょについたんだから,那当然！……因为是一起捣的嘛,那當然！……因為是一起搗的嘛
+N90_END_3,길은 아직도 멀리까지 이어져 있다,"The road still goes on, a long, long way",道はまだ、ずっと遠くまでつづいている,路还一直通向很远很远的地方,路還一直通向很遠很遠的地方
+ACT_5_LABEL,5막,ACT V,第五幕,第五幕,第五幕
+ACT_6_LABEL,6막,ACT VI,第六幕,第六幕,第六幕
+ACT_7_LABEL,7막,ACT VII,第七幕,第七幕,第七幕
+ACT_8_LABEL,8막,ACT VIII,第八幕,第八幕,第八幕
+ACT_9_LABEL,9막,ACT IX,第九幕,第九幕,第九幕
+ACT_10_LABEL,10막,ACT X,第十幕,第十幕,第十幕
+ACT_BEYOND_LABEL,잊힌 길,FORGOTTEN ROAD,忘れられた道,被遗忘的路,被遺忘的路
+ACT_BEYOND_TITLE,달은 매달 놀러 온다,The Moon Visits Every Month,月は毎月、遊びに来る,月亮每个月都来玩,月亮每個月都來玩
+ACT_BEYOND_EPIGRAPH,그래서 길은 매달 다시 켜야 한다,"So every month, the road must be lit again",だから道は、毎月また灯さなくちゃいけない,所以，路每个月都要重新点亮,所以，路每個月都要重新點亮
+SPEAKER_LUMI,루미,Lumi,ルミ,露米,露米
+SPEAKER_NARI,나리,Nari,ナリ,娜莉,娜莉
+SPEAKER_NARI_MAYBE,나리?,Nari?,ナリ？,娜莉？,娜莉？
+SPEAKER_GEUMEUM,그믐,Geumeum,クムム,晦晦,晦晦
+SPEAKER_SOL,솔 할머니,Grandma Sol,ソルばあちゃん,松奶奶,松奶奶
+SPEAKER_DURI,두리,Duri,トゥリ,豆里,豆里
+SPEAKER_OKI,옥이,Oki,オギ,玉儿,玉兒
+SPEAKER_CHILD,길 잃은 아이,Lost Child,迷子の子,迷路的孩子,迷路的孩子
+SPEAKER_BOATMAN,뱃사공,Boatman,船頭,船夫,船夫
+SPEAKER_RICECAKE,떡장수,Rice Cake Seller,餅売り,年糕师傅,年糕師傅
+SPEAKER_POSTMAN,편지꾼,Postman,ゆうびん屋,信差,信差
+SPEAKER_NOTE,쪽지,Note,書き置き,字条,字條
+SPEAKER_LETTER,나리의 편지,Nari's Letter,ナリの手紙,娜莉的信,娜莉的信
+SPEAKER_PAPERBOAT,나리의 종이배,Nari's Paper Boat,ナリの紙の舟,娜莉的纸船,娜莉的紙船
+SPEAKER_JANGSEUNG,이름 먹는 장승,Name-Eating Jangseung,名を食べるチャンスン,吃名字的长生柱,吃名字的長生柱
+SPEAKER_LION,보름 사자,Full Moon Lion,満月の獅子,满月狮子,滿月獅子
+SPEAKER_IMUGI,연못 이무기,Pond Imugi,池のイムギ,池塘螭龙,池塘螭龍
+SPEAKER_HAETAE,첫 불 해태,First Fire Haetae,はじまりの火のヘテ,初火獬豸,初火獬豸
+SPEAKER_BULGAE,달을 문 불개,Moon-Biting Fire Hound,月をくわえた火の犬,衔月火犬,銜月火犬
+SPEAKER_NAMES,열 이름의 수호자,Guardian of Ten Names,十の名の守護者,十个名字的守护者,十個名字的守護者
+NAME_NARI,나리,Nari,ナリ,娜莉,娜莉
+NAME_NARI_FADED,나_,Na__,ナ＿,娜＿,娜＿
+WORLD_SECRET,비밀의 숲,Secret Forest,秘密の森,秘密森林,秘密森林
+NIGHT_COUNT,%d밤,Night %d,第%d夜,第%d夜,第%d夜
+NIGHT_COUNT_OF,서른 밤 중 %d밤,Night %d of 30,三十夜のうち 第%d夜,三十夜中的第%d夜,三十夜中的第%d夜
+TALE_COUNT,잊힌 길 %d번째 이야기,"Forgotten Road, tale %d",忘れられた道 %d番目の話,被遗忘的路，第%d个故事,被遺忘的路，第%d個故事
+OPEN_QUESTION,열린 물음,Open question,残された謎,未解的谜,未解的謎
+CLOSED_QUESTION,%d밤에 풀렸다,Answered on Night %d,%d夜目に解けた,第%d夜解开了,第%d夜解開了
+NIGHT_NEXT,수호자 하나만 더 잠재우면 %d밤,Lull one more Guardian to sleep to finish Night %d,守護者をあとひとり眠らせれば 第%d夜,再让一位守护者安睡，就到第%d夜,再讓一位守護者安睡，就到第%d夜
+NARI_DREAM,나리의 꿈,Nari's Dream,ナリの夢,娜莉的梦,娜莉的夢
+CHRONICLE_TALES,잊힌 길의 이야기,Tales of the Forgotten Road,忘れられた道の物語,被遗忘的路上的故事,被遺忘的路上的故事
+CHRONICLE_OLD_TALE,루미가 들려준 이야기,The Story Lumi Told,ルミが聞かせてくれた物語,露米讲的故事,露米講的故事
+LUMI_HELP,루미가 등불을 나눠 줬어! 하트 +1,Lumi shared some lantern light! Heart +1,ルミが灯りを分けてくれた！ハート+1,露米分了些灯光给你！心 +1,露米分了些燈光給你！心 +1
+GEUMEUM_HELP,그믐이 대신 막아 주었다!,Geumeum took the hit for you!,クムムがかわりに防いでくれた！,晦晦替你挡下了！,晦晦替你擋下了！
+STORY_CARD_HOME_LABEL,"열다섯째 밤, 보름","Night 15, Full Moon",十五夜、満月,第十五夜，满月,第十五夜，滿月
+STORY_CARD_HOME_TITLE,나리가 돌아왔다,Nari Is Home,ナリが帰ってきた,娜莉回来了,娜莉回來了
+STORY_CARD_HOME_EPIGRAPH,주전자는 따뜻하고 길은 환하다,The kettle is warm and the road is bright,やかんはあたたかく、道は明るい,水壶是暖的，路是亮的,水壺是暖的，路是亮的
+STORY_CARD_END_LABEL,"서른째 밤, 그믐","Night 30, Dark Moon",三十夜、晦,第三十夜，晦夜,第三十夜，晦夜
+STORY_CARD_END_TITLE,달이 지는 까닭,Why the Moon Sets,月がしずむわけ,月亮为什么会落下,月亮為什麼會落下
+STORY_CARD_END_EPIGRAPH,우리 마을에 놀러 오느라고,It's off to play in our village,うちの村へ、遊びに来るから,因为要来我们村里玩呀,因為要來我們村裡玩呀
+STORY_DREAM_1,네가 켠 불이 여기까지 보여. 예쁘다. 그래서 더 미안해,I can see your fires from here. They're pretty. That's why I'm so sorry,きみの灯した火、ここからも見える。きれい。だから、よけいにごめんね,你点的火，在这里也看得见。真好看。所以更觉得对不起你,你點的火，在這裡也看得見。真好看。所以更覺得對不起你
+STORY_DREAM_2,거짓말은 셋만 모이면 이야기가 돼,Put three lies together and you've got a story,うそは三つ集まると、お話になるんだよ,谎话只要凑齐三个，就成了故事,謊話只要湊齊三個，就成了故事
+STORY_DREAM_3,내가 이름을 부르면 대답해 줘. 자꾸 잊거든,"If I call your name, answer me. I keep forgetting",名前を呼んだら返事をしてね。すぐ忘れちゃうから,我叫你名字的时候，要答应我哦。我老是忘,我叫你名字的時候，要答應我哦。我老是忘
+STORY_DREAM_4,편지는 왼손으로 써야 번져. 기억하지?,Ink only smears when you write left-handed. Remember?,手紙は左手で書かないと、にじまないの。覚えてるよね？,信要用左手写，字才会蹭花。还记得吧？,信要用左手寫，字才會抹糊。還記得吧？
+STORY_DREAM_5,보름엔 창문을 닫고 자,"On the full moon, sleep with your window shut",満月の夜は、窓を閉めて寝てね,满月那晚，关好窗户再睡,滿月那晚，關好窗戶再睡
+STORY_DREAM_6,그 애에게 담요를 줘. 추위를 많이 타,Give that child a blanket. The little one gets so cold,あの子に毛布をあげて。とても寒がりなの,给那孩子一条毯子吧。很怕冷的,給那孩子一條毯子吧。很怕冷的
+STORY_DREAM_7,하늘을 봐. 자꾸 땅만 보지 말고,Look at the sky. Don't just keep looking at the ground,空を見て。地面ばかり見てないで,看看天上。别老盯着地面,看看天上。別老盯著地面
+STORY_DREAM_8,루미를 혼내지 마. 나도 몰랐으면 그랬을 거야,"Don't be hard on Lumi. If I hadn't known, I'd have done the same",ルミを叱らないで。わたしも知らなかったら、同じことをしてた,别怪露米。换作我不知情，也会那么做的,別怪露米。換作我不知情，也會那麼做的
+STORY_DREAM_9,팔이 아프다. 그래도 네 발소리가 들려,My arms ache. But I can hear your footsteps,腕が痛いな。でも、きみの足音が聞こえるよ,胳膊好酸。不过，我听见你的脚步声了,手臂好痠。不過，我聽見你的腳步聲了
+STORY_DREAM_10,다 왔어. 한 걸음만 더,You're nearly here. Just one more step,もうすぐだよ。あと一歩だけ,就快到了。再走一步就好,就快到了。再走一步就好
+STORY_GIFT_1,등불에 심지가 생겼다! 지나온 밤을 수첩에 적어 둔다,Your lantern has a wick! It keeps your nights in the casebook,灯りに芯がついた！過ごした夜を手帳に残してくれる,灯笼有了灯芯！走过的夜晚都记在手册里,燈籠有了燈芯！走過的夜晚都記在手冊裡
+STORY_GIFT_2,등불에 불씨가 생겼다! 달이슬이 조금 더 자주 맺힌다,Your lantern has an ember! Moon Dew falls a little more often,灯りに火種がついた！月のしずくが少し増える,灯笼有了火种！月露会多一些,燈籠有了火種！月露會多一些
+STORY_GIFT_3,종이등이 됐다! 걸음이 조금 빨라진다,Now it's a Paper Lantern! You walk a little faster,紙のあかりになった！足が少し速くなる,变成纸灯笼了！走路会快一点,變成紙燈籠了！走路會快一點
+STORY_GIFT_4,매듭등이 됐다! 공격이 조금 세진다,Now it's a Knot Lantern! You hit a little harder,結び目のあかりになった！攻撃が少し強くなる,变成绳结灯了！攻击会强一点,變成繩結燈了！攻擊會強一點
+STORY_GIFT_5,보름등이 됐다! 더 오래 활활 타오른다,Now it's a Full Moon Lantern! You stay ablaze longer,満月のあかりになった！燃えている時間が長くなる,变成满月灯了！燃烧的时间更长,變成滿月燈了！燃燒的時間更長
+STORY_GIFT_6,물등이 됐다! 맞은 뒤 숨 돌릴 틈이 늘어난다,Now it's a Water Lantern! More time to recover after a hit,水のあかりになった！当たったあとの無敵が長くなる,变成水灯了！受伤后能多缓一会儿,變成水燈了！受傷後能多緩一會兒
+STORY_GIFT_7,배등이 됐다! 유물 하나를 들고 떠난다,Now it's a Boat Lantern! You set out with a relic in hand,舟のあかりになった！遺物を一つ持って出発できる,变成船灯了！带着一件遗物出发,變成船燈了！帶著一件遺物出發
+STORY_GIFT_8,첫 불을 옮겨 담았다! 하트 칸이 하나 늘었다,It carries the First Fire now! One more heart,はじめの火をうつした！ハートの枠が一つ増えた,装进了最初的火！多了一格心,裝進了最初的火！多了一格心
+STORY_GIFT_9,그믐등이 됐다! 그믐이 한 번은 대신 막아 준대,Now it's a Dark Moon Lantern! Geumeum will take one hit for you each run,晦のあかりになった！クムムが一度だけかばってくれる,变成晦夜灯了！晦晦每局会替你挡一次,變成晦夜燈了！晦晦每局會替你擋一次
+STORY_GIFT_10,열 이름의 등이 됐다! 잊힌 길이 열린다,Now it's the Lantern of Ten Names! The Forgotten Road opens,十の名のあかりになった！忘れられた道が開く,变成十名灯了！被遗忘的路打开了,變成十名燈了！被遺忘的路打開了
+TALE_GEN_TITLE,"%s, %s","%s, %s",%s、%s,%s，%s,%s，%s
+TALE_GEN_1_START,지도 밖에서 새 신호가 왔다. 보낸 이: %s,A new signal from beyond the map. Sent by: %s,地図の外から新しい合図が来た。送り主：%s,地图外来了新的信号。寄信人：%s,地圖外來了新的信號。寄信人：%s
+TALE_GEN_1_BEACON,사라진 것: %s. 그것만 쏙 빠졌어,"What's missing: %s. Only that, and nothing else",消えたもの：%s。それだけ、すぽっと抜けてる,不见的是：%s。偏偏就少了这个,不見的是：%s。偏偏就少了這個
+TALE_GEN_1_END_1,부탁할게. 꼭 찾아 줘,I'm counting on you. Please find it,お願い。どうか見つけて,拜托了。请一定帮我找到,拜託了。請一定幫我找到
+TALE_GEN_1_END_2,어디서부터 찾을까. 불을 켜면서 생각하자,Where do we start? Let's light some fires while we think,どこから探そうか。火を灯しながら考えよう,从哪儿找起呢。先点着火，慢慢想,從哪裡找起呢。先點著火，慢慢想
+TALE_GEN_2_START,흔적이 가리킨 곳: %s,Where the trail leads: %s,手がかりが指した場所：%s,痕迹指向的地方：%s,痕跡指向的地方：%s
+TALE_GEN_2_BEACON,여기 있었어. 조금 전까지,It was here. Until just a moment ago,ここにあったんだ。ついさっきまで,刚才还在这里的。就在不久前,剛才還在這裡的。就在不久前
+TALE_GEN_2_END_1,난 아니야. 하지만 보긴 했어,It wasn't me. But I did see something,やったのは私じゃない。でも、見たことは見た,不是我。不过，我倒是看见了,不是我。不過，我倒是看見了
+TALE_GEN_2_END_2,누굴 봤는데?,Who did you see?,だれを見たの？,你看见谁了？,你看見誰了？
+TALE_GEN_3_START,본 사람: %s. 그런데 말이 자꾸 바뀐다,The witness: %s. But the story keeps changing,見た人：%s。でも、話がころころ変わる,目击者：%s。可是说法老在变,目擊者：%s。可是說法老在變
+TALE_GEN_3_BEACON,숨기는 게 있어. 나쁜 뜻은 아닌 것 같아,Something's being hidden. I don't think it's meant badly,何か隠してる。悪気はなさそうだけど,有事瞒着我们。不过，好像没有恶意,有事瞞著我們。不過，好像沒有惡意
+TALE_GEN_3_END_1,…감춘 건 맞아. 까닭은 아직 말 못 해,…I did hide it. I can't tell you why yet,…隠したのは本当。わけは、まだ言えない,……我是瞒了。原因现在还不能说,……我是瞞了。原因現在還不能說
+TALE_GEN_3_END_2,기다려 주자. 말하고 싶어질 때까지,Let's wait. Until it feels all right to say,待ってあげよう。話したくなるまで,等一等吧。等到愿意开口的时候,等一等吧。等到願意開口的時候
+TALE_GEN_4_START,오늘은 그쪽에서 먼저 찾아왔다: %s,Tonight someone came to us first: %s,今夜は向こうから訪ねてきた：%s,今天，对方先找上门来了：%s,今天，對方先找上門來了：%s
+TALE_GEN_4_BEACON,까닭을 들었어. 듣고 나니 화가 안 나,I heard the reason. Now I can't be angry,わけを聞いた。聞いたら、怒れなくなった,听到了原因。听完就气不起来了,聽到了原因。聽完就氣不起來了
+TALE_GEN_4_END_2,그럼 같이 돌려주러 가자,Then let's go and give it back together,じゃあ、いっしょに返しに行こう,那我们一起去还吧,那我們一起去還吧
+TALE_GEN_5_START,돌려주는 밤이다. 함께 걷는 이: %s,Tonight we give it back. Walking with us: %s,返しに行く夜だ。いっしょに歩くのは：%s,今晚去物归原主。同行的是：%s,今晚去物歸原主。同行的是：%s
+TALE_GEN_5_BEACON,제자리에 놓았어. 꼭 맞아,I put it back where it belongs. A perfect fit,元の場所に置いた。ぴったりだ,放回了原处。刚刚好,放回了原處。剛剛好
+TALE_GEN_5_END_1,돌아왔네. 정말 돌아왔어,It's back. It's really back,帰ってきた。ほんとに帰ってきた,回来了。真的回来了,回來了。真的回來了
+TALE_GEN_5_END_2,등불 지도에 불 하나가 더 켜졌다,One more light on the lantern map,あかりの地図に、火がもうひとつ灯った,灯火地图上，又亮起了一盏灯,燈火地圖上，又亮起了一盞燈
+TALE_LOST_1,노래 한 곡,A song,歌ひとつ,一首歌,一首歌
+TALE_LOST_2,그림자 하나,A shadow,影ひとつ,一个影子,一個影子
+TALE_LOST_3,오래된 약속,An old promise,古い約束,很久以前的约定,很久以前的約定
+TALE_LOST_4,저녁의 발소리,Footsteps at dusk,夕暮れの足音,傍晚的脚步声,傍晚的腳步聲
+TALE_LOST_5,별 하나,A star,星ひとつ,一颗星星,一顆星星
+TALE_LOST_6,봄 냄새,The smell of spring,春のにおい,春天的气息,春天的氣息
+TALE_LOST_7,웃음소리,The sound of laughter,笑い声,笑声,笑聲
+TALE_LOST_8,작은 열쇠,A small key,小さな鍵,小小的钥匙,小小的鑰匙
+TALE_LOST_9,문패의 이름,The name on a door,表札の名前,门牌上的名字,門牌上的名字
+TALE_LOST_10,빨간 우산,A red umbrella,赤い傘,红色的伞,紅色的傘
+TALE_REASON_1,지켜 주고 싶었어. 깨질까 봐,I wanted to keep it safe. I was afraid it would break,守りたかったんだ。壊れそうで,我想好好护着它。怕它碎了,我想好好護著它。怕它碎了
+TALE_REASON_2,"미안해서, 돌려줄 때를 놓쳤어",I felt so sorry that I missed my chance to give it back,申しわけなくて、返しそびれちゃった,心里过意不去，就错过了归还的时候,心裡過意不去，就錯過了歸還的時候
+TALE_REASON_3,잊힐까 봐 겁이 났어,I was scared it would be forgotten,忘れられそうで、怖かった,我怕会被忘记,我怕會被忘記
+TALE_REASON_4,고쳐서 돌려주려고 했어,I was going to fix it and give it back,直してから返すつもりだったんだ,我本来想修好了再还,我本來想修好了再還
+TALE_REASON_5,소중한 건 줄 몰랐어. 정말이야,I didn't know it was precious. Honestly,大切なものだって知らなかった。ほんとだよ,我不知道它那么重要。真的,我不知道它那麼重要。真的
+TALE_REASON_6,혼자 있기 싫었어,I didn't want to be alone,ひとりでいるのが、いやだった,我不想一个人待着,我不想一個人待著
+TALE_REASON_7,깜짝 놀라게 해 주고 싶었어,I wanted it to be a surprise,びっくりさせたかったんだ,我想给大家一个惊喜,我想給大家一個驚喜
+TALE_REASON_8,그걸 보면 누가 생각나서 그랬어,It reminded me of someone. That's why,あれを見ると、思い出す人がいたから,一看到它，就会想起一个人,一看到它，就會想起一個人
+N04_START_1_KNIGHT,그 밤에 어디 있었느냐고 서로 물었다. 나도 답했다,We asked each other where we were that night. I answered too,あの夜どこにいたかと、たがいに問うた。私も答えた,大家互相问，那晚在哪儿。我也回答了,大家互相問，那晚在哪裡。我也回答了
+N05_START_1_KEEPER,나리네 집이 식지 않게 오늘도 물을 올린다,"I'm putting the water on again, so Nari's house won't go cold",ナリの家が冷えないように、今夜もお湯をわかすとしよう,别让娜莉的家凉了，今天也去烧壶水,別讓娜莉的家涼了，今天也去燒壺水
+N05_BEACON_1_KEEPER,굴뚝 연기가 너무 잘 보이는구먼,"My, that chimney smoke is awfully easy to spot",煙突の煙が、よく見えすぎちまうねえ,这烟囱冒的烟，也太显眼喽,這煙囪冒的煙，也太顯眼囉
+N05_BEACON_2_KEEPER,도망갈 까닭은 없지. 물이 끓을 때까지는 있자,No reason to run. I'll stay till the water boils,逃げるわけもないさ。お湯がわくまでは、ここにいよう,没什么好逃的。等水烧开了再走吧,沒什麼好逃的。等水燒開了再走吧
+N05_END_4_KEEPER,"허, 누가 준 차였나?","Well now, and who gave you that tea?",おや、だれがくれたお茶だったんだい？,咦，那是谁给的茶呀？,咦，那是誰給的茶呀？
+N08_START_1_SAGE,내 지도의 긁어낸 자국을 누가 보고 말았다,Someone has noticed the scraped-out spot on my map,私の地図のけずったあとを、とうとう見られてしまった,我地图上刮掉的痕迹，终究被人看见了,我地圖上刮掉的痕跡，終究被人看見了
+N08_END_2_SAGE,모르는데 지웠다고?,"I did not know why, and I erased it anyway?",知らないのに、消したって？,你说，不知道原因就抹掉了？,你說，不知道原因就抹掉了？
+N11_START_1_DANCER,오늘은 말하기로 했다. 그 밤에 나리를 만났다고,Tonight I'm going to say it. I met Nari that night,今夜は話すことにした。あの夜、ナリに会ったと,今天我决定说出来。那天晚上，我见过娜莉,今天我決定說出來。那天晚上，我見過娜莉
+N12_END_1_WARDEN,쪽지를 받은 날부터 글씨가 이상했다. 말했어야 했는데,The writing looked off the day I got the note. I should have said so,書き置きを受け取った日から字が変だった。言うべきだったのに,收到字条那天起，字迹就不对劲。我早该说的,收到字條那天起，字跡就不對勁。我早該說的
+N13_START_1_ECLIPSE,아무도 내게 묻지 않았다. 그래서 먼저 말하기로 했다,No one asked me. So I decided to speak first,だれも私に聞かなかった。だから、自分から話すことにした,没有人来问我。所以，我决定自己先说,沒有人來問我。所以，我決定自己先說
+N13_GUARDIAN_1_ECLIPSE,"내 탓이라고, 줄곧 생각했다",My fault. I have thought so all along,私のせいだと、ずっと思っていた,我一直觉得，这都怪我,我一直覺得，這都怪我
+N14_END_1_KNIGHT,"나리가 나를 재우고, 제 발로 나갔군",So Nari put me to sleep and walked out on her own,ナリは私を眠らせ、自分の足で出ていったのか,娜莉让我睡着，自己走了出去,娜莉讓我睡著，自己走了出去
+N17_START_1_DANCER,나는 매듭을 하나 묶어 식탁에 올려 두었다,I tied a knot and left it on the table,結び目をひとつ作って、食卓に置いておいた,我打了一个绳结，放在饭桌上,我打了一個繩結，放在飯桌上
+N26_END_1_SAGE,내 이름이… 뭐였지? 방금까지 알았는데,My name… what was it? I knew it a moment ago,私の名は…何だった？今の今まで、覚えていたのに,我的名字……是什么来着？刚才还记得的,我的名字……是什麼來著？剛才還記得的

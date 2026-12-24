@@ -19,14 +19,18 @@ extends RefCounted
 ##
 ## Endless-game score is not "how cleanly you finished" — it is **"how far you went."**
 
-## Each closed cycle. Lighting three beacons and downing the guardian, so this
-## is the largest. This is the game's real unit of achievement.
+## Each closed cycle, times its own number: the first is worth 1,500, the tenth 15,000.
+## Lighting three beacons and downing the guardian is the game's real unit of
+## achievement, and a deeper one is a bigger one. A flat bonus made the tenth
+## night worth no more than the first, so there was no reason to risk it.
 const PER_CYCLE: int = 1500
 ## Per beacon lit in the current cycle. Die without closing the cycle and the
 ## progress still counts.
 const PER_BEACON: int = 300
-## Per survived second. **Longer is higher** — the old comment said "faster is better."
+## Per survived second, up to `NIGHT_SECONDS` for each night reached. Without the cap a
+## slow loop earned more by waiting (3,384 for its time) than by finishing (1,500).
 const PER_SECOND: int = 12
+const NIGHT_SECONDS: int = 150
 ## Per level. How far you grew must stay in the score or building a loadout has no payoff.
 const PER_LEVEL: int = 120
 
@@ -45,6 +49,9 @@ const PER_LEVEL: int = 120
 ## Six minutes is S, and S forever after — the scale is spent by 3:30.
 ## Score is superlinear in time (cycle bonuses stack), so thresholds must
 ## spread the same way. Current scale: 2 min D–C · 6 min B · 15 min A · 30 min S.
+##
+## 5.0.0 pays a night by its number, and the official win still lands on S: eight closed
+## cycles are 54,000, their time 16,200, the rest is spirits, guardians and levels.
 const RANKS: Array = [
 	[140000, "S"], [60000, "A"], [20000, "B"], [6000, "C"],
 ]
@@ -65,12 +72,26 @@ var kills: int = 0
 var shards: int = 0
 
 
+## The most the hall can hold (`CloudSchema.MAX_SCORE`). Around cycle 50,000.
+const MAX_TOTAL: int = 2000000000
+
+
+## What closing this many cycles is worth: 1,500 for the first, 3,000 for the second and so on.
+static func cycle_points(closed: int) -> int:
+	var many: int = maxi(closed, 0)
+	return PER_CYCLE * many * (many + 1) / 2
+
+
+func time_points() -> int:
+	return mini(int(survived), NIGHT_SECONDS * (maxi(cycles, 0) + 1)) * PER_SECOND
+
+
 func total() -> int:
-	var sum: int = cycles * PER_CYCLE + beacons * PER_BEACON
-	sum += int(survived) * PER_SECOND
+	var sum: int = cycle_points(cycles) + beacons * PER_BEACON
+	sum += time_points()
 	sum += maxi(level - 1, 0) * PER_LEVEL
 	sum += kills
-	return sum
+	return mini(sum, MAX_TOTAL)
 
 
 ## S · A · B · C · D.
@@ -89,9 +110,9 @@ func rank() -> String:
 ## if the labels grow they overlap other things (`result_panel.gd`).
 func lines() -> Array:
 	return [
-		[tr("SCORE_CYCLES") % cycles, cycles * PER_CYCLE],
+		[tr("SCORE_CYCLES") % cycles, cycle_points(cycles)],
 		[tr("SCORE_BEACONS") % beacons, beacons * PER_BEACON],
-		[tr("SCORE_TIME") % int(survived), int(survived) * PER_SECOND],
+		[tr("SCORE_TIME") % int(survived), time_points()],
 		[tr("SCORE_LEVEL") % level, maxi(level - 1, 0) * PER_LEVEL],
 		[tr("SCORE_KILLS"), kills],
 	]

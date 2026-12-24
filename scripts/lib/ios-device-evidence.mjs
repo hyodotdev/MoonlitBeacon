@@ -68,6 +68,8 @@ const XCODE_CAPTURE_ONLY_FIELDS = Object.freeze([
 ]);
 export const IOS_RSD_CAPTURE_METHOD = 'pymobiledevice3-dvt-rsd';
 export const IOS_XCODE_HANDOFF_CAPTURE_METHOD = 'xcode-devices-take-screenshot-handoff';
+// Xcode 27's own command. It needs neither a root tunnel nor an operator.
+export const IOS_DEVICECTL_CAPTURE_METHOD = 'devicectl-capture-screenshot';
 export const IOS_XCODE_IPAD_LANDSCAPE_SIZE = Object.freeze({
   width: 2266,
   height: 1488,
@@ -1513,7 +1515,11 @@ export function assertCompleteIosCaptureManifest({
   if (!SHA256_PATTERN.test(artifactSha256)) {
     fail('iOS capture build artifact SHA-256 is invalid');
   }
-  if (![IOS_RSD_CAPTURE_METHOD, IOS_XCODE_HANDOFF_CAPTURE_METHOD].includes(captureMethod)) {
+  if (![
+    IOS_RSD_CAPTURE_METHOD,
+    IOS_XCODE_HANDOFF_CAPTURE_METHOD,
+    IOS_DEVICECTL_CAPTURE_METHOD,
+  ].includes(captureMethod)) {
     fail('iOS capture method contract is invalid');
   }
   const expected = new Set();
@@ -1563,6 +1569,18 @@ export function assertCompleteIosCaptureManifest({
       )
     ) {
       fail(`iOS RSD capture transport-only proof is invalid: ${key}`);
+    }
+    if (
+      captureMethod === IOS_DEVICECTL_CAPTURE_METHOD
+      && (
+        capture.rsd_host !== null
+        || capture.rsd_port !== null
+        || XCODE_CAPTURE_ONLY_FIELDS.some((field) => capture[field] !== null)
+        || !IOS_EVIDENCE_JSON_PATH_PATTERN.test(capture.devicectl_capture_path)
+        || !SHA256_PATTERN.test(capture.devicectl_capture_sha256)
+      )
+    ) {
+      fail(`iOS devicectl capture transport-only proof is invalid: ${key}`);
     }
     if (
       captureMethod === IOS_XCODE_HANDOFF_CAPTURE_METHOD

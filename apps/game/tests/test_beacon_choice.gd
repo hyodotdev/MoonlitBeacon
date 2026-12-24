@@ -9,7 +9,6 @@ extends Node
 const BEACON_SCENE: PackedScene = preload("res://scenes/objectives/beacon.tscn")
 const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const CHARGE_SECONDS: float = 1.3
-const OVERCHARGE_LIGHT_COLOR: Color = Color(0.78, 0.55, 1.0, 1.0)
 const OVERCHARGE_GLOW_COLOR: Color = Color(0.72, 0.36, 1.0, 1.0)
 
 var _failed: int = 0
@@ -89,8 +88,7 @@ func _test_safe_ignite_is_one_shot() -> void:
 
 func _test_overcharge_begin_and_resolve() -> void:
 	var beacon: Node2D = await _spawn_unlit_beacon()
-	var normal_light: Color = _light(beacon).color
-	var normal_glow: Color = _glow(beacon).modulate
+	var normal_glow: Color = _glow(beacon)
 	_complete_charge(beacon)
 
 	_expect_true(bool(beacon.call("begin_overcharge")), "overcharge starts from awaiting choice")
@@ -102,8 +100,7 @@ func _test_overcharge_begin_and_resolve() -> void:
 	_expect_approx(float(beacon.call("get_charge")), 1.0, 0.0001, "charge stays at 100% during overcharge")
 	_expect_false(beacon.is_processing(), "beacon's own clock stops during overcharge")
 	_expect_false(_monitoring(beacon), "normal monitoring stopped during overcharge")
-	_expect_color(_light(beacon).color, OVERCHARGE_LIGHT_COLOR, "overcharge violet light")
-	_expect_color(_glow(beacon).modulate, OVERCHARGE_GLOW_COLOR, "overcharge violet flame")
+	_expect_color(_glow(beacon), OVERCHARGE_GLOW_COLOR, "overcharge violet flame")
 	_expect_equal(_lit_events.size(), 0, "starting overcharge alone does not emit ignite")
 
 	_expect_true(bool(beacon.call("resolve_overcharge")), "overcharge resolve succeeds")
@@ -111,14 +108,13 @@ func _test_overcharge_begin_and_resolve() -> void:
 	_expect_true(bool(beacon.get("lit")), "beacon ignites after resolving overcharge")
 	_expect_false(bool(beacon.call("is_overcharging")), "overcharge state cleared after resolve")
 	_expect_equal(_lit_events, [true], "resolving overcharge also emits lit_changed exactly once")
-	_expect_color(_light(beacon).color, normal_light, "chosen light color restored after resolve")
-	_expect_color(_glow(beacon).modulate, normal_glow, "chosen flame color restored after resolve")
+	_expect_color(_glow(beacon), normal_glow, "chosen flame color restored after resolve")
 	await _free_beacon(beacon, 0.5)
 
 
 func _test_reset_cleans_every_state() -> void:
 	var beacon: Node2D = await _spawn_unlit_beacon()
-	var normal_light: Color = _light(beacon).color
+	var normal_glow: Color = _glow(beacon)
 	_complete_charge(beacon)
 	beacon.call("begin_overcharge")
 	beacon.call("reset")
@@ -129,7 +125,7 @@ func _test_reset_cleans_every_state() -> void:
 	_expect_approx(float(beacon.call("get_charge")), 0.0, 0.0001, "charge 0 after reset")
 	_expect_true(_monitoring(beacon), "monitoring resumes after reset")
 	_expect_false(beacon.is_processing(), "clock stopped before visit after reset")
-	_expect_color(_light(beacon).color, normal_light, "chosen light color restored after reset")
+	_expect_color(_glow(beacon), normal_glow, "chosen flame color restored after reset")
 	_expect_true(_charge_events.has(0.0), "reset emits a charge-ring 0 signal")
 
 	_clear_events()
@@ -141,7 +137,7 @@ func _test_reset_cleans_every_state() -> void:
 
 func _test_freeze_and_thaw_discard_progress() -> void:
 	var beacon: Node2D = await _spawn_unlit_beacon()
-	var normal_light: Color = _light(beacon).color
+	var normal_glow: Color = _glow(beacon)
 	_complete_charge(beacon)
 	beacon.call("begin_overcharge")
 	beacon.call("freeze")
@@ -151,7 +147,9 @@ func _test_freeze_and_thaw_discard_progress() -> void:
 	_expect_approx(float(beacon.call("get_charge")), 0.0, 0.0001, "charge 0 after freeze")
 	_expect_false(_monitoring(beacon), "monitoring stopped during freeze")
 	_expect_false(beacon.is_processing(), "clock stopped during freeze")
-	_expect_color(_light(beacon).color, normal_light, "chosen light color restored after freeze")
+	_expect_color(_glow(beacon), normal_glow, "chosen flame color restored after freeze")
+	_expect_approx(float(beacon.get("kindled")), 0.0, 0.0001,
+		"no small flame is left on a beacon that was let go")
 
 	beacon.call("thaw")
 	_expect_true(_monitoring(beacon), "unlit beacon monitoring resumes after thaw")
@@ -187,7 +185,7 @@ func _test_inactive_beacon_discards_pending_choice() -> void:
 
 func _test_inactive_beacon_discards_overcharge() -> void:
 	var beacon: Node2D = await _spawn_unlit_beacon()
-	var normal_light: Color = _light(beacon).color
+	var normal_glow: Color = _glow(beacon)
 	_complete_charge(beacon)
 	beacon.call("begin_overcharge")
 	beacon.call("set_active", false)
@@ -196,7 +194,7 @@ func _test_inactive_beacon_discards_overcharge() -> void:
 	_expect_false(bool(beacon.call("is_overcharging")), "hiding an overcharging beacon clears the state")
 	_expect_false(bool(beacon.call("is_awaiting_choice")), "hiding an overcharging beacon still leaves no await")
 	_expect_approx(float(beacon.call("get_charge")), 0.0, 0.0001, "hidden overcharging beacon charge 0")
-	_expect_color(_light(beacon).color, normal_light, "hidden overcharging beacon color restored")
+	_expect_color(_glow(beacon), normal_glow, "hidden overcharging beacon color restored")
 	_expect_false(_monitoring(beacon), "hidden overcharging beacon monitoring stopped")
 	await _free_beacon(beacon)
 
@@ -228,25 +226,25 @@ func _test_defense_ring_and_copy() -> void:
 	# Exact choice copy in every locale, pinned as a shipping contract.
 	var locales: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
 	var left: Array[String] = [
-		"바로 점화 · 탈출 카운트 +1 · 싸움 없음",
-		"Kindle now · escape counts up · no fight",
-		"すぐ点火 · 脱出カウント+1 · 戦闘なし",
-		"立即点燃 · 逃脱计数+1 · 无需战斗",
-		"立即點燃 · 逃脫計數+1 · 無需戰鬥",
+		"바로 불이 붙는다. 싸움은 없다",
+		"It lights right away. No fight",
+		"すぐに火がつく。戦いはなし",
+		"立刻点着，不用打",
+		"立刻點著，不用打",
 	]
 	var right: Array[String] = [
-		"고리 안에서 6.5초 방어 · 코어와 성장 획득",
-		"Hold the ring 6.5s · earn a core and growth",
-		"輪の中で6.5秒防衛 · コアと成長を得る",
-		"在光环内坚守6.5秒 · 获得核心和成长",
-		"在光環內堅守6.5秒 · 獲得核心和成長",
+		"몰려오는 정령을 6.5초 막으면 폭죽과 유물을 준다",
+		"Hold off the spirits for 6.5s to win fireworks and a relic",
+		"6.5秒守りきれば花火と遺物がもらえる",
+		"挡住精灵6.5秒，就能得到烟花和遗物",
+		"擋住精靈6.5秒，就能得到煙花和遺物",
 	]
 	var right_max: Array[String] = [
-		"고리 안에서 6.5초 방어 · 추가 성장 획득",
-		"Hold the ring 6.5s · earn extra growth",
-		"輪の中で6.5秒防衛 · 追加の成長を得る",
-		"在光环内坚守6.5秒 · 获得额外成长",
-		"在光環內堅守6.5秒 · 獲得額外成長",
+		"몰려오는 정령을 6.5초 막으면 유물을 더 준다",
+		"Hold off the spirits for 6.5s to win an extra relic",
+		"6.5秒守りきれば遺物がもう一つもらえる",
+		"挡住精灵6.5秒，就能多得一件遗物",
+		"擋住精靈6.5秒，就能多得一件遺物",
 	]
 	var previous_locale: String = TranslationServer.get_locale()
 	for index in locales.size():
@@ -254,9 +252,9 @@ func _test_defense_ring_and_copy() -> void:
 		_expect_equal(tr("BEACON_CHOICE_LEFT_DESC"), left[index],
 			locales[index] + " safe kindle says what it does")
 		_expect_equal(tr("BEACON_CHOICE_RIGHT_DESC"), right[index],
-			locales[index] + " overcharge names the ring, not pixels")
+			locales[index] + " overcharge says what is won, not pixels")
 		_expect_equal(tr("BEACON_CHOICE_RIGHT_DESC_MAX"), right_max[index],
-			locales[index] + " maxed overcharge names the ring, not pixels")
+			locales[index] + " maxed overcharge says what is won, not pixels")
 		_expect_false("px" in tr("BEACON_CHOICE_RIGHT_DESC"),
 			locales[index] + " overcharge copy hides engine units")
 	TranslationServer.set_locale(previous_locale)
@@ -716,12 +714,9 @@ func _monitoring(beacon: Node2D) -> bool:
 	return (beacon.get_node("Reach") as Area2D).monitoring
 
 
-func _light(beacon: Node2D) -> PointLight2D:
-	return beacon.get_node("Light") as PointLight2D
-
-
-func _glow(beacon: Node2D) -> Sprite2D:
-	return beacon.get_node("Glow") as Sprite2D
+## The colour the 3D view gives to the flame, the glow on the ground and the sparks.
+func _glow(beacon: Node2D) -> Color:
+	return beacon.get("glow_color")
 
 
 func _clear_events() -> void:

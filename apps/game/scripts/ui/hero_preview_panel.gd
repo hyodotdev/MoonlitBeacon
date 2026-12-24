@@ -10,18 +10,18 @@ extends Control
 signal closed
 
 ## The frame paints from the shared WorldFrame class in the scene.
-const MUTED: Color = Color(0.62, 0.69, 0.82, 1.0)
-const SUCCESS: Color = Color(0.64, 1.0, 0.75, 1.0)
-const LOCKED: Color = Color(1.0, 0.72, 0.5, 1.0)
+const MUTED: Color = Paper.INK_SOFT
+const SUCCESS: Color = Color(0.13, 0.4, 0.28)
+const LOCKED: Color = Color(0.56, 0.27, 0.05)
 const CAPTURE_TEXT_READABLE_ALPHA: float = 0.35
 const CAPTURE_DRAW_FRAME_UNSET: int = -2
 ## Pin the 06 store shot's advertised subject and real assets independently of
-## the Hero resource. Re-read `_hero.portrait` as expected and a resource swap
+## the Hero resource. Re-read the open hero as expected and a resource swap
 ## moves actual and expected together, so the capture gate false-passes.
 const CAPTURE_HERO_VISUAL_BY_PATH: Dictionary = {
 	"res://resources/heroes/keeper.tres": {
-		"portrait": "res://assets/custom/actors/heroes/keeper/idle.png",
-		"body": "res://assets/custom/actors/heroes/keeper/portrait.png",
+		"portrait": "res://assets/custom/ui/portraits/keeper.png",
+		"body": "res://assets/custom/models/heroes/keeper.glb",
 	},
 }
 ## Do not re-read the translation CSV or current Label.text as expected. Pin
@@ -30,38 +30,38 @@ const CAPTURE_HERO_VISUAL_BY_PATH: Dictionary = {
 const CAPTURE_KEEPER_COPY_BY_LOCALE: Dictionary = {
 	"ko": {
 		"name": "봉화지기",
-		"description": "랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨",
+		"description": "랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨",
 		"SHRINE_SELECTED": "선택 중",
 		"SHRINE_OWNED": "해금됨",
-		"HERO_PREVIEW_IAP_LOCKED": "잠김 · 기기 스토어에서 구매",
+		"HERO_PREVIEW_IAP_LOCKED": "기기 스토어에서 살 수 있어요",
 	},
 	"en": {
 		"name": "Beacon Keeper",
-		"description": "Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life",
+		"description": "Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life",
 		"SHRINE_SELECTED": "Selected",
 		"SHRINE_OWNED": "Unlocked",
-		"HERO_PREVIEW_IAP_LOCKED": "Locked · purchase in device store",
+		"HERO_PREVIEW_IAP_LOCKED": "Available in your device's store",
 	},
 	"ja": {
 		"name": "烽火の守り人",
-		"description": "ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命",
+		"description": "ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命",
 		"SHRINE_SELECTED": "選択中",
 		"SHRINE_OWNED": "解放済み",
-		"HERO_PREVIEW_IAP_LOCKED": "未購入 · 端末ストアで購入",
+		"HERO_PREVIEW_IAP_LOCKED": "端末のストアで購入できます",
 	},
 	"zh_CN": {
 		"name": "烽火守护者",
-		"description": "灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命",
+		"description": "灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命",
 		"SHRINE_SELECTED": "已选择",
 		"SHRINE_OWNED": "已解锁",
-		"HERO_PREVIEW_IAP_LOCKED": "未购买 · 在设备商店购买",
+		"HERO_PREVIEW_IAP_LOCKED": "可在设备商店购买",
 	},
 	"zh_TW": {
 		"name": "烽火守護者",
-		"description": "燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命",
+		"description": "燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命",
 		"SHRINE_SELECTED": "已選擇",
 		"SHRINE_OWNED": "已解鎖",
-		"HERO_PREVIEW_IAP_LOCKED": "未購買 · 在裝置商店購買",
+		"HERO_PREVIEW_IAP_LOCKED": "可在裝置商店購買",
 	},
 }
 ## Name of how each profile's shot flies. Read with the trail drawing.
@@ -89,12 +89,11 @@ const CAPTURE_KEEPER_DESCRIPTION_KEY: String = "HERO_KEEPER_DESC"
 @onready var _motion_name: Label = $Frame/Margin/Rows/MotionStage/MotionRows/MotionName
 @onready var _motion_track: Control = \
 	$Frame/Margin/Rows/MotionStage/MotionRows/MotionTrack
-@onready var _timer: Timer = $AnimationTimer
 
 var _hero: Hero = null
+## The hero as the night shows them, live.
+var _figure: FigureView = null
 var _hero_path: String = ""
-var _icon_frames: Array[Texture2D] = []
-var _icon_frame: int = 0
 var _fade: Tween = null
 var _opened_draw_frame: int = CAPTURE_DRAW_FRAME_UNSET
 var _state_source_key: String = ""
@@ -102,8 +101,12 @@ var _state_source_key: String = ""
 
 func _ready() -> void:
 	visible = false
+	_figure = FigureView.new(_body.custom_minimum_size, 0.8)
+	_figure.show_every = 3.4
+	_figure.yaw = 0.35
+	_body.add_child(_figure)
+	_body.texture = _figure.get_texture()
 	_close.pressed.connect(close_preview)
-	_timer.timeout.connect(_advance_icon_frame)
 	Vault.changed.connect(_on_vault_changed)
 
 
@@ -113,7 +116,6 @@ func open_hero(hero: Hero, path: String) -> void:
 	_hero = hero
 	_hero_path = path
 	_ensure_exhibit()
-	_build_icon_frames()
 	_refresh_copy()
 	_refresh_motion()
 	visible = true
@@ -123,18 +125,12 @@ func open_hero(hero: Hero, path: String) -> void:
 		_fade.kill()
 	_fade = create_tween()
 	_fade.tween_property(self, "modulate:a", 1.0, 0.14)
-	if _icon_frames.size() > 1:
-		_timer.wait_time = 1.0 / maxf(hero.idle_fps, 1.0)
-		_timer.start()
-	else:
-		_timer.stop()
 	_close.grab_focus()
 
 
 func close_preview() -> void:
 	if not visible:
 		return
-	_timer.stop()
 	_motion_track.stop()
 	visible = false
 	closed.emit()
@@ -152,12 +148,11 @@ func _refresh_motion() -> void:
 		return
 	_motion_name.text = tr(MOTION_NAME_KEYS.get(
 		_hero.attack_profile, "HERO_MOTION_ROUND"))
-	_motion_name.add_theme_color_override("font_color", _hero.accent)
+	_motion_name.add_theme_color_override("font_color", Paper.ink_of(_hero.accent))
 	_motion_track.show_hero(_hero)
 
 
-## The exhibition dressing: a dais under the full body and the hero's
-## signature weapon as a corner medallion. Both are additive children of the
+## The exhibition dressing: a dais under the full body. It is an additive child of the
 ## pinned 96×96 body cell, so the capture geometry never moves.
 func _ensure_exhibit() -> void:
 	if _body.get_node_or_null("Dais") == null:
@@ -173,23 +168,6 @@ func _ensure_exhibit() -> void:
 		dais.offset_right = 0.0
 		dais.offset_bottom = 12.0
 		_body.add_child(dais)
-	if _body.get_node_or_null("Weapon") == null:
-		var weapon := TextureRect.new()
-		weapon.name = &"Weapon"
-		weapon.custom_minimum_size = Vector2(40, 40)
-		weapon.anchor_left = 1.0
-		weapon.anchor_top = 1.0
-		weapon.anchor_right = 1.0
-		weapon.anchor_bottom = 1.0
-		weapon.offset_left = -44.0
-		weapon.offset_top = -48.0
-		weapon.offset_right = -4.0
-		weapon.offset_bottom = -8.0
-		weapon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		weapon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		weapon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		weapon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_body.add_child(weapon)
 
 
 func is_open() -> bool:
@@ -198,10 +176,6 @@ func is_open() -> bool:
 
 func current_hero_path() -> String:
 	return _hero_path
-
-
-func icon_frame_count() -> int:
-	return _icon_frames.size()
 
 
 func debug_store_capture_state(expected_path: String) -> Dictionary:
@@ -224,7 +198,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 	var drawn_after_open: bool = _opened_draw_frame != CAPTURE_DRAW_FRAME_UNSET \
 		and Engine.get_frames_drawn() > _opened_draw_frame
 	var portrait_path: String = _debug_source_path(_portrait.texture)
-	var body_path: String = _debug_source_path(_body.texture)
+	var body_path: String = _figure.model_path()
 	var expected_visual: Dictionary = CAPTURE_HERO_VISUAL_BY_PATH.get(
 		expected_path, {}) as Dictionary
 	var expected_portrait_path: String = str(expected_visual.get("portrait", ""))
@@ -265,7 +239,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 	var description_copy_valid: bool = description_source_key \
 		== CAPTURE_KEEPER_DESCRIPTION_KEY \
 		and not expected_description_text.is_empty() \
-		and _description.text == expected_description_text
+		and Words.plain(_description.text) == expected_description_text
 	var name_text_nonempty: bool = not _name.text.strip_edges().is_empty()
 	var state_text_nonempty: bool = not _state.text.strip_edges().is_empty()
 	var description_text_nonempty: bool = not _description.text.strip_edges().is_empty()
@@ -349,7 +323,7 @@ func debug_store_capture_state(expected_path: String) -> Dictionary:
 		"description_expected_source_key": CAPTURE_KEEPER_DESCRIPTION_KEY,
 		"description_source_matches": description_source_key \
 			== CAPTURE_KEEPER_DESCRIPTION_KEY,
-		"description_text": _description.text,
+		"description_text": Words.plain(_description.text),
 		"description_expected_text": expected_description_text,
 		"description_copy_valid": description_copy_valid,
 		"description_text_nonempty": description_text_nonempty,
@@ -478,35 +452,6 @@ func _debug_expected_state_source_key(expected_path: String) -> String:
 	return ""
 
 
-## Build the idle frame for the header icon.
-##
-## The 72×72 painted head crop scales into the 48 cell with a smooth filter.
-func _build_icon_frames() -> void:
-	_icon_frames.clear()
-	_icon_frame = 0
-	if _hero.idle_sheet != null \
-			and _hero.sprite_cell.x > 0 \
-			and _hero.sprite_cell.y > 0:
-		var frame_count: int = maxi(_hero.idle_frames, 1)
-		var crop: Rect2i = _resolved_preview_crop()
-		for frame_index in frame_count:
-			# idle_sheet columns = down · up · left · right, rows = animation frames.
-			# Drop transparent padding on the first column so the two-head figure fills the cell.
-			var atlas: AtlasTexture = AtlasTexture.new()
-			atlas.atlas = _hero.idle_sheet
-			atlas.region = Rect2(
-				float(crop.position.x),
-				float(frame_index * _hero.sprite_cell.y + crop.position.y),
-				float(crop.size.x),
-				float(crop.size.y),
-			)
-			_icon_frames.append(atlas)
-	elif _hero.portrait != null:
-		# Heroes without idle_sheet, like old course resources, must not look like an empty square.
-		_icon_frames.append(_hero.portrait)
-	_portrait.texture = _icon_frames[0] if not _icon_frames.is_empty() else null
-
-
 ## Which file the on-screen texture came from. An atlas returns the source sheet.
 func _debug_source_path(texture: Texture2D) -> String:
 	var source: Texture2D = texture
@@ -515,30 +460,13 @@ func _debug_source_path(texture: Texture2D) -> String:
 	return source.resource_path if source != null else ""
 
 
-func _resolved_preview_crop() -> Rect2i:
-	var full := Rect2i(Vector2i.ZERO, _hero.sprite_cell)
-	var crop: Rect2i = _hero.preview_crop
-	if crop.size.x <= 0 or crop.size.y <= 0:
-		return full
-	var clipped: Rect2i = crop.intersection(full)
-	return clipped if clipped.size.x > 0 and clipped.size.y > 0 else full
-
-
-func _advance_icon_frame() -> void:
-	if _icon_frames.size() <= 1:
-		return
-	_icon_frame = (_icon_frame + 1) % _icon_frames.size()
-	_portrait.texture = _icon_frames[_icon_frame]
-
-
 func _refresh_copy() -> void:
 	if _hero == null:
 		return
-	# Hang a 96×96 portrait in a 96×96 cell 1:1. No scale, so every source pixel shows.
-	_body.texture = _hero.portrait
-	_refresh_weapon()
+	_portrait.texture = _hero.portrait
+	_figure.show_hero(_hero)
 	_name.text = tr(_hero.display_name)
-	_description.text = tr(_hero.description)
+	_description.text = Words.kept(tr(_hero.description))
 	# This is the ownership question — `hero_open()` is all-true on debug, so
 	# an unbought hero would photograph as "Unlocked" in a store cut. See
 	# `Vault.hero_earned()`.
@@ -564,26 +492,11 @@ func _refresh_copy() -> void:
 
 
 func _apply_accent(accent: Color) -> void:
-	_name.add_theme_color_override("font_color", accent)
+	_name.add_theme_color_override("font_color", Paper.ink_of(accent))
 	# The world frame, tinted toward the hero so each preview wears its colour.
 	_frame.face_tint = Color.WHITE.lerp(accent, 0.34)
 	# The exhibition stage glows faintly with the same accent.
 	_stage.face_tint = Color.WHITE.lerp(accent, 0.22)
-
-
-## The corner medallion shows the hero's real painted signature weapon. A
-## missing file hides the medallion instead of breaking the preview.
-func _refresh_weapon() -> void:
-	var medallion: TextureRect = _body.get_node_or_null("Weapon") as TextureRect
-	if medallion == null:
-		return
-	var hero_id: String = _hero_path.get_file().get_basename()
-	var weapon_path: String = "res://assets/custom/items/weapons/%s.png" % hero_id
-	if ResourceLoader.exists(weapon_path):
-		medallion.texture = load(weapon_path) as Texture2D
-		medallion.visible = medallion.texture != null
-	else:
-		medallion.visible = false
 
 
 func _on_vault_changed() -> void:

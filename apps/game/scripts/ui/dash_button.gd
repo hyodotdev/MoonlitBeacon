@@ -17,28 +17,32 @@ extends Control
 
 signal pressed
 
-## Opacity when ready versus cooling down.
-const READY_ALPHA: float = 0.85
-const COOLING_ALPHA: float = 0.28
-
-@onready var _base: TextureRect = $Base
-@onready var _fill: TextureRect = $Fill
+## The moon waxes while the rabbit rests; it is drawn again at this many steps.
+const STEPS: float = 24.0
 
 var _ready_now: bool = true
+var _full: float = 1.0
 
 
 func _ready() -> void:
 	set_ratio(1.0)
 
 
+func _draw() -> void:
+	Cutout.rabbit_moon(get_canvas_item(), size * 0.5, size.x * 0.44, _full)
+
+
 ## How full the dash is. The arena passes this every frame.
 ##
 ## No numbers. All you need is "can I do it now," and counting a 1-second
-## cooldown to a decimal makes the screen noisy.
+## cooldown to a decimal makes the screen noisy. The moon is full when it is ready.
 func set_ratio(ratio: float) -> void:
 	var full: bool = ratio >= 1.0
-	_fill.modulate.a = 0.15 + 0.85 * clampf(ratio, 0.0, 1.0)
-	_base.modulate.a = READY_ALPHA if full else COOLING_ALPHA
+	var step: float = 1.0 if full else floorf(clampf(ratio, 0.0, 1.0) * STEPS) / STEPS
+	if step != _full:
+		_full = step
+		modulate.a = 1.0 if full else 0.72
+		queue_redraw()
 
 	# Pop once the instant it fills. The eye catches that moment.
 	if full and not _ready_now:

@@ -54,7 +54,7 @@ func _check_win_past_eight(locale: String) -> void:
 	var panel: Control = await _show_panel(true, 9)
 	var epitaph: Label = panel.get_node("Epitaph") as Label
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_WIN") + " · " + tr("HUD_DEPTH") % 1,
+		epitaph.text == tr("STORY_EPITAPH_WIN") + ", " + tr("HUD_DEPTH") % 1,
 		"%s cycle-9 win shows Depth 1 next to the story line" % locale)
 	_expect_fits(epitaph, "%s cycle-9 win story line with depth" % locale)
 	await _free_panel(panel)
@@ -64,7 +64,7 @@ func _check_lose_past_eight(locale: String) -> void:
 	var panel: Control = await _show_panel(false, 12)
 	var epitaph: Label = panel.get_node("Epitaph") as Label
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_LOSE") + " · " + tr("HUD_DEPTH") % 4,
+		epitaph.text == tr("STORY_EPITAPH_LOSE") + ", " + tr("HUD_DEPTH") % 4,
 		"%s cycle-12 loss shows Depth 4 next to the story line" % locale)
 	_expect_fits(epitaph, "%s cycle-12 loss story line with depth" % locale)
 	await _free_panel(panel)
@@ -89,18 +89,18 @@ func _check_escape(locale: String) -> void:
 
 
 ## The depth line is a caption, not a score row: five breakdown lines and the
-## same total the arithmetic always gave.
+## total is the sum of them (nine closed cycles pay 1 + 2 + … + 9 times the first).
 func _check_score_untouched(locale: String) -> void:
 	var score := Score.new()
 	score.cycles = 9
 	score.beacons = 2
 	score.survived = 191.0
 	score.level = 20
-	var expected: int = 9 * Score.PER_CYCLE + 2 * Score.PER_BEACON \
+	var expected: int = 45 * Score.PER_CYCLE + 2 * Score.PER_BEACON \
 		+ 191 * Score.PER_SECOND + 19 * Score.PER_LEVEL
 	_expect_true(
 		score.total() == expected,
-		"%s cycle-9 total has no depth points (%d)" % [locale, score.total()])
+		"%s cycle-9 total is the arithmetic (%d)" % [locale, score.total()])
 	_expect_true(
 		score.lines().size() == 5,
 		"%s breakdown stays five lines" % locale)

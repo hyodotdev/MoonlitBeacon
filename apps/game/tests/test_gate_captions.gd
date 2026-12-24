@@ -162,7 +162,7 @@ func _test_all_heroes_top() -> void:
 		var player: Node2D = arena.get("_player") as Node2D
 		_expect_true(
 			player.apply_hero_visual(hero),
-			"%s stages its sheets" % name)
+			"%s is taken over" % name)
 		_stage_rim(arena, gate_at, player_at)
 		for _frame in 5:
 			await get_tree().process_frame
@@ -264,17 +264,23 @@ func _caption_rect(
 	return Rect2(xform * label.global_position, label.size * scale)
 
 
-## The hero's screen footprint from their shipped resource cell and the live
-## sprite transform — the gate reads its live frame texture instead, so the
-## sizes meet from two sources.
+## The room the hero's figure takes up on the screen, worked out from the figure itself: the gate keeps
+## clear of a size it knows, so the two meet from two sources.
 func _hero_footprint(
 		player: Node2D, hero: Hero, xform: Transform2D,
 		scale: float) -> Rect2:
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	var unit: Vector2 = sprite.global_scale.abs()
-	var size: Vector2 = Vector2(hero.sprite_cell) * unit * scale
-	var center: Vector2 = xform * sprite.to_global(sprite.offset)
-	return Rect2(center - size * 0.5, size).grow(HERO_MARGIN)
+	var figure: StageModel = StageModel.make("heroes/" + hero.id, StageHero.SIZE)
+	var tall: float = 0.0
+	var wide: float = 0.0
+	for mesh: MeshInstance3D in figure.meshes:
+		if not mesh.name.begins_with("Weapon"):
+			tall = maxf(tall, mesh.get_aabb().end.y * StageHero.SIZE)
+			wide = maxf(wide, StageModel.girth_of(mesh.get_aabb()) * StageHero.SIZE)
+	figure.free()
+	# What stands up is seen this much shorter than it is.
+	var size: Vector2 = Vector2(wide, tall * cos(StageSpace.PITCH)) * StageSpace.PIXELS * scale
+	var foot: Vector2 = xform * player.global_position
+	return Rect2(foot - Vector2(size.x * 0.5, size.y), size).grow(HERO_MARGIN)
 
 
 func _finish() -> void:

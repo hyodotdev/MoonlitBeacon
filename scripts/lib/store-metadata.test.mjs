@@ -94,7 +94,7 @@ test('rejects placeholders in full store descriptions', () => {
   const result = runFixture(({ storePage }) => {
     replaceRequired(
       storePage,
-      'Nari, signal keeper of Lantern Hollow, went to mend the beacon road and never came home.',
+      'Nari, signal keeper of Lantern Hollow, has been gone for three days.',
       'TODO: fill in the English full description.',
     );
   });

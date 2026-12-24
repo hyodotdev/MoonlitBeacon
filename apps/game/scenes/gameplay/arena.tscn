@@ -1,7 +1,7 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
-[ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_kinetic.wav" id="bgm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 [ext_resource type="Script" path="res://scripts/gameplay/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/relic_panel.tscn" id="relic"]
@@ -25,13 +25,33 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/night_vignette.tscn" id="vignette"]
 [ext_resource type="PackedScene" path="res://scenes/ui/night_grade.tscn" id="grade"]
 [ext_resource type="Script" path="res://scripts/gameplay/kill_sparks.gd" id="sparks"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_confirm.ogg" id="confirm"]
-[ext_resource type="AudioStream" path="res://assets/third_party/kenney/ui_audio/ui_focus.ogg" id="focus"]
+[ext_resource type="Script" path="res://scripts/gameplay/defeat_field.gd" id="defeats"]
+[ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_confirm.wav" id="confirm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_focus.wav" id="focus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/act_card.tscn" id="actcard"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ripple.tscn" id="ripple"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_missile.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://scenes/items/missile_core.tscn" id="missilecore"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_dew.tscn" id="dew"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_arrow.tscn" id="arrow"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
 
 [node name="Arena" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("arena")
+act_card_scene = ExtResource("actcard")
+ripple_scene = ExtResource("ripple")
+missile_scene = ExtResource("missile")
+missile_core_scene = ExtResource("missilecore")
+ember_scene = ExtResource("ember")
+spirit_scene = ExtResource("spirit")
+dew_scene = ExtResource("dew")
+room_scene = ExtResource("room")
+moon_gate_scene = ExtResource("gate")
+arrow_scene = ExtResource("arrow")
 
 [node name="Rooms" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -40,19 +60,16 @@ y_sort_enabled = true
 position = Vector2(258, 286)
 scale = Vector2(0.78, 0.78)
 lit = false
-flicker_speed = 0.87
 
 [node name="BeaconNorth" parent="." instance=ExtResource("beacon")]
 position = Vector2(414, 196)
 scale = Vector2(0.62, 0.62)
 lit = false
-flicker_speed = 1.24
 
 [node name="BeaconEast" parent="." instance=ExtResource("beacon")]
 position = Vector2(566, 272)
 scale = Vector2(0.86, 0.86)
 lit = false
-flicker_speed = 1.03
 
 [node name="Player" parent="." instance=ExtResource("player")]
 position = Vector2(330, 300)
@@ -65,6 +82,12 @@ position = Vector2(640, 190)
 
 [node name="Sparks" type="Node2D" parent="."]
 script = ExtResource("sparks")
+
+[node name="Defeats" type="Node2D" parent="."]
+script = ExtResource("defeats")
+
+[node name="Numbers" type="Node2D" parent="."]
+script = ExtResource("numbers")
 
 [node name="Bgm" type="AudioStreamPlayer" parent="."]
 script = ExtResource("music")
@@ -115,6 +138,18 @@ bus = &"Sfx"
 script = ExtResource("music")
 volume_db = -8.0
 max_polyphony = 2
+bus = &"Sfx"
+
+[node name="HeroSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="WorldSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 3
 bus = &"Sfx"
 
 [node name="Ui" type="CanvasLayer" parent="."]

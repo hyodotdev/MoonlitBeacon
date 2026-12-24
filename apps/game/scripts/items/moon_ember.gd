@@ -21,8 +21,9 @@ const MAGNET_SPEED: float = 260.0
 const REDRAW_INTERVAL: float = 1.0 / 15.0
 const UPDATE_INTERVAL: float = 1.0 / 15.0
 
-const MOON_BLUE: Color = Color(0.35, 0.76, 1.0, 1.0)
-const MOON_GOLD: Color = Color(1.0, 0.76, 0.25, 1.0)
+## Blue, and gold for an elite's.
+const EMBERS: Texture2D = preload("res://assets/custom/items/pickups/moon_embers.png")
+const FLAME: Vector2 = Vector2(9.6, 16.0)
 
 var charge: float = 1.0
 var target: Node2D = null
@@ -43,6 +44,7 @@ var _update_elapsed: float = 0.0
 
 func _ready() -> void:
 	z_index = 4
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_to_group("moon_embers")
 	_floating_position = global_position
 	_redraw_left = randf() * REDRAW_INTERVAL
@@ -131,34 +133,14 @@ func drain_for_transition() -> float:
 	return amount
 
 
-## Pixel flame rising on top of a glow.
+## A little flame that licks from side to side.
 ##
 ## As a diamond it read as a gem or XP pickup. This item is a moon ember —
 ## collect ten to awaken a weapon — so even at this size the tip must flicker
 ## like a flame.
 func _draw() -> void:
-	var tone: Color = MOON_GOLD if elite else MOON_BLUE
-	var radius: int = 7 if elite else 5
-	var beat: float = 0.5 + 0.5 * sin(_age * (8.0 if elite else 6.0))
-
-	draw_colored_polygon(_flame(radius + 2),
-		Color(tone.r, tone.g, tone.b, 0.22 + 0.08 * beat))
-	draw_colored_polygon(_flame(radius),
-		tone.lerp(Color(1.0, 1.0, 0.88, 1.0), 0.14 + 0.12 * beat))
-	draw_circle(Vector2(0, 1), 1.5 if elite else 1.0,
-		Color(1.0, 1.0, 0.9, 0.92))
-	draw_circle(Vector2(2 if beat > 0.5 else -2, -radius - 3), 1.0,
-		Color(tone.r, tone.g, tone.b, 0.5 + 0.4 * beat))
-
-
-func _flame(radius: int) -> PackedVector2Array:
-	return PackedVector2Array([
-		Vector2(0, -radius - 2),
-		Vector2(radius - 2, -1),
-		Vector2(radius, radius / 3.0),
-		Vector2(radius / 3.0, radius),
-		Vector2(0, radius - 2),
-		Vector2(-radius / 2.0, radius),
-		Vector2(-radius, radius / 4.0),
-		Vector2(-radius / 3.0, -radius / 2.0),
-	])
+	var beat: float = sin(_age * (8.0 if elite else 6.0))
+	var size: Vector2 = FLAME * (1.35 if elite else 1.0) * Vector2(1.0, 1.0 + 0.1 * beat)
+	draw_set_transform(Vector2(0.0, 6.0), 0.14 * beat, Vector2(signf(beat + 0.001), 1.0))
+	draw_texture_rect_region(EMBERS, Rect2(Vector2(-size.x * 0.5, -size.y), size),
+		Rect2(48.0 if elite else 0.0, 0.0, 48.0, 80.0))

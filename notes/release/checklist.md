@@ -393,3 +393,15 @@ sync (`--include-products`).
 | This continuation | PR preparation, not a store submission: merge readiness is repo checks only. Recapture, uploads, Firestore deploy, signed builds, review and tag are later operations — not done, not required to merge. 3.0.0 not live, submitted, tagged or merged. Snapshot 2026-09-30 per director continuity: caption 010b locally accepted and committed (71 gate / 24 quit / 248 staging); director verified 71/248/951/50 with clearance mutation failing nine assertions; brief 015 build-log reconciliation and full final verify/build remain pending |
 
 Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
+
+## 5.0.0 submit record (2026-12-24)
+
+| | |
+| --- | --- |
+| App Store | 5.0.0 build 19, review submission `58f37b38-13f5-42d5-8f2f-908df527be02`, `WAITING_FOR_REVIEW`, one item (the version), released automatically after approval. The 10 products stay approved and were not touched |
+| Google Play | not submitted |
+| Source | the build was archived from commit `869cdaf` |
+| Store images | 60 new pictures (6 screens, 5 languages, iPhone 6.5 and iPad 13) on a hanji mount, committed to `stores/app-store`. Both sizes were shot on the Android emulator. The product review pictures on the store are the old ones |
+| Checks | 88 game checks and 37 others passed on the submitted source. Apple's validation passed with no errors. The store pictures were read back by checksum |
+| Found on the way | a start of a night could lock up on a black screen: 3 of 24 starts on a busy Mac. Build 18 had it. After the fix 72 starts finished; `scripts/lib/worker-load.test.mjs` refuses the pattern |
+| Tools | do not archive iOS while the store pictures are being made: the archive changes `export_presets.cfg` for a moment and the picture check then refuses good captures. Move the old `builds/shots/store-platform/android/ten-inch-tablet` away before a tablet capture, or it stops at the last step |

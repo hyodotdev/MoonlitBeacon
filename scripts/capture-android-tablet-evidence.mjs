@@ -33,6 +33,7 @@ import {
   launcherWaitOutputShowsExpectedActivity,
 } from './lib/capture-run-state.mjs';
 import {
+  ANDROID_CAPTURE_DEVICE_CONTRACTS,
   assertAndroidAvdCaptureContract,
   assertCompleteTabletCaptureManifest,
   assertPhysicalSafeLayout,
@@ -278,7 +279,6 @@ const SOURCE_INPUT_PATHS = Object.freeze([
   'apps/game/android/build/src/debug/AndroidManifest.xml',
   'apps/game/android/build/src/main/AndroidManifest.xml',
   'apps/game/android/build/src/main/java/com/godot/game/GodotApp.java',
-  'apps/game/android/build/src/release/AndroidManifest.xml',
   'apps/game/localization/moonlit.csv',
   'apps/game/scripts/util/screen.gd',
   'apps/game/scripts/dev/store_capture_boot.gd',
@@ -1205,13 +1205,43 @@ function publishCanonicalAtomically(report) {
   return join(canonicalRoot, 'capture-report.json');
 }
 
+let displayOverridden = false;
+
+/** Give the shared AVD its own screen back, whatever became of the capture. */
+function resetDisplay() {
+  if (!displayOverridden) return;
+  displayOverridden = false;
+  adb(['shell', 'wm', 'size', 'reset']);
+  adb(['shell', 'wm', 'density', 'reset']);
+}
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    try {
+      resetDisplay();
+    } finally {
+      process.exit(1);
+    }
+  });
+}
+
 async function main() {
   const state = adb(['get-state']);
   if (state !== 'device') fail(`${options.serial} state is not device: ${state}`);
   const avdName = adb(['emu', 'avd', 'name']).split(/\r?\n/u)[0].trim();
   if (avdName !== options.avd) fail(`AVD differs: expected ${options.avd}, got ${avdName}`);
   const sdk = adb(['shell', 'getprop', 'ro.build.version.sdk']);
-  if (sdk !== '36') fail(`not an Android API 36 AVD: API ${sdk}`);
+  const contract = ANDROID_CAPTURE_DEVICE_CONTRACTS[options.target];
+  if (sdk !== String(contract.api_level)) {
+    fail(`not an Android API ${contract.api_level} AVD: API ${sdk}`);
+  }
+  if (contract.display_override) {
+    const { width, height, density: dpi } = contract.display_override;
+    displayOverridden = true;
+    adb(['shell', 'wm', 'size', `${width}x${height}`]);
+    adb(['shell', 'wm', 'density', String(dpi)]);
+    sleep(3000);
+  }
   const physicalSize = parsedWmSize(adb(['shell', 'wm', 'size']));
   const density = parsedWmDensity(adb(['shell', 'wm', 'density']));
   const avdConfigSourcePath = join(
@@ -1439,7 +1469,7 @@ async function main() {
   console.log(reportPath);
 }
 
-main().catch((error) => {
+main().finally(resetDisplay).catch((error) => {
   console.error(error.stack || error.message || error);
   process.exitCode = 1;
 });

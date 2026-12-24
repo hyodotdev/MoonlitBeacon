@@ -204,23 +204,23 @@ func _test_guardian_order(times: Dictionary) -> void:
 ## If the value changes, every cycle's boss fight length changes, so catch it here.
 func _test_guardian_cycle_pressure() -> void:
 	_expect_approx(
-		SpiritKind.cycle_pressure(1), 1.0, 0.0001, "cycle 1 has no pressure")
+		SpiritKind.cycle_pressure(1), 2.0, 0.0001, "the first guardian is a fight: half the budget")
 	_expect_approx(
-		SpiritKind.cycle_pressure(2), 1.22, 0.0001, "cycle 2 pressure 22%")
+		SpiritKind.cycle_pressure(2), 2.2, 0.0001, "cycle 2 a tenth tighter")
 	_expect_approx(
-		SpiritKind.cycle_pressure(3), 1.44, 0.0001, "cycle 3 pressure 44%")
+		SpiritKind.cycle_pressure(3), 2.4, 0.0001, "cycle 3 a tenth again")
 	_expect_approx(
-		SpiritKind.cycle_pressure(4), 1.84, 0.0001, "cycle 4 uses the previous pressure")
+		SpiritKind.cycle_pressure(4), 2.4 * 1.18, 0.0001, "cycle 4 goes on from there")
 	_expect_approx(
 		SpiritKind.cycle_pressure(5),
-		1.84 * 1.48,
+		2.4 * 1.18 * 1.18,
 		0.0001,
-		"exponential pressure from cycle 5")
+		"and cycle 5")
 	_expect_approx(
 		SpiritKind.cycle_pressure(6),
 		1.84 * 1.48 * 1.48,
 		0.0001,
-		"cycle 6 pressure")
+		"from cycle 6 the steeper curve leads")
 
 	# Cycle-3 field: tightened ratio must lengthen both theoretical and measured TTK.
 	var kind: SpiritKind = (
@@ -233,17 +233,17 @@ func _test_guardian_cycle_pressure() -> void:
 		kind.guardian_sustain_fraction / pressure, budget_floor)
 	var theoretical: float = (1.0 - kind.guardian_burst_fraction) \
 		/ kind.guardian_sustain_fraction
-	_expect_between(theoretical, 11.0, 11.35, "cycle-3 field ratio-based TTK is extended")
+	_expect_between(theoretical, 18.9, 19.1, "cycle-3 field ratio-based TTK is extended")
 
 	var spirit: Node2D = _spawn_kind(kind)
 	spirit.call("take_damage", SATURATED_DAMAGE, Vector2.ZERO)
 	var elapsed: float = 0.0
-	while not bool(spirit.get("_perishing")) and elapsed < 14.0:
+	while not bool(spirit.get("_perishing")) and elapsed < 24.0:
 		spirit.call("_physics_process", STEP_SECONDS)
 		elapsed += STEP_SECONDS
 	_expect_true(
 		bool(spirit.get("_perishing")), "pressured field still dies from queued damage")
-	_expect_between(elapsed, 11.0, 11.8, "cycle-3 field measured max-burst TTK is extended")
+	_expect_between(elapsed, 18.9, 19.6, "cycle-3 field measured max-burst TTK is extended")
 	spirit.free()
 
 	_expect_approx(

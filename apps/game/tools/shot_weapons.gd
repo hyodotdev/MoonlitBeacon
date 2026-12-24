@@ -283,9 +283,8 @@ func _stage_hero(hero_id: String, build: String, side: String, out: String) -> v
 	player.call("face_toward", SIDES[side])
 	_expect_equal(int(player.get("facing")), int(SIDE_FACING[side]),
 		"%s %s %s body faces its pocket" % [hero_id, build, side])
-	_expect_equal((player.get_node("Sprite") as AnimatedSprite2D).animation,
-		"idle_%s" % side,
-		"%s %s %s body sprite shows its facing" % [hero_id, build, side])
+	_expect_true((arena.get("_stage") as StageView)._cast.hero.is_visible_in_tree(),
+		"%s %s %s figure is on the stage" % [hero_id, build, side])
 	# The anchored primary aim itself points at the requested side: the rig's
 	# live aim shares the side's dominant axis. Twin alternation (±28°)
 	# stays inside the axis; a retarget never does. Grouped missiles have
@@ -327,7 +326,9 @@ func _stage_hero(hero_id: String, build: String, side: String, out: String) -> v
 				var origin: Vector2 = player.call("muzzle_origin", lane) as Vector2
 				var best_deg: float = 180.0
 				for mark in marks:
-					var want: Vector2 = (mark as Node2D).global_position - origin
+					# At the middle of the body, on the way a shot takes over the floor.
+					var want: Vector2 = Impact.body_centre(mark as Node2D) \
+						- Vector2(0.0, Flight.HEIGHT) - origin
 					if want.length() < 0.01:
 						continue
 					best_deg = minf(best_deg,
@@ -362,17 +363,17 @@ func _stage_hero(hero_id: String, build: String, side: String, out: String) -> v
 	await get_tree().process_frame
 
 
-## The cannon settles between shots: inside a 0.5s window the sprite rests at
+## The cannon settles between shots: inside a 0.5s window the body rests at
 ## its base at least once, so the strip's later frames show a settled gun.
 func _expect_recoil_rest(arena: Node2D, player: Node2D, label: String) -> void:
-	var sprite: Node2D = player.get_node("Sprite") as Node2D
-	var rest: Vector2 = Vector2(0.0, float(player.get("_sprite_base_y")))
+	var pose: Node2D = player.get_node("Pose") as Node2D
+	var rest: Vector2 = Vector2(0.0, Player.FEET_Y)
 	var rested: bool = false
 	for poll in 5:
 		await get_tree().create_timer(0.1, true).timeout
 		if not is_instance_valid(arena):
 			break
-		rested = rested or sprite.position.distance_to(rest) < 1.0
+		rested = rested or pose.position.distance_to(rest) < 1.0
 	_expect_true(rested, "%s recoil rests between shots" % label)
 
 

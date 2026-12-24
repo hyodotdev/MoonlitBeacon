@@ -3,8 +3,9 @@ extends Node2D
 
 ## One beacon.
 ##
-## Unlit it is a cold pile of stone; lit, flame, sparks, and smoke rise and
-## the area brightens.
+## Unlit it is a cold stone hearth. While someone stands beside it a small flame
+## wakes; lit, the moon flame burns, sparks rise and the area brightens. A beacon
+## won by overcharge burns with golden trim.
 ##
 ## `@tool` so toggling `lit` in the editor is visible immediately.
 ## Through Chapter 3 this was a "run it to know" value; placing three beacons
@@ -24,20 +25,6 @@ signal charge_changed(beacon: Node2D, ratio: float)
 ## (real progress) is split from the choice request.
 signal charge_completed(beacon: Node2D)
 
-## Unlit pit color. Colder than the night-tint multiply.
-const PIT_UNLIT: Color = Color(0.17, 0.19, 0.33, 1)
-## Lit pit color. Same value Chapter 2 multiplied by hand with the night tint.
-const PIT_LIT: Color = Color(0.258, 0.28, 0.45, 1)
-
-## Time for the fire to catch. It does not snap on; it overshoots then settles.
-const IGNITE_SECONDS: float = 0.45
-
-## Midpoint of the flicker brightness. `Flicker` keyframe baseline.
-const LIGHT_ENERGY: float = 4.64
-
-## How far it overshoots on the catch, then comes down.
-const IGNITE_OVERSHOOT: float = 1.7
-
 ## Time you must stand beside it. Too short and walking by lights it; too long is dull.
 const CHARGE_SECONDS: float = 1.3
 
@@ -46,7 +33,7 @@ const CHARGE_SECONDS: float = 1.3
 ## Each beacon has a different `scale` (Chapter 3, for depth). Leave that as-is
 ## and **a small-drawn beacon also has a small detect range.** It was shrunk to
 ## look far, not to be hard to approach. Divide by `scale` to get world space.
-const REACH_RADIUS: float = 34.0
+const REACH_RADIUS: float = 44.0
 
 ## Overcharge defense ring radius in world pixels. Must match
 ## `Arena.OVERCHARGE_RADIUS` — the choice copy promises "the ring", and the test
@@ -57,28 +44,21 @@ const OVERCHARGE_RING_RADIUS: float = 88.0
 ## is not a big loss.
 const DECAY_MULTIPLIER: float = 1.8
 
-const DEFAULT_LIGHT_COLOR: Color = Color(1.0, 0.6, 0.3, 1.0)
 const DEFAULT_GLOW_COLOR: Color = Color(1.0, 0.5, 0.16, 1.0)
-const OVERCHARGE_LIGHT_COLOR: Color = Color(0.78, 0.55, 1.0, 1.0)
 const OVERCHARGE_GLOW_COLOR: Color = Color(0.72, 0.36, 1.0, 1.0)
 
 @export var lit: bool = true:
 	set = _set_lit
 
-## Flicker speed. Give several beacons different values and they burn on their own beats.
-##
-## Chapter 3 turned on `Editable Children` and poked `Flicker.speed_scale`
-## directly. That ties the instance to the beacon scene's inner structure —
-## rename `Flicker` later and the arena breaks quietly. Exporting it here
-## pays that debt.
-@export_range(0.5, 2.0, 0.01) var flicker_speed: float = 1.0:
-	set = _set_flicker_speed
-
-@onready var _pit: Sprite2D = $Pit
-@onready var _light: PointLight2D = $Light
-@onready var _glow: Sprite2D = $Glow
-@onready var _flicker: AnimationPlayer = $Flicker
-@onready var _emitters: Array[GPUParticles2D] = [$Smoke, $Embers, $Flame]
+## How far a flame has caught while somebody stands here, and all the way while it is defended (0 to 1).
+var kindled: float = 0.0
+## Held against a raid: it burns larger, and golden.
+var golden: bool = false
+## The colour of the chosen lantern, or the violet of a defence.
+var glow_color: Color = DEFAULT_GLOW_COLOR
+## Draws the ring to defend; the 3D view lays it under everybody's feet.
+var _ground: Node2D = null
+@onready var _emitters: Array[GPUParticles2D] = [$Embers]
 @onready var _reach: Area2D = $Reach
 @onready var _sfx: AudioStreamPlayer2D = $Sfx
 
@@ -100,9 +80,14 @@ var _overcharging: bool = false
 
 
 func _ready() -> void:
+	_ground = Node2D.new()
+	_ground.name = &"Ground"
+	_ground.show_behind_parent = true
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
+	move_child(_ground, 0)
 	# Inspector values arrive before `@onready` is filled. Apply once more here.
 	_set_lit(lit)
-	_set_flicker_speed(flicker_speed)
 
 	if Engine.is_editor_hint():
 		return
@@ -126,47 +111,26 @@ func _apply_lantern_palette() -> void:
 	if _overcharging:
 		_apply_overcharge_palette()
 		return
-	var light_color: Color = DEFAULT_LIGHT_COLOR
-	var glow_color: Color = DEFAULT_GLOW_COLOR
-	if _iap_store != null:
-		light_color = _iap_store.lantern_light_color()
-		glow_color = _iap_store.lantern_glow_color()
-	_light.color = light_color
-	_glow.modulate = glow_color
-	# Smoke stays gray on any flame. Only sparks and fire take color.
-	_emitters[1].modulate = glow_color
-	_emitters[2].modulate = light_color
+	glow_color = _iap_store.lantern_glow_color() if _iap_store != null else DEFAULT_GLOW_COLOR
+	_emitters[0].modulate = glow_color
 
 
 ## While defense continues after the choice, force violet regardless of cosmetic
 ## color. After success or give-up, `_apply_lantern_palette()` restores the
 ## chosen color.
 func _apply_overcharge_palette() -> void:
-	_light.color = OVERCHARGE_LIGHT_COLOR
-	_glow.modulate = OVERCHARGE_GLOW_COLOR
-	_emitters[1].modulate = OVERCHARGE_GLOW_COLOR
-	_emitters[2].modulate = OVERCHARGE_LIGHT_COLOR
+	glow_color = OVERCHARGE_GLOW_COLOR
+	_emitters[0].modulate = glow_color
 
 
 ## Not in the progress count yet, but the field must show a defense is on.
-## Light only a temporary violet flame and keep the pit unlit so it is distinct
-## from a real lighting.
+## Only the small flame burns, in violet, so it is distinct from a real lighting.
 func _show_overcharge_visual(value: bool) -> void:
-	if value:
-		_light.visible = true
-		_glow.visible = true
-		for emitter in _emitters:
-			emitter.emitting = true
-		_light.energy = LIGHT_ENERGY * 0.72
-		_flicker.play(&"flicker")
+	if lit and not value:
 		return
-	if lit:
-		return
-	_light.visible = false
-	_glow.visible = false
+	kindled = 1.0 if value else 0.0
 	for emitter in _emitters:
-		emitter.emitting = false
-	_flicker.stop()
+		emitter.emitting = value
 
 
 ## Draw the beacon small and the detect range must stay the same.
@@ -187,6 +151,7 @@ func _process(delta: float) -> void:
 	_charge = clampf(_charge, 0.0, 1.0)
 
 	if not is_equal_approx(before, _charge):
+		kindled = smoothstep(0.0, 0.5, _charge)
 		charge_changed.emit(self, _charge)
 
 	if _charge >= 1.0:
@@ -227,10 +192,15 @@ func defense_ring_radius() -> float:
 
 
 func _draw() -> void:
+	_ground.queue_redraw()
+
+
+func _draw_ground() -> void:
 	var radius: float = defense_ring_radius()
 	if radius <= 0.0:
 		return
-	TelegraphArt.glow_ring(self, Vector2.ZERO, radius, TelegraphArt.SAFE, 0.9, 2.0)
+	# Where its light reaches, it can be held: the light goes out at the edge, and no line says so.
+	MoonLight.glow(_ground, Vector2.ZERO, radius * 1.25, Color(1.0, 0.8, 0.46, 0.6))
 
 
 func is_awaiting_choice() -> bool:
@@ -265,6 +235,7 @@ func resolve_overcharge() -> bool:
 	_show_overcharge_visual(false)
 	_apply_lantern_palette()
 	ignite()
+	golden = true
 	return true
 
 
@@ -344,9 +315,6 @@ func freeze() -> void:
 
 ## Light an unlit beacon. Already lit is a no-op.
 ##
-## Setting `lit = true` snaps it on. To look like fire catching, overshoot
-## then settle. Stop flicker during that, then hand it back when done.
-##
 ## From Chapter 7 this is called **when the player stands beside it**
 ## (`_process` calls it when full). Chapter 4 had the arena calling them in
 ## order; Chapter 7 deleted that.
@@ -364,17 +332,6 @@ func ignite() -> void:
 	_charge = 1.0
 	charge_changed.emit(self, 0.0)               # lit, so clear the ring
 	_sfx.play()
-
-	_flicker.stop()
-	_light.energy = 0.0
-	var flare: Tween = create_tween()
-	flare.tween_property(_light, "energy", LIGHT_ENERGY * IGNITE_OVERSHOOT, IGNITE_SECONDS * 0.35)
-	flare.tween_property(_light, "energy", LIGHT_ENERGY, IGNITE_SECONDS * 0.65)
-	await flare.finished
-	# May have left the scene during the 0.45s.
-	if not is_inside_tree() or not lit:
-		return
-	_flicker.play(&"flicker")
 
 
 ## Relight a beacon from a journey checkpoint without side effects.
@@ -397,22 +354,11 @@ func restore_lit() -> void:
 
 func _set_lit(value: bool) -> void:
 	lit = value
-	if _pit == null:
+	if _ground == null:
 		return                                   # not in the tree yet. `_ready()` applies again
-	_pit.modulate = PIT_LIT if lit else PIT_UNLIT
-	_light.visible = lit
-	_glow.visible = lit
+	golden = false
+	kindled = 0.0
 	for e in _emitters:
 		e.emitting = lit
-	if lit:
-		_flicker.play(&"flicker")
-	else:
-		_flicker.stop()
 	if not Engine.is_editor_hint():
 		lit_changed.emit(self, lit)
-
-
-func _set_flicker_speed(value: float) -> void:
-	flicker_speed = value
-	if _flicker != null:
-		_flicker.speed_scale = flicker_speed

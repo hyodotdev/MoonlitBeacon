@@ -26,7 +26,7 @@ extends Resource
 ## live in `HeroWeapons`, not here.
 enum AttackProfile {
 	WARDEN,  ## A blue round moon wheel turns wide and rewinds.
-	DANCER,  ## Twin violet arcs coil into each other as they go.
+	DANCER,  ## Twin periwinkle arcs coil into each other as they go.
 	KEEPER,  ## A green-gold lantern core travels heavy and leaves a hit ripple.
 	KNIGHT,  ## Silver-white crescent fans and star shards.
 	ECLIPSE, ## Red-black eclipse ring and embers.
@@ -74,48 +74,8 @@ enum AttackProfile {
 @export var projectile_primary: Color = Color(0.42, 0.72, 1.0, 1.0)
 @export var projectile_secondary: Color = Color(0.88, 0.96, 1.0, 1.0)
 
-## Character art. Facing is four columns `down · up · left · right`, and
-## animation frames run top to bottom. The six custom heroes are 144×192
-## painted cells at visual_scale 0.255, four rows each for walk and idle: 3×
-## the legacy 48×64 pixels at 1/3 the legacy 0.765 body factor, so the world
-## footprint matches. Default 16×16 at 0.765 is a compatibility value so older
-## course resources still load and render at the tuned size.
-##
-## Keep the sheet and layout on the character resource so adding custom art
-## does not require cloning the Player scene per character. Portrait is one
-## card image, separate from combat animation.
+## The hero itself is a 3D figure (`StageHero.HEROES`, by `id`). Here is only the one picture that
+## stands in for it where a figure would be too small: shrine and shop cards, the voice.
+## It is cut from the calm face of the story (`tools/pack_faces.py`).
 @export_group("Visuals")
-@export var walk_sheet: Texture2D = null
-@export var idle_sheet: Texture2D = null
 @export var portrait: Texture2D = null
-@export var sprite_cell: Vector2i = Vector2i(16, 16)
-## Sprite-node scale for the sheets. Painted cells are 3× the legacy pixels,
-## so 0.255 keeps the body, muzzle seats, and collision shapes where they were.
-@export var visual_scale: float = 0.765
-## Region that drops transparent padding in the detail view. Size 0 uses the
-## whole cell. Combat keeps the original cell; only the detail view rescales,
-## smooth, into its icon cell.
-@export var preview_crop: Rect2i = Rect2i()
-@export_range(1, 12, 1) var walk_frames: int = 4
-@export_range(1, 12, 1) var idle_frames: int = 1
-@export_range(1.0, 24.0, 0.5) var walk_fps: float = 9.0
-@export_range(1.0, 24.0, 0.5) var idle_fps: float = 1.0
-
-
-## First idle frame for a 48×48 icon cell. A 72×72 head crop of the painted
-## idle sheet, downscaled smooth.
-##
-## The shrine card and the detail header must share the same picture or "tap
-## the small one to see the large one" fails. Drop a 96×96 portrait in that
-## cell and it shrinks to 0.5×, throwing away three of every four pixels —
-## so portraits hang only in the 96×96 cell.
-func idle_icon_texture() -> Texture2D:
-	if idle_sheet == null or sprite_cell.x <= 0 or sprite_cell.y <= 0:
-		return portrait
-	var crop: Rect2i = preview_crop
-	if crop.size.x <= 0 or crop.size.y <= 0:
-		crop = Rect2i(Vector2i.ZERO, sprite_cell)
-	var atlas := AtlasTexture.new()
-	atlas.atlas = idle_sheet
-	atlas.region = Rect2(crop.position, crop.size)
-	return atlas

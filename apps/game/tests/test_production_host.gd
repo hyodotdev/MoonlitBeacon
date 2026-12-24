@@ -2987,7 +2987,7 @@ func _test_submit_best_pushes_hud_rank() -> void:
 	sender.queue_reply({"transport": "ok", "code": 404, "body": "{}"})
 	sender.queue_ok("{\"writeResults\": [{}]}")
 	await host._submit_best()
-	_expect_true(rank.visible and rank.text.begins_with("#2 · "),
+	_expect_true(rank.visible and rank.text.begins_with("#2, "),
 		"submit-hud: the submit pushes the standing to the chip")
 	var commit: Dictionary = _commit_with(sender, "mb_hall_v1")
 	var live: Node = host.get("_coordinator") as Node
@@ -3044,7 +3044,7 @@ func _test_hall_named_rows_reach_panel() -> void:
 	_expect_equal(panel.row_count(), 3, "panel: three real rows render")
 	var first: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0/Line/Middle/Headline") as Label
-	_expect_equal(first.text, "#1 · 9000 · " + korean12,
+	_expect_equal(first.text, "#1  9000  " + korean12,
 		"panel: the Korean handle reads on the headline")
 	var first_id: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0/Line/Middle/IdLine") as Label
@@ -3052,11 +3052,11 @@ func _test_hall_named_rows_reach_panel() -> void:
 		"panel: the stable ID keeps its own line")
 	var second: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow1/Line/Middle/Headline") as Label
-	_expect_equal(second.text, "#2 · 8000 · " + japanese12,
+	_expect_equal(second.text, "#2  8000  " + japanese12,
 		"panel: the Japanese handle reads on the headline")
 	var third: Label = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow2/Line/Middle/Headline") as Label
-	_expect_equal(third.text, "#3 · 7000",
+	_expect_equal(third.text, "#3  7000",
 		"panel: the unnamed row keeps its honest fallback")
 	var row_box: Control = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0") as Control
@@ -5930,7 +5930,7 @@ func _test_hall_ties_share_standing() -> void:
 		"ties: backend counts strictly greater scores plus one")
 	_expect_equal(int(own.get("score", 0)), 7000,
 		"ties: rank carries the owned best score")
-	_expect_true(rank.text.begins_with("#2 · "),
+	_expect_true(rank.text.begins_with("#2, "),
 		"ties: own-rank label agrees with the shared standing")
 	hud.queue_free()
 	await _free_parts(parts)
@@ -6027,7 +6027,7 @@ func _test_title_rank_opens_real_hall() -> void:
 	var first: PanelContainer = panel.get_node(
 		"Card/Stack/Rows/RowsBox/HallRow0") as PanelContainer
 	_expect_true((first.get_node("Line/Middle/Headline") as Label).text \
-		== "#1 · 9000", "rank: rank and score shown")
+		== "#1  9000", "rank: rank and score shown")
 	_expect_true((first.get_node("Line/Middle/IdLine") as Label).text \
 		== CANON_C, "rank: full unique id shown")
 	_expect_true((first.get_node("Line/Portrait") as TextureRect).texture \
@@ -6148,8 +6148,8 @@ func _test_hud_source_labels() -> void:
 	_expect_false(rank.visible, "hud: no rank shown while unranked")
 	host._push_rank_to_hud()
 	_expect_false(rank.visible, "hud: host push keeps it hidden")
-	hud.set_cloud_rank("#7 · live")
-	_expect_true(rank.visible and rank.text == "#7 · live",
+	hud.set_cloud_rank("#7, live")
+	_expect_true(rank.visible and rank.text == "#7, live",
 		"hud: live rank readable")
 	hud.clear_cloud_rank()
 	_expect_false(rank.visible, "hud: clear hides the chip")
@@ -6250,7 +6250,7 @@ func _test_live_rank_reaches_hud() -> void:
 		"rank: server count plus one")
 	_expect_equal(int(view.get("score", 0)), 5000,
 		"rank: rank carries the owned best score")
-	_expect_true(rank.visible and rank.text.begins_with("#2 · "),
+	_expect_true(rank.visible and rank.text.begins_with("#2, "),
 		"rank: hud shows the live rank")
 	hud.queue_free()
 	await _free_parts(parts)

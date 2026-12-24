@@ -82,4 +82,6 @@ export function loadEnv({ path = ENV_PATH, env = process.env } = {}) {
   return filled;
 }
 
-loadEnv();
+// A parent that deliberately left names out of a child's environment says so here. Without it
+// the child reads the file again and gets them back.
+if (process.env.MOONLIT_DOTENV !== 'off') loadEnv();

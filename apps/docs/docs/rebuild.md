@@ -18,8 +18,8 @@ months from now even we get lost.
 
 ## How to read this
 
-Twenty-three sections. You do not have to read them in order. They group
-into four clumps.
+Twenty-five sections. You do not have to read them in order. They group
+into five clumps.
 
 | Clump | Sections | What |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ into four clumps.
 | **Make a run fun** | 10–17 | weapons and relics, visible firepower, something to lose |
 | **Build outside the run** | 18–20 | growth that survives death, characters, ladder |
 | **Make it fixable** | 17 · 21–23 | verification tools, performance, paths we never ran |
+| **Change the picture, not the game** | 25 | how 5.0.0 went from painted 2D to 3D |
 
 **If you only care how we fixed things, start at 17, 21, and 22.** The
 most valuable things in this rebuild were not new features. They were
@@ -201,8 +202,7 @@ out of the dark is what makes tension.**
 
 ### Do not put the background in a scene file
 
-The title forest (`night_forest.tscn`) has 1,294 trees baked into the
-scene. 295KB. Do a large map that way and tens of thousands of lines
+The first title forest had 1,294 trees baked into its scene. 295KB. Do a large map that way and tens of thousands of lines
 enter the repo, and moving one tree is work.
 
 We split it into `RoomKind` (one `.tres` is one map) + `Room` (layout
@@ -1448,3 +1448,74 @@ Left honestly.
 - The ladder is local only. Going global means designing name filtering
   and score-tamper prevention together — a score the client sends can be
   tampered in 5 minutes.
+
+---
+
+## 25. From painted to 3D without changing the game (5.0.0)
+
+By 4.0 the game had rules we trusted and a picture we did not. Heroes were flat, a weapon was a
+second picture laid beside the hand, and it showed: the gun floated. We drew the figures again,
+twice. The gun still floated, because a picture of a body and a picture of a gun are two things.
+
+So we changed the picture to 3D and left the game alone.
+
+### Keep the rules where they are
+
+Every rule already worked in 2D: movement, hit circles, bullets, timers, saves and more than eighty
+regression checks. Rewriting them in 3D would have meant finding every old bug a second time.
+
+Instead the 2D game keeps running, unseen, and a 3D scene copies it each frame.
+
+| | Who decides | Who draws |
+| --- | --- | --- |
+| Where the hero stands, whether a hit counts | the 2D scene | – |
+| Bodies, trees, houses, ground | – | the 3D scene |
+| Danger marks and rings on the ground | the 2D scene | the canvas, laid into the 3D ground |
+| Bullets, numbers, HUD | the 2D scene | the canvas, on top |
+
+It is the sentence from section 24 again: **split the side that decides from the side that draws.**
+Because they were already split, the picture could be swapped in days.
+
+### Choose the camera before the models
+
+Our models are simple. Seen close, simple looks cheap; seen from afar, it looks like a toy
+village. The camera therefore stands far away, looks down at 44 degrees, and has **no
+perspective** (`PROJECTION_ORTHOGONAL`). That last part does the work: with no perspective a
+step is equally long anywhere on the screen, so one short formula lays the canvas exactly over the
+3D ground.
+
+### One thing in the hand
+
+In 3D a weapon can hang on the bone of the hand. Whatever the arm does, the gun does too, and no
+code has to keep them together. The bug we had drawn our way around twice stopped being possible.
+
+### Then pay for it
+
+The first version ran at 35 frames a second on a phone from 2017 with sixty spirits. Measured on that
+phone, one change at a time:
+
+- **Live shadows were too dear.** What stands still gets its shadow baked once when the place opens.
+  What moves gets a soft round spot.
+- **Forty spirits were forty drawings, each drawn twice for its outline.** `MultiMesh` draws every spirit of one
+  kind at once; colour, flash and step travel with each copy. With the game's limit of forty spirits
+  that is 49 frames a second in a debug build, and 57 with twenty-eight.
+- **Switching off the outline for crowds did nothing**, so the outline stayed. Measure first, then
+  keep only what helped.
+
+### The bug nobody could see
+
+A danger mark must lie on the ground, under the feet. So the marks go to a `SubViewport` of their own,
+and the 3D ground wears its picture. They were given a visibility layer that only this viewport draws.
+
+It drew nothing, and nothing complained. A viewport walks down the tree and **skips a node whose layer it does not
+draw, together with all its children**. The marks had the right layer; their parents did not. Every
+guardian attacked without a warning, and every automatic check was green, because each rule still worked.
+
+Now `StageFloor.lay()` marks the parents too, and a check climbs from the mark up to the root. If a
+picture tells the player something the rules depend on, check the picture as well.
+
+### What stayed painted
+
+The faces that speak, the relics, the ground and the lodge are paintings. Everybody who stands,
+runs or jumps is a 3D model, on the title as much as in the night, so a hero looks the same
+everywhere.

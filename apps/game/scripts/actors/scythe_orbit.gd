@@ -3,9 +3,9 @@ extends Node2D
 
 ## Eclipse's orbiting scythe blades plus the ring pulse of each sweep tick.
 ##
-## Two crescent blades circle the body continuously so the weapon reads even between
-## ticks; `pulse()` fires the expanding ring the arena's timed sweep lands with. One
-## node, a few arcs — the same bounded-draw idea as `WeaponRig`.
+## Two crescent blades, each with light behind it, circle the body continuously so the
+## weapon reads even between ticks; `pulse()` fires the expanding ring the arena's timed
+## sweep lands with. One node and a dozen polygons.
 ##
 ## The pulse fades itself in 0.3s, freezes with the tree under pause/result, and leaves
 ## with the player on scene change. Inactive (any other hero) it hides and sleeps.
@@ -19,7 +19,12 @@ const PULSE_SECONDS: float = 0.30
 const BLADES: int = 2
 ## Sweep travel, degrees. Matches `WeaponRig.SWING_TRAVEL_ECLIPSE`: the crescent
 ## head crosses the contact aim at t=0 and follows through this far.
-const SWEEP_TRAVEL_DEGREES: float = 135.0
+const SWEEP_TRAVEL_DEGREES: float = WeaponRig.SWING_TRAVEL_ECLIPSE
+
+## The flying blade: half the width its crescent is drawn at.
+const BLADE_RADIUS: float = 12.0
+## Light each blade drags behind it, radians of the ring.
+const WAKE: float = 1.25
 
 var orbit_fraction: float = 0.78
 var max_radius: float = 60.0
@@ -41,7 +46,8 @@ var _vfx_suppressed: bool = false
 
 func _ready() -> void:
 	z_index = 2
-	self_modulate = Color(2.4, 2.2, 2.3, 1.0)
+	self_modulate = WeaponRig.PAINT_TINT
+	texture_filter = TEXTURE_FILTER_LINEAR
 	visible = false
 	set_process(false)
 
@@ -128,37 +134,50 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if not _active:
-		return
-	if _vfx_suppressed:
+	if not _active or _vfx_suppressed:
 		return
 	var radius: float = orbit_radius()
-	var trail := Color(_primary.r, _primary.g, _primary.b, 0.20)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 30, trail, 2.4, false)
-	var steel := Color(0.88, 0.90, 1.0, 0.95)
-	var edge := Color(_secondary.r, _secondary.g, _secondary.b, 0.9)
-	for blade in BLADES:
-		var at: Vector2 = Vector2.RIGHT.rotated(
-			_spin + TAU * float(blade) / float(BLADES)) * radius
-		var tangent: float = at.angle() + PI * 0.5
-		draw_line(at - Vector2.RIGHT.rotated(tangent) * 5.0,
-			at + Vector2.RIGHT.rotated(tangent) * 5.0, steel, 2.0, false)
-		draw_arc(at, 4.6, tangent - 1.2, tangent + 1.2, 8, edge, 1.4, false)
 	if _pulse_age < PULSE_SECONDS:
 		var progress: float = _pulse_age / PULSE_SECONDS
-		draw_arc(Vector2.ZERO, radius * (0.6 + 0.55 * progress), 0.0, TAU, 30,
-			Color(_primary.r, _primary.g, _primary.b, 0.55 * (1.0 - progress)),
-			2.6, false)
+		var ring: float = radius * (0.6 + 0.55 * progress)
+		MoonLight.swell(self, Vector2.ZERO, ring, Color(_primary.lightened(0.3), 0.8 * (1.0 - progress)))
 	if sweep_live():
 		var head: float = sweep_head_now()
-		var sweep_fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)
-		var head_light := Color(1.0, 0.98, 1.0, 0.95 * sweep_fade)
-		var sweep_trail := Color(
-			_primary.r, _primary.g, _primary.b, 0.65 * sweep_fade)
-		var tail: float = head - _sweep_sign * 0.7
-		draw_arc(Vector2.ZERO, radius, minf(head, tail), maxf(head, tail), 14,
-			sweep_trail, 3.0, false)
-		var at: Vector2 = Vector2.RIGHT.rotated(head) * radius
-		draw_circle(at, 3.0, head_light)
-		draw_circle(at, 1.5,
-			Color(_secondary.r, _secondary.g, _secondary.b, 0.9 * sweep_fade))
+		var fade: float = 1.0 - clampf(_sweep_age / _sweep_span, 0.0, 1.0)
+		_draw_wake(radius, head, _sweep_sign, 1.9, 15.0, 0.75 * fade)
+		_draw_wake(radius, head, _sweep_sign, 1.3, 6.0, 0.9 * fade, _secondary)
+	for blade in BLADES:
+		var angle: float = _spin + TAU * float(blade) / float(BLADES)
+		_draw_wake(radius, angle, 1.0, WAKE, 8.0, 0.42)
+		_draw_blade(Vector2.from_angle(angle) * (radius - BLADE_RADIUS * 0.5), angle)
+
+
+## A band of light that is widest at the head and runs out to nothing behind it.
+func _draw_wake(radius: float, head: float, turn: float, length: float, width: float,
+		alpha: float, tint: Color = _primary) -> void:
+	if alpha <= 0.01:
+		return
+	const STEPS: int = 9
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	var colors := PackedColorArray()
+	var back := PackedColorArray()
+	for step in STEPS + 1:
+		var along: float = float(step) / float(STEPS)
+		var ray: Vector2 = Vector2.from_angle(head - turn * length * along)
+		var half: float = width * 0.5 * (1.0 - along) + 0.2
+		outer.append(ray * (radius + half))
+		inner.append(ray * (radius - half))
+		colors.append(Color(tint, alpha * (1.0 - along)))
+		back.append(Color(tint, alpha * (1.0 - along)))
+	inner.reverse()
+	back.reverse()
+	outer.append_array(inner)
+	colors.append_array(back)
+	draw_polygon(outer, colors)
+
+
+## The same crescent a seeker of the dancer's flies as, its back to the outside.
+func _draw_blade(at: Vector2, angle: float) -> void:
+	MoonLight.seed_of(self, Hero.AttackProfile.DANCER, at, BLADE_RADIUS, angle,
+		_secondary.lerp(Color.WHITE, 0.6))

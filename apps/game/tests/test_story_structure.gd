@@ -1,14 +1,8 @@
 extends Node
 
-## 3.0.0 story structure: acts, the chronicle, per-hero voice, and the order they
-## reach the player in.
-##
-## The story used to be lines with no shape. These pin the parts a regression
-## could quietly break: which cycle opens which act, that the chronicle keeps
-## what it is given and survives a bad file, that each hero really opens a run in
-## their own voice, that every string exists in all five languages, and that an
-## act card and its dialogue hand the paused game to each other without a frame
-## of free movement between them.
+## The ten-act story: which night opens which act, that every line has a speaker and exists in all
+## five languages, that the notebook keeps what it is given and survives a bad file, that the
+## road never runs out of tales, and that a night really plays its parts in order in the arena.
 
 const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/act_card.tscn")
@@ -17,6 +11,7 @@ const TEST_PATH: String = "user://test_chronicle.json"
 const LOCALES: Array[String] = ["en", "ko", "ja", "zh_CN", "zh_TW"]
 const HEROES: Array[String] = ["dancer", "keeper", "knight", "eclipse", "sage"]
 
+var _raw_key: RegEx = RegEx.create_from_string("^[A-Z0-9_]{5,}$")
 var _failed: int = 0
 var _checked: int = 0
 
@@ -29,8 +24,19 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	_test_acts_by_cycle()
-	_test_acts_match_episode_catalog()
+	# Held for the whole run: a sheet nobody holds is read from the disk again for every line.
+	var sheets: Array[Resource] = []
+	for file in ResourceLoader.list_directory("res://assets/custom/ui/faces"):
+		sheets.append(load("res://assets/custom/ui/faces/" + file))
+	_expect_equal(sheets.size(), 19, "nineteen sheets of faces")
+	_test_acts_by_night()
+	_test_moon_and_secret_forest()
+	_test_every_line_has_a_speaker()
+	_test_every_line_has_a_mood()
+	_test_questions_close()
+	_test_hero_confesses()
+	_test_tales_never_end()
+	_test_gifts()
 	_test_every_key_exists_in_every_locale()
 	_test_chronicle_persistence()
 	_test_chronicle_survives_a_corrupt_file()
@@ -38,7 +44,7 @@ func _run() -> void:
 	_test_hero_voice()
 	await _test_act_card_hand_off()
 	await _test_chronicle_panel()
-	await _test_arena_plays_card_then_dialogue()
+	await _test_arena_tells_a_night()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	Chronicle.path = Chronicle.DEFAULT_PATH
@@ -51,49 +57,183 @@ func _run() -> void:
 	get_tree().quit(0)
 
 
-# --- acts ---------------------------------------------------------------------
-func _test_acts_by_cycle() -> void:
-	var starts: Dictionary = {1: "debt", 3: "hunger", 6: "line", 9: "moonless"}
-	for cycle in range(1, 15):
-		var act: Dictionary = Acts.starting_at(cycle)
-		if starts.has(cycle):
-			_expect_equal(str(act.get("id", "")), str(starts[cycle]),
-				"cycle %d opens act %s" % [cycle, starts[cycle]])
-		else:
-			_expect_true(act.is_empty(), "cycle %d does not open an act" % cycle)
-
-	var membership: Dictionary = {
-		0: "debt", 1: "debt", 2: "debt", 3: "hunger", 4: "hunger", 5: "hunger",
-		6: "line", 7: "line", 8: "line", 9: "moonless", 10: "moonless", 60: "moonless",
-	}
-	for cycle: int in membership:
-		_expect_equal(str(Acts.of_cycle(cycle)["id"]), str(membership[cycle]),
-			"cycle %d belongs to %s" % [cycle, membership[cycle]])
+# --- the nights ----------------------------------------------------------------
+func _test_acts_by_night() -> void:
+	_expect_equal(Acts.COUNT, 10, "ten acts")
+	_expect_equal(StoryNights.NIGHTS.size(), StoryNights.WRITTEN_NIGHTS, "ninety written nights")
+	for night in range(1, 40):
+		var opens: bool = night in [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31]
+		_expect_equal(not Acts.starting_at(night).is_empty(), opens,
+			"night %d opens an act: %s" % [night, opens])
+		_expect_equal(int(Acts.of_night(night)["number"]), mini((night - 1) / 3 + 1, 11),
+			"night %d sits in its act" % night)
+	_expect_equal(int(Acts.of_night(0)["number"]), 1, "night 0 reads as the first act")
 
 
-## `Acts` resolves through the episode catalog now; the literal boundaries
-## it keeps for direct iteration must agree with it, or the two drift apart.
-func _test_acts_match_episode_catalog() -> void:
-	var bounds: Array[Dictionary] = StoryEpisodes.act_boundaries()
-	_expect_equal(bounds.size(), Acts.LIST.size(), "four act boundaries in the catalog")
-	for index in bounds.size():
-		_expect_equal(str(bounds[index]["id"]), str(Acts.LIST[index]["id"]),
-			"catalog act %d id" % index)
-		_expect_equal(int(bounds[index]["from"]), int(Acts.LIST[index]["from"]),
-			"catalog act %d start" % index)
-		_expect_equal(int(bounds[index]["number"]), int(Acts.LIST[index]["number"]),
-			"catalog act %d number" % index)
-	_expect_equal(StoryEpisodes.story_beats(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12],
-		"catalog beats match the shipped story")
+func _test_moon_and_secret_forest() -> void:
+	_expect_equal(StoryNights.moon(15), 1.0, "full on the fifteenth")
+	_expect_equal(StoryNights.moon(30), 0.0, "dark on the thirtieth")
+	for night in range(2, 31):
+		_expect_equal(StoryNights.moon(night) > StoryNights.moon(night - 1), night <= 15,
+			"the moon moves one way on night %d" % night)
+	_expect_equal(StoryNights.moon(45), 1.0, "and fills again the month after")
+	_expect_true(StoryNights.is_secret_forest(6, 2, 3), "an act's last night ends in the forest")
+	_expect_false(StoryNights.is_secret_forest(6, 1, 3), "but not before its last place")
+	_expect_false(StoryNights.is_secret_forest(5, 2, 3), "nor on an ordinary night")
+
+
+func _test_every_line_has_a_speaker() -> void:
+	var original: String = TranslationServer.get_locale()
+	for locale in LOCALES:
+		TranslationServer.set_locale(locale)
+		for night in range(1, StoryNights.WRITTEN_NIGHTS + 1):
+			_expect_said(StoryNights.title(night), "%s night %d title" % [locale, night])
+			_expect_said(StoryNights.question(night), "%s night %d question" % [locale, night])
+			for slot in [StoryNights.START, StoryNights.END]:
+				_expect_false(StoryNights.rows(night, slot).is_empty(),
+					"night %d has its %s" % [night, slot])
+			for slot in [StoryNights.START, StoryNights.BEACON, StoryNights.GUARDIAN,
+					StoryNights.END]:
+				for row in StoryNights.rows(night, slot):
+					if row.has("card"):
+						for key: String in Acts.story_card(str(row["card"])).values():
+							_expect_said(tr(key), "%s %s" % [locale, key])
+						continue
+					_expect_said(str(row["text"]), "%s night %d %s" % [locale, night, slot])
+					_expect_said(StoryNights.speaker_name(str(row["speaker"])),
+						"%s name of %s" % [locale, row["speaker"]])
+					_expect_true(StoryNights.row_face(row) != null,
+						"night %d %s has a face" % [night, row["speaker"]])
+		for act in range(1, Acts.COUNT + 1):
+			_expect_said(StoryNights.dream(act * 3), "%s dream of act %d" % [locale, act])
+			_expect_said(tr("STORY_GIFT_%d" % act), "%s gift of act %d" % [locale, act])
+	TranslationServer.set_locale(original)
+
+
+## The words beside the lines are kept by hand, so a line added in one place and not in the other
+## would push every face after it one line down.
+func _test_every_line_has_a_mood() -> void:
+	_expect_equal(StoryMoods.NIGHTS.size(), StoryNights.WRITTEN_NIGHTS, "moods for every night")
+	var used: Dictionary = {}
+	for night in range(1, StoryNights.WRITTEN_NIGHTS + 1):
+		var moods: Dictionary = StoryMoods.NIGHTS[night - 1]
+		for slot in [StoryNights.START, StoryNights.BEACON, StoryNights.GUARDIAN, StoryNights.END]:
+			var spoken: Array[Dictionary] = []
+			for row in StoryNights.rows(night, slot):
+				if not row.has("card"):
+					spoken.append(row)
+			_expect_equal(str(moods.get(slot, "")).split(" ", false).size(), spoken.size(),
+				"night %d %s has one mood a line" % [night, slot])
+			for row in spoken:
+				var who: String = str(row.get("face", row["speaker"]))
+				if StoryNights.THINGS.has(who):
+					continue
+				var mood: String = str(row.get("mood", ""))
+				_expect_true(mood in StoryMoods.ALL, "night %d %s: %s is a face" % [night, slot, mood])
+				if StoryNights.GUARDIAN_FACES.has(who):
+					_expect_true((StoryNights.GUARDIAN_FACES[who] as Dictionary).has(mood),
+						"%s has a %s face" % [who, mood])
+				else:
+					used[mood] = true
+	_expect_equal(used.size(), StoryMoods.ALL.size(), "every face is worn in the story")
+	var faces: Dictionary = {}
+	for mood in StoryMoods.ALL:
+		var face: AtlasTexture = StoryNights.speaker_face("lumi", mood) as AtlasTexture
+		_expect_true(Rect2(Vector2.ZERO, face.atlas.get_size()).encloses(face.region),
+			"the %s face lies on the sheet" % mood)
+		faces[face.region.position] = true
+	_expect_equal(faces.size(), StoryMoods.ALL.size(), "eight moods are eight pictures")
+	# Lines over a fight have their sheets read ahead; what is shown must be the same picture.
+	StoryNights.fetch_faces([{"speaker": "oki"}, {"speaker": "letter"}, {"speaker": "nobody"}] as Array[Dictionary])
+	_expect_true(StoryNights.speaker_face("oki", "cry") is AtlasTexture, "a fetched face arrives")
+	_expect_true(StoryNights.speaker_face("letter") != null, "so does a fetched thing")
+	_expect_true(StoryNights.speaker_face("nobody") == null, "and nobody stays nobody")
+	for key: String in StoryMoods.OWN:
+		_expect_true(str(StoryMoods.OWN[key]) in StoryMoods.ALL, "%s has a face" % key)
+		_expect_true(tr(key) != key, "%s is a line of the story" % key)
+
+
+## A line that came back as its own key is a missing translation.
+func _expect_said(text: String, label: String) -> void:
+	_expect_true(not text.is_empty() and _raw_key.search(text) == null,
+		"%s is written (%s)" % [label, text])
+
+
+## Every question of the main story is answered on a later night, and only once that night is over.
+func _test_questions_close() -> void:
+	for night in range(1, StoryNights.MAIN_NIGHTS + 1):
+		var answer: int = int(StoryNights.ANSWERS.get(night, 0))
+		_expect_true(answer > night, "night %d is answered later (%d)" % [night, answer])
+		_expect_false(StoryNights.is_answered(night, answer - 1), "not before that night is over")
+		_expect_true(StoryNights.is_answered(night, answer), "and then it is")
+
+
+func _test_hero_confesses() -> void:
+	var original: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("ko")
+	var plain: Array[Dictionary] = StoryNights.rows(8, StoryNights.END, "warden")
+	var own: Array[Dictionary] = StoryNights.rows(8, StoryNights.END, "sage")
+	_expect_equal(str(plain[0]["speaker"]), "sage", "the Sage confesses on the eighth night")
+	_expect_equal(str(plain[1]["speaker"]), "warden", "and whoever is played asks")
+	_expect_equal(str(own[1]["speaker"]), "lumi", "played as the Sage, Lumi asks instead")
+	_expect_true(StoryNights.rows(8, StoryNights.START, "sage")[0]["text"]
+		!= StoryNights.rows(8, StoryNights.START, "warden")[0]["text"],
+		"the one with the secret opens the night differently")
+	_expect_equal(StoryNights.faded("나리", 25), tr("NAME_NARI_FADED"),
+		"her name burns on the twenty-sixth night")
+	_expect_equal(StoryNights.faded("나리", 26), "나리", "and comes back after it")
+	TranslationServer.set_locale(original)
+
+
+## Past the last written tale the road goes on, the same way every time it is read.
+func _test_tales_never_end() -> void:
+	var original: String = TranslationServer.get_locale()
+	for locale in LOCALES:
+		TranslationServer.set_locale(locale)
+		var titles: Dictionary = {}
+		# Sixty tales in one language, a dozen in each of the others.
+		for night in range(91, 391 if locale == "ko" else 151):
+			for slot in [StoryNights.START, StoryNights.BEACON, StoryNights.END]:
+				var rows: Array[Dictionary] = StoryNights.rows(night, slot, "dancer")
+				_expect_false(rows.is_empty(), "night %d has its %s" % [night, slot])
+				_expect_equal(rows, StoryNights.rows(night, slot, "dancer"), "and it never changes")
+				for row in rows:
+					_expect_said(str(row["text"]), "%s night %d %s" % [locale, night, slot])
+					_expect_false(str(row["text"]).contains("%"), "night %d has no hole left" % night)
+			titles[StoryNights.title(night)] = true
+		_expect_true(titles.size() >= (40 if locale == "ko" else 10),
+			"the tales are not one tale (%d)" % titles.size())
+	_expect_false(StoryNights.rows(1000000, StoryNights.END).is_empty(), "even the millionth night")
+	TranslationServer.set_locale(original)
+
+
+func _test_gifts() -> void:
+	_fresh_chronicle()
+	_expect_equal(StoryGifts.grace(Boon.Grace.START_HEALTH), 0.0, "nothing is given for nothing")
+	for _fall in StoryGifts.HELP_AFTER_FALLS:
+		Chronicle.fall()
+	_expect_equal(StoryGifts.grace(Boon.Grace.START_HEALTH), 1.0, "three falls bring Lumi")
+	Chronicle.finish_night()
+	_expect_equal(StoryGifts.grace(Boon.Grace.START_HEALTH), 0.0, "only for that night")
+	while Chronicle.nights_done() < 24:
+		Chronicle.finish_night()
+	_expect_equal(StoryGifts.acts_done(), 8, "twenty-four nights are eight acts")
+	_expect_equal(StoryGifts.grace(Boon.Grace.START_HEALTH), 1.0, "the eighth act leaves a heart")
+	_expect_equal(StoryGifts.grace(Boon.Grace.START_RELIC), 1.0, "the seventh a relic")
+	_expect_false(StoryGifts.has(StoryGifts.GEUMEUM_ACT), "Geumeum is not a friend yet")
+	while Chronicle.nights_done() < 200:
+		Chronicle.finish_night()
+	_expect_equal(StoryGifts.acts_done(), 10, "gifts stop at the tenth act")
 
 
 # --- translations -------------------------------------------------------------
 ## A raw key on screen is the failure that nothing else catches until someone
 ## plays that cycle in that language. Check every key the story touches.
 func _test_every_key_exists_in_every_locale() -> void:
+	_fresh_chronicle()
 	var keys: Array[String] = []
-	for act in Acts.LIST:
-		var full: Dictionary = Acts.starting_at(int(act["from"]))
+	for number in range(1, Acts.COUNT + 2):
+		var full: Dictionary = Acts.of_night(number * StoryNights.NIGHTS_PER_ACT)
 		for field in ["label", "title", "epigraph"]:
 			keys.append(str(full[field]))
 	for section in Chronicle.sections():
@@ -104,8 +244,6 @@ func _test_every_key_exists_in_every_locale() -> void:
 			for key in entry["keys"]:
 				keys.append(str(key))
 	for hero in HEROES:
-		for key in HeroVoice.open_keys(hero):
-			keys.append(key)
 		var moments: Dictionary = HeroVoice.HERO_LINES[hero]
 		for moment in moments:
 			for key in moments[moment]:
@@ -134,18 +272,18 @@ func _fresh_chronicle() -> void:
 
 func _test_chronicle_persistence() -> void:
 	_fresh_chronicle()
-	# Forty since the six place memories joined the chronicle (Brief 006).
-	_expect_equal(Chronicle.total_count(), 40, "forty entries to find")
+	# Thirty nights, six places, seven spirits, twelve guardians and three endings.
+	_expect_equal(Chronicle.total_count(), 58, "fifty-eight entries to find")
 	_expect_equal(Chronicle.unlocked_count(), 0, "a new save has found nothing")
-	_expect_true(Chronicle.mark("story_1"), "first mark of an entry reports new")
-	_expect_false(Chronicle.mark("story_1"), "marking again reports nothing new")
-	_expect_true(Chronicle.has("story_1"), "a marked entry is found")
-	_expect_false(Chronicle.has("story_2"), "an unmarked entry is not found")
+	_expect_true(Chronicle.mark("meet_drifter"), "first mark of an entry reports new")
+	_expect_false(Chronicle.mark("meet_drifter"), "marking again reports nothing new")
+	_expect_true(Chronicle.has("meet_drifter"), "a marked entry is found")
+	_expect_false(Chronicle.has("meet_ember"), "an unmarked entry is not found")
 	_expect_equal(Chronicle.unlocked_count(), 1, "one entry unlocked")
 
 	# What was written must come back from disk, not from the cache.
 	Chronicle.forget_cache()
-	_expect_true(Chronicle.has("story_1"), "the entry survives a reload from disk")
+	_expect_true(Chronicle.has("meet_drifter"), "the entry survives a reload from disk")
 	_expect_equal(Chronicle.unlocked_count(), 1, "the count survives a reload")
 
 	_expect_false(Chronicle.mark("story_999"), "an unknown id is refused")
@@ -153,6 +291,18 @@ func _test_chronicle_persistence() -> void:
 	_expect_false(Chronicle.has("story_999"), "a refused id was never written")
 	_expect_false(FileAccess.get_file_as_string(TEST_PATH).contains("story_999"),
 		"a refused id is not in the file")
+
+	# The story's own clock is in the same file.
+	_expect_equal(Chronicle.finish_night(), 1, "a night is over")
+	_expect_true(Chronicle.take_act_card(1), "an act's card is owed once")
+	_expect_false(Chronicle.hear(2), "a clue is told once")
+	Chronicle.forget_cache()
+	_expect_equal(Chronicle.nights_done(), 1, "the night survives a reload")
+	_expect_true(Chronicle.has("night_1") and not Chronicle.has("night_2"), "and opens its page")
+	_expect_false(Chronicle.take_act_card(1), "the card is not owed again")
+	_expect_true(Chronicle.hear(2), "nor is the clue")
+	Chronicle.finish_night()
+	_expect_false(Chronicle.hear(2), "the next night has clues of its own")
 
 
 ## A reading log must never be able to break the game: a truncated or garbage
@@ -164,9 +314,9 @@ func _test_chronicle_survives_a_corrupt_file() -> void:
 	handle.close()
 	Chronicle.forget_cache()
 	_expect_equal(Chronicle.unlocked_count(), 0, "a corrupt file reads as empty")
-	_expect_true(Chronicle.mark("story_2"), "a corrupt file can be written over")
+	_expect_true(Chronicle.mark("meet_ember"), "a corrupt file can be written over")
 	Chronicle.forget_cache()
-	_expect_true(Chronicle.has("story_2"), "the rewritten file is readable")
+	_expect_true(Chronicle.has("meet_ember"), "the rewritten file is readable")
 
 
 func _test_chronicle_moment_ids() -> void:
@@ -192,18 +342,12 @@ func _test_hero_voice() -> void:
 		var second: String = voice.take("beacon_first", hero)
 		_expect_true(second != own and not second.is_empty(),
 			"%s falls back to the shared pool after their own line" % hero)
-		_expect_equal(HeroVoice.open_keys(hero).size(), 2,
-			"%s opens a run with two lines" % hero)
-		_expect_true(tr(HeroVoice.open_keys(hero)[0]) != tr("STORY_OPEN_A"),
-			"%s does not open with the Warden's words" % hero)
 
 	# The Warden and unknown ids are the shared voice.
 	var shared: HeroVoice = HeroVoice.new()
 	var line: String = shared.take("beacon_first", "warden")
 	_expect_true(line == tr("VOICE_BEACON_FIRST_1") or line == tr("VOICE_BEACON_FIRST_2"),
 		"the Warden speaks the shared lines")
-	_expect_true(HeroVoice.open_keys("warden").is_empty(), "the Warden has no override opening")
-	_expect_true(HeroVoice.open_keys("nobody").is_empty(), "an unknown hero has no override opening")
 
 	# The never-twice rule still holds with a hero override in play.
 	var once: HeroVoice = HeroVoice.new()
@@ -229,7 +373,7 @@ func _test_act_card_hand_off() -> void:
 	# `play()` calls `grab_focus()`, which warns on every act card if the control cannot
 	# take focus. The warning is printed by the engine, so it has to be prevented here.
 	_expect_equal(card.focus_mode, Control.FOCUS_ALL, "the card can take focus")
-	card.call("play", Acts.of_cycle(3))
+	card.call("play", Acts.of_night(4))
 	_expect_true(bool(card.call("is_open")), "the card opens")
 	_expect_true(get_tree().paused, "the card pauses the game while it is up")
 
@@ -255,7 +399,7 @@ func _test_act_card_hand_off() -> void:
 # --- chronicle page -----------------------------------------------------------
 func _test_chronicle_panel() -> void:
 	_fresh_chronicle()
-	Chronicle.mark("story_open")
+	Chronicle.finish_night()
 	Chronicle.mark("meet_wisp")
 	var panel: Control = PANEL_SCENE.instantiate() as Control
 	add_child(panel)
@@ -269,12 +413,12 @@ func _test_chronicle_panel() -> void:
 	await get_tree().process_frame
 	var list: VBoxContainer = panel.get_node(
 		"Frame/Margin/Rows/Book/IndexScroll/IndexList") as VBoxContainer
-	# Eight section headings plus one row per entry: nothing is hidden, so the
+	# Ten acts and four other headings plus one row per entry: nothing is hidden, so the
 	# player can see how much is left.
-	_expect_equal(list.get_child_count(), 8 + Chronicle.total_count(),
+	_expect_equal(list.get_child_count(), 14 + Chronicle.total_count(),
 		"the index lists every section and every entry")
 	var progress: Label = panel.get_node("Frame/Margin/Rows/Header/Progress") as Label
-	_expect_equal(progress.text, "Recorded 2/40", "the page shows how many are recorded")
+	_expect_equal(progress.text, "Recorded 2/58", "the page shows how many are recorded")
 
 	# A heading that collapses to a sliver wraps one character per line (this
 	# happened when the act label stopped expanding but kept autowrap on).
@@ -330,55 +474,75 @@ func _test_chronicle_panel() -> void:
 
 
 # --- the arena ----------------------------------------------------------------
-## Cycle 3 opens Act II: the card first, then that cycle's dialogue, with the
-## game paused across the whole handoff and both recorded in the chronicle.
-func _test_arena_plays_card_then_dialogue() -> void:
+## One whole night, the way a player meets it: the line that opens it over live combat, the
+## clue at the first beacon, the paused conversation after the reward, then the next act's card.
+func _test_arena_tells_a_night() -> void:
 	_fresh_chronicle()
+	Chronicle.finish_night()
+	Chronicle.finish_night()
+	Chronicle.take_act_card(1)
 	var arena: Node2D = ARENA_SCENE.instantiate() as Node2D
 	add_child(arena)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	arena.set_process(false)
 	arena.set_physics_process(false)
-
 	var dialogue: Control = arena.get_node("Ui/Dialogue") as Control
-	_expect_false(arena.has_node("Ui/ActCard"), "no act card stands in the arena between acts")
+	_expect_equal(int(arena.get("_story_night")), 0, "a scene nobody plays tells no story")
 
-	arena.set("_pending_story_cycle", 3)
-	arena.call("_flush_cycle_story")
+	arena.call("_open_night")
 	await get_tree().process_frame
-	var card: Control = arena.get_node_or_null("Ui/ActCard") as Control
-	_expect_true(card != null, "cycle 3 builds the Act II card")
-	if card == null:
-		arena.queue_free()
-		return
-	_expect_true(bool(card.call("is_open")), "cycle 3 opens the Act II card")
-	_expect_false(bool(dialogue.call("is_open")), "the dialogue waits behind the card")
-	_expect_true(Chronicle.has("story_3"), "the cycle's story is recorded when it opens")
+	_expect_equal(int(arena.get("_story_night")), 3, "tonight comes from the notebook")
+	# The third night of an act ends among trees, whichever road was taken, and stays dark.
+	arena.set("_zone_index", 2)
+	arena.set("_lit_count", 2)
+	var road_end: int = int(arena.call("_terrain_at", 2))
+	var forest: Room = arena.call("_make_room") as Room
+	_expect_equal(forest.kind.resource_path, str(Expedition.TERRAINS[0]["room"]),
+		"the Secret Forest is a forest")
+	_expect_true(road_end != 0, "and the road itself led somewhere else")
+	_expect_equal(str(arena.call("_place_name", road_end, 2)), "WORLD_SECRET", "it has its own name")
+	forest.queue_free()
+	arena.set("_zone_index", 0)
+	arena.set("_lit_count", 0)
+	_expect_false(arena.has_node("Ui/ActCard"), "the act's last night opens no card")
+	_expect_false(get_tree().paused, "the first line does not stop the game")
+	var strip: Label = (arena.get("_voice_panel") as Control).get("_text") as Label
+	var opening: String = str(StoryNights.rows(3, StoryNights.START, "warden")[0]["text"])
+	# A discovery already on the strip is let finish first.
+	for _wait in 80:
+		if Words.plain(strip.text) == Words.plain(opening):
+			break
+		await get_tree().create_timer(0.1).timeout
+	_expect_equal(Words.plain(strip.text), Words.plain(opening), "and it is on the strip")
 
-	# Arm and dismiss the card. The dialogue must open in the same handoff, with
-	# the tree still paused when it does.
-	card.set("_armed", true)
-	var tap: InputEventMouseButton = InputEventMouseButton.new()
-	tap.button_index = MOUSE_BUTTON_LEFT
-	tap.pressed = true
-	card.call("_try_dismiss", tap)
+	arena.set("_lit_count", 1)
+	_expect_true(bool(arena.call("_tell_beacon")), "the first beacon holds a clue")
+	_expect_false(bool(arena.call("_tell_beacon")), "which is told once")
+
+	arena.call("_finish_story_night")
+	_expect_equal(Chronicle.nights_done(), 3, "the night is saved the moment the guardian falls")
+	arena.set("_cycle_decision_queued", true)
+	arena.call("_try_open_cycle_decision")
+	await get_tree().process_frame
+	_expect_true(bool(dialogue.call("is_open")), "the conversation comes before the choice")
+	_expect_false(bool((arena.get("_run_choice") as Control).visible), "the choice waits")
+	_expect_true(get_tree().paused, "the game is paused for it")
+	var lines: int = (dialogue.get("_lines") as Array).size()
+	_expect_equal(lines, StoryNights.rows(3, StoryNights.END).size() + 2,
+		"the act's gift and the open question close the night")
+	for _tap in lines * 2:
+		dialogue.call("_advance")
 	await get_tree().create_timer(0.5).timeout
-	_expect_true(not is_instance_valid(card) or not bool(card.call("is_open")), "the card is closed")
-	_expect_true(bool(dialogue.call("is_open")), "the dialogue opens right after the card")
-	_expect_true(get_tree().paused, "the game is paused for the dialogue")
+	_expect_false(bool(dialogue.call("is_open")), "the conversation ends")
+	_expect_true(bool((arena.get("_run_choice") as Control).visible), "and the choice follows")
 
-	# A cycle that opens no act goes straight to its dialogue.
-	dialogue.call("_close")
-	await get_tree().create_timer(0.3).timeout
-	arena.set("_pending_story_cycle", 4)
-	arena.call("_flush_cycle_story")
+	(arena.get("_run_choice") as Control).call("close_without_choice")
+	arena.set("_cycle_decision_queued", false)
+	get_tree().paused = false
+	arena.call("_flush_night_start")
 	await get_tree().process_frame
-	_expect_false(arena.has_node("Ui/ActCard"), "cycle 4 opens no act card")
-	_expect_true(bool(dialogue.call("is_open")), "cycle 4 goes straight to its dialogue")
-	_expect_true(Chronicle.has("story_4"), "cycle 4 is recorded")
-
-	dialogue.call("_close")
+	_expect_true(arena.has_node("Ui/ActCard"), "the fourth night opens the second act")
 	get_tree().paused = false
 	arena.queue_free()
 	await get_tree().process_frame

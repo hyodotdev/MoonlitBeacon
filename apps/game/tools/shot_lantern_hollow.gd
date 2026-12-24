@@ -89,7 +89,6 @@ func _ready() -> void:
 func _validate() -> void:
 	_expect_chronicle()
 	_expect_motif_sheet()
-	_expect_window_sheet()
 	_expect_keys()
 	_expect_gate_label()
 	_expect_result_states()
@@ -135,24 +134,19 @@ func _expect_chronicle() -> void:
 func _expect_motif_sheet() -> void:
 	var sheet: Texture2D = load("res://assets/custom/world/places/motifs.png")
 	_expect_true(sheet != null, "the motif sheet loads")
-	_expect_equal(sheet.get_size(), Vector2(192, 64), "the motif sheet is 192x64")
+	_expect_equal(sheet.get_size(), Vector2(768, 128), "the motif sheet is 768x128")
 	for terrain in 6:
 		var motif := PlaceMotif.new()
 		add_child(motif)
 		motif.show_terrain(terrain)
 		var sprite: Sprite2D = motif.get_node("Motif") as Sprite2D
-		_expect_equal(sprite.region_rect, Rect2(terrain * 32, 0, 32, 32),
-			"terrain %d stages dim" % terrain)
+		_expect_equal(sprite.region_rect, Rect2(terrain * 128, 0, 128, 128),
+			"terrain %d stages its own keepsake" % terrain)
+		_expect_true(sprite.modulate.v < 0.8, "terrain %d stages dim" % terrain)
 		motif.set_lit(true)
-		_expect_equal(sprite.region_rect, Rect2(terrain * 32, 32, 32, 32),
+		_expect_equal(sprite.modulate, Color.WHITE,
 			"terrain %d stages lit" % terrain)
 		motif.queue_free()
-
-
-func _expect_window_sheet() -> void:
-	var sheet: Texture2D = load("res://assets/custom/world/places/window.png")
-	_expect_true(sheet != null, "the window sheet loads")
-	_expect_equal(sheet.get_size(), Vector2(64, 32), "the window sheet is 64x32")
 
 
 func _expect_keys() -> void:

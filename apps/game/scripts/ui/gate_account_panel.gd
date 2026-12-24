@@ -187,7 +187,7 @@ func _ready() -> void:
 	_delete_row.add_child(delete_keep)
 	_links_row = HBoxContainer.new()
 	_links_row.name = &"Links"
-	_links_row.add_theme_constant_override(&"separation", 8)
+	_links_row.add_theme_constant_override(&"separation", 4)
 	_stack.add_child(_links_row)
 	_privacy_button = GateEntryStyle.make_button("gate.account.privacy")
 	_privacy_button.name = &"Privacy"
@@ -245,7 +245,7 @@ func show_account(data: Dictionary) -> void:
 	else:
 		_status_label.text = "gate.account.signed_in"
 		if not provider.is_empty():
-			_status_label.text = "%s · %s" % [
+			_status_label.text = "%s, %s" % [
 				GateEntryStrings.text("gate.account.signed_in"), provider]
 	var portrait: Texture2D = data.get("portrait") as Texture2D
 	var hero: Hero = data.get("hero") as Hero

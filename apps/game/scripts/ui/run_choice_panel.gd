@@ -17,7 +17,7 @@ const MAP_BEYOND_CYCLE: int = 8
 const TITLE_FONT_MAX: int = 22
 const TITLE_FONT_MIN: int = 15
 const TITLE_AVAILABLE_WIDTH: float = 596.0
-const CHOICE_TITLE_FONT_MAX: int = 15
+const CHOICE_TITLE_FONT_MAX: int = 18
 const CHOICE_TITLE_FONT_MIN: int = 10
 const CHOICE_TITLE_AVAILABLE_WIDTH: float = 252.0
 
@@ -39,6 +39,8 @@ const CHOICE_TITLE_AVAILABLE_WIDTH: float = 252.0
 var _mode: Mode = Mode.BEACON
 var _context: Variant = null
 var _completed_overcharges: int = 0
+var _score_now: int = -1
+var _next_bonus: int = 0
 var _completed_cycle: int = 0
 var _beacon_core_available: bool = true
 var _active_touches: Dictionary = {}
@@ -93,8 +95,13 @@ func open_beacon(
 ##
 ## `context` carries the cycle number just completed. From cycle 8 on, copy
 ## matches the endless map.
-func open_cycle(completed_cycle: int) -> void:
+##
+## `score` is what the run is worth now and `next_bonus` what closing one more cycle adds, so
+## the stake is on the table. A negative score keeps the plain subtitle.
+func open_cycle(completed_cycle: int, score: int = -1, next_bonus: int = 0) -> void:
 	_mode = Mode.CYCLE
+	_score_now = score
+	_next_bonus = next_bonus
 	_context = completed_cycle
 	_completed_cycle = maxi(completed_cycle, 0)
 	_refresh_copy()
@@ -109,19 +116,6 @@ func close_without_choice() -> void:
 
 
 func _open() -> void:
-	# A moon bead riding the divider: the two roads part under one moon.
-	# Hung on first open, never in `_ready` (arena node budget).
-	if _rule.get_node_or_null("WorldBead") == null:
-		var bead: TextureRect = WorldChrome.bead()
-		bead.anchor_left = 0.5
-		bead.anchor_top = 0.5
-		bead.anchor_right = 0.5
-		bead.anchor_bottom = 0.5
-		bead.offset_left = -6.0
-		bead.offset_top = -6.0
-		bead.offset_right = 6.0
-		bead.offset_bottom = 6.0
-		_rule.add_child(bead)
 	if not visible:
 		_paused_before_open = get_tree().paused
 	_open_generation += 1
@@ -201,10 +195,12 @@ func _refresh_copy() -> void:
 			else "BEACON_CHOICE_RIGHT_DESC_MAX")
 		return
 
+	var stake: String = tr("CYCLE_CHOICE_SCORE") % [
+		_grouped(_score_now), _grouped(_next_bonus)] if _score_now >= 0 else ""
 	if _completed_cycle >= MAP_BEYOND_CYCLE:
 		_set_copy(
 			tr("CYCLE_CHOICE_MAP_BEYOND_TITLE"),
-			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE"),
+			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE") if stake.is_empty() else stake,
 			"CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE",
 			"CYCLE_CHOICE_MAP_BEYOND_LEFT_DESC",
 			"CYCLE_CHOICE_MAP_BEYOND_RIGHT_TITLE",
@@ -212,11 +208,22 @@ func _refresh_copy() -> void:
 		return
 	_set_copy(
 		_translated_int("CYCLE_CHOICE_TITLE", _completed_cycle),
-		tr("CYCLE_CHOICE_SUBTITLE"),
+		tr("CYCLE_CHOICE_SUBTITLE") if stake.is_empty() else stake,
 		"CYCLE_CHOICE_LEFT_TITLE",
 		"CYCLE_CHOICE_LEFT_DESC",
 		"CYCLE_CHOICE_RIGHT_TITLE",
 		"CYCLE_CHOICE_RIGHT_DESC")
+
+
+## 1234567 → "1,234,567".
+static func _grouped(value: int) -> String:
+	var digits: String = str(maxi(value, 0))
+	var out: String = ""
+	for index in digits.length():
+		if index > 0 and (digits.length() - index) % 3 == 0:
+			out += ","
+		out += digits[index]
+	return out
 
 
 func _set_copy(
@@ -227,11 +234,11 @@ func _set_copy(
 		right_title_key: String,
 		right_desc_key: String) -> void:
 	_title.text = title_text
-	_subtitle.text = subtitle_text
+	_subtitle.text = Words.kept(subtitle_text)
 	_left_title.text = tr(left_title_key)
-	_left_desc.text = tr(left_desc_key)
+	_left_desc.text = Words.kept(tr(left_desc_key))
 	_right_title.text = tr(right_title_key)
-	_right_desc.text = tr(right_desc_key)
+	_right_desc.text = Words.kept(tr(right_desc_key))
 	_left_button.tooltip_text = "%s\n%s" % [_left_title.text, _left_desc.text]
 	_right_button.tooltip_text = "%s\n%s" % [_right_title.text, _right_desc.text]
 	_fit_single_line(_title, TITLE_FONT_MAX, TITLE_FONT_MIN, TITLE_AVAILABLE_WIDTH)

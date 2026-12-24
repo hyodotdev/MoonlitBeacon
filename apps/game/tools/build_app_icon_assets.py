@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check Moonlit Beacon app-icon family and platform-wiring contracts.
 
-The new app icon is painted art of the final Moonlit Warden cupping a glowing beacon flame.
-From the tracked source it builds the iOS 1024 master and Android legacy/adaptive sets, and
-This script inspects live production PNG size, alpha, safe circle, and platform paths.
+The icon is the painted Moonlit Warden holding the beacon flame. `pack_storybook_pictures.py`
+bakes the iOS 1024 master and the Android legacy/adaptive set from the painting; this script
+inspects their size, alpha, safe circle, and platform paths.
 
 The 108×108 fixed shape defs stay for the editor icon and older
 marketing-graphic determinism. Keep them for that. The docs site uses
@@ -18,10 +18,10 @@ the painted launcher art instead, so these files are managed:
     ../docs/static/img/logo.png               192×192, app_icon_main.png bytes
     builds/art-review/a4-ui/app-icon-preview.png
 
-Every visible pixel of the Android adaptive foreground must sit inside the official
-132px-radius (66dp diameter) safe circle. Center radius 144px is
-the real mask viewport. This condition is pixel-checked in both create and ``--check``.
-inspect.
+The hood and the face of the Android adaptive foreground must sit inside the official
+132px-radius (66dp diameter) safe circle. Center radius 144px is the real mask viewport.
+Only the shoulders, below `ADAPTIVE_SHOULDER_ROW`, run out of it, down past the mask's lower
+edge. Both are pixel-checked in create and in ``--check``.
 """
 
 from __future__ import annotations
@@ -47,15 +47,16 @@ LOGICAL_SIZE = 108
 ANDROID_SIZE = 432
 MAIN_SIZE = 192
 MASTER_SIZE = 1024
-MASTER_COLOR_LIMIT = 150_000
-MAIN_COLOR_LIMIT = 20_000
-FOREGROUND_COLOR_LIMIT = 15_000
+MASTER_COLOR_LIMIT = 200_000
+MAIN_COLOR_LIMIT = 24_000
+FOREGROUND_COLOR_LIMIT = 40_000
 BACKGROUND_COLOR_LIMIT = 35_000
 ANDROID_SCALE = ANDROID_SIZE // LOGICAL_SIZE
 # On a 108dp layer, convert the 72dp center viewport the OEM mask actually uses, and the official
 # 66dp safe zone that never clips, converted at 4px/dp.
 ADAPTIVE_VIEWPORT_RADIUS = 144.0
 ADAPTIVE_SAFE_RADIUS = 132.0
+ADAPTIVE_SHOULDER_ROW = 288
 FOREGROUND_SCALE_NUMERATOR = 9
 FOREGROUND_SCALE_DENOMINATOR = 10
 
@@ -890,7 +891,7 @@ def validate_outputs(
     center = ANDROID_SIZE / 2
     farthest = 0.0
     farthest_pixel = (0, 0)
-    for y in range(foreground.height):
+    for y in range(ADAPTIVE_SHOULDER_ROW):
         for x in range(foreground.width):
             if foreground.get(x, y)[3] == 0:
                 continue
@@ -908,6 +909,8 @@ def validate_outputs(
             f"pixel={farthest_pixel}, dist={farthest:.2f}px, "
             f"allowed={ADAPTIVE_SAFE_RADIUS:.0f}px"
         )
+    if foreground.get(int(center), int(center + ADAPTIVE_VIEWPORT_RADIUS))[3] != 255:
+        raise RuntimeError("Android adaptive foreground ends above the lower edge of the mask")
     return farthest
 
 

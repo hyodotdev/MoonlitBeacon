@@ -12,10 +12,8 @@ extends Node
 ##
 ## `state=` picks one of logged_out, busy, error, ready, ready_no_save,
 ## loading, loading_error, loading_cancelled, hall, hall_single,
-## hall_many, hall_empty, conflict, account, exit, lineup, unready,
-## terms. `reduced_motion=1` freezes the ambient layers. `lineup` is the
-## marketing composition: the ready card with the gold primary and the
-## full six-hero forecourt. `unready` shows a real unavailable-provider
+## hall_many, hall_empty, conflict, account, exit, unready,
+## terms. `unready` shows a real unavailable-provider
 ## shape: one ready, one down, one draining. `terms` opens the in-app
 ## Terms sheet over the selection.
 ##
@@ -52,7 +50,7 @@ const NON_SCENE_PATH: String = "res://icon.svg"
 const STATES: Array[String] = [
 	"logged_out", "busy", "error", "ready", "ready_no_save", "loading",
 	"loading_error", "loading_cancelled", "hall", "hall_single",
-	"hall_many", "hall_empty", "conflict", "account", "exit", "lineup",
+	"hall_many", "hall_empty", "conflict", "account", "exit",
 	"unready", "terms",
 ]
 const LOCALES: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
@@ -139,10 +137,10 @@ func _ready() -> void:
 	var height: int = int(args.get("height", 360))
 	TranslationServer.set_locale(locale)
 	get_window().size = Vector2i(width, height)
+	# The entry paints nothing behind itself; the hill of the title is always there.
+	add_child(TitleStage.new())
 	var entry: GateEntry = ENTRY_SCENE.instantiate() as GateEntry
 	add_child(entry)
-	if bool(args.get("reduced_motion", false)):
-		entry.set_reduced_motion(true)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _apply_state(entry, state)
@@ -226,10 +224,7 @@ func _parse_args(raw: PackedStringArray) -> Dictionary:
 			out["validate"] = true
 		elif token.contains("="):
 			var parts: PackedStringArray = token.split("=", true, 2)
-			if parts[0] == "reduced_motion":
-				out["reduced_motion"] = parts[1] not in ["0", "false", ""]
-			else:
-				out[parts[0]] = parts[1]
+			out[parts[0]] = parts[1]
 	return out
 
 
@@ -280,8 +275,6 @@ func _apply_state(entry: GateEntry, state: String) -> void:
 			entry.open_account(_test_account())
 		"exit":
 			entry.open_exit()
-		"lineup":
-			entry.show_identity(_test_identity(), _test_saved_gate(true))
 		"unready":
 			entry.set_providers(TEST_PROVIDERS_UNREADY)
 			entry.show_logged_out()
@@ -390,7 +383,7 @@ func _run_validate() -> void:
 		for locale in LOCALES:
 			TranslationServer.set_locale(locale)
 			for state in ["logged_out", "ready", "hall", "hall_single",
-					"hall_many", "conflict", "account", "exit", "lineup"]:
+					"hall_many", "conflict", "account", "exit"]:
 				await _validate_render(state, locale, framing)
 	for extra in ["busy", "error", "loading", "loading_error",
 			"loading_cancelled", "ready_no_save", "hall_empty", "unready",
@@ -522,13 +515,6 @@ func _check_entry_invariants(entry: GateEntry, tag: String) -> void:
 				consent_card.get_global_rect().grow(-1.0).encloses(
 					rich.get_global_rect().grow(-0.5)),
 				"%s: consent %s inside its card" % [tag, rich.name])
-	var forecourt: GateHeroForecourt = entry.get_forecourt()
-	_expect_true(forecourt.actor_count() == 6,
-		"%s: six heroes in the forecourt" % tag)
-	for hero_index in forecourt.actor_count():
-		var paint_rect: Rect2 = forecourt.paint_global_rect(hero_index)
-		_expect_true(viewport.encloses(paint_rect.grow(-0.5)),
-			"%s: hero %d paint inside %s" % [tag, hero_index, paint_rect])
 
 
 func _expect_no_raw_key(text_value: String, where: String) -> void:
@@ -622,14 +608,7 @@ func _print_budgets() -> void:
 	add_child(entry)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var total: int = _count_nodes(entry)
-	print("budgets: entry nodes=%d dust=%d drift=8x5px/16s+13s glows=2 mists=2" % [
-		total, GateEntry.DUST_COUNT])
-	var art: FileAccess = FileAccess.open(
-		"res://assets/gate/moon_gate_title.png", FileAccess.READ)
-	if art != null:
-		print("budgets: moon_gate_title.png bytes=%d" % art.get_length())
-		art.close()
+	print("budgets: entry nodes=%d" % _count_nodes(entry))
 	entry.queue_free()
 	await get_tree().process_frame
 

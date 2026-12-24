@@ -66,12 +66,13 @@ enum Barrage {
 ## Mobs gain pressure naturally from count and HP, but burst budget is a
 ## **fraction of HP**, so minimum TTK stayed the same across cycles — a
 ## completed-power run ended the boss in 6–7 seconds on every cycle, and
-## "the boss keeps dying too easily" actually came up. Cycles 1–3 tighten 22%
-## each to keep the existing climax, cycle 4 holds that line (1.84), and from
-## cycle 5 the squeeze is one step steeper than relic growth so late game is
-## a real wall.
+## "the boss keeps dying too easily" actually came up. Since the bullets are something to weave through, the
+## first guardian is a fight and not a flourish: half the budget on the first cycle and a tenth less each
+## cycle after, and from cycle 6 the squeeze is a step steeper than relic growth so late game is a real wall.
 ## Changing the value also changes the test_guardian_balance contract.
-const CYCLE_PRESSURE_STEP: float = 0.22
+const FIRST_PRESSURE: float = 2.0
+const CYCLE_PRESSURE_STEP: float = 0.2
+const MIDDLE_PRESSURE_GROWTH: float = 1.18
 const LATE_PRESSURE_AT_FOUR: float = 1.84
 const LATE_PRESSURE_GROWTH: float = 1.48
 const BUDGET_FLOOR: float = 0.05
@@ -82,10 +83,11 @@ const LATE_TOUGHNESS_GROWTH: float = 1.22
 
 static func cycle_pressure(cycle: int) -> float:
 	var safe_cycle: int = maxi(cycle, 1)
+	var early: float = FIRST_PRESSURE + CYCLE_PRESSURE_STEP * float(mini(safe_cycle, 3) - 1)
 	if safe_cycle <= 3:
-		return 1.0 + CYCLE_PRESSURE_STEP * float(safe_cycle - 1)
-	return LATE_PRESSURE_AT_FOUR * pow(
-		LATE_PRESSURE_GROWTH, float(safe_cycle - 4))
+		return early
+	return maxf(early * pow(MIDDLE_PRESSURE_GROWTH, float(safe_cycle - 3)),
+		LATE_PRESSURE_AT_FOUR * pow(LATE_PRESSURE_GROWTH, float(safe_cycle - 4)))
 
 
 ## Floor the burst and sustain budgets can drop to. Cycles 1–3 keep 0.05 to
@@ -106,20 +108,7 @@ static func guardian_toughness_scale(cycle: int) -> float:
 	# Past the official win the growth eases (see `Expedition`), so the rule lives in one place.
 	return Expedition.guardian_scale(cycle)
 
-## Optional per-state sheets for the guardian.
-##
-## `sheet` is the idle hover; the four below match combat patterns to art.
-## Leave them empty and the idle sheet keeps being used, so existing resources
-## still work. All are facing-less horizontal sheets with `guardian_state_frames`
-## cells of size `cell`.
-@export_group("Guardian Visuals")
-@export var guardian_windup_sheet: Texture2D = null
-## Used when the same state telegraphs a different pattern, like the field guardian's second volley.
-@export var guardian_alt_windup_sheet: Texture2D = null
-@export var guardian_charge_sheet: Texture2D = null
-@export var guardian_recover_sheet: Texture2D = null
-@export_range(1, 12, 1) var guardian_state_frames: int = 4
-@export_range(1.0, 24.0, 0.5) var guardian_state_fps: float = 6.0
+@export_group("Guardian Fight")
 ## Extra follow-up count for the forest charge. 1 means two telegraphed charges.
 ## (The barrage fields below are for the ordinary spirits; they are further down.)
 @export_range(1, 6, 1) var guardian_combo: int = 1
@@ -161,30 +150,14 @@ static func guardian_toughness_scale(cycle: int) -> float:
 @export var barrage_source: int = BulletField.Source.WEAVER
 @export_group("")
 
-## Sprite sheet.
-##
-## Two layouts. **With facing, columns = facing, rows = frames.**
-## Without facing (guardian), **frames run horizontally on one row.**
-## Original sheets follow this spec too, so the same assembly code works with
-## pre-course compatibility resources.
-@export var sheet: Texture2D = null
+## Which figure of the stage it is (`StageCast.SPIRITS` and `GUARDIANS`, and its shape in `Flight`).
+@export var model: String = ""
 
-## Cell size. Painted regular spirits are 144, guardians 192 (3× the legacy
-## 48/64 pixels, rendered at visual_scale 1/3 for the same world footprint).
+## The box the body is measured in, and how large that box stands: with `lift` they say how high its
+## middle is, how far its feet are below it and how much room it takes on screen.
 @export var cell: int = 16
-## Sprite-node scale for the sheets. Default 1.0 keeps compatibility resources.
 @export var visual_scale: float = 1.0
-
-## Facing count. 1 means no facing — the same picture from every side.
-@export var facings: int = 4
-
-## Frames per facing.
-@export var frames: int = 4
-
-## Extra lift on the sprite.
-##
-## The hover VFX in `spirit.tscn`'s `Hover` is tuned for a 16px cell.
-## Larger cells need more lift so the feet sit on the shadow.
+## How far the middle of the body sits above (below zero) the point it stands on.
 @export var lift: float = 0.0
 
 @export var speed: float = 62.0
@@ -212,7 +185,5 @@ static func guardian_toughness_scale(cycle: int) -> float:
 @export var tint: Color = Color(0.315, 0.35, 0.57, 1)
 
 ## Colour of the sparks that burst where this spirit dies. A guardian bursts in its
-## `boss_accent` instead. Pick the colour the sprite is remembered by, not its average.
+## `boss_accent` instead. Pick the colour it is remembered by, not its average.
 @export var spark_color: Color = Color(0.78, 0.9, 1.0, 1)
-## Animation playback speed (fps).
-@export var anim_fps: float = 5.0

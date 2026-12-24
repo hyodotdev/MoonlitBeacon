@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/act_card.gd" id="script"]
 [ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
-[ext_resource type="Texture2D" path="res://assets/custom/ui/world/crest_beacon.svg" id="beacon"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/beacon_on.png" id="beacon"]
 [ext_resource type="Script" path="res://scripts/ui/world_label.gd" id="world_label"]
 
 [node name="ActCard" type="Control"]
@@ -61,7 +61,7 @@ size_flags_horizontal = 4
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.94, 0.76, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 text = "ACT_1_LABEL"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -87,9 +87,9 @@ custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.8, 0.96, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 0.78)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 text = "ACT_1_EPIGRAPH"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -98,8 +98,8 @@ autowrap_mode = 2
 [node name="Hint" type="Label" parent="Center/Column"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.62, 0.66, 0.84, 1)
+theme_override_colors/font_color = Color(0.76, 0.81, 0.94, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 11
 text = "ACT_TAP"
 horizontal_alignment = 1

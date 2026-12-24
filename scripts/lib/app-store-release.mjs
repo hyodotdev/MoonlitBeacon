@@ -904,8 +904,8 @@ function validateCaptureOrigin(origin, target, iphoneSourceMode) {
   if (!origin || typeof origin !== 'object' || Array.isArray(origin)) {
     throw new Error(`${target.directory} capture_origin is invalid.`);
   }
-  const expectedOrigin = target.directory === 'iphone-6.5'
-    && iphoneSourceMode === 'android-pixel-avd'
+  const expectedOrigin = iphoneSourceMode === 'android-avd'
+    || (target.directory === 'iphone-6.5' && iphoneSourceMode === 'android-pixel-avd')
     ? {
       environment: 'AVD',
       nativeIosCapture: false,
@@ -976,7 +976,7 @@ function validateScreenshotProvenance({
   if (
     provenance.schema_version !== SCREENSHOT_PROVENANCE_SCHEMA_VERSION
     || provenance.contract !== SCREENSHOT_PROVENANCE_CONTRACT
-    || !['physical-ios', 'android-pixel-avd'].includes(
+    || !['physical-ios', 'android-pixel-avd', 'android-avd'].includes(
       provenance.iphone_source_mode,
     )
   ) {
@@ -1030,7 +1030,7 @@ function validateScreenshotProvenance({
     );
     if (
       target.directory === 'iphone-6.5'
-      && provenance.iphone_source_mode === 'android-pixel-avd'
+      && provenance.iphone_source_mode !== 'physical-ios'
       && (
         set.capture_origin.capture_report_path !== captureReport.path
         || set.capture_origin.capture_report_sha256 !== captureReport.sha256
@@ -1687,7 +1687,7 @@ export function verifyAppStoreReleaseManifest(
       !== APP_STORE_SCREENSHOT_PROVENANCE_RELATIVE_PATH
     || screenshotProvenance.captureReportPath
       !== APP_STORE_CAPTURE_REPORT_RELATIVE_PATH
-    || !['physical-ios', 'android-pixel-avd'].includes(
+    || !['physical-ios', 'android-pixel-avd', 'android-avd'].includes(
       screenshotProvenance.iphoneSourceMode,
     )
     || canonicalJson(screenshotProvenance.setIds)

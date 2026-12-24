@@ -48,7 +48,7 @@ func _test_flight() -> void:
 	_expect_true(field.is_in_group(BulletField.GROUP), "the field can be found by its group")
 	_expect_true(BulletField.of(field) == field, "and by `BulletField.of`")
 	field.spawn(Vector2(10, 20), 0.0, 100.0, BulletField.Tint.PINK, 1000.0)
-	field.spawn(Vector2(10, 20), PI * 0.5, 60.0, BulletField.Tint.MINT, 1000.0)
+	field.spawn(Vector2(10, 20), PI * 0.5, 60.0, BulletField.Tint.CORAL, 1000.0)
 	_expect_equal(field.count(), 2, "two bullets are two rows")
 	_step(field, 1.0)
 	var at: PackedVector2Array = field.positions()
@@ -93,24 +93,23 @@ func _test_hits() -> void:
 	field.set_target(player)
 	var hits: Array[Vector2] = []
 	field.struck.connect(func(at: Vector2) -> void: hits.append(at))
-	var chest_y: float = BulletField.PLAYER_BODY_OFFSET.y
-	# One straight at the chest, one that grazes the drawn orb but not the hit circle, one that misses by a body.
-	field.spawn(Vector2(0, chest_y), 0.0, 90.0, 0, 400.0)
+	var low: float = Flight.lane(Vector2.RIGHT)
+	# One straight on, one just inside the oval of the body, one just outside it.
+	field.spawn(Vector2.ZERO, 0.0, 90.0, 0, 400.0)
 	_step(field, 1.2)
-	_expect_equal(hits.size(), 1, "a bullet aimed at the chest hits once")
+	_expect_equal(hits.size(), 1, "a bullet aimed at the feet hits once")
 	_expect_equal(field.count(), 0, "and is spent")
 	hits.clear()
-	field.spawn(Vector2(0, chest_y + BulletField.HIT_RADIUS - 0.5), 0.0, 90.0, 0, 400.0)
+	field.spawn(Vector2(0, low - 0.5), 0.0, 90.0, 0, 400.0)
 	_step(field, 1.2)
-	_expect_equal(hits.size(), 1, "a bullet just inside the hit circle hits")
+	_expect_equal(hits.size(), 1, "a bullet just inside the hit oval hits")
 	hits.clear()
-	field.spawn(Vector2(0, chest_y + BulletField.HIT_RADIUS + 1.5), 0.0, 90.0, 0, 400.0)
+	field.spawn(Vector2(0, low + 1.5), 0.0, 90.0, 0, 400.0)
 	_step(field, 1.2)
 	_expect_equal(hits.size(), 0, "one just outside it goes by")
-	_expect_true(BulletField.HIT_RADIUS < BulletField.DRAW_SIZE * 0.5, "the hit circle is smaller than the orb that is drawn")
 	# A fast bullet does not tunnel through: it is a segment and not a point.
 	hits.clear()
-	field.spawn(Vector2(0, chest_y), 0.0, 4000.0, 0, 400.0)
+	field.spawn(Vector2.ZERO, 0.0, 4000.0, 0, 400.0)
 	_step(field, 0.1)
 	_expect_equal(hits.size(), 1, "a very fast bullet does not skip over the player")
 	player.free()
@@ -162,7 +161,7 @@ func _test_clear_and_dissolve() -> void:
 
 func _test_emitters() -> void:
 	var field: BulletField = _field()
-	var spiral: BulletEmitter = BulletEmitter.spiral(3, 0.2, 80.0, 1.0, BulletField.Tint.MINT)
+	var spiral: BulletEmitter = BulletEmitter.spiral(3, 0.2, 80.0, 1.0, BulletField.Tint.CORAL)
 	spiral.restart()
 	var placed: int = 0
 	for step in 60:
@@ -188,7 +187,7 @@ func _test_emitters() -> void:
 	_expect_approx(fan[2] - fan[0], 0.6, 0.001, "the fan is as wide as it was told to be")
 	field.clear()
 
-	var ring: BulletEmitter = BulletEmitter.ring(8, 0.5, 60.0, 0.3, BulletField.Tint.GOLD)
+	var ring: BulletEmitter = BulletEmitter.ring(8, 0.5, 60.0, 0.3, BulletField.Tint.ROSE)
 	ring.restart()
 	for step in 40:
 		ring.tick(STEP, Vector2.ZERO, Vector2(100, 0), field)
@@ -198,7 +197,7 @@ func _test_emitters() -> void:
 	_expect_approx(wrapf(second - first, -PI, PI), 0.3, 0.001, "and the second ring has turned, so its gaps are somewhere new")
 	field.clear()
 
-	var wave: BulletEmitter = BulletEmitter.wave(0.5, 2.0, 0.1, 100.0, BulletField.Tint.SKY)
+	var wave: BulletEmitter = BulletEmitter.wave(0.5, 2.0, 0.1, 100.0, BulletField.Tint.BERRY)
 	wave.restart()
 	var lowest: float = INF
 	var highest: float = -INF

@@ -34,6 +34,7 @@ import math
 import os
 import plistlib
 import posixpath
+import random
 import re
 import shutil
 import stat
@@ -41,9 +42,11 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 import zipfile
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import ModuleType
 from typing import Iterable
@@ -66,10 +69,19 @@ APP_STORE_SCREENSHOT_PROVENANCE_CONTRACT = (
 )
 APP_STORE_IPHONE_SOURCE_PHYSICAL = "physical-ios"
 APP_STORE_IPHONE_SOURCE_ANDROID_AVD = "android-pixel-avd"
+# Both App Store galleries from the shared Android AVD: the phone screen for the iPhone, and the
+# same AVD drawing at 2732x2048 (the ten-inch-tablet target) for the iPad.
+APP_STORE_SOURCE_ANDROID_AVD_ALL = "android-avd"
 APP_STORE_IPHONE_SOURCE_MODES = (
     APP_STORE_IPHONE_SOURCE_PHYSICAL,
     APP_STORE_IPHONE_SOURCE_ANDROID_AVD,
+    APP_STORE_SOURCE_ANDROID_AVD_ALL,
 )
+APP_STORE_ANDROID_IPHONE_MODES = (
+    APP_STORE_IPHONE_SOURCE_ANDROID_AVD,
+    APP_STORE_SOURCE_ANDROID_AVD_ALL,
+)
+APP_STORE_IPAD_ANDROID_TARGET = "ten-inch-tablet"
 IAP_REVIEW_SOURCE_ROOT = (
     REPO_ROOT / "builds/shots/store-localized/ko-KR/iap-review"
 )
@@ -113,7 +125,7 @@ APP_STORE_LOCALES = {
 STALE_APP_STORE_LOCALES = ("ko-KR", "ja-JP")
 SCENE_CROP_BOTTOM = {
     "combat": 0,
-    "title": 90,
+    "title": 0,
     "shrine": 0,
     "hero-preview": 0,
 }
@@ -123,34 +135,39 @@ MARKETING_FONT = (
 CAPTURE_DEBUG_APK = (
     REPO_ROOT / "builds/shots/store-localized/capture-debug.apk"
 )
-BRAND_LABELS = {
-    "en-US": "MOONLIT BEACON",
-    "ko-KR": "Moonlit Beacon",
-    "ja-JP": "月明かりの烽火",
-    "zh-Hans": "月光烽火",
-    "zh-Hant": "月光烽火",
-}
+# The game's own handwriting. It has no Chinese or Japanese letters, so those keep the CJK face.
+HAND_FONT = GAME_ROOT / "assets/third_party/fonts/MoonlitBeaconHand.ttf"
+HAND_LOCALES = ("en-US", "ko-KR")
+PAPER_GRAIN = GAME_ROOT / "assets/custom/ui/paper/grain.png"
+PAPER_DYE = (251, 240, 214)
+PAPER_PULP = (254, 249, 235)
+PAPER_INK = "2a1e26"
 APP_STORE_FORMATS = {
     "iphone-6.5": {
         "display_type": "APP_IPHONE_65",
         "size": (2778, 1284),
-        "header": 160,
-        "footer": 70,
-        "margin": 24,
-        "font_size": 52,
-        "brand_size": 28,
-        "border": 6,
+        "header": 146,
+        "footer": 0,
+        "margin": 32,
+        "font_size": 98,
     },
     "ipad-13": {
         "display_type": "APP_IPAD_PRO_3GEN_129",
         "size": (2732, 2048),
-        "header": 230,
-        "footer": 120,
-        "margin": 32,
-        "font_size": 66,
-        "brand_size": 36,
-        "border": 8,
+        "header": 236,
+        "footer": 0,
+        "margin": 44,
+        "font_size": 116,
     },
+}
+SCREENSHOT_WORKERS = 4
+MOUNT_LOCK = threading.Lock()
+PLAY_PHONE_FORMAT = {
+    "size": (1920, 1080),
+    "header": 124,
+    "footer": 0,
+    "margin": 24,
+    "font_size": 68,
 }
 PLAY_TABLET_FORMATS = {
     "seven-inch-tablet": {
@@ -198,7 +215,7 @@ IAP_REVIEW_TITLE_BY_PRODUCT = {
 }
 IAP_REVIEW_FALLBACK_PRICE_TEXT = "기기 스토어 전용"
 IAP_REVIEW_FALLBACK_STATUS_TEXT = (
-    "실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다"
+    "가격과 구매는 App Store나 Google Play에서 볼 수 있어요"
 )
 IAP_REVIEW_BUY_TEXT = "구매"
 IAP_REVIEW_RESTORE_TEXT = "구매 복원"
@@ -206,73 +223,72 @@ SCREENSHOT_CONTRACTS = {
     "01-moonlight-barrage.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "UNLEASH A STORM OF HOMING MOONLIGHT",
-            "ko-KR": "추적하는 달빛 탄막을 펼치세요",
-            "ja-JP": "追尾する月光の弾幕を解き放て",
-            "zh-Hans": "释放追踪敌人的月光弹幕",
-            "zh-Hant": "釋放追蹤敵人的月光彈幕",
+            "en-US": "Let the moonlit fireworks fly",
+            "ko-KR": "달빛 폭죽을 우르르 쏟아 내요",
+            "ja-JP": "月あかりの花火をどんどん放とう",
+            "zh-Hans": "把月光烟花统统放出去",
+            "zh-Hant": "把月光煙花統統放出去",
         },
     },
     "02-field-guardian.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "THREE BEACONS • A DIFFERENT GUARDIAN",
-            "ko-KR": "봉화 셋 뒤에는 지형별 수호자",
-            "ja-JP": "3つの烽火・地形ごとの守護者",
-            "zh-Hans": "点燃三座烽火，挑战地形守护者",
-            "zh-Hant": "點燃三座烽火，挑戰地形守護者",
+            "en-US": "Light three beacons and a guardian wakes",
+            "ko-KR": "봉화 셋을 켜면 수호자가 나와요",
+            "ja-JP": "烽火を三つ灯すと守護者が現れる",
+            "zh-Hans": "点亮三座烽火，守护者就会现身",
+            "zh-Hant": "點亮三座烽火，守護者就會現身",
         },
     },
     "03-missile-core-drop.png": {
         "scene": "combat", "crop_bottom": 0,
         "labels": {
-            "en-US": "TAKE A HIT • RECLAIM YOUR MISSILE CORE",
-            "ko-KR": "피격하면 떨어진 미사일 코어를 되찾으세요",
-            "ja-JP": "被弾で落としたミサイルコアを取り戻せ",
-            "zh-Hans": "受伤后，夺回掉落的导弹核心",
-            "zh-Hant": "受傷後，奪回掉落的飛彈核心",
+            "en-US": "Got hit? Go grab your fireworks",
+            "ko-KR": "맞으면 폭죽을 떨어뜨려요. 얼른 주워요",
+            "ja-JP": "当たると花火を落とす。すぐ拾おう",
+            "zh-Hans": "被打中会掉烟花，快去捡回来",
+            "zh-Hant": "被打中會掉煙花，快去撿回來",
         },
     },
     "04-title.png": {
-        "scene": "title", "crop_bottom": 90,
+        "scene": "title", "crop_bottom": 0,
         "labels": {
-            "en-US": "LIGHT THE BEACONS • OUTLAST THE NIGHT",
-            "ko-KR": "봉화를 밝히고 밤을 버티세요",
-            "ja-JP": "烽火を灯し、夜を生き抜け",
-            "zh-Hans": "点燃烽火，熬过长夜",
-            "zh-Hant": "點燃烽火，撐過長夜",
+            "en-US": "Keep the beacon burning till dawn",
+            "ko-KR": "오늘 밤도 봉화를 지켜요",
+            "ja-JP": "今夜も烽火を守ろう",
+            "zh-Hans": "今晚也要守住烽火",
+            "zh-Hant": "今晚也要守住烽火",
         },
     },
     "05-moonlit-shrine.png": {
         "scene": "shrine", "crop_bottom": 0,
         "labels": {
-            "en-US": "CHOOSE YOUR MOONLIT HERO",
-            "ko-KR": "나만의 달빛 영웅을 선택하세요",
-            "ja-JP": "月明かりの英雄を選ぼう",
-            "zh-Hans": "选择你的月光英雄",
-            "zh-Hant": "選擇你的月光英雄",
+            "en-US": "Who will you take into the night?",
+            "ko-KR": "오늘 밤은 누구와 나설까요?",
+            "ja-JP": "今夜は誰と出かけよう？",
+            "zh-Hans": "今晚带谁上路？",
+            "zh-Hant": "今晚帶誰上路？",
         },
     },
     "06-hero-preview.png": {
         "scene": "hero-preview", "crop_bottom": 0,
         "labels": {
-            "en-US": "PREVIEW EACH HERO BEFORE YOU CHOOSE",
-            "ko-KR": "선택 전에 영웅 모습을 확인하세요",
-            "ja-JP": "選ぶ前に英雄をプレビュー",
-            "zh-Hans": "选择前预览每位英雄",
-            "zh-Hant": "選擇前預覽每位英雄",
+            "en-US": "The Beacon Keeper fires a lantern shotgun",
+            "ko-KR": "덩치 큰 봉화지기는 랜턴 산탄을 쏴요",
+            "ja-JP": "烽火の守り人はランタンの散弾を撃つ",
+            "zh-Hans": "烽火守护者用灯笼打散弹",
+            "zh-Hant": "烽火守護者用燈籠打散彈",
         },
     },
 }
 STORE_CAPTURE_HERO_PATH = "res://resources/heroes/keeper.tres"
-# Detail screen header icon scales the idle sheet's 72x72 painted head crop
-# (`hero.preview_crop`, Rect2i(36, 96, 72, 72)) smooth into the 48 cell; the
-# large slot (96x96) hangs the 96x96 portrait 1:1, so every source pixel shows.
+# Detail screen header icon scales the portrait smooth into the 48 cell; the large slot (96x96) hangs
+# the 288x288 full-body figure, 1:1 on a 3x screen.
 STORE_CAPTURE_HERO_PORTRAIT_PATH = (
-    "res://assets/custom/actors/heroes/keeper/idle.png"
+    "res://assets/custom/ui/portraits/keeper.png"
 )
 STORE_CAPTURE_HERO_BODY_PATH = (
-    "res://assets/custom/actors/heroes/keeper/portrait.png"
+    "res://assets/custom/models/heroes/keeper.glb"
 )
 STORE_CAPTURE_HERO_NAME_SOURCE_KEY = "HERO_KEEPER_NAME"
 STORE_CAPTURE_HERO_DESCRIPTION_SOURCE_KEY = "HERO_KEEPER_DESC"
@@ -285,63 +301,58 @@ STORE_CAPTURE_HERO_COPY = {
     "ko": {
         "name": "봉화지기",
         "description": (
-            "랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · "
-            "달빛 파문·질긴 목숨"
+            "랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨"
         ),
         "states": {
             "SHRINE_SELECTED": "선택 중",
             "SHRINE_OWNED": "해금됨",
-            "HERO_PREVIEW_IAP_LOCKED": "잠김 · 기기 스토어에서 구매",
+            "HERO_PREVIEW_IAP_LOCKED": "기기 스토어에서 살 수 있어요",
         },
     },
     "en": {
         "name": "Beacon Keeper",
         "description": (
-            "Lantern shotgun · 6 hearts · move -15% · "
-            "dash CD +30% · Moonlit Ripple/Tenacious Life"
+            "Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life"
         ),
         "states": {
             "SHRINE_SELECTED": "Selected",
             "SHRINE_OWNED": "Unlocked",
             "HERO_PREVIEW_IAP_LOCKED": (
-                "Locked · purchase in device store"
+                "Available in your device's store"
             ),
         },
     },
     "ja": {
         "name": "烽火の守り人",
         "description": (
-            "ランタンの散弾 · ハート6 · 移速 -15% · "
-            "ダッシュCD +30% · 月光の波紋・不屈の命"
+            "ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命"
         ),
         "states": {
             "SHRINE_SELECTED": "選択中",
             "SHRINE_OWNED": "解放済み",
-            "HERO_PREVIEW_IAP_LOCKED": "未購入 · 端末ストアで購入",
+            "HERO_PREVIEW_IAP_LOCKED": "端末のストアで購入できます",
         },
     },
     "zh_CN": {
         "name": "烽火守护者",
         "description": (
-            "灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · "
-            "月光波纹·坚韧生命"
+            "灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命"
         ),
         "states": {
             "SHRINE_SELECTED": "已选择",
             "SHRINE_OWNED": "已解锁",
-            "HERO_PREVIEW_IAP_LOCKED": "未购买 · 在设备商店购买",
+            "HERO_PREVIEW_IAP_LOCKED": "可在设备商店购买",
         },
     },
     "zh_TW": {
         "name": "烽火守護者",
         "description": (
-            "燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · "
-            "月光波紋·堅韌生命"
+            "燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命"
         ),
         "states": {
             "SHRINE_SELECTED": "已選擇",
             "SHRINE_OWNED": "已解鎖",
-            "HERO_PREVIEW_IAP_LOCKED": "未購買 · 在裝置商店購買",
+            "HERO_PREVIEW_IAP_LOCKED": "可在裝置商店購買",
         },
     },
 }
@@ -354,15 +365,9 @@ STORE_CAPTURE_FIELD_GUARDIAN_PATHS = (
     "res://resources/guardian_field.tres",
     "res://resources/guardian_field_storm.tres",
 )
-STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS = (
-    "res://assets/custom/actors/guardians/field.png",
-    "res://assets/custom/actors/guardians/field_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_recover.png",
-    "res://assets/custom/actors/guardians/field_storm.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_cross.png",
-    "res://assets/custom/actors/guardians/field_storm_windup_radial.png",
-    "res://assets/custom/actors/guardians/field_storm_recover.png",
+STORE_CAPTURE_FIELD_GUARDIAN_MODELS = (
+    "field",
+    "field_storm",
 )
 STORE_CAPTURE_TITLE_COPY = {
     "ko": {
@@ -391,43 +396,31 @@ STORE_CAPTURE_TITLE_COPY = {
         "shrine": "祭壇", "ladder": "排名", "store": "商店",
     },
 }
-STORE_CAPTURE_TITLE_FOREST_SCENE_PATH = (
-    "res://scenes/gameplay/night_forest.tscn"
-)
-STORE_CAPTURE_TITLE_FOREST_GROUND_PATH = (
-    "res://assets/custom/world/terrain/forest_floor.png"
-)
-STORE_CAPTURE_TITLE_VIGNETTE_NODE_CLASS = "Sprite2D"
-STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS = "GradientTexture2D"
-STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID = "GradientTexture2D_vignette"
-STORE_CAPTURE_TITLE_BEACON_SCENE_PATH = "res://scenes/objectives/beacon.tscn"
-STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH = (
-    "res://assets/custom/world/beacon/clearing.png"
-)
+STORE_CAPTURE_TITLE_STAGE_SCRIPT_PATH = "res://scripts/stage/title_stage.gd"
 STORE_CAPTURE_IAP_HERO_VISUALS = {
     "com.crossplatformkorea.moonlitbeacon.hero_dancer": (
         "res://resources/heroes/dancer.tres",
-        "res://assets/custom/actors/heroes/dancer/portrait.png",
+        "res://assets/custom/ui/portraits/dancer.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_keeper": (
         "res://resources/heroes/keeper.tres",
-        "res://assets/custom/actors/heroes/keeper/portrait.png",
+        "res://assets/custom/ui/portraits/keeper.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_knight": (
         "res://resources/heroes/knight.tres",
-        "res://assets/custom/actors/heroes/knight/portrait.png",
+        "res://assets/custom/ui/portraits/knight.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_eclipse": (
         "res://resources/heroes/eclipse.tres",
-        "res://assets/custom/actors/heroes/eclipse/portrait.png",
+        "res://assets/custom/ui/portraits/eclipse.png",
     ),
     "com.crossplatformkorea.moonlitbeacon.hero_sage": (
         "res://resources/heroes/sage.tres",
-        "res://assets/custom/actors/heroes/sage/portrait.png",
+        "res://assets/custom/ui/portraits/sage.png",
     ),
 }
-STORE_CAPTURE_NIGHT_TONE = [1.0, 1.0, 1.0, 1.0]
-STORE_CAPTURE_DAY_TONE = [1.55, 1.38, 1.12, 1.0]
+STORE_CAPTURE_NIGHT_TONE = [0.9, 0.93, 1.04, 1.0]
+STORE_CAPTURE_DAY_TONE = [1.18, 1.15, 1.08, 1.0]
 STORE_CAPTURE_COLOR_COMPONENT_TOLERANCE = 1e-6
 STORE_CAPTURE_RECT_TOLERANCE = 0.51
 STORE_CAPTURE_GUARDIAN_FOCUS_POSITION = (0.22, 0.24)
@@ -481,16 +474,19 @@ DEVICE_CAPTURE_TARGETS = {
     },
     "ten-inch-tablet": {
         "platform": "android",
-        "avd_name": "Moonlit_10_API36",
-        "source_size": (1280, 800),
-        "density_dpi": 160,
-        "api_level": 36,
+        "avd_name": "BooKoo_110_Candidate",
+        "source_size": (2732, 2048),
+        "density_dpi": 420,
+        "api_level": 34,
         "abi_type": "arm64-v8a",
         "image_sysdir": (
-            "system-images/android-36/google_apis_playstore/arm64-v8a/"
+            "system-images/android-34/google_apis_playstore/arm64-v8a/"
         ),
-        "hw_device_name": "10.1in WXGA (Tablet)",
-        "config_size": (1280, 800),
+        "hw_device_name": "pixel_9",
+        "config_size": (1080, 2424),
+        # What ``wm size`` and ``wm density`` were set to for the capture.
+        "display_size": (2048, 2732),
+        "display_dpi": 320,
     },
     "iphone-6.5": {
         "platform": "ios",
@@ -503,7 +499,7 @@ DEVICE_CAPTURE_TARGETS = {
 }
 ANDROID_PHONE_CAPTURE_CONTRACT = {
     "platform": "android",
-    "avd_name": "Pixel_10",
+    "avd_name": "BooKoo_110_Candidate",
     "source_size": SCREENSHOT_SOURCE_SIZE,
     "density_dpi": 420,
     "api_level": 34,
@@ -604,7 +600,6 @@ ANDROID_DEVICE_CAPTURE_SOURCE_INPUTS = (
     "apps/game/android/build/src/debug/AndroidManifest.xml",
     "apps/game/android/build/src/main/AndroidManifest.xml",
     "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
-    "apps/game/android/build/src/release/AndroidManifest.xml",
     "apps/game/localization/moonlit.csv",
     "apps/game/scripts/util/screen.gd",
     "apps/game/scripts/dev/store_capture_boot.gd",
@@ -673,35 +668,35 @@ JADE: RGBA = (116, 218, 159, 255)
 
 IAP_HERO_ART: dict[str, dict[str, object]] = {
     "dancer": {
-        "portrait": "assets/custom/actors/heroes/dancer/portrait.png",
+        "portrait": "assets/custom/ui/portraits/dancer.png",
         "panel": (75, 34, 78, 255),
         "accent": (239, 157, 182, 255),
         "secondary": (147, 231, 198, 255),
         "motif": "ribbons",
     },
     "keeper": {
-        "portrait": "assets/custom/actors/heroes/keeper/portrait.png",
+        "portrait": "assets/custom/ui/portraits/keeper.png",
         "panel": (28, 62, 51, 255),
         "accent": (245, 166, 71, 255),
         "secondary": (255, 224, 138, 255),
         "motif": "lantern",
     },
     "knight": {
-        "portrait": "assets/custom/actors/heroes/knight/portrait.png",
+        "portrait": "assets/custom/ui/portraits/knight.png",
         "panel": (61, 76, 107, 255),
         "accent": (195, 232, 255, 255),
         "secondary": (239, 243, 239, 255),
         "motif": "crescent",
     },
     "eclipse": {
-        "portrait": "assets/custom/actors/heroes/eclipse/portrait.png",
+        "portrait": "assets/custom/ui/portraits/eclipse.png",
         "panel": (44, 14, 29, 255),
         "accent": (255, 53, 52, 255),
         "secondary": (255, 126, 72, 255),
         "motif": "eclipse",
     },
     "sage": {
-        "portrait": "assets/custom/actors/heroes/sage/portrait.png",
+        "portrait": "assets/custom/ui/portraits/sage.png",
         "panel": (8, 70, 79, 255),
         "accent": (245, 187, 55, 255),
         "secondary": (55, 205, 185, 255),
@@ -752,29 +747,6 @@ ICON = _load_icon_builder()
 Canvas = ICON.Canvas
 
 
-FONT: dict[str, tuple[str, ...]] = {
-    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
-    "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
-    "D": ("11110", "10001", "10001", "10001", "10001", "10001", "11110"),
-    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
-    "G": ("01111", "10000", "10000", "10111", "10001", "10001", "01111"),
-    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
-    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
-    "M": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
-    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
-    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
-    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
-    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
-    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
-    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
-    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
-    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
-    ".": ("00000", "00000", "00000", "00000", "00000", "00110", "00110"),
-}
-
-
 def _rect(canvas: Canvas, x: int, y: int, width: int, height: int, color: RGBA) -> None:
     if width > 0 and height > 0:
         canvas.rect(x, y, x + width - 1, y + height - 1, color)
@@ -812,42 +784,6 @@ def _border(canvas: Canvas, x: int, y: int, width: int, height: int, color: RGBA
     _rect(canvas, x, y + height - size, width, size, color)
     _rect(canvas, x, y, size, height, color)
     _rect(canvas, x + width - size, y, size, height, color)
-
-
-def _draw_text(
-    canvas: Canvas,
-    text: str,
-    x: int,
-    y: int,
-    scale: int,
-    color: RGBA,
-    shadow: RGBA | None = None,
-) -> None:
-    def draw_at(origin_x: int, origin_y: int, ink: RGBA) -> None:
-        cursor = origin_x
-        for character in text:
-            if character == " ":
-                cursor += 4 * scale
-                continue
-            glyph = FONT.get(character)
-            if glyph is None:
-                raise RuntimeError(f"character missing from store-graphics bitmap font: {character!r}")
-            for row, bits in enumerate(glyph):
-                for column, bit in enumerate(bits):
-                    if bit == "1":
-                        _rect(
-                            canvas,
-                            cursor + column * scale,
-                            origin_y + row * scale,
-                            scale,
-                            scale,
-                            ink,
-                        )
-            cursor += 6 * scale
-
-    if shadow is not None:
-        draw_at(x + max(scale // 2, 2), y + max(scale // 2, 2), shadow)
-    draw_at(x, y, color)
 
 
 def _read_png_rgba(path: Path) -> Canvas:
@@ -950,23 +886,9 @@ def _build_play_icon(main_icon: Canvas) -> Canvas:
     return main_icon.resized_bilinear(512, 512)
 
 
-def _build_feature_graphic(foreground: Canvas) -> Canvas:
-    canvas = _branded_background(1024, 500, GOLD)
-    _circle(canvas, 824, 244, 202, OUTLINE)
-    _circle(canvas, 824, 244, 184, NIGHT_LIGHT)
-    _circle(canvas, 824, 244, 166, (47, 68, 112, 255))
-    _circle(canvas, 824, 244, 140, (79, 105, 154, 255))
-    for x, y in ((702, 72), (934, 102), (965, 332), (678, 382), (902, 432)):
-        _diamond(canvas, x, y, 5, 7, MOON)
-
-    hero = foreground.resized_nearest(430, 430)
-    canvas.composite(hero, 609, 32)
-
-    _draw_text(canvas, "MOONLIT", 62, 118, 10, MOON_CORE, OUTLINE)
-    _draw_text(canvas, "BEACON", 62, 226, 10, GOLD, OUTLINE)
-    _rect(canvas, 64, 324, 432, 5, MOON_MID)
-    _draw_text(canvas, "LIGHT. GROW. SURVIVE.", 64, 354, 4, MOON, OUTLINE)
-    return canvas
+def _build_feature_graphic() -> Canvas:
+    """The painted shop window that `pack_storybook_pictures.py` composes."""
+    return _read_png_rgba(STORE_ROOT / "source/feature-painted.png")
 
 
 def _build_supporter_icon(foreground: Canvas) -> Canvas:
@@ -991,8 +913,8 @@ def _build_supporter_icon(foreground: Canvas) -> Canvas:
 def _build_hero_bundle_icon() -> Canvas:
     canvas = _branded_background(512, 512, MOON_MID)
     portraits = (
-        GAME_ROOT / "assets/custom/actors/heroes/dancer/portrait.png",
-        GAME_ROOT / "assets/custom/actors/heroes/keeper/portrait.png",
+        GAME_ROOT / "assets/custom/ui/portraits/dancer.png",
+        GAME_ROOT / "assets/custom/ui/portraits/keeper.png",
     )
     panel_colors = ((75, 58, 119, 255), (48, 77, 93, 255))
     accents = (VIOLET, GOLD)
@@ -1263,12 +1185,11 @@ def _production_outputs(*, play_only: bool = False) -> dict[Path, bytes]:
     main_icon = _read_png_rgba(
         GAME_ROOT / "assets/custom/ui/app_icon_master.png"
     )
-    # Keep feature graphic and supporter product images as the prior submission. The new master
-    # is used only for the app icon; the old vector foreground stays in those two assets' determinism.
+    # The supporter product image stays as it was approved: the old vector foreground is only for it.
     _, foreground, _ = ICON.build_outputs()
     outputs = {
         STORE_ROOT / "play/icon-512.png": _build_play_icon(main_icon),
-        STORE_ROOT / "play/feature-graphic-1024x500.png": _build_feature_graphic(foreground),
+        STORE_ROOT / "play/feature-graphic-1024x500.png": _build_feature_graphic(),
     }
     if not play_only:
         outputs.update({
@@ -1353,7 +1274,6 @@ def _source_fingerprints() -> dict[str, str]:
         "apps/game/android/build/src/debug/AndroidManifest.xml",
         "apps/game/android/build/src/main/AndroidManifest.xml",
         "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
-        "apps/game/android/build/src/release/AndroidManifest.xml",
         "apps/game/localization/moonlit.csv",
         "apps/game/assets/third_party/fonts/Galmuri11-Multilingual.tres",
         "apps/game/assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres",
@@ -1418,12 +1338,15 @@ def _runtime_fingerprint() -> str:
         "tools",
     }
     excluded_files = {"export_presets.cfg", "iapkit_publishable.cfg"}
+    # Sorted as text, the way the capture tool sorts: a Path compares folder by folder and would
+    # put values/ ahead of values-ja/.
     files = sorted(
-        path
+        (path
         for path in GAME_ROOT.rglob("*")
         if path.is_file()
         and path.relative_to(GAME_ROOT).parts[0] not in excluded_roots
-        and path.relative_to(GAME_ROOT).as_posix() not in excluded_files
+        and path.relative_to(GAME_ROOT).as_posix() not in excluded_files),
+        key=lambda path: path.relative_to(GAME_ROOT).as_posix(),
     )
     digest = hashlib.sha256()
     for path in files:
@@ -1453,13 +1376,8 @@ def _screenshot_entries() -> list[dict[str, object]]:
             or MARKETING_TEXT_LANGUAGES != {
                 "en-US": "en", "ko-KR": "ko", "ja-JP": "ja",
                 "zh-Hans": "zh-cn", "zh-Hant": "zh-tw",
-            } \
-            or BRAND_LABELS != {
-                "en-US": "MOONLIT BEACON", "ko-KR": "Moonlit Beacon",
-                "ja-JP": "月明かりの烽火", "zh-Hans": "月光烽火",
-                "zh-Hant": "月光烽火",
             }:
-        raise RuntimeError("store locale/language/brand literal contract differs")
+        raise RuntimeError("store locale/language literal contract differs")
     manifest = json.loads(SCREENSHOT_MANIFEST.read_text(encoding="utf-8"))
     entries = manifest.get("screenshots", [])
     if not isinstance(entries, list) or len(entries) != 6:
@@ -1589,17 +1507,27 @@ def _marketing_text_tools() -> tuple[str, str]:
             "macOS: brew install harfbuzz, "
             "Ubuntu: sudo apt-get install libharfbuzz-bin"
         )
-    if not MARKETING_FONT.is_file():
-        raise RuntimeError(f"CJK marketing font is missing: {MARKETING_FONT}")
+    for font in (MARKETING_FONT, HAND_FONT):
+        if not font.is_file():
+            raise RuntimeError(f"marketing font is missing: {font}")
     return hb_shape, hb_view
 
 
-def _shape_marketing_text(hb_shape: str, text: str, language: str) -> str:
+def _marketing_font(locale: str) -> Path:
+    return HAND_FONT if locale in HAND_LOCALES else MARKETING_FONT
+
+
+def _shape_marketing_text(
+    hb_shape: str,
+    text: str,
+    language: str,
+    font: Path | None = None,
+) -> str:
     return subprocess.run(
         (
             hb_shape,
             f"--language={language}",
-            str(MARKETING_FONT),
+            str(font or MARKETING_FONT),
             text,
         ),
         check=True,
@@ -1615,13 +1543,14 @@ def _validate_marketing_glyphs(
     for entry in entries:
         labels = dict(entry["labels"])
         for locale in SCREENSHOT_LOCALES:
-            text = f"{labels[locale]} {BRAND_LABELS[locale]}"
             shaped = _shape_marketing_text(
                 hb_shape,
-                text,
+                str(labels[locale]),
                 MARKETING_TEXT_LANGUAGES[locale],
+                _marketing_font(locale),
             )
-            if "gid0" in shaped:
+            # A font with glyph names says .notdef, one without says gid0.
+            if re.search(r"(?:^\[|\|)(?:gid0|\.notdef)=", shaped):
                 raise RuntimeError(
                     f"marketing label has missing glyphs: "
                     f"{entry['output']} ({locale})"
@@ -2000,21 +1929,6 @@ def _validate_store_capture_state_guard(
                 f"title app version string is invalid: {source}"
             )
         title_copy = STORE_CAPTURE_TITLE_COPY[game_locale]
-        for alpha_field in (
-            "night_forest_effective_alpha",
-            "night_forest_drawable_effective_alpha",
-            "vignette_effective_alpha",
-            "beacon_effective_alpha",
-            "beacon_drawable_effective_alpha",
-        ):
-            alpha = guard.get(alpha_field)
-            if type(alpha) not in (int, float) \
-                    or not math.isfinite(alpha) \
-                    or alpha < 0.99:
-                raise RuntimeError(
-                    f"title art {alpha_field} proof is invalid: "
-                    f"{source}"
-                )
         tap_prompt_effective_alpha = guard.get(
             "tap_prompt_effective_alpha"
         )
@@ -2129,71 +2043,16 @@ def _validate_store_capture_state_guard(
                 "store_button_font_alpha_readable": True,
                 "store_button_rendered_text_ready": storefront_enabled,
                 "store_button_opaque": storefront_enabled,
-                "night_forest_node_present": True,
-                "night_forest_scene_path": (
-                    STORE_CAPTURE_TITLE_FOREST_SCENE_PATH
+                "stage_script_path": (
+                    STORE_CAPTURE_TITLE_STAGE_SCRIPT_PATH
                 ),
-                "night_forest_expected_scene_path": (
-                    STORE_CAPTURE_TITLE_FOREST_SCENE_PATH
-                ),
-                "night_forest_scene_matches": True,
-                "night_forest_visible_in_tree": True,
-                "night_forest_opaque": True,
-                "night_forest_ground_resource_path": (
-                    STORE_CAPTURE_TITLE_FOREST_GROUND_PATH
-                ),
-                "night_forest_expected_ground_resource_path": (
-                    STORE_CAPTURE_TITLE_FOREST_GROUND_PATH
-                ),
-                "night_forest_ground_resource_matches": True,
-                "night_forest_drawable_visible_in_tree": True,
-                "night_forest_drawable_opaque": True,
-                "night_forest_draw_rect_positive": True,
-                "night_forest_draw_rect_intersects_viewport": True,
-                "night_forest_visual_ready": True,
-                "vignette_node_present": True,
-                "vignette_node_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_NODE_CLASS
-                ),
-                "vignette_texture_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS
-                ),
-                "vignette_expected_texture_class": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_CLASS
-                ),
-                "vignette_texture_unique_id": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID
-                ),
-                "vignette_expected_texture_unique_id": (
-                    STORE_CAPTURE_TITLE_VIGNETTE_TEXTURE_UNIQUE_ID
-                ),
-                "vignette_texture_dimensions_match": True,
-                "vignette_texture_matches": True,
-                "vignette_visible_in_tree": True,
-                "vignette_opaque": True,
-                "vignette_draw_rect_positive": True,
-                "vignette_draw_rect_intersects_viewport": True,
-                "vignette_visual_ready": True,
-                "beacon_node_present": True,
-                "beacon_scene_path": STORE_CAPTURE_TITLE_BEACON_SCENE_PATH,
-                "beacon_expected_scene_path": (
-                    STORE_CAPTURE_TITLE_BEACON_SCENE_PATH
-                ),
-                "beacon_scene_matches": True,
-                "beacon_visible_in_tree": True,
-                "beacon_opaque": True,
-                "beacon_clearing_resource_path": (
-                    STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH
-                ),
-                "beacon_expected_clearing_resource_path": (
-                    STORE_CAPTURE_TITLE_BEACON_CLEARING_PATH
-                ),
-                "beacon_clearing_resource_matches": True,
-                "beacon_drawable_visible_in_tree": True,
-                "beacon_drawable_opaque": True,
-                "beacon_draw_rect_positive": True,
-                "beacon_draw_rect_intersects_viewport": True,
-                "beacon_visual_ready": True,
+                "stage_visible_in_tree": True,
+                "stage_camera_current": True,
+                "stage_heroes_shown": 6,
+                "stage_heroes_on_screen": 6,
+                "stage_hearth_on_screen": True,
+                "stage_fire_lit": True,
+                "stage_ready": True,
                 "panels_closed": True,
                 "accepting_input": True,
                 "screen_inside_viewport": True,
@@ -2216,13 +2075,13 @@ def _validate_store_capture_state_guard(
     if state_kind == "moonlight_barrage":
         probe_count = guard.get("missile_visual_probe_count")
         missile_alpha = guard.get("missile_effective_alpha")
-        visible_enemy_sprite_count = guard.get("visible_enemy_sprite_count")
+        visible_enemy_count = guard.get("visible_enemy_count")
         if not _is_javascript_safe_integer(probe_count, 1) \
                 or type(missile_alpha) not in (int, float) \
                 or not math.isfinite(missile_alpha) \
                 or missile_alpha < 0.99 \
                 or not _is_javascript_safe_integer(
-                    visible_enemy_sprite_count, 3
+                    visible_enemy_count, 3
                 ):
             raise RuntimeError(
                 f"moonlight barrage physical missile proof is invalid: {source}"
@@ -2377,10 +2236,8 @@ def _validate_store_capture_state_guard(
         cycle = guard.get("cycle")
         guardian_name = guard.get("guardian_name")
         root_alpha = guard.get("guardian_root_effective_alpha")
-        sprite_alpha = guard.get("guardian_sprite_effective_alpha")
-        current_animation = guard.get("guardian_current_animation")
-        current_frame = guard.get("guardian_current_frame")
-        frame_texture_path = guard.get("guardian_frame_texture_path")
+        body_alpha = guard.get("guardian_body_effective_alpha")
+        guardian_model = guard.get("guardian_model")
         if not _is_javascript_safe_integer(cycle, 1):
             raise RuntimeError(f"guardian capture cycle count is invalid: {source}")
         if not isinstance(guardian_name, str) or not guardian_name.strip():
@@ -2388,24 +2245,15 @@ def _validate_store_capture_state_guard(
         if type(root_alpha) not in (int, float) \
                 or not math.isfinite(root_alpha) \
                 or root_alpha < 0.99 \
-                or type(sprite_alpha) not in (int, float) \
-                or not math.isfinite(sprite_alpha) \
-                or sprite_alpha < 0.99:
+                or type(body_alpha) not in (int, float) \
+                or not math.isfinite(body_alpha) \
+                or body_alpha < 0.99:
             raise RuntimeError(
-                f"guardian real sprite is transparent: {source}"
+                f"guardian real body is transparent: {source}"
             )
-        if not isinstance(current_animation, str) \
-                or not current_animation.strip():
+        if guardian_model not in STORE_CAPTURE_FIELD_GUARDIAN_MODELS:
             raise RuntimeError(
-                f"guardian current animation is empty: {source}"
-            )
-        if not _is_javascript_safe_integer(current_frame, 0):
-            raise RuntimeError(
-                f"guardian current animation frame is invalid: {source}"
-            )
-        if frame_texture_path not in STORE_CAPTURE_FIELD_GUARDIAN_TEXTURE_PATHS:
-            raise RuntimeError(
-                f"guardian current frame is not a field-guardian asset: {source}"
+                f"guardian model is not a field-guardian model: {source}"
             )
         if guard.get("guardian_kind_path") \
                 not in STORE_CAPTURE_FIELD_GUARDIAN_PATHS:
@@ -2441,14 +2289,12 @@ def _validate_store_capture_state_guard(
                 "guardian_visible": True,
                 "guardian_on_screen": True,
                 "hud_boss_visible": True,
-                "guardian_visual_node_present": True,
-                "guardian_visual_node_class": "AnimatedSprite2D",
+                "guardian_body_present": True,
                 "guardian_root_visible_in_tree": True,
-                "guardian_sprite_visible_in_tree": True,
+                "guardian_body_visible_in_tree": True,
                 "guardian_root_opaque": True,
-                "guardian_sprite_opaque": True,
-                "guardian_frame_texture_present": True,
-                "guardian_frame_texture_matches_field": True,
+                "guardian_body_opaque": True,
+                "guardian_model_matches_field": True,
                 "guardian_draw_rect_positive": True,
                 "guardian_draw_rect_intersects_viewport": True,
                 "guardian_visual_ready": True,
@@ -3403,10 +3249,11 @@ def _validate_android_avd_capture_evidence(
     allowed_root: Path,
 ) -> Path:
     # ``wm size`` and config.ini describe the AVD's native display orientation.
-    # Pixel_10 is 1080x2424 there, while the game screenshot is rotated to the
+    # BooKoo_110_Candidate is 1080x2424 there, while the game screenshot is rotated to the
     # landscape ``source_size`` of 2424x1080.  Tablet targets happen to use the
     # same orientation for both, so using source_size here hid this distinction.
-    expected_width, expected_height = contract["config_size"]
+    expected_width, expected_height = contract.get(
+        "display_size", contract["config_size"])
     physical_size = report.get("physical_size")
     density = report.get("density")
     if not isinstance(physical_size, dict) \
@@ -3422,7 +3269,7 @@ def _validate_android_avd_capture_evidence(
             or tuple(map(int, physical_matches[-1])) \
                 != (expected_width, expected_height):
         raise RuntimeError(f"{source} Android wm size raw text differs from reported value")
-    expected_density = int(contract["density_dpi"])
+    expected_density = int(contract.get("display_dpi", contract["density_dpi"]))
     if not isinstance(density, dict) \
             or density.get("dpi") != expected_density \
             or not isinstance(density.get("raw"), str):
@@ -3467,7 +3314,7 @@ def _validate_android_avd_capture_evidence(
         "hw_device_name": contract["hw_device_name"],
         "hw_lcd_width": config_width,
         "hw_lcd_height": config_height,
-        "hw_lcd_density": expected_density,
+        "hw_lcd_density": int(contract["density_dpi"]),
         "image_sysdir": contract["image_sysdir"],
     }
     if normalized != expected_normalized or proof.get("normalized") != normalized:
@@ -4223,20 +4070,26 @@ def _validate_android_tablet_device_proof(
     ))
     if not gesture_lines or report.get("window_gesture_insets") != gesture_lines:
         raise RuntimeError(f"{device} Android gesture inset list differs")
+    # The system states these in dp: 30 at the sides, 24 above, 32 below.
+    dots = int(contract.get("display_dpi", contract["density_dpi"])) / 160
+    beside, above, below = (round(dp * dots) for dp in (30, 24, 32))
     required_frames = {
-        "LEFT": (0, 0, 30, expected_height),
-        "TOP": (0, 0, expected_width, 24),
+        "LEFT": (0, 0, beside, expected_height),
+        "TOP": (0, 0, expected_width, above),
         "RIGHT": (
-            expected_width - 30, 0, expected_width, expected_height,
+            expected_width - beside, 0, expected_width, expected_height,
         ),
         "BOTTOM": (
-            0, expected_height - 32, expected_width, expected_height,
+            0, expected_height - below, expected_width, expected_height,
         ),
     }
+    # Android 14 (API 34) does not print the side; the frame says as much.
+    names_side = int(contract["api_level"]) >= 35
     for side, (x1, y1, x2, y2) in required_frames.items():
         pattern = re.compile(
             rf"type=(?:systemGestures|mandatorySystemGestures).*"
-            rf"frame=\[{x1},{y1}\]\[{x2},{y2}\].*sideHint={side}"
+            rf"frame=\[{x1},{y1}\]\[{x2},{y2}\]"
+            + (rf".*sideHint={side}" if names_side else "")
         )
         if not any(pattern.search(line) for line in gesture_lines):
             raise RuntimeError(
@@ -4495,6 +4348,31 @@ def _validate_ios_app_listing_identity(
         raise RuntimeError(f"{device} {label} production app identity differs")
 
 
+def _validate_ios_devicectl_capture(
+    report: dict[str, object],
+    device: str,
+    capture: dict[str, object],
+    size: tuple[int, int],
+    source: str,
+) -> None:
+    path = _device_capture_repository_file(
+        capture.get("devicectl_capture_path"),
+        f"{source} devicectl capture",
+        allowed_root=REPO_ROOT / "builds/ios-device-evidence" / device,
+    )
+    payload = _read_device_capture_json(path, f"{source} devicectl capture")
+    info, result = payload.get("info"), payload.get("result")
+    if hashlib.sha256(path.read_bytes()).hexdigest() \
+            != capture.get("devicectl_capture_sha256") \
+            or not isinstance(info, dict) \
+            or not isinstance(result, dict) \
+            or info.get("outcome") != "success" \
+            or info.get("commandType") != "devicectl.device.capture.screenshot" \
+            or result.get("deviceIdentifier") != report.get("coredevice_identifier") \
+            or (result.get("width"), result.get("height")) != size:
+        raise RuntimeError(f"{source} iOS devicectl capture proof differs")
+
+
 def _validate_ios_capture_persistence(
     report: dict[str, object],
     device: str,
@@ -4556,6 +4434,7 @@ def _validate_ios_capture_persistence(
     if capture_method not in (
         "xcode-devices-take-screenshot-handoff",
         "pymobiledevice3-dvt-rsd",
+        "devicectl-capture-screenshot",
     ) \
             or files != sorted(IOS_CAPTURE_PERSISTENT_FILES) \
             or any(value is not None for value in before.values()) \
@@ -4739,6 +4618,22 @@ def _validate_device_capture_report(
                 raise RuntimeError(
                     f"{device} iOS Xcode handoff proof is invalid"
                 )
+        elif capture_method == "devicectl-capture-screenshot":
+            if report.get("xcode_screenshot_handoff") is not None \
+                    or report.get("pymobiledevice3_version") is not None \
+                    or report.get("rsd_host") is not None \
+                    or report.get("rsd_port") is not None \
+                    or report.get("rsd_endpoint_ephemeral") is not False \
+                    or report.get("rsd_preflight_path") is not None \
+                    or report.get("rsd_preflight_image_retained") is not False \
+                    or report.get("rsd_preflight_sha256") is not None \
+                    or report.get("rsd_preflight_size") is not None \
+                    or report.get("rsd_identity") is not None \
+                    or report.get("rsd_info_raw_sha256") is not None \
+                    or report.get("rsd_identity_proof_path") is not None:
+                raise RuntimeError(
+                    f"{device} iOS devicectl capture proof is invalid"
+                )
         else:
             raise RuntimeError(f"{device} iOS capture method is invalid")
         _validate_ios_capture_persistence(report, device, capture_method)
@@ -4819,7 +4714,11 @@ def _validate_device_capture_report(
             if capture.get("native_device_framebuffer") is not True \
                     or capture.get("capture_method") != capture_method:
                 raise RuntimeError(f"{source} iOS native capture method differs")
-            if capture_method == "pymobiledevice3-dvt-rsd":
+            if capture_method != "xcode-devices-take-screenshot-handoff":
+                if capture_method == "devicectl-capture-screenshot":
+                    _validate_ios_devicectl_capture(
+                        report, device, capture, (width, height), source
+                    )
                 if capture.get("rsd_host") != report.get("rsd_host") \
                         or capture.get("rsd_port") != report.get("rsd_port") \
                         or capture.get("xcode_handoff_nonce") is not None \
@@ -5230,10 +5129,13 @@ def _app_store_entry_source(
             f"unsupported App Store iPhone source mode: "
             f"{iphone_source_mode}"
         )
+    if device == "ipad-13" \
+            and iphone_source_mode == APP_STORE_SOURCE_ANDROID_AVD_ALL:
+        return _entry_source(entry, locale, APP_STORE_IPAD_ANDROID_TARGET)
     if device == "iphone-6.5" \
-            and iphone_source_mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+            and iphone_source_mode in APP_STORE_ANDROID_IPHONE_MODES:
         # App Store submission slot is iPhone 6.5-inch, but the capture origin is the Android
-        # Pixel_10 AVD. Do not copy into an iOS canonical path or describe it as a native
+        # BooKoo_110_Candidate AVD. Do not copy into an iOS canonical path or describe it as a native
         # capture; return the real Android source path as-is.
         return _entry_source(entry, locale)
     return _entry_source(entry, locale, device)
@@ -5318,6 +5220,7 @@ def _render_marketing_text(
             "--background=none",
             f"--foreground={color}ff",
             f"--font-size={font_size}",
+            f"--font-bold={0.0 if locale in HAND_LOCALES else 0.022}",
             "--margin=0",
             "--ink",
             f"--language={language}",
@@ -5339,6 +5242,145 @@ def _render_marketing_text(
     return canvas.width, canvas.height
 
 
+def _torn_edge(length: int, seed: int, reach: float) -> list[float]:
+    """How far a torn edge strays, pixel by pixel: slow bends with small nicks on them."""
+    chance = random.Random(seed)
+    edge = [0.0] * length
+    for step, weight in ((190, 0.5), (47, 0.3), (9, 0.2)):
+        knots = [chance.uniform(-1.0, 1.0) for _ in range(length // step + 3)]
+        for at in range(length):
+            index, part = divmod(at / step, 1.0)
+            ease = part * part * (3.0 - 2.0 * part)
+            low = knots[int(index)]
+            edge[at] += weight * reach * (low + (knots[int(index) + 1] - low) * ease)
+    return edge
+
+
+def _render_paper_mount(
+    size: tuple[int, int],
+    hole: tuple[int, int, int, int],
+    output: Path,
+) -> Path:
+    """A sheet of the game's hanji with a window torn in it, to lie over a screen.
+
+    The window is a little smaller than `hole`, so the tear always lies on the picture. The white
+    pulp shows along the tear and the sheet throws a soft shadow on what is under it.
+    """
+    width, height = size
+    left, top, hole_width, hole_height = hole
+    if left < 0 or top < 0 or left + hole_width > width or top + hole_height > height:
+        raise RuntimeError(f"paper mount window is outside the sheet: {hole} in {size}")
+    reach = width / 560.0
+    pulp = reach * 1.5
+    shadow = width / 110.0
+    inset = reach * 2.0 + pulp
+    band = math.ceil(inset + reach * 2.0 + shadow)
+    grain = _read_png_rgba(PAPER_GRAIN)
+    sheets: list[bytes] = []
+    for y in range(grain.height):
+        row = bytearray()
+        for x in range(width):
+            shade = grain.pixels[(y * grain.width + x % grain.width) * 4]
+            row.extend((*(channel * shade // 255 for channel in PAPER_DYE), 255))
+        sheets.append(bytes(row))
+    tear_top = _torn_edge(hole_width, 11, reach)
+    tear_bottom = _torn_edge(hole_width, 23, reach)
+    tear_left = _torn_edge(hole_height, 37, reach)
+    tear_right = _torn_edge(hole_height, 41, reach)
+    raw = bytearray()
+    for y in range(height):
+        row = bytearray(sheets[y % grain.height])
+        down = y - top
+        if 0 <= down < hole_height:
+            up = hole_height - 1 - down
+            if min(down, up) < band:
+                near: Iterable[int] = range(hole_width)
+            else:
+                near = (*range(band), *range(hole_width - band, hole_width))
+                start = (left + band) * 4
+                row[start : start + (hole_width - 2 * band) * 4] = bytes(
+                    (hole_width - 2 * band) * 4
+                )
+            for across in near:
+                # Distance into the window from its nearest torn edge; below zero is still paper.
+                depth = min(
+                    across - tear_left[down],
+                    hole_width - 1 - across - tear_right[down],
+                    down - tear_top[across],
+                    up - tear_bottom[across],
+                ) - inset
+                at = (left + across) * 4
+                if depth >= shadow:
+                    row[at : at + 4] = b"\0\0\0\0"
+                elif depth >= 0.0:
+                    fade = 1.0 - depth / shadow
+                    row[at : at + 4] = bytes((20, 12, 28, int(150 * fade * fade)))
+                elif depth >= -pulp:
+                    row[at : at + 4] = bytes((*PAPER_PULP, 255))
+        raw.append(0)
+        raw.extend(row)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + _png_chunk(b"IDAT", zlib.compress(bytes(raw), 1))
+        + _png_chunk(b"IEND", b"")
+    )
+    return output
+
+
+def _mounted_screenshot(
+    ffmpeg: str,
+    hb_view: str,
+    source: Path,
+    caption: str,
+    locale: str,
+    transform: dict[str, object],
+    font_size: int,
+    temporary_path: Path,
+    name: str,
+    output: Path,
+) -> None:
+    """One store picture: the whole screen under a paper mount, the caption written above it."""
+    source_width, source_height = _png_size(source)
+    size = (int(transform["target_width"]), int(transform["target_height"]))
+    hole = (
+        int(transform["offset_x"]),
+        int(transform["offset_y"]),
+        int(transform["scaled_width"]),
+        int(transform["scaled_height"]),
+    )
+    mount = temporary_path / ("mount-" + "-".join(map(str, (*size, *hole))) + ".png")
+    with MOUNT_LOCK:
+        if not mount.is_file():
+            _render_paper_mount(size, hole, mount)
+    label_path = temporary_path / f"{name}-label.png"
+    label_width, label_height = _render_marketing_text(
+        hb_view,
+        _marketing_font(locale),
+        caption,
+        locale,
+        # The CJK face fills its square, the handwriting does not.
+        font_size if locale in HAND_LOCALES else round(font_size * 0.78),
+        PAPER_INK,
+        label_path,
+    )
+    if label_width > hole[2] or label_height > hole[1]:
+        raise RuntimeError(f"caption does not fit above the picture: {caption}")
+    crop_height = source_height - int(transform["crop_bottom"])
+    _run_screenshot_composite(
+        ffmpeg,
+        (source, mount, label_path),
+        output,
+        f"[0:v]crop={source_width}:{crop_height}:0:0,"
+        f"scale={hole[2]}:{hole[3]}:flags=lanczos,"
+        f"pad={size[0]}:{size[1]}:{hole[0]}:{hole[1]}[screen];"
+        "[screen][1:v]overlay=0:0:format=gbrp[mounted];"
+        f"[mounted][2:v]overlay=x=(W-w)/2:y={(hole[1] - label_height) // 2}:format=gbrp,"
+        "format=rgb24[out]",
+    )
+
+
 def _render_play_screenshot(
     ffmpeg: str,
     hb_view: str,
@@ -5356,60 +5398,28 @@ def _render_play_screenshot(
     crop_bottom = int(entry.get("crop_bottom", 0))
     if crop_bottom >= height:
         raise RuntimeError(f"invalid crop_bottom: {source} ({crop_bottom})")
-    crop_height = height - crop_bottom
-    scaled_width, scaled_height = _fit_dimensions(width, crop_height, 1920, 1080)
-    offset_x = (1920 - scaled_width) // 2
-    offset_y = (1080 - scaled_height) // 2
-
     labels = entry["labels"]
     if not isinstance(labels, dict):
         raise RuntimeError(f"invalid screenshot label: {entry['output']}")
-    label_path = temporary_path / f"play-{locale}-label-{index}.png"
-    _, label_height = _render_marketing_text(
-        hb_view,
-        font,
-        str(labels[locale]),
-        locale,
-        36,
-        "d6f3ff",
-        label_path,
-    )
     output = (
         (output_root or PLAY_SCREENSHOT_OUTPUT)
         / PLAY_LOCALES[locale]
         / "screenshots"
         / str(entry["output"])
     )
-    brand_path = temporary_path / f"play-{locale}-brand-{index}.png"
-    _, brand_height = _render_marketing_text(
-        hb_view,
-        font,
-        BRAND_LABELS[locale],
-        locale,
-        24,
-        "758bb6",
-        brand_path,
-    )
-    label_y = max((offset_y - label_height) // 2, 6)
-    brand_y = min(
-        offset_y + scaled_height + 28,
-        1080 - brand_height - 10,
-    )
-    filter_graph = (
-        f"[0:v]crop={width}:{crop_height}:0:0,"
-        f"scale={scaled_width}:{scaled_height}:flags=lanczos,"
-        f"pad=1920:1080:{offset_x}:{offset_y}:color=0x0b0e1c,"
-        f"drawbox=x={offset_x}:y={offset_y}:w={scaled_width}:h={scaled_height}:"
-        "color=0xf5c84b@0.85:t=4[base];"
-        f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-        f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-        "format=rgb24[out]"
-    )
-    _run_screenshot_composite(
+    transform = _app_store_transform(width, height - crop_bottom, PLAY_PHONE_FORMAT)
+    transform["crop_bottom"] = crop_bottom
+    _mounted_screenshot(
         ffmpeg,
-        (source, label_path, brand_path),
+        hb_view,
+        source,
+        str(labels[locale]),
+        locale,
+        transform,
+        int(PLAY_PHONE_FORMAT["font_size"]),
+        temporary_path,
+        f"play-{locale}-{index}",
         output,
-        filter_graph,
     )
     _validate_screenshot_file(
         f"Play {PLAY_LOCALES[locale]}", output, (1920, 1080))
@@ -5529,22 +5539,11 @@ def _render_app_store_screenshot(
         raise RuntimeError(f"device capture is missing: {source}")
     source_width, source_height = _png_size(source)
     # App Store marketing composite keeps the full source screen. Both physical iOS and the
-    # explicit Android Pixel_10 AVD exception preserve aspect ratio with no crop.
+    # explicit Android BooKoo_110_Candidate AVD exception preserve aspect ratio with no crop.
     transform = _app_store_transform(source_width, source_height, spec)
     crop_bottom = int(transform["crop_bottom"])
     if crop_bottom >= source_height:
         raise RuntimeError(f"invalid crop_bottom: {source} ({crop_bottom})")
-    crop_height = source_height - crop_bottom
-
-    target_width = int(transform["target_width"])
-    target_height = int(transform["target_height"])
-    header = int(transform["header"])
-    footer = int(transform["footer"])
-    margin = int(spec["margin"])
-    scaled_width = int(transform["scaled_width"])
-    scaled_height = int(transform["scaled_height"])
-    offset_x = int(transform["offset_x"])
-    offset_y = int(transform["offset_y"])
 
     labels = entry["labels"]
     if not isinstance(labels, dict):
@@ -5556,76 +5555,17 @@ def _render_app_store_screenshot(
         / device
         / str(entry["output"])
     )
-    font_size = int(spec["font_size"])
-    brand_size = int(spec["brand_size"])
-    border = int(spec["border"])
-    label_path = temporary_path / f"apple-{locale}-{device}-{index}-label.png"
-    _, label_height = _render_marketing_text(
+    _mounted_screenshot(
+        ffmpeg,
         hb_view,
-        font,
+        source,
         str(labels[locale]),
         locale,
-        font_size,
-        "d6f3ff",
-        label_path,
-    )
-    brand_path = temporary_path / f"apple-{locale}-{device}-{index}-brand.png"
-    _, brand_height = _render_marketing_text(
-        hb_view,
-        font,
-        BRAND_LABELS[locale],
-        locale,
-        brand_size,
-        "758bb6",
-        brand_path,
-    )
-    label_y = (header - label_height) // 2
-    brand_y = target_height - footer + (footer - brand_height) // 2
-    decoration = (
-        f"drawbox=x=0:y=0:w={target_width}:h={header}:color=0x121932@1:t=fill,"
-        f"drawbox=x=0:y={target_height - footer}:w={target_width}:h={footer}:"
-        "color=0x121932@1:t=fill,"
-        f"drawbox=x={offset_x}:y={offset_y}:w={scaled_width}:h={scaled_height}:"
-        f"color=0xf5c84b@0.9:t={border},"
-        f"drawbox=x={margin // 2}:y={margin // 2}:"
-        f"w={target_width - margin}:h={target_height - margin}:"
-        f"color=0x758bb6@0.7:t={max(border // 2, 2)}"
-    )
-    if device == "ipad-13":
-        # iPad is much squarer than the game's 808:360 landscape screen. Without cropping or
-        # stretching the full UI, reuse the same device capture as a darkened blurred backdrop
-        # to fill the large vertical margins as a marketing frame. The sharp front screen is the only UI.
-        filter_graph = (
-            f"[0:v]crop={source_width}:{crop_height}:0:0,"
-            "split=2[background][foreground];"
-            f"[background]scale={target_width}:{target_height}:"
-            "force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={target_width}:{target_height},"
-            "gblur=sigma=32:steps=3,eq=brightness=-0.18:saturation=0.65[backdrop];"
-            f"[foreground]scale={scaled_width}:{scaled_height}:flags=lanczos[game];"
-            f"[backdrop][game]overlay={offset_x}:{offset_y},"
-            + decoration
-            + "[base];"
-            f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-            f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-            "format=rgb24[out]"
-        )
-    else:
-        filter_graph = (
-            f"[0:v]crop={source_width}:{crop_height}:0:0,"
-            f"scale={scaled_width}:{scaled_height}:flags=lanczos,"
-            f"pad={target_width}:{target_height}:{offset_x}:{offset_y}:color=0x0b0e1c,"
-            + decoration
-            + "[base];"
-            f"[base][1:v]overlay=x=(W-w)/2:y={label_y}[labeled];"
-            f"[labeled][2:v]overlay=x=(W-w)/2:y={brand_y},"
-            "format=rgb24[out]"
-        )
-    _run_screenshot_composite(
-        ffmpeg,
-        (source, label_path, brand_path),
+        transform,
+        int(spec["font_size"]),
+        temporary_path,
+        f"apple-{locale}-{device}-{index}",
         output,
-        filter_graph,
     )
     _validate_screenshot_file(
         f"App Store {app_store_locale} {device}", output, spec["size"])
@@ -5780,34 +5720,37 @@ def _render_app_store_screenshot_outputs(
     app_store_output_root: Path,
     iphone_source_mode: str,
 ) -> list[Path]:
-    outputs: list[Path] = []
-    for index, entry in enumerate(entries, start=1):
-        for locale in SCREENSHOT_LOCALES:
-            for device, spec in APP_STORE_FORMATS.items():
-                outputs.append(
-                    _render_app_store_screenshot(
-                        ffmpeg,
-                        hb_view,
-                        font,
-                        entry,
-                        index,
-                        locale,
-                        device,
-                        spec,
-                        temporary_path,
-                        app_store_output_root,
-                        iphone_source_mode,
-                    )
-                )
-    for review in iap_reviews:
-        outputs.append(
-            _render_iap_review_screenshot(
+    # The work is done by ffmpeg and hb-view, so threads are enough. The order stays the same.
+    with ThreadPoolExecutor(max_workers=SCREENSHOT_WORKERS) as pool:
+        jobs = [
+            pool.submit(
+                _render_app_store_screenshot,
+                ffmpeg,
+                hb_view,
+                font,
+                entry,
+                index,
+                locale,
+                device,
+                spec,
+                temporary_path,
+                app_store_output_root,
+                iphone_source_mode,
+            )
+            for index, entry in enumerate(entries, start=1)
+            for locale in SCREENSHOT_LOCALES
+            for device, spec in APP_STORE_FORMATS.items()
+        ]
+        jobs.extend(
+            pool.submit(
+                _render_iap_review_screenshot,
                 ffmpeg,
                 review,
                 app_store_output_root / "iap-review",
             )
+            for review in iap_reviews
         )
-    return outputs
+        return [job.result() for job in jobs]
 
 
 def _render_all_screenshot_outputs(
@@ -6013,13 +5956,17 @@ def _validate_app_store_capture_sources(
         )
     pixel_report = _validate_capture_report(entries)
     native_iphone_files = _iphone_native_capture_files()
-    if iphone_source_mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+    if iphone_source_mode in APP_STORE_ANDROID_IPHONE_MODES:
         if native_iphone_files:
             raise RuntimeError(
                 "Android AVD iPhone marketing mode and physical iPhone evidence both "
                 "exist. Make the capture origin unambiguous"
             )
-        selected_devices = ("ipad-13",)
+        selected_devices = (
+            (APP_STORE_IPAD_ANDROID_TARGET,)
+            if iphone_source_mode == APP_STORE_SOURCE_ANDROID_AVD_ALL
+            else ("ipad-13",)
+        )
     else:
         selected_devices = ("iphone-6.5", "ipad-13")
     device_contexts = _validate_device_capture_reports_for_targets(
@@ -6035,13 +5982,55 @@ def _validate_app_store_capture_sources(
     }
 
 
+def _android_tablet_capture_origin(
+    context: object,
+) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
+    target = APP_STORE_IPAD_ANDROID_TARGET
+    report = context.get("report") if isinstance(context, dict) else None
+    report_path = context.get("report_path") if isinstance(context, dict) else None
+    if not isinstance(report, dict) or not isinstance(report_path, Path):
+        raise RuntimeError(f"{target} capture context is missing")
+    snapshot = report.get("source_before")
+    anchor = report.get("persistence_anchor")
+    captures = report.get("captures")
+    if not isinstance(snapshot, dict) or not isinstance(anchor, dict) \
+            or not isinstance(captures, list):
+        raise RuntimeError(f"{target} capture report is incomplete")
+    artifact = _capture_report_artifact(report_path, f"{target} capture report")
+    size = report.get("physical_size")
+    return ({
+        "platform": "ANDROID",
+        "environment": "AVD",
+        "native_ios_capture": False,
+        "avd_name": report.get("avd_name"),
+        "api_level": report.get("api_level"),
+        "display_size": [size["height"], size["width"]]
+            if isinstance(size, dict) else None,
+        "capture_id": anchor.get("capture_id"),
+        "captured_at": report.get("captured_at"),
+        "capture_report_path": artifact["path"],
+        "capture_report_sha256": artifact["sha256"],
+        "runtime_sha256": snapshot.get("runtime_sha256"),
+        "input_sha256": _fingerprint_map_sha256(
+            snapshot.get("source_input_sha256"),
+            f"{target} capture input",
+        ),
+        "build_artifact_path": report.get("apk_path"),
+        "build_artifact_sha256": report.get("apk_sha256"),
+    }, {
+        str(capture["source"]): capture
+        for capture in captures
+        if isinstance(capture, dict) and isinstance(capture.get("source"), str)
+    })
+
+
 def _capture_origin_for_app_store_target(
     device: str,
     capture_context: dict[str, object],
 ) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
     mode = str(capture_context["iphone_source_mode"])
     if device == "iphone-6.5" \
-            and mode == APP_STORE_IPHONE_SOURCE_ANDROID_AVD:
+            and mode in APP_STORE_ANDROID_IPHONE_MODES:
         report = capture_context["pixel_report"]
         if not isinstance(report, dict):
             raise RuntimeError("Pixel capture report is missing")
@@ -6080,6 +6069,10 @@ def _capture_origin_for_app_store_target(
         }, capture_map)
 
     contexts = capture_context.get("device_contexts")
+    if device == "ipad-13" and mode == APP_STORE_SOURCE_ANDROID_AVD_ALL:
+        context = contexts.get(APP_STORE_IPAD_ANDROID_TARGET) \
+            if isinstance(contexts, dict) else None
+        return _android_tablet_capture_origin(context)
     context = contexts.get(device) if isinstance(contexts, dict) else None
     if not isinstance(context, dict):
         raise RuntimeError(f"{device} physical iOS capture context is missing")
@@ -6912,9 +6905,9 @@ def main() -> int:
         choices=APP_STORE_IPHONE_SOURCE_MODES,
         default=None,
         help=(
-            "source for App Store iPhone creation. Default is physical-ios; "
-            "Android Pixel AVD marketing composites must explicitly pass "
-            "android-pixel-avd at create time"
+            "source for App Store creation. Default is physical-ios; "
+            "android-pixel-avd takes the iPhone set from the shared Android AVD, "
+            "android-avd takes the iPad set from it as well (drawn at 2732x2048)"
         ),
     )
     args = parser.parse_args()

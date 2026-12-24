@@ -175,7 +175,8 @@ func _physics_body(delta: float) -> void:
 	if get_tree().paused:
 		return
 	# Nothing the story wants to say matters to a bot.
-	_arena.set("_pending_story_cycle", 0)
+	_arena.set("_story_end_due", 0)
+	_arena.set("_story_start_due", false)
 	_keep_alive(delta)
 	_sample(delta)
 	match _step:

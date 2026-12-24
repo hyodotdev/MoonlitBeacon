@@ -1,0 +1,82 @@
+# Upgrade log
+
+One entry for every run of the `upgrade-game-model` skill, newest first. A run reads the last entries
+before it starts and adds its own before it ends. Keep an entry to what the next model needs: scores, what changed,
+what was thrown away and why, what is left.
+
+
+## 2026-12-23 — 5.0.0, before release
+
+The run the skill was made from, so the scores were given afterwards by the agent that built it,
+from pictures and bot runs. Read them as a guess and score again.
+
+| Row | Before | After | Rests on |
+| --- | --- | --- | --- |
+| Characters | 5 | 8 | boards of all heroes, spirits and guardians on the stage; nineteen face sheets |
+| Story | 4 | 8 | ten acts read in five languages; dialogue pictures of eight nights |
+| Difficulty | 6 | 8 | the endless road rises forever; bot runs in `notes/plans/5-0-0-story.md` |
+| Places | 6 | 8 | tour of the six places in 3D |
+| Feel | 5 | 8 | frame by frame films of the play bot; 0.95 hits a minute, the bot spends 35% of a run with a bullet close by while it strikes (24% before) |
+| Screens, sound, smoothness | not scored again | | tests only |
+
+**Changed.** The night became a 3D stage over the old flat rules. The story grew from one episode to ten acts, thirty
+nights and a road that never ends. Every figure got a joke of its own. Every speaker got eight faces, one word per line
+says which.
+
+**Thrown away.** The painted 2D figures of the first 5.0.0: weapons floated beside the hands and the poses looked stiff.
+One still picture per speaker: thirty nights with one face felt dead.
+
+Ping-pong eyes and rims stuck on the 3D faces: the user asked why everybody wore glasses. The painted eyes stay as they are.
+Bullets in five colours with little faces: on a blue river a blue bullet is a decoration. One hot pink family that
+nothing else uses, a white heart, a streak and a dark floor made them readable at once.
+A light on the hero's chest for the point that must not be touched, as in games about planes: the user asked what the dot
+was. A mark that needs explaining is not a mark. The bullet that is going to hit flashes instead.
+
+Arrows of light on the floor that led to the next beacon: they lay under the hero's feet in the middle of the fight, and
+the user found them annoying. A small map in the corner, a pillar of light over the beacon and the pointer at the edge
+took their place.
+The same white orbs circling everybody: each hero has their own thing now.
+A world at the size it was painted: trees twice as tall as the hero, tents nobody could enter, lights strung at the
+waist. It was right for flat pictures and looked like toys beside figures that stand up; the user saw it at once. Pieces
+now have a `grow` in `tools/pack_storybook_world.py`. When something grows, check four things: the circle that blocks,
+the reach of the distance map in `RoomPlan` (a house wider than it measures finds no place at all), what hides behind
+the crown, and the border trees at the lower edge.
+Pieces that only circled the hero: the user said swords going round and round mean nothing. They are now the gauge of
+a finisher that throws them all away. An ornament near the hero has to be about to do something.
+Bullets that only fly straight: the user asked for things thrown in a bow, so some now go over everybody's head and the
+mark on the floor is what you dodge.
+Pictures of the 3D heroes on the title, first painted, then photographed: the user called the faces ghostly. The
+title is now a small round world with the real figures running on it, seen from the side and never close up. Animals
+that only bobbed up and down were noticed at once, so the frog and the rabbit got bones and a jump
+(`tools/stage/joints.py`). Every sprite sheet nobody saw any more is gone from the repo.
+A light disc around the rabbits on the moon: they are a faint shadow now, as in the tale.
+Dark boxes with gold rims for the interface: they read as made by a machine. Mulberry paper cut by hand, one
+handwriting, and things from the world for buttons.
+Music by synthesizer over a drum machine: it could have belonged to any game. A folk band in real Korean metres, one
+tune a place (`tools/folk_band.py`). An agent cannot hear; it checked tuning in cents, bar lengths, the level of
+every line and spectrograms, and the ear is the user's.
+Warnings painted on the floor, first as red lines, then as soft coral and mint light: the user called both made by a
+machine and would rather have none. Now the shots of the next volley bud round the body on the very sides they will fly
+to, a charge leans back and scrapes the ground, and what falls sends its shadow. The rings under the hero, chests,
+beacons and pick-ups went the same way. The angles still come from one function, so the test for fair volleys kept
+its meaning.
+Lines like "Volley complete · 8/8": words joined by dots and nouns without a speaker read as written by a machine. Say it
+the way somebody would call it across a room.
+
+Night-blue boxes with gold rims, a row of hearts, pills for gauges and a rounded game font: the user liked the figures
+and said the interface looked made by a machine. Same radius, same rim, same gradient on every box is what gives it away.
+Now nothing is a box: sheets of dyed paper cut from their own size, one handwriting for all words, and a thing for each
+number (a lantern for a life, a knot on a fuse for a firework, a moon that wanes for the dash). Before adding a bar or a
+label, ask what object of this village would show it.
+
+**What worked.** One finished sheet as the style reference and one portrait of the person as the identity reference gave
+nineteen sheets that look like one hand. Cutting faces: a loose drop or star belongs to the head with the smallest gap,
+not to the nearest middle.
+
+**Left for the next model.**
+
+- The jokes on the 3D figures are simple solids glued to the head bone; the faces of the models themselves do not move.
+- Meshy batch for the people of the village, who still have no figure on the stage (`notes/plans/5-0-0-story.md`).
+- Sound was not touched: nobody speaks, laughs or gasps with their new faces yet.
+- Smoothness with a crowd. A phone from 2017 (debug build) runs 59 fps with 14 spirits, 51 with 28, 45 with 40 and 38
+  with 60. Before the jokes were put on it was 60, 56, 53 and 40: they are paid for with triangles.

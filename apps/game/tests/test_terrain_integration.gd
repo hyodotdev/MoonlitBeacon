@@ -13,7 +13,7 @@ const MOON_DEW_SCENE: PackedScene = preload("res://scenes/items/moon_dew.tscn")
 const MOON_BOLT_SCENE: PackedScene = preload("res://scenes/actors/moon_bolt.tscn")
 const KEEPER: String = "res://resources/heroes/keeper.tres"
 const WARDEN: String = "res://resources/heroes/warden.tres"
-const KEEPER_IDLE: String = "res://assets/custom/actors/heroes/keeper/idle.png"
+const KEEPER_MODEL: String = "res://assets/custom/models/heroes/keeper.glb"
 const FIELD_GUARDIAN: String = "res://resources/guardian_field.tres"
 const WISP: String = "res://resources/wisp.tres"
 
@@ -50,7 +50,12 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _test_safe_ui_capture_guards(arena)
+	# The run stands still for this one: a notice from the fight itself would take the banner over.
+	arena.process_mode = Node.PROCESS_MODE_DISABLED
+	(arena.get_node("Ui") as Node).process_mode = Node.PROCESS_MODE_ALWAYS
 	await _test_pause_banner_suppression(arena)
+	(arena.get_node("Ui") as Node).process_mode = Node.PROCESS_MODE_INHERIT
+	arena.process_mode = Node.PROCESS_MODE_INHERIT
 	await _test_dialogue_and_result_back_input(arena)
 	_freeze_existing(arena)
 
@@ -71,7 +76,7 @@ func _run() -> void:
 	_expect_equal(player.attack_damage, 4, "Keeper starting damage +25%")
 	_expect_approx(player.speed, 95.2, "Keeper starting move speed -15%")
 	_expect_approx(player.dash_cooldown_time, 1.235, "Keeper dash cooldown +30%")
-	_expect_equal(_hero_sprite_source(player), KEEPER_IDLE, "run-start Keeper sheet")
+	_expect_equal(_hero_model_source(arena), KEEPER_MODEL, "run-start Keeper figure")
 
 	# A payment refund immediately reverts vault select to Warden, but the already-open run's look, start
 	# relics, stats, and record hero must stay Keeper through the end.
@@ -89,7 +94,7 @@ func _run() -> void:
 	_expect_equal(player.attack_damage, 4, "Keeper damage kept after refund")
 	_expect_approx(player.speed, 95.2, "Keeper move speed kept after refund")
 	_expect_approx(player.dash_cooldown_time, 1.235, "Keeper dash kept after refund")
-	_expect_equal(_hero_sprite_source(player), KEEPER_IDLE, "Keeper sheet kept after refund")
+	_expect_equal(_hero_model_source(arena), KEEPER_MODEL, "Keeper figure kept after refund")
 	_expect_equal(player.get_parent(), arena, "Player shared y-sort root")
 	_expect_equal(spirit.get_parent(), arena, "Spirit shared y-sort root")
 	await _test_guardian_capture_visual_guards(arena, player, spirit)
@@ -183,6 +188,9 @@ func _run() -> void:
 	# Even if kills pile up in one physics tick, the battlefield-wide cooldown reserves only one.
 	arena.set("_health", 2)
 	arena.set("_max_health", 5)
+	# A kill earlier in the run may have left its own dew cooling down.
+	arena.set("_pending_dews", 0)
+	arena.set("_dew_drop_cooldown", 0.0)
 	arena.set("_dew_multiplier", 100.0)
 	for i in 10:
 		arena.call("_maybe_drop_dew", Vector2(320.0 + i, 320.0), false)
@@ -354,7 +362,7 @@ func _run() -> void:
 	# Shake happens only in the camera world transform; structure local coords do not move.
 	var camera: Camera2D = player.get_node("Cam") as Camera2D
 	_expect_true(
-		camera.zoom.is_equal_approx(Vector2.ONE * (4.0 / 3.0)),
+		camera.zoom.is_equal_approx(Vector2.ONE * Room.WORLD_CAMERA_ZOOM),
 		"world-camera zoom stays independent of HUD scale")
 	arena.call("_shake", 4.0)
 	arena.call("_tick_shake", 0.04)
@@ -590,15 +598,12 @@ func _is_isolated() -> bool:
 	return safe
 
 
-func _hero_sprite_source(player: Player) -> String:
-	var sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	if sprite == null or sprite.sprite_frames == null:
+## The model of the figure that stands for the hero in the 3D view.
+func _hero_model_source(arena: Node2D) -> String:
+	var stage: StageView = arena.get("_stage") as StageView
+	if stage == null or stage._cast.hero == null:
 		return ""
-	var texture: AtlasTexture = sprite.sprite_frames.get_frame_texture(
-		&"idle_down", 0) as AtlasTexture
-	if texture == null or texture.atlas == null:
-		return ""
-	return texture.atlas.resource_path
+	return stage._cast.hero.body.scene_file_path
 
 
 func _test_safe_ui_capture_guards(arena: Node2D) -> void:
@@ -624,7 +629,7 @@ func _test_safe_ui_capture_guards(arena: Node2D) -> void:
 	var hud: Control = arena.get_node("Ui/Hud") as Control
 	var right_panel: Control = hud.get_node("RightPanel") as Control
 	_expect_equal(
-		right_panel.custom_minimum_size, Vector2(320.0, 26.0),
+		right_panel.custom_minimum_size, Vector2(134.0, 18.0),
 		"right HUD pinned minimum size")
 	var right_before: Rect2 = right_panel.get_global_rect()
 	hud.call("set_kills", 999_999)
@@ -748,9 +753,9 @@ func _test_guardian_capture_visual_guards(
 		arena: Node2D, player: Player, spirit: Node2D) -> void:
 	var original_kind: SpiritKind = spirit.get("kind") as SpiritKind
 	var original_position: Vector2 = spirit.position
-	var sprite: AnimatedSprite2D = spirit.get_node("Sprite") as AnimatedSprite2D
-	var original_sprite_visible: bool = sprite.visible
-	var original_sprite_scale: Vector2 = sprite.scale
+	var pose: Node2D = spirit.get_node("Pose") as Node2D
+	var original_pose_visible: bool = pose.visible
+	var original_pose_scale: Vector2 = pose.scale
 	var field_kind: SpiritKind = load(FIELD_GUARDIAN) as SpiritKind
 	_expect_true(field_kind != null, "04 capture field-guardian resource")
 	if field_kind == null:
@@ -769,8 +774,7 @@ func _test_guardian_capture_visual_guards(
 	spirit.position = player.position + Vector2(96.0, 0.0)
 	spirit.visible = true
 	spirit.modulate.a = 1.0
-	sprite.visible = true
-	sprite.scale = Vector2.ONE
+	pose.visible = true
 	arena.set("_guardian", spirit)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -831,13 +835,12 @@ func _test_guardian_capture_visual_guards(
 	var state: Dictionary = arena.call(
 		"_debug_guardian_capture_visual_state") as Dictionary
 	for field in [
-		"guardian_visual_node_present",
+		"guardian_body_present",
 		"guardian_root_visible_in_tree",
-		"guardian_sprite_visible_in_tree",
+		"guardian_body_visible_in_tree",
 		"guardian_root_opaque",
-		"guardian_sprite_opaque",
-		"guardian_frame_texture_present",
-		"guardian_frame_texture_matches_field",
+		"guardian_body_opaque",
+		"guardian_model_matches_field",
 		"guardian_draw_rect_positive",
 		"guardian_draw_rect_intersects_viewport",
 		"guardian_draw_rect_fully_inside_viewport",
@@ -848,14 +851,7 @@ func _test_guardian_capture_visual_guards(
 		"guardian_visual_ready",
 	]:
 		_expect_true(bool(state.get(field, false)), "04 field guardian live " + field)
-	_expect_equal(
-		state.get("guardian_visual_node_class"),
-		"AnimatedSprite2D",
-		"04 field guardian actual AnimatedSprite2D")
-	_expect_equal(
-		state.get("guardian_frame_texture_path"),
-		"res://assets/custom/actors/guardians/field.png",
-		"04 field guardian current actual frame source")
+	_expect_equal(state.get("guardian_model"), "field", "04 field guardian actual model")
 	_expect_equal(
 		(state.get("guardian_draw_rect", []) as Array).size(),
 		4,
@@ -911,66 +907,38 @@ func _test_guardian_capture_visual_guards(
 		not bool(state.get("guardian_root_opaque", true)),
 		"rejects opaque judgement for a root-alpha-0 guardian")
 	_expect_true(
-		not bool(state.get("guardian_sprite_opaque", true)),
-		"root alpha 0 also rejects child-Sprite opaque judgement")
+		not bool(state.get("guardian_body_opaque", true)),
+		"root alpha 0 also rejects body opaque judgement")
 	_expect_true(
 		not bool(state.get("guardian_visual_ready", true)),
 		"rejects ready for a root-alpha-0 guardian")
 	spirit.modulate = original_root_modulate
 
-	sprite.visible = false
+	pose.visible = false
 	state = arena.call("_debug_guardian_capture_visual_state") as Dictionary
 	_expect_true(
-		not bool(state.get("guardian_sprite_visible_in_tree", true)),
-		"reproduces the hidden-guardian Sprite counterexample")
+		not bool(state.get("guardian_body_visible_in_tree", true)),
+		"reproduces the hidden-guardian body counterexample")
 	_expect_true(
 		not bool(state.get("guardian_visual_ready", true)),
-		"rejects ready for a hidden guardian Sprite")
-	sprite.visible = true
+		"rejects ready for a hidden guardian body")
+	pose.visible = true
 
-	var original_frames: SpriteFrames = sprite.sprite_frames
-	var original_animation: StringName = sprite.animation
-	var original_frame: int = sprite.frame
-	var swapped_frames: SpriteFrames = SpriteFrames.new()
-	swapped_frames.add_frame(
-		&"default",
-		load("res://assets/custom/actors/spirits/wisp.png") as Texture2D)
-	sprite.sprite_frames = swapped_frames
-	sprite.play(&"default")
+	duplicated_field_kind.model = "forest"
 	state = arena.call("_debug_guardian_capture_visual_state") as Dictionary
+	_expect_equal(state.get("guardian_model"), "forest", "another guardian's model is exposed")
 	_expect_true(
-		bool(state.get("guardian_frame_texture_present", false)),
-		"reproduces the counterexample of swapping another live spirit frame")
-	_expect_equal(
-		state.get("guardian_frame_texture_path"),
-		"res://assets/custom/actors/spirits/wisp.png",
-		"swapped actual spirit-frame source is exposed")
-	_expect_true(
-		not bool(state.get("guardian_frame_texture_matches_field", true)),
-		"rejects a live frame resource that is not the field guardian")
+		not bool(state.get("guardian_model_matches_field", true)),
+		"rejects a model that is not the field guardian")
 	_expect_true(
 		not bool(state.get("guardian_visual_ready", true)),
-		"rejects ready after swapping another live spirit frame")
-
-	sprite.sprite_frames = SpriteFrames.new()
-	sprite.play(&"default")
-	state = arena.call("_debug_guardian_capture_visual_state") as Dictionary
-	_expect_true(
-		not bool(state.get("guardian_frame_texture_present", true)),
-		"reproduces the frameless-guardian AnimatedSprite counterexample")
-	_expect_true(
-		not bool(state.get("guardian_draw_rect_positive", true)),
-		"rejects a frameless guardian draw region")
-	_expect_true(
-		not bool(state.get("guardian_visual_ready", true)),
-		"rejects ready for a frameless guardian")
-	sprite.sprite_frames = original_frames
-	sprite.play(original_animation)
-	sprite.frame = original_frame
+		"rejects ready for another guardian's model")
+	duplicated_field_kind.model = "field"
 
 	# Node2D internally corrects an exact 0 scale, so confirm the positive draw-region gate
 	# with an essentially empty transform.
-	sprite.scale = Vector2(0.001, 0.001)
+	var shown_pose_scale: Vector2 = pose.scale
+	pose.scale = Vector2(0.001, 0.001)
 	state = arena.call("_debug_guardian_capture_visual_state") as Dictionary
 	_expect_true(
 		not bool(state.get("guardian_draw_rect_positive", true)),
@@ -978,16 +946,13 @@ func _test_guardian_capture_visual_guards(
 	_expect_true(
 		not bool(state.get("guardian_visual_ready", true)),
 		"rejects sub-1px guardian ready")
-	sprite.scale = Vector2.ONE
+	pose.scale = shown_pose_scale
 
 	# Even with the whole body visible, sticking to the left used to pass the old intersection check.
 	# The center-focus contract explicitly rejects this framing.
-	var frame_texture: Texture2D = sprite.sprite_frames.get_frame_texture(
-		sprite.animation, sprite.frame)
 	var central_position: Vector2 = spirit.position
 	var central_canvas_rect: Rect2 = arena.call(
-		"_debug_canvas_rect", sprite, arena.call(
-			"_debug_animated_sprite_draw_rect", sprite, frame_texture)) as Rect2
+		"_debug_canvas_rect", pose, spirit.call("body_box")) as Rect2
 	spirit.position += _canvas_delta_to_world(Vector2(
 		54.0 - central_canvas_rect.get_center().x, 0.0))
 	state = arena.call("_debug_guardian_capture_visual_state") as Dictionary
@@ -1005,12 +970,11 @@ func _test_guardian_capture_visual_guards(
 		"rejects ready for a left-of-screen guardian")
 	spirit.position = central_position
 
-	# Overlap the live frame on the right of the screen by less than 1px. Plain has_area() would
+	# Overlap the live body on the right of the screen by less than 1px. Plain has_area() would
 	# would also pass an essentially invisible boss, so require a meaningful visible area.
-	var local_draw_rect: Rect2 = arena.call(
-		"_debug_animated_sprite_draw_rect", sprite, frame_texture) as Rect2
+	var local_draw_rect: Rect2 = spirit.call("body_box")
 	var canvas_draw_rect: Rect2 = arena.call(
-		"_debug_canvas_rect", sprite, local_draw_rect) as Rect2
+		"_debug_canvas_rect", pose, local_draw_rect) as Rect2
 	var viewport_rect: Rect2 = arena.get_viewport().get_visible_rect()
 	spirit.position += _canvas_delta_to_world(Vector2(
 		viewport_rect.end.x - canvas_draw_rect.position.x - 0.5, 0.0))
@@ -1045,8 +1009,8 @@ func _test_guardian_capture_visual_guards(
 	spirit.call("_apply_kind")
 	spirit.position = original_position
 	spirit.visible = true
-	sprite.visible = original_sprite_visible
-	sprite.scale = original_sprite_scale
+	pose.visible = original_pose_visible
+	pose.scale = original_pose_scale
 	hud.call("debug_unlock_capture_banner")
 
 

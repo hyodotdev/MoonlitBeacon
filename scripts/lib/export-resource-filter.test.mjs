@@ -158,7 +158,7 @@ test('store clean UI handshake hides debug nodes only and is inactive in release
   assert.match(CAPTURE_SCRIPT, /--serial may be specified only once/u);
   assert.match(CAPTURE_SCRIPT, /run\(adb, \['-s', requestedSerial, 'get-state'\]\)/u);
   assert.match(CAPTURE_SCRIPT, /'emu', 'avd', 'name'/u);
-  assert.match(CAPTURE_SCRIPT, /avdName !== 'Pixel_10'/u);
+  assert.match(CAPTURE_SCRIPT, /avdName !== 'BooKoo_110_Candidate'/u);
 });
 
 test('Pixel device capture takes the screen only after title and combat debug UI proof', () => {

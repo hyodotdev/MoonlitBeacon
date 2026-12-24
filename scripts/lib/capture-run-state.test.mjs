@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { csvCells } from './csv-line.mjs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -36,13 +39,10 @@ const NONCE_A = '1'.repeat(64);
 const NONCE_B = '2'.repeat(64);
 const KEEPER = 'res://resources/heroes/keeper.tres';
 // Header icon is the idle crop at 2x; the large slot is the 96x96 portrait 1:1. It used to be reversed.
-const KEEPER_PORTRAIT = 'res://assets/custom/actors/heroes/keeper/idle.png';
-const KEEPER_BODY = 'res://assets/custom/actors/heroes/keeper/portrait.png';
-const FIELD_GUARDIAN_FRAME = 'res://assets/custom/actors/guardians/field.png';
-const TITLE_FOREST_SCENE = 'res://scenes/gameplay/night_forest.tscn';
-const TITLE_FOREST_GROUND = 'res://assets/custom/world/terrain/forest_floor.png';
-const TITLE_BEACON_SCENE = 'res://scenes/objectives/beacon.tscn';
-const TITLE_BEACON_CLEARING = 'res://assets/custom/world/beacon/clearing.png';
+const KEEPER_PORTRAIT = 'res://assets/custom/ui/portraits/keeper.png';
+const KEEPER_BODY = 'res://assets/custom/models/heroes/keeper.glb';
+const FIELD_GUARDIAN_MODEL = 'field';
+const TITLE_STAGE_SCRIPT = 'res://scripts/stage/title_stage.gd';
 const TITLE_COPY = {
   ko: ['달빛 봉화', '밤을 밝히는 마지막 불빛', '화면을 탭하여 시작', '설정', '제단', '순위', '상점'],
   en: ['MOONLIT BEACON', 'OUTLAST THE NIGHT', 'Tap to start', 'Settings', 'Shrine', 'Ranks', 'Store'],
@@ -190,47 +190,47 @@ test('launcher wait output accepts only when the exact app Activity actually sta
 const HERO_PREVIEW_COPY = Object.freeze({
   ko: Object.freeze({
     name: '봉화지기',
-    description: '랜턴 산탄 · 하트 6칸 · 이속 -15% · 대시 쿨 +30% · 달빛 파문·질긴 목숨',
+    description: '랜턴 산탄을 뿌린다. 하트 6칸, 이속 -15%, 대시 쿨 +30%. 달빛 파문, 질긴 목숨',
     states: Object.freeze({
       SHRINE_SELECTED: '선택 중',
       SHRINE_OWNED: '해금됨',
-      HERO_PREVIEW_IAP_LOCKED: '잠김 · 기기 스토어에서 구매',
+      HERO_PREVIEW_IAP_LOCKED: '기기 스토어에서 살 수 있어요',
     }),
   }),
   en: Object.freeze({
     name: 'Beacon Keeper',
-    description: 'Lantern shotgun · 6 hearts · move -15% · dash CD +30% · Moonlit Ripple/Tenacious Life',
+    description: 'Lantern shotgun. 6 hearts, move -15%, dash CD +30%. Moonlit Ripple, Tenacious Life',
     states: Object.freeze({
       SHRINE_SELECTED: 'Selected',
       SHRINE_OWNED: 'Unlocked',
-      HERO_PREVIEW_IAP_LOCKED: 'Locked · purchase in device store',
+      HERO_PREVIEW_IAP_LOCKED: "Available in your device's store",
     }),
   }),
   ja: Object.freeze({
     name: '烽火の守り人',
-    description: 'ランタンの散弾 · ハート6 · 移速 -15% · ダッシュCD +30% · 月光の波紋・不屈の命',
+    description: 'ランタンで散弾をまく。ハート6、移速 -15%、ダッシュCD +30%。月光の波紋、不屈の命',
     states: Object.freeze({
       SHRINE_SELECTED: '選択中',
       SHRINE_OWNED: '解放済み',
-      HERO_PREVIEW_IAP_LOCKED: '未購入 · 端末ストアで購入',
+      HERO_PREVIEW_IAP_LOCKED: '端末のストアで購入できます',
     }),
   }),
   zh_CN: Object.freeze({
     name: '烽火守护者',
-    description: '灯笼霰弹 · 6颗心 · 移速 -15% · 冲刺冷却 +30% · 月光波纹·坚韧生命',
+    description: '灯笼一开就是霰弹。6颗心，移速 -15%，冲刺冷却 +30%。月光波纹、坚韧生命',
     states: Object.freeze({
       SHRINE_SELECTED: '已选择',
       SHRINE_OWNED: '已解锁',
-      HERO_PREVIEW_IAP_LOCKED: '未购买 · 在设备商店购买',
+      HERO_PREVIEW_IAP_LOCKED: '可在设备商店购买',
     }),
   }),
   zh_TW: Object.freeze({
     name: '烽火守護者',
-    description: '燈籠霰彈 · 6顆心 · 移速 -15% · 衝刺冷卻 +30% · 月光波紋·堅韌生命',
+    description: '燈籠一開就是霰彈。6顆心，移速 -15%，衝刺冷卻 +30%。月光波紋、堅韌生命',
     states: Object.freeze({
       SHRINE_SELECTED: '已選擇',
       SHRINE_OWNED: '已解鎖',
-      HERO_PREVIEW_IAP_LOCKED: '未購買 · 在裝置商店購買',
+      HERO_PREVIEW_IAP_LOCKED: '可在裝置商店購買',
     }),
   }),
 });
@@ -239,7 +239,7 @@ const HERO_VISUALS = Object.fromEntries(
     `com.crossplatformkorea.moonlitbeacon.hero_${hero}`,
     {
       hero: `res://resources/heroes/${hero}.tres`,
-      portrait: `res://assets/custom/actors/heroes/${hero}/portrait.png`,
+      portrait: `res://assets/custom/ui/portraits/${hero}.png`,
     },
   ]),
 );
@@ -272,7 +272,7 @@ const IAP_REVIEW_TITLE_BY_SUFFIX = Object.freeze({
 });
 const IAP_REVIEW_FALLBACK_PRICE_TEXT = '기기 스토어 전용';
 const IAP_REVIEW_FALLBACK_STATUS_TEXT =
-  '실제 가격과 구매는 App Store·Google Play에서 확인할 수 있습니다';
+  '가격과 구매는 App Store나 Google Play에서 볼 수 있어요';
 const CAPTURE_BUILD_INPUTS = [
   'package.json',
   'scripts/android-build.mjs',
@@ -297,7 +297,6 @@ const CAPTURE_BUILD_INPUTS = [
   'apps/game/android/build/src/debug/AndroidManifest.xml',
   'apps/game/android/build/src/main/AndroidManifest.xml',
   'apps/game/android/build/src/main/java/com/godot/game/GodotApp.java',
-  'apps/game/android/build/src/release/AndroidManifest.xml',
   'apps/game/scripts/dev/store_capture_boot.gd',
   'apps/game/scripts/ui/hud.gd',
 ];
@@ -318,8 +317,8 @@ function missileCoreState(overrides = {}) {
     transitioning: false,
     escape_active: false,
     time_key: 'TIME_NIGHT',
-    time_tone: [1, 1, 1, 1],
-    applied_time_tone: [1, 1, 1, 1],
+    time_tone: [0.9, 0.93, 1.04, 1],
+    applied_time_tone: [0.9, 0.93, 1.04, 1],
     time_tone_applied: true,
     banner_key: 'MISSILE_DROPPED',
     expected_banner_text: '미사일 출력 8→7 · 9초 안에 회수',
@@ -468,52 +467,14 @@ function storeCaptureState(kind, overrides = {}) {
       store_button_font_alpha_readable: true,
       store_button_rendered_text_ready: storefrontEnabled,
       store_button_opaque: storefrontEnabled,
-      night_forest_node_present: true,
-      night_forest_scene_path: TITLE_FOREST_SCENE,
-      night_forest_expected_scene_path: TITLE_FOREST_SCENE,
-      night_forest_scene_matches: true,
-      night_forest_visible_in_tree: true,
-      night_forest_effective_alpha: 1,
-      night_forest_opaque: true,
-      night_forest_ground_resource_path: TITLE_FOREST_GROUND,
-      night_forest_expected_ground_resource_path: TITLE_FOREST_GROUND,
-      night_forest_ground_resource_matches: true,
-      night_forest_drawable_visible_in_tree: true,
-      night_forest_drawable_effective_alpha: 1,
-      night_forest_drawable_opaque: true,
-      night_forest_draw_rect_positive: true,
-      night_forest_draw_rect_intersects_viewport: true,
-      night_forest_visual_ready: true,
-      vignette_node_present: true,
-      vignette_node_class: 'Sprite2D',
-      vignette_texture_class: 'GradientTexture2D',
-      vignette_expected_texture_class: 'GradientTexture2D',
-      vignette_texture_unique_id: 'GradientTexture2D_vignette',
-      vignette_expected_texture_unique_id: 'GradientTexture2D_vignette',
-      vignette_texture_dimensions_match: true,
-      vignette_texture_matches: true,
-      vignette_visible_in_tree: true,
-      vignette_effective_alpha: 1,
-      vignette_opaque: true,
-      vignette_draw_rect_positive: true,
-      vignette_draw_rect_intersects_viewport: true,
-      vignette_visual_ready: true,
-      beacon_node_present: true,
-      beacon_scene_path: TITLE_BEACON_SCENE,
-      beacon_expected_scene_path: TITLE_BEACON_SCENE,
-      beacon_scene_matches: true,
-      beacon_visible_in_tree: true,
-      beacon_effective_alpha: 1,
-      beacon_opaque: true,
-      beacon_clearing_resource_path: TITLE_BEACON_CLEARING,
-      beacon_expected_clearing_resource_path: TITLE_BEACON_CLEARING,
-      beacon_clearing_resource_matches: true,
-      beacon_drawable_visible_in_tree: true,
-      beacon_drawable_effective_alpha: 1,
-      beacon_drawable_opaque: true,
-      beacon_draw_rect_positive: true,
-      beacon_draw_rect_intersects_viewport: true,
-      beacon_visual_ready: true,
+      stage_script_path: TITLE_STAGE_SCRIPT,
+      stage_visible_in_tree: true,
+      stage_camera_current: true,
+      stage_heroes_shown: 6,
+      stage_heroes_on_screen: 6,
+      stage_hearth_on_screen: true,
+      stage_fire_lit: true,
+      stage_ready: true,
       panels_closed: true,
       accepting_input: true,
       screen_inside_viewport: true,
@@ -539,8 +500,8 @@ function storeCaptureState(kind, overrides = {}) {
       transitioning: false,
       escape_active: false,
       time_key: 'TIME_NIGHT',
-      time_tone: [1, 1, 1, 1],
-      applied_time_tone: [1, 1, 1, 1],
+      time_tone: [0.9, 0.93, 1.04, 1],
+      applied_time_tone: [0.9, 0.93, 1.04, 1],
       time_tone_applied: true,
       missile_power: 8,
       missile_max: 8,
@@ -559,7 +520,7 @@ function storeCaptureState(kind, overrides = {}) {
       missile_draw_after_launch: true,
       missile_head_geometry_ready: true,
       missile_trail_geometry_ready: true,
-      visible_enemy_sprite_count: 3,
+      visible_enemy_count: 3,
       enemy_formation_visible: true,
       max_volley_live: true,
       barrage_visible: true,
@@ -655,8 +616,8 @@ function storeCaptureState(kind, overrides = {}) {
       terrain_encounter: 1,
       world_key: 'WORLD_FIELD',
       time_key: 'TIME_DAY',
-      time_tone: [1.55, 1.38, 1.12, 1],
-      applied_time_tone: [1.55, 1.38, 1.12, 1],
+      time_tone: [1.18, 1.15, 1.08, 1],
+      applied_time_tone: [1.18, 1.15, 1.08, 1],
       time_tone_applied: true,
       lit_beacons: 3,
       total_beacons: 3,
@@ -673,19 +634,15 @@ function storeCaptureState(kind, overrides = {}) {
       actual_banner_text: '푸른 들판의 날개 출현 · 교차 탄막의 빈 길을 선점하라',
       banner_visible: true,
       banner_locked: true,
-      guardian_visual_node_present: true,
-      guardian_visual_node_class: 'AnimatedSprite2D',
+      guardian_body_present: true,
       guardian_root_visible_in_tree: true,
-      guardian_sprite_visible_in_tree: true,
+      guardian_body_visible_in_tree: true,
       guardian_root_effective_alpha: 1,
-      guardian_sprite_effective_alpha: 1,
+      guardian_body_effective_alpha: 1,
       guardian_root_opaque: true,
-      guardian_sprite_opaque: true,
-      guardian_current_animation: 'move',
-      guardian_current_frame: 0,
-      guardian_frame_texture_present: true,
-      guardian_frame_texture_path: FIELD_GUARDIAN_FRAME,
-      guardian_frame_texture_matches_field: true,
+      guardian_body_opaque: true,
+      guardian_model: FIELD_GUARDIAN_MODEL,
+      guardian_model_matches_field: true,
       guardian_draw_rect_positive: true,
       guardian_draw_rect_intersects_viewport: true,
       guardian_capture_active: true,
@@ -897,8 +854,8 @@ test('combat, shrine, and hero-preview state verify every required screen-meanin
     [{ hero_path: 'res://resources/heroes/dancer.tres' }, /hero path/u],
     [{ portrait_visible: false }, /portrait/u],
     [{ portrait_texture_ready: false }, /portrait texture/u],
-    [{ portrait_resource_path: 'res://assets/custom/actors/heroes/dancer/portrait.png' }, /live portrait resource/u],
-    [{ portrait_expected_resource_path: 'res://assets/custom/actors/heroes/dancer/portrait.png' }, /expected portrait resource/u],
+    [{ portrait_resource_path: 'res://assets/custom/ui/portraits/dancer.png' }, /live portrait resource/u],
+    [{ portrait_expected_resource_path: 'res://assets/custom/ui/portraits/dancer.png' }, /expected portrait resource/u],
     [{ portrait_resource_matches: false }, /pinned asset/u],
     [{ portrait_visible_rect_ready: false }, /portrait live/u],
     [{ portrait_opaque: false }, /portrait is transparent/u],
@@ -1003,8 +960,7 @@ test('hero-preview Keeper proof built from moonlit.csv passes every locale pin',
   // module, so the two can go stale together and still agree with each other.
   // This proof is built from the live locale data instead: a stale
   // HERO_PREVIEW_COPY_BY_GAME_LOCALE pin fails here even when the duplicated
-  // fixture matches it. moonlit.csv carries no quoted commas, so a plain
-  // comma split reads it exactly.
+  // fixture matches it.
   const csvPath = fileURLToPath(
     new URL('../../apps/game/localization/moonlit.csv', import.meta.url),
   );
@@ -1012,7 +968,7 @@ test('hero-preview Keeper proof built from moonlit.csv passes every locale pin',
   const header = lines[0].split(',');
   const rowByKey = new Map();
   for (const line of lines.slice(1)) {
-    const cells = line.split(',');
+    const cells = csvCells(line);
     rowByKey.set(cells[0], cells.slice(1));
   }
   const locales = ['ko', 'en', 'ja', 'zh_CN', 'zh_TW'];
@@ -1230,81 +1186,14 @@ test('title and max Moonlight barrage prove actual ad-scene meaning', () => {
     [{ store_button_font_alpha_readable: false }, /store button glyphs are transparent/u],
     [{ store_button_rendered_text_ready: true }, /live render state/u],
     [{ store_button_opaque: true }, /live opaque state/u],
-    [{ night_forest_node_present: false }, /NightForest node/u],
-    [{ night_forest_scene_path: 'res://scenes/gameplay/arena.tscn' }, /forest live scene path/u],
-    [{ night_forest_expected_scene_path: 'res://scenes/gameplay/arena.tscn' }, /forest expected scene path/u],
-    [{ night_forest_scene_matches: false }, /forest scene does not match the pinned asset/u],
-    [{ night_forest_visible_in_tree: false }, /forest is not visible in the live tree/u],
-    [{ night_forest_effective_alpha: 0.98 }, /forest root is transparent/u],
-    [{ night_forest_effective_alpha: Number.POSITIVE_INFINITY }, /forest root is transparent/u],
-    [{ night_forest_opaque: false }, /forest root is not opaque/u],
-    [{ night_forest_ground_resource_path: TITLE_BEACON_CLEARING }, /forest floor live resource/u],
-    [{ night_forest_expected_ground_resource_path: TITLE_BEACON_CLEARING }, /forest floor expected resource/u],
-    [{ night_forest_ground_resource_matches: false }, /forest floor does not match the pinned asset/u],
-    [{ night_forest_drawable_visible_in_tree: false }, /forest live drawable is not visible/u],
-    [{ night_forest_drawable_effective_alpha: 0 }, /forest live drawable is transparent/u],
-    [{ night_forest_drawable_effective_alpha: Number.POSITIVE_INFINITY }, /forest live drawable is transparent/u],
-    [{ night_forest_drawable_opaque: false }, /forest live drawable is not opaque/u],
-    [{ night_forest_draw_rect_positive: false }, /forest live draw rect/u],
-    [{ night_forest_draw_rect_intersects_viewport: false }, /forest live draw rect does not intersect/u],
-    [{ night_forest_visual_ready: false }, /forest art is not live-render-ready/u],
-    [{ vignette_node_present: false }, /Vignette node/u],
-    [{ vignette_node_class: 'Node2D' }, /vignette live node type/u],
-    [{ vignette_texture_class: 'CompressedTexture2D' }, /vignette live texture type/u],
-    [{ vignette_expected_texture_class: 'CompressedTexture2D' }, /vignette expected texture type/u],
-    [{ vignette_texture_unique_id: 'wrong_vignette' }, /vignette live texture unique id/u],
-    [{ vignette_expected_texture_unique_id: 'wrong_vignette' }, /vignette expected texture unique id/u],
-    [{ vignette_texture_dimensions_match: false }, /vignette texture size/u],
-    [{ vignette_texture_matches: false }, /vignette does not match the pinned asset/u],
-    [{ vignette_visible_in_tree: false }, /vignette is not visible in the live tree/u],
-    [{ vignette_effective_alpha: 0 }, /vignette is transparent/u],
-    [{ vignette_effective_alpha: Number.POSITIVE_INFINITY }, /vignette is transparent/u],
-    [{ vignette_opaque: false }, /vignette is not opaque/u],
-    [{ vignette_draw_rect_positive: false }, /vignette live draw rect/u],
-    [{ vignette_draw_rect_intersects_viewport: false }, /vignette live draw rect does not intersect/u],
-    [{ vignette_visual_ready: false }, /vignette art is not live-render-ready/u],
-    [{ beacon_node_present: false }, /Beacon node/u],
-    [{ beacon_scene_path: TITLE_FOREST_SCENE }, /beacon live scene path/u],
-    [{ beacon_expected_scene_path: TITLE_FOREST_SCENE }, /beacon expected scene path/u],
-    [{ beacon_scene_matches: false }, /beacon scene does not match the pinned asset/u],
-    [{ beacon_visible_in_tree: false }, /beacon is not visible in the live tree/u],
-    [{ beacon_effective_alpha: 0 }, /beacon root is transparent/u],
-    [{ beacon_effective_alpha: Number.POSITIVE_INFINITY }, /beacon root is transparent/u],
-    [{ beacon_opaque: false }, /beacon root is not opaque/u],
-    [{ beacon_clearing_resource_path: TITLE_FOREST_GROUND }, /beacon floor live resource/u],
-    [{ beacon_expected_clearing_resource_path: TITLE_FOREST_GROUND }, /beacon floor expected resource/u],
-    [{ beacon_clearing_resource_matches: false }, /beacon floor does not match the pinned asset/u],
-    [{ beacon_drawable_visible_in_tree: false }, /beacon live drawable is not visible/u],
-    [{ beacon_drawable_effective_alpha: 0 }, /beacon live drawable is transparent/u],
-    [{ beacon_drawable_effective_alpha: Number.POSITIVE_INFINITY }, /beacon live drawable is transparent/u],
-    [{ beacon_drawable_opaque: false }, /beacon live drawable is not opaque/u],
-    [{ beacon_draw_rect_positive: false }, /beacon live draw rect/u],
-    [{ beacon_draw_rect_intersects_viewport: false }, /beacon live draw rect does not intersect/u],
-    [{ beacon_visual_ready: false }, /beacon art is not live-render-ready/u],
-    [{
-      night_forest_scene_path: 'res://same-wrong/forest.tscn',
-      night_forest_expected_scene_path: 'res://same-wrong/forest.tscn',
-    }, /forest live scene path/u],
-    [{
-      night_forest_ground_resource_path: 'res://same-wrong/ground.png',
-      night_forest_expected_ground_resource_path: 'res://same-wrong/ground.png',
-    }, /forest floor live resource/u],
-    [{
-      vignette_texture_class: 'SameWrongTexture2D',
-      vignette_expected_texture_class: 'SameWrongTexture2D',
-    }, /vignette live texture type/u],
-    [{
-      vignette_texture_unique_id: 'same_wrong_vignette',
-      vignette_expected_texture_unique_id: 'same_wrong_vignette',
-    }, /vignette live texture unique id/u],
-    [{
-      beacon_scene_path: 'res://same-wrong/beacon.tscn',
-      beacon_expected_scene_path: 'res://same-wrong/beacon.tscn',
-    }, /beacon live scene path/u],
-    [{
-      beacon_clearing_resource_path: 'res://same-wrong/clearing.png',
-      beacon_expected_clearing_resource_path: 'res://same-wrong/clearing.png',
-    }, /beacon floor live resource/u],
+    [{ stage_script_path: 'res://scripts/ui/title_menu.gd' }, /Title stage script path does not match/u],
+    [{ stage_visible_in_tree: false }, /Title stage is not visible in the live tree/u],
+    [{ stage_camera_current: false }, /Title stage camera is not the current one/u],
+    [{ stage_heroes_shown: 5 }, /Title stage does not show all six heroes/u],
+    [{ stage_heroes_on_screen: 5 }, /A title hero stands off screen/u],
+    [{ stage_hearth_on_screen: false }, /Title hearth is off screen/u],
+    [{ stage_fire_lit: false }, /Title fire is not lit/u],
+    [{ stage_ready: false }, /Title stage is not live-render-ready/u],
     [{ panels_closed: false }, /Another panel/u],
     [{ accepting_input: false }, /start input/u],
     [{ drawn_after_ready: false }, /render frame/u],
@@ -1330,7 +1219,7 @@ test('title and max Moonlight barrage prove actual ad-scene meaning', () => {
     [{ world_key: 'WORLD_FOREST' }, /biome cycle/u],
     [{ lit_beacons: 1 }, /unlit night/u],
     [{ time_key: 'TIME_DAY' }, /time of day/u],
-    [{ applied_time_tone: [1.55, 1.38, 1.12, 1] }, /Night tone/u],
+    [{ applied_time_tone: [1.18, 1.15, 1.08, 1] }, /Night tone/u],
     [{ time_tone_applied: false }, /background tone/u],
     [{ missile_power: 7 }, /power/u],
     [{ missile_volley: 2 }, /8-shot/u],
@@ -1346,8 +1235,8 @@ test('title and max Moonlight barrage prove actual ad-scene meaning', () => {
     [{ missile_draw_after_launch: false }, /after launch/u],
     [{ missile_head_geometry_ready: false }, /warhead geometry/u],
     [{ missile_trail_geometry_ready: false }, /trail geometry/u],
-    [{ visible_enemy_sprite_count: 2 }, /enemy sprites/u],
-    [{ visible_enemy_sprite_count: 3.5 }, /enemy sprites/u],
+    [{ visible_enemy_count: 2 }, /visible enemies/u],
+    [{ visible_enemy_count: 3.5 }, /visible enemies/u],
     [{ enemy_formation_visible: false }, /enemy formation/u],
     [{ max_volley_live: false }, /live 8-shot/u],
     [{ barrage_visible: false }, /on screen/u],
@@ -1372,9 +1261,9 @@ test('Guardian state requires completed beacons, a stable scene, body, and HUD t
     '설원 수호자',
   );
   const float32DayTone = [
-    1.54999995231628,
-    1.37999999523163,
-    1.12000000476837,
+    1.17999994754791,
+    1.14999997615814,
+    1.08000004291534,
     1,
   ];
   assert.doesNotThrow(() => assertStoreCaptureState(
@@ -1396,10 +1285,10 @@ test('Guardian state requires completed beacons, a stable scene, body, and HUD t
     [{ terrain_encounter: 0 }, /crossfire/u],
     [{ world_key: 'WORLD_CAMP' }, /biome cycle/u],
     [{ time_key: 'TIME_NIGHT' }, /time of day/u],
-    [{ applied_time_tone: [1, 1, 1, 1] }, /Day tone/u],
-    [{ applied_time_tone: [1.55001, 1.38, 1.12, 1] }, /Day tone/u],
-    [{ applied_time_tone: [Number.NaN, 1.38, 1.12, 1] }, /Day tone/u],
-    [{ applied_time_tone: ['1.55', 1.38, 1.12, 1] }, /Day tone/u],
+    [{ applied_time_tone: [0.9, 0.93, 1.04, 1] }, /Day tone/u],
+    [{ applied_time_tone: [1.18001, 1.15, 1.08, 1] }, /Day tone/u],
+    [{ applied_time_tone: [Number.NaN, 1.15, 1.08, 1] }, /Day tone/u],
+    [{ applied_time_tone: ['1.18', 1.15, 1.08, 1] }, /Day tone/u],
     [{ lit_beacons: 2 }, /three beacons/u],
     [{ total_beacons: 4 }, /total beacon/u],
     [{ transitioning: true }, /transition/u],
@@ -1414,22 +1303,17 @@ test('Guardian state requires completed beacons, a stable scene, body, and HUD t
     [{ banner_key: 'GUARDIAN_APPEARS' }, /banner key/u],
     [{ actual_banner_text: 'Guardian appears' }, /live banner copy/u],
     [{ banner_locked: false }, /visible frozen state/u],
-    [{ guardian_visual_node_present: false }, /AnimatedSprite2D physical/u],
-    [{ guardian_visual_node_class: 'Sprite2D' }, /AnimatedSprite2D/u],
+    [{ guardian_body_present: false }, /body is missing/u],
     [{ guardian_root_visible_in_tree: false }, /root is not visible in the live tree/u],
-    [{ guardian_sprite_visible_in_tree: false }, /sprite is not visible in the live tree/u],
-    [{ guardian_root_effective_alpha: 0.98 }, /live sprite is transparent/u],
-    [{ guardian_root_effective_alpha: Number.NaN }, /live sprite is transparent/u],
-    [{ guardian_sprite_effective_alpha: 0.98 }, /live sprite is transparent/u],
-    [{ guardian_sprite_effective_alpha: '1' }, /live sprite is transparent/u],
+    [{ guardian_body_visible_in_tree: false }, /body is not visible in the live tree/u],
+    [{ guardian_root_effective_alpha: 0.98 }, /live body is transparent/u],
+    [{ guardian_root_effective_alpha: Number.NaN }, /live body is transparent/u],
+    [{ guardian_body_effective_alpha: 0.98 }, /live body is transparent/u],
+    [{ guardian_body_effective_alpha: '1' }, /live body is transparent/u],
     [{ guardian_root_opaque: false }, /root is transparent/u],
-    [{ guardian_sprite_opaque: false }, /sprite is transparent/u],
-    [{ guardian_current_animation: '   ' }, /animation is empty/u],
-    [{ guardian_current_frame: -1 }, /frame is invalid/u],
-    [{ guardian_current_frame: 0.5 }, /frame is invalid/u],
-    [{ guardian_frame_texture_present: false }, /frame texture/u],
-    [{ guardian_frame_texture_path: 'res://assets/custom/actors/guardians/wisp.png' }, /field-Guardian asset/u],
-    [{ guardian_frame_texture_matches_field: false }, /differs from the field Guardian asset/u],
+    [{ guardian_body_opaque: false }, /body is transparent/u],
+    [{ guardian_model: 'wisp' }, /field-Guardian model/u],
+    [{ guardian_model_matches_field: false }, /differs from the field Guardian model/u],
     [{ guardian_draw_rect_positive: false }, /draw rect is empty/u],
     [{ guardian_draw_rect_intersects_viewport: false }, /draw rect is off screen/u],
     [{ guardian_capture_active: false }, /center-composition freeze/u],
@@ -1517,7 +1401,7 @@ test('IAP state proves live direct-distribution fallback and fully on-screen pro
     [{ portrait_visible_rect_ready: false }, /portrait live/u],
     [{ portrait_opaque: false }, /portrait is transparent/u],
     [{ hero_resource_path: 'res://resources/heroes/keeper.tres' }, /hero resource/u],
-    [{ portrait_resource_path: 'res://assets/custom/actors/heroes/keeper/portrait.png' }, /portrait resource/u],
+    [{ portrait_resource_path: 'res://assets/custom/ui/portraits/keeper.png' }, /portrait resource/u],
     [{ portrait_product_specific: false }, /exclusive to that product/u],
     [{ action_visible: false }, /action button/u],
     [{ action_enabled: true }, /buy button is enabled/u],
@@ -1658,16 +1542,12 @@ test('store-state before/after stability allows only a newer observation of the 
       ...before,
       observation: 2,
       guardian_root_effective_alpha: 0.995,
-      guardian_sprite_effective_alpha: 0.999,
-      guardian_current_animation: 'windup_cross',
-      guardian_current_frame: 1,
-      guardian_frame_texture_path:
-        'res://assets/custom/actors/guardians/field_windup_cross.png',
+      guardian_body_effective_alpha: 0.999,
+      guardian_model:
+        'field_storm',
     },
     expected,
   );
-  assert.equal(animatedStable.guardian_current_animation, 'move');
-  assert.equal(animatedStable.guardian_current_frame, 0);
   assert.equal(animatedStable.observation_after, 2);
   assert.throws(
     () => assertStableStoreCaptureState(
@@ -1703,12 +1583,12 @@ test('store-state before/after stability allows only a newer observation of the 
       observation: 2,
       missile_visual_probe_count: 2,
       missile_effective_alpha: 0.995,
-      visible_enemy_sprite_count: 4,
+      visible_enemy_count: 4,
     },
     barrageExpected,
   );
   assert.equal(barrageStable.missile_visual_probe_count, 1);
-  assert.equal(barrageStable.visible_enemy_sprite_count, 3);
+  assert.equal(barrageStable.visible_enemy_count, 3);
   assert.equal(barrageStable.observation_after, 2);
 });
 
@@ -2154,8 +2034,8 @@ test('capture and derived generator bind Android debug APK build inputs together
   );
   assert.equal(
     [...captureSource.matchAll(/env: CAPTURE_CHILD_ENV/g)].length,
-    6,
-    'the shared run and all five direct adb spawns must use a credential-free environment',
+    7,
+    'the shared run and all six direct adb spawns must use a credential-free environment',
   );
   assert.equal(
     captureSource.includes('env: process.env'),
@@ -2202,6 +2082,47 @@ test('Pixel capture and Python gate fingerprint file sets match both ways', () =
   );
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.deepEqual(JSON.parse(result.stdout), captureInputs);
+});
+
+test('capture and derived generator read the game files in the same order', () => {
+  // A path sorted by its folders puts values/ before values-ja/, a path sorted as text the other way
+  // round. The two tools once disagreed there and every finished capture looked stale.
+  const captureSource = readFileSync(
+    new URL('../capture-store-screenshots.mjs', import.meta.url),
+    'utf8',
+  );
+  const start = captureSource.indexOf('function runtimeFingerprint() {');
+  const body = captureSource.slice(start, captureSource.indexOf('\n}\n', start) + 2);
+  assert.ok(start > 0 && body.length > 200);
+  const root = mkdtempSync(join(tmpdir(), 'moonlit-fingerprint-'));
+  try {
+    for (const path of ['a/values/x.xml', 'a/values-ja/x.xml', 'a/values.txt', 'a/Z.gd', 'tests/no.gd', 'project.godot']) {
+      const file = join(root, 'apps/game', path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, path);
+    }
+    const captured = new Function(
+      'REPO_ROOT', 'join', 'readdirSync', 'readFileSync', 'createHash',
+      `${body}\nreturn runtimeFingerprint();`,
+    )(root, join, readdirSync, readFileSync, createHash);
+    const probe = [
+      'import importlib.util, pathlib, sys',
+      'spec = importlib.util.spec_from_file_location("store_graphics", sys.argv[1])',
+      'module = importlib.util.module_from_spec(spec)',
+      'spec.loader.exec_module(module)',
+      'module.GAME_ROOT = pathlib.Path(sys.argv[2])',
+      'print(module._runtime_fingerprint())',
+    ].join('\n');
+    const result = spawnSync(process.execPath, [
+      fileURLToPath(new URL('../python.mjs', import.meta.url)), '-B', '-c', probe,
+      fileURLToPath(new URL('../../apps/game/tools/build_store_graphics.py', import.meta.url)),
+      join(root, 'apps/game'),
+    ], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.equal(result.stdout.trim(), captured);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('uses the explicit Godot launcher once and falls back to monkey only on failure', () => {
@@ -2591,7 +2512,7 @@ test('runtime probe and per-screen debug state are not enabled in release', () =
   }
 });
 
-test('auto device discovery still picks only Pixel_10 when other-project AVDs exist', () => {
+test('auto device discovery still picks only BooKoo_110_Candidate when other-project AVDs exist', () => {
   const source = readFileSync(
     new URL('../capture-store-screenshots.mjs', import.meta.url),
     'utf8',
@@ -2600,7 +2521,7 @@ test('auto device discovery still picks only Pixel_10 when other-project AVDs ex
   const discoverEnd = source.indexOf('function installedApkSha256(', discoverStart);
   const discoverSource = source.slice(discoverStart, discoverEnd);
   assert.match(discoverSource, /emu', 'avd', 'name'/u);
-  assert.match(discoverSource, /avdName === 'Pixel_10'/u);
+  assert.match(discoverSource, /avdName === 'BooKoo_110_Candidate'/u);
   assert.match(discoverSource, /pixelTenRows\.length !== 1/u);
   assert.equal(
     discoverSource.includes('rows.length !== 1'),
@@ -2625,7 +2546,7 @@ test('missile-core capture state proves translation, banner, power, and the phys
     [{ terrain_path: 'res://resources/rooms/camp.tres' }, /night forest/u],
     [{ world_key: 'WORLD_CAMP' }, /biome cycle/u],
     [{ time_key: 'TIME_DAY' }, /time of day/u],
-    [{ applied_time_tone: [1.55, 1.38, 1.12, 1] }, /Night tone/u],
+    [{ applied_time_tone: [1.18, 1.15, 1.08, 1] }, /Night tone/u],
     [{ time_tone_applied: false }, /background tone/u],
     [{ game_locale: 'en' }, /locale/u],
     [{ banner_key: 'EMBER_COLLECTED' }, /banner key/u],

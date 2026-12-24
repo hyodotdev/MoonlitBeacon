@@ -48,6 +48,18 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 | Scope | BGM and SFX only at runtime. Tilesets, UI, and VFX are kept for course compatibility and have no active visual references |
 | Status | ✅ selected audio in use / visual files archived (71 files / about 11.3MB, excluding `.import`) |
 
+## 3D models
+
+| Item | Detail |
+| --- | --- |
+| Name | Models of the heroes, spirits, guardians and buildings |
+| Author | Hyo Dev, created with [Meshy](https://www.meshy.ai/) from the project's own paintings |
+| License | Models made on Meshy's free plan are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); models made on a paid plan belong to the account that made them |
+| Credit required | yes on the free plan, so the credit is always shown |
+| Source | https://help.meshy.ai/en/articles/10137554-what-is-the-ownership-of-the-generated-models |
+| Scope | `apps/game/assets/custom/models/`, except `plants/`, which our own scripts grow. Changed: fewer triangles, weapons hung in the hand |
+| Status | ✅ in use |
+
 ## Input icons
 
 | Item | Detail |
@@ -86,13 +98,13 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 
 | Item | Detail |
 | --- | --- |
-| Name | Nexon MapleStory Font (Light/Bold) + Noto Sans CJK SC |
-| Author | Nexon Korea / Google, Adobe and Noto CJK contributors |
-| License | MapleStory: free use (commercial and embedding allowed; sale and modification forbidden) · Noto: SIL Open Font License 1.1 |
-| Credit required | yes (Nexon attribution + OFL notice) |
-| Source | https://maplestory.nexon.com/Media/Font / https://github.com/notofonts/noto-cjk |
-| Scope | All UI text. Noto is the CJK glyph and player-name fallback MapleStory lacks |
-| Status | ✅ in use (MapleStory in shipping UI; `.tres` files keep the old Galmuri filenames) |
+| Name | Hakgyoansim Chilpanjiugae (학교안심 칠판지우개) Bold + Noto Sans CJK SC |
+| Author | KERIS and Heumm Design / Google, Adobe and Noto CJK contributors |
+| License | SIL Open Font License 1.1, both |
+| Credit required | yes (OFL notice) |
+| Source | https://copyright.keris.or.kr/ / https://github.com/notofonts/noto-cjk |
+| Scope | All UI text. Noto is the CJK glyph and player-name fallback the hand lacks |
+| Status | ✅ in use (as `MoonlitBeaconHand.ttf`, set 16% larger; `.tres` files keep the old Galmuri filenames) |
 
 ## Credits-screen copy
 
@@ -102,8 +114,8 @@ Engine
   MIT License
 
 Art and UI
-  Moonlit Beacon
-  Original assets
+  Moonlit Beacon · Original assets
+  3D models created with Meshy
 
 Music and sound
   Ninja Adventure Asset Pack
@@ -114,7 +126,7 @@ Music and sound
   CC0
 
 Font
-  Maplestory · ⓒ NEXON Korea
+  학교안심 칠판지우개 · KERIS
   Noto Sans CJK SC · Google
   SIL Open Font License 1.1
 

@@ -104,7 +104,7 @@ func _check_locale(panel: Control, locale: String) -> void:
 	_expect_fits(title, "%s title" % locale)
 	_expect_fits(epitaph, "%s closing story line with depth" % locale)
 	_expect_true(
-		epitaph.text == tr("STORY_EPITAPH_LOSE") + " · " + tr("HUD_DEPTH") % 115,
+		epitaph.text == tr("STORY_EPITAPH_LOSE") + ", " + tr("HUD_DEPTH") % 115,
 		"%s deep defeat shows Depth 115 next to the debt-passing epitaph" % locale)
 	_expect_fits(detail, "%s score table" % locale)
 	_expect_fits(hint, "%s record and shards" % locale)
@@ -166,11 +166,10 @@ func _check_hero_plate() -> void:
 	var body := panel.get_node("HeroBody") as TextureRect
 	var hero_name := panel.get_node("HeroName") as Label
 	_expect_true(body != null and body.visible, "hero plate shows the run hero")
-	if body != null and body.texture != null:
-		_expect_true(
-			body.texture.resource_path
-				== "res://assets/custom/actors/heroes/keeper/portrait.png",
-			"hero plate is the run hero's own body")
+	var figure: FigureView = panel.get("_figure") as FigureView
+	_expect_true(figure != null
+		and figure.model_path() == "res://assets/custom/models/heroes/keeper.glb",
+		"hero plate is the run hero's own body")
 	_expect_true(hero_name != null and hero_name.visible
 		and hero_name.text == tr("HERO_KEEPER_NAME"),
 		"hero plate names the run hero")

@@ -5,26 +5,13 @@ extends Control
 ## HUD **decides nothing.** It only draws values the arena reports.
 ## Whether health 0 ends the run is the arena's call.
 
-## Below this remaining time it turns red.
-const URGENT_SECONDS: float = 15.0
 ## The objective, drawn: a cold brazier per beacon, a lit one once it burns.
 ## Three glyphs read at a glance in a fight where "Beacons 2/3" needs a read.
-const BEACON_ON: Texture2D = preload("res://assets/custom/ui/kit/icon_beacon_on.png")
-const BEACON_OFF: Texture2D = preload("res://assets/custom/ui/kit/icon_beacon_off.png")
+const BEACON_ON: Texture2D = preload("res://assets/custom/ui/menu/beacon_on.png")
+const BEACON_OFF: Texture2D = preload("res://assets/custom/ui/menu/beacon_off.png")
 ## Pop played on a brazier the moment it lights.
 const BEACON_POP_SECONDS: float = 0.32
 
-const CALM_COLOR: Color = Color(0.87, 0.91, 1, 1)
-const URGENT_COLOR: Color = Color(1, 0.62, 0.55, 1)
-
-## Heart cells. One lives in the scene; the rest are clones of it.
-##
-## Chapter 18 raised health from 3 to 5. Hand-adding cells in the scene
-## writes max health in **two places, the scene and `arena.gd`**, and they
-## drift. H0–H2 were baked in, so raising `MAX_HEALTH` to 5 still showed
-## three hearts.
-@onready var _heart_row: HBoxContainer = $LeftPanel/Stack/Hearts
-var _hearts: Array[TextureRect] = []
 @onready var _beacons: Label = $RightPanel/Row/Beacons
 @onready var _time: Label = $RightPanel/Row/Time
 @onready var _kills: Label = $RightPanel/Row/Kills
@@ -40,9 +27,22 @@ var _beacon_icons: Array[TextureRect] = []
 @onready var _boss_name: Label = $Boss/Name
 @onready var _combo: Label = $Combo
 @onready var _moonfire_label: Label = $LeftPanel/Stack/MoonfireRow/Label
-@onready var _moonfire_gauge: Control = $LeftPanel/Stack/MoonfireRow/Gauge
 @onready var _world: Label = $World
 @onready var _evolution: Label = $LeftPanel/Stack/Evolution
+## The face, the lanterns, the notches and the seal in the corner on the left.
+@onready var hero_tag := HeroTag.new()
+@onready var _moonfire_gauge := MoonfireGauge.new()
+@onready var _missile_fuse := FuseRow.new()
+## The paper in the corner on the right, and the map drawn on it, under the name of the place.
+const MAP_TOP: float = 24.0
+## The line at the foot of the paper: its lettering, how small it may get, the size of a brazier
+## beside it, and the bare paper left at both ends.
+const FOOT_FONT: int = 12
+const FOOT_LEAST: int = 8
+const BRAZIER: Vector2 = Vector2(15.0, 17.0)
+const FOOT_MARGIN: float = 10.0
+@onready var _sheet := MapSheet.new()
+@onready var minimap := Minimap.new()
 @onready var _missile_power: Label = $LeftPanel/Stack/MissilePower
 @onready var _missile_recovery: Label = $LeftPanel/Stack/MissileRecovery
 
@@ -53,6 +53,7 @@ var _lit: int = 0
 var _beacons_ready: bool = false
 var _total: int = 0
 var _kill_count: int = 0
+var _kills_room: String = "    000"
 var _cycle: int = 1
 var _moonfire_ratio: float = 0.0
 var _moonfire_active: bool = false
@@ -83,6 +84,7 @@ var _relic_items: Array = []
 ## One current tween so a new banner is not killed by the previous one's exit tween.
 var _banner_tween: Tween = null
 var _banner_suppressed: bool = false
+var _banner_ink: Control = null
 var _banner_visible_before_suppression: bool = false
 ## Freeze the banner only while store device capture reads a verified frame.
 ## Only an Arena on a debug APK that consumed an explicit request file can turn this on.
@@ -92,18 +94,13 @@ var _debug_capture_banner_locked: bool = false
 var _offer_button: WorldButton = null
 var _offer_callback: Callable = Callable()
 
-## Secondary stat lines rest dim and pop to full only when their value changes.
+## Lines that only speak when there is news, and are gone again after.
 ##
-## The combat screen used to hold nine bright text elements at once — hearts,
-## relic chips, evolution, missile power, missile recovery, moonfire, the
-## region caption, the wave/level/kills/timer row, plus a centred banner and a
-## combo counter. Everything shouted at the same weight, so nothing read.
-##
-## Information is not removed. It settles out of the way until it changes, then
-## announces itself. Hearts, beacons and the timer never dim — those are the
-## three things a dodge game must always show.
-const QUIET_HOLD_SECONDS: float = 2.4
-const QUIET_REST_ALPHA: float = 0.4
+## The screen of a fight used to hold nine lines of letters at once, and nothing in it read. Now the
+## things themselves show how they stand: lanterns, a fuse, a pot of fire. The words come up for a
+## moment when something changes and leave the field to the bullets.
+const QUIET_HOLD_SECONDS: float = 2.2
+const QUIET_REST_ALPHA: float = 0.0
 const QUIET_FADE_SPEED: float = 2.6
 
 ## `Label -> seconds of full brightness left`.
@@ -115,17 +112,57 @@ var _quiet_text: Dictionary = {}
 
 ## Start the secondary lines at rest so the first frame is already calm.
 func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR
 	add_to_group("moonlit_hud")
+	add_child(_sheet)
+	move_child(_sheet, 0)
+	_sheet.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_sheet.offset_left = -8.0 - MapSheet.WIDE
+	_sheet.offset_right = -8.0
+	_sheet.offset_top = 4.0
+	add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	minimap.offset_left = -8.0 - (MapSheet.WIDE + Minimap.WIDE) * 0.5
+	minimap.offset_right = minimap.offset_left + Minimap.WIDE
+	_lay_out_map(1)
+	add_child(_moonfire_gauge)
+	_moonfire_gauge.position = Vector2(8.0, 56.0)
+	add_child(hero_tag)
+	hero_tag.position = Vector2(2.0, 4.0)
+	_relics.add_sibling(_missile_fuse)
+	_kills.draw.connect(func() -> void:
+		var big: float = float(_kills.get_theme_font_size("font_size")) / float(FOOT_FONT)
+		Cutout.spirit(_kills.get_canvas_item(), Vector2(6.0 * big, _kills.size.y * 0.5), big))
+	add_child(_cut)
+	set_finisher(0, 0.0)
+	_cut.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_cut.position.y = size.y * 0.5 - 2.0
+	_evolution.visible = false
 	for label in _quiet_labels():
 		_quiet_text[label] = label.text
 		_quiet_hold[label] = 0.0
 		label.modulate.a = QUIET_REST_ALPHA
 
 
-## The lines allowed to dim. Hearts, beacons and the timer are deliberately out.
+## The paper is as tall as what is on it: the name of the place and its omens, the map, the foot.
+func _lay_out_map(lines: int) -> void:
+	var top: float = MAP_TOP + 12.0 * float(lines - 1)
+	minimap.offset_top = top
+	minimap.offset_bottom = top + Minimap.TALL
+	var panel: Control = $RightPanel
+	panel.offset_top = top + Minimap.TALL + 1.0
+	panel.offset_bottom = panel.offset_top + 18.0
+	_sheet.offset_bottom = panel.offset_bottom + 2.0
+
+
+## The hero whose face looks out of the corner.
+func set_hero(id: String) -> void:
+	hero_tag.show_hero(id)
+
+
+## The lines that come and go.
 func _quiet_labels() -> Array[Label]:
-	return [_evolution, _missile_power, _missile_recovery, _world,
-		_moonfire_label, _kills, _level] as Array[Label]
+	return [_evolution, _missile_power, _moonfire_label] as Array[Label]
 
 
 ## Pop a line to full if its rendered text actually changed.
@@ -168,6 +205,7 @@ func debug_settle_quiet_labels() -> void:
 		_quiet_hold[label] = 0.0
 		_quiet_text[label] = label.text
 		label.modulate.a = QUIET_REST_ALPHA
+	hero_tag.settle()
 
 
 ## Language can change while paused. The engine only auto-updates text written
@@ -185,33 +223,20 @@ func _notification(what: int) -> void:
 		set_missile_power(
 			_missile_level, _missile_max, _missile_progress,
 			_missile_needed, _missile_waiting)
+		set_finisher(_finisher_pieces, _finisher_part)
 		set_missile_recovery(
 			_recovery_seconds, _recovery_direction, _recovery_active)
 		set_relics(_relic_items)
 		set_combo(_combo_count, _combo_tier)
 
 
-## How many heart cells. The arena passes `MAX_HEALTH`.
-##
-## Clone the first cell in the scene as the template. Art, size, and alignment
-## do not have to be written again.
+## How many lanterns hang on the string. The arena passes `MAX_HEALTH`.
 func set_max_health(count: int) -> void:
-	var template: TextureRect = _heart_row.get_child(0) as TextureRect
-	_hearts = [template]
-	# Delete leftover cells in the scene besides the template.
-	for extra in _heart_row.get_children().slice(1):
-		extra.queue_free()
-	for i in maxi(count - 1, 0):
-		var heart: TextureRect = template.duplicate() as TextureRect
-		_heart_row.add_child(heart)
-		_hearts.append(heart)
+	hero_tag.set_lives(count)
 
 
-## Empty hearts do not swap art — **only alpha drops.**
-## The sheet has an empty heart, but swapping two frames makes the cell jitter.
 func set_health(value: int) -> void:
-	for i in _hearts.size():
-		_hearts[i].modulate.a = 1.0 if i < value else 0.24
+	hero_tag.set_health(value)
 
 
 ## Compact cloud-rank chip, pushed by the production host from actual
@@ -221,12 +246,14 @@ func set_health(value: int) -> void:
 func set_cloud_rank(display: String) -> void:
 	_rank.text = display
 	_rank.visible = not display.strip_edges().is_empty()
+	_fit_foot()
 
 
 ## Hide the rank chip: no rank, no cloud, or signed out.
 func clear_cloud_rank() -> void:
 	_rank.text = ""
 	_rank.visible = false
+	_fit_foot()
 
 
 func set_beacons(lit: int, total: int) -> void:
@@ -241,15 +268,15 @@ func set_beacons(lit: int, total: int) -> void:
 		# cycle reset re-runs this with the same count and must stay still.
 		if index >= previous_lit and index < lit and _beacons_ready:
 			_pop(icon)
-	# The label now carries only what the braziers cannot: which wave this is.
-	# Cycle 1 does not need it, so the label hides and gives its width back.
-	_beacons.visible = _cycle > 1
+	# The night on the stamp says which one this is; the words stay for a run without a story.
+	_beacons.visible = _cycle > 1 and _night <= 0
 	if _cycle > Expedition.OFFICIAL_WIN_CYCLE:
 		# Past the official win the count is how deep you are, not which wave.
 		_beacons.text = tr("HUD_DEPTH") % Expedition.depth(_cycle)
 	else:
 		_beacons.text = tr("HUD_WAVE") % _cycle if _cycle > 1 else ""
 	_beacons_ready = true
+	_fit_foot()
 
 
 ## Grow or shrink the brazier strip to `total`, cloning the first cell like the
@@ -278,10 +305,41 @@ func _pop(icon: TextureRect) -> void:
 ## Even at 0, do not vacate the slot. A first-kill cell would shove neighbors.
 func set_kills(value: int) -> void:
 	_kill_count = value
-	_kills.text = tr("HUD_KILLS") % value
-	_mark_quiet(_kills)
+	# A little spirit is drawn in the space before the number.
+	_kills.text = "    %d" % value
+	# Three figures' room from the first one on: the tenth of a night comes in a busy moment.
+	_kills_room = "    %03d" % value
+	_hold_width(_kills, _kills_room)
 
 
+## The foot of the map stays on the paper: with a word beside the braziers the whole line is written
+## smaller, braziers and all.
+func _fit_foot() -> void:
+	var row: HBoxContainer = $RightPanel/Row
+	for tall in range(FOOT_FONT, FOOT_LEAST - 1, -1):
+		for label: Label in [_beacons, _kills, _time, _rank]:
+			label.add_theme_font_size_override("font_size", tall)
+		for icon: TextureRect in _beacon_icons:
+			icon.custom_minimum_size = (BRAZIER * tall / FOOT_FONT).round()
+		row.add_theme_constant_override("separation", 5 if tall == FOOT_FONT else 3)
+		_hold_width(_kills, _kills_room)
+		_hold_width(_time, _time.text)
+		if row.get_combined_minimum_size().x <= MapSheet.WIDE - FOOT_MARGIN:
+			return
+
+
+## The hand-written digits are not equally wide. The room a number takes is that of its widest
+## digits, so the row does not shiver sideways every second.
+func _hold_width(label: Label, text: String) -> void:
+	var font: Font = label.get_theme_font("font")
+	var tall: int = label.get_theme_font_size("font_size")
+	var widest: float = 0.0
+	for digit in 10:
+		var line: String = ""
+		for letter: String in text:
+			line += str(digit) if letter.is_valid_int() else letter
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, tall).x)
+	label.custom_minimum_size.x = ceilf(widest)
 
 
 ## Time survived. **It counts up, not down.**
@@ -293,22 +351,25 @@ func set_survived(seconds: float) -> void:
 	if whole == _whole_seconds:
 		return
 	_whole_seconds = whole
+	var longer: bool = whole % 600 == 0
 	_time.text = "%d:%02d" % [whole / 60, whole % 60]
-	_time.add_theme_color_override("font_color", CALM_COLOR)
+	_hold_width(_time, _time.text)
+	if longer:
+		_fit_foot()
 
 
 ## Current level.
 func set_level(value: int) -> void:
 	_level.text = tr("HUD_LEVEL") % value
-	_mark_quiet(_level)
+	hero_tag.set_level(value)
 
 
 ## How far to the next level. 0–1.
 ##
 ## No numbers. Making people read "7/13" is noisy, and all they need is
-## "is it about to rise." Show it as the type getting brighter.
+## "is it about to rise." The seal inks itself from the foot up.
 func set_level_progress(ratio: float) -> void:
-	_level.modulate.a = 0.45 + 0.55 * clampf(ratio, 0.0, 1.0)
+	hero_tag.set_progress(clampf(ratio, 0.0, 1.0))
 
 
 ## Draw moon-ember charge and awakening duration on the same gauge.
@@ -324,34 +385,72 @@ func set_moonfire(ratio: float, active: bool, locked: bool) -> void:
 		return
 	_moonfire_initialized = true
 	_moonfire_fill_step = fill_step
-	if locked:
-		_moonfire_label.text = tr("HUD_MOONFIRE_LOCKED")
-		_mark_quiet(_moonfire_label)
-	elif active:
-		_moonfire_label.text = tr("HUD_MOONFIRE_ACTIVE")
+	if locked or active:
+		_moonfire_label.text = tr("HUD_MOONFIRE_LOCKED" if locked else "HUD_MOONFIRE_ACTIVE")
 		_mark_quiet(_moonfire_label)
 	else:
-		# Write the target count so blue embers are not read as XP or currency.
-		_moonfire_label.text = tr("HUD_EMBERS") % mini(roundi(next_ratio * 10.0), 10)
-		_mark_quiet(_moonfire_label)
-	_moonfire_label.add_theme_color_override("font_color",
-		Color(1, 0.82, 0.4, 1) if active else Color(0.66, 0.88, 1, 1))
+		_moonfire_label.text = tr("HUD_EMBERS")
+		_quiet_text[_moonfire_label] = _moonfire_label.text
+	_moonfire_label.add_theme_color_override("font_color", Paper.OCHRE if locked else Color(0.72, 0.95, 1.0))
 	_moonfire_gauge.set_state(_moonfire_ratio, active, locked)
 
 
 ## Current terrain and time of day. Killing a guardian changes terrain and
 ## lighting beacons brings day; keep that flow on one small line. Art-only
 ## change is easy to misread as a color grade.
+const MOON_SIZE: Vector2 = Vector2(13, 13)
+
+var _night: int = 0
+var _moon: MoonPhase = null
+
+
 func set_world(world_key: String, time_key: String) -> void:
 	_world_key = world_key
 	_time_key = time_key
 	var line: String = tr("HUD_WORLD") % [tr(world_key), tr(time_key)]
-	# The rule this place carries rides on the same line: no new node, and it reads as part of
-	# where you are.
+	# The rules this place carries stand under its name, one to a line.
 	for key in _omen_keys:
-		line += " · " + tr(key)
+		line += "\n" + tr(key)
 	_world.text = line
-	_mark_quiet(_world)
+	var font: Font = _world.get_theme_font("font")
+	var room: float = _world.offset_right - _world.offset_left
+	# Chinese letters fill their whole square, down to the frame of the map.
+	var tall: int = 11 if TranslationServer.get_locale().begins_with("zh") else 13
+	while tall > 9 and _widest(font, line, tall) > room:
+		tall -= 1
+	_world.add_theme_font_size_override("font_size", tall)
+	_world.add_theme_constant_override("line_spacing", 12 - ceili(font.get_height(tall)))
+	_lay_out_map(_omen_keys.size() + 1)
+	_place_moon()
+
+
+static func _widest(font: Font, text: String, tall: int) -> float:
+	var wide: float = 0.0
+	for line: String in text.split("\n"):
+		wide = maxf(wide, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, tall).x)
+	return wide
+
+
+## Which night of the story this is. The moon beside the name of the place shows it too.
+## Built on the first call: a run that tells no story has no moon to draw.
+func set_night(night: int) -> void:
+	_night = maxi(night, 0)
+	_sheet.night = _night
+	if _moon == null and _night > 0:
+		_moon = MoonPhase.new()
+		_moon.name = &"Moon"
+		_moon.size = MOON_SIZE
+		add_child(_moon)
+	if _moon != null:
+		_moon.night = _night
+	if not _world_key.is_empty():
+		set_world(_world_key, _time_key)
+
+
+func _place_moon() -> void:
+	if _moon == null:
+		return
+	_moon.position = Vector2(_sheet.position.x + _sheet.size.x - MOON_SIZE.x - 6.0, _sheet.position.y + 5.0)
 
 
 ## The omens of the zone you are in (translation keys). Empty clears them.
@@ -374,12 +473,11 @@ func set_evolution(family: Relic.Family, progress: int, tier: int,
 		else maxi(evolve_at, 1)
 
 	if family == Relic.Family.NONE:
-		_evolution.text = tr("HUD_EVOLUTION_PICK")
-		_evolution.add_theme_color_override("font_color",
-			Relic.family_accent(Relic.Family.NONE))
-		_mark_quiet(_evolution)
+		# Nothing gathered yet, nothing to say.
+		_evolution.visible = false
 		return
 
+	_evolution.visible = true
 	var family_name: String = tr(Relic.family_name_key(family))
 	if _evolution_progress >= _evolution_at:
 		_evolution.text = tr("HUD_EVOLUTION_LEVEL") % [
@@ -387,7 +485,8 @@ func set_evolution(family: Relic.Family, progress: int, tier: int,
 	else:
 		_evolution.text = tr("HUD_EVOLUTION_PROGRESS") % [
 			family_name, _evolution_progress, _evolution_at]
-	_evolution.add_theme_color_override("font_color", Relic.family_accent(family))
+	_evolution.add_theme_color_override("font_color",
+		Relic.family_accent(family).lerp(Paper.PULP, 0.35))
 	_mark_quiet(_evolution)
 
 
@@ -410,21 +509,33 @@ func set_missile_power(
 	_missile_needed = maxi(needed, 1)
 	_missile_progress = clampi(progress, 0, _missile_needed)
 	_missile_waiting = waiting
+	var full: bool = _missile_level >= _missile_max
 	if _missile_waiting:
-		_missile_power.text = tr("HUD_MISSILE_CORE_WAITING") % [
-			_missile_level, _missile_max]
-	elif _missile_level >= _missile_max:
-		_missile_power.text = tr("HUD_MISSILE_MAX") % [
-			_missile_level, _missile_max]
+		_missile_power.text = tr("HUD_MISSILE_CORE_WAITING")
 	else:
-		_missile_power.text = tr("HUD_MISSILE_POWER") % [
-			_missile_level, _missile_max, _missile_progress, _missile_needed]
-	_missile_power.add_theme_color_override(
-		"font_color",
-		Color(1.0, 0.82, 0.42, 1)
-			if _missile_level >= MissileProgression.HOMING_AT
-			else Color(0.58, 0.86, 1.0, 1))
+		_missile_power.text = tr("HUD_MISSILE_MAX") if full else tr("HUD_MISSILE_POWER")
+	_missile_fuse.show_count(0 if _missile_waiting else _missile_level, _missile_max,
+		float(_missile_progress) / float(_missile_needed))
 	_mark_quiet(_missile_power)
+
+
+var _finisher_pieces: int = 0
+var _finisher_part: float = 0.0
+@onready var _cut: FinisherCut = FinisherCut.new()
+
+
+## The finisher's gauge: a notch round the face for every piece that circles the hero.
+func set_finisher(pieces: int, part: float) -> void:
+	_finisher_pieces = pieces
+	_finisher_part = part
+	hero_tag.set_finisher(pieces, part)
+
+
+## The hero's face and the name of the finisher shoot across the left of the screen.
+func play_finisher(face: Texture2D, text: String, tone: Color) -> void:
+	hero_tag.feel("angry", 1.4)
+	_cut.position = Vector2(0.0, size.y * 0.5 - 2.0)
+	_cut.play(face, text, tone, _banner.get_theme_font("font"))
 
 
 ## Lifetime and direction of a core dropped by a hit.
@@ -469,20 +580,10 @@ func _draw() -> void:
 		half.x / maxf(absf(direction.x), 0.001),
 		half.y / maxf(absf(direction.y), 0.001))
 	var at: Vector2 = center + direction * edge_scale
-	var side: Vector2 = direction.orthogonal()
 	var pulse: float = 0.5 + 0.5 * sin(
 		float(Time.get_ticks_msec()) * 0.012)
-	draw_circle(at, 11.0 + 2.0 * pulse, Color(1.0, 0.22, 0.06, 0.2))
-	draw_arc(
-		at, 10.0 + 2.0 * pulse, 0.0, TAU, 24,
-		Color(1.0, 0.42, 0.12, 0.9), 2.0, true)
-	draw_colored_polygon(
-		PackedVector2Array([
-			at + direction * 11.0,
-			at - direction * 5.0 + side * 6.0,
-			at - direction * 5.0 - side * 6.0,
-		]),
-		Color(1.0, 0.74, 0.24, 0.98))
+	BeaconCompass.draw_pointer(self, at, direction.angle(), BeaconCompass.Mark.FIND,
+		Color(1.0, 0.62, 0.24), pulse)
 
 
 ## Stack picked relics on the left.
@@ -497,7 +598,10 @@ func _draw() -> void:
 ## Unfold at most three so long English names do not invade locale/time.
 const CHIP_LIMIT: int = 3
 ## Relic emblem size in the strip.
-const RELIC_ICON_SIZE: int = 22
+const RELIC_ICON_SIZE: int = 21
+
+## A sentence in the banner takes at most this much of the width.
+const BANNER_SHARE: float = 0.4
 
 
 func set_relics(taken: Array) -> void:
@@ -528,9 +632,11 @@ func set_relics(taken: Array) -> void:
 	if names.size() > CHIP_LIMIT:
 		var more: Label = Label.new()
 		more.text = "+%d" % (names.size() - CHIP_LIMIT)
-		more.add_theme_color_override("font_color", Color(0.78, 0.8, 0.86, 1))
+		more.add_theme_color_override("font_color", Paper.PULP)
+		more.add_theme_color_override("font_outline_color", Paper.INK)
+		more.add_theme_constant_override("outline_size", 5)
 		more.add_theme_font_override("font", _evolution.get_theme_font("font"))
-		more.add_theme_font_size_override("font_size", 9)
+		more.add_theme_font_size_override("font_size", 11)
 		more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_relics.add_child(more)
 
@@ -548,7 +654,7 @@ func _make_chip(relic: Relic, stack: int) -> Control:
 			else "%s ×%d" % [tr(relic.display_name), stack]
 		text_chip.add_theme_color_override("font_color", relic.accent)
 		text_chip.add_theme_font_override("font", _evolution.get_theme_font("font"))
-		text_chip.add_theme_font_size_override("font_size", 9)
+		text_chip.add_theme_font_size_override("font_size", 11)
 		text_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return text_chip
 
@@ -577,7 +683,7 @@ func _make_chip(relic: Relic, stack: int) -> Control:
 	badge.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.14, 1))
 	badge.add_theme_constant_override("outline_size", 4)
 	badge.add_theme_font_override("font", _evolution.get_theme_font("font"))
-	badge.add_theme_font_size_override("font_size", 9)
+	badge.add_theme_font_size_override("font_size", 11)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	chip.add_child(badge)
 	_set_chip_count(chip, relic, stack)
@@ -677,15 +783,16 @@ func announce(text: String, tone: Color, hold: float = 1.5) -> void:
 	if _banner_tween != null and _banner_tween.is_valid():
 		_banner_tween.kill()
 	_banner.text = text
+	_ink_banner()
 	_banner.add_theme_color_override("font_color", tone)
 	# Even a long English weaken line's intro pop must not clip off-screen.
-	# Short copy keeps the existing 1.3× pop; only long copy shrinks type
-	# and start scale as needed.
+	# Short copy is a shout and keeps its size and pop. A sentence is read, not
+	# shouted: it shrinks until it leaves the sides of the field in view.
 	var font: Font = _banner.get_theme_font("font")
 	var font_size: int = 20
 	var safe_width: float = get_viewport_rect().size.x - 48.0
 	while font_size > 14 and font.get_string_size(text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > safe_width:
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > safe_width * BANNER_SHARE:
 		font_size -= 1
 	_banner.add_theme_font_size_override("font_size", font_size)
 	var text_width: float = font.get_string_size(text,
@@ -706,6 +813,26 @@ func announce(text: String, tone: Color, hold: float = 1.5) -> void:
 	_banner_tween.chain().tween_interval(hold)
 	_banner_tween.chain().tween_property(_banner, "modulate:a", 0.0, 0.5)
 	_banner_tween.chain().tween_callback(func() -> void: _banner.visible = false)
+
+
+## A pull of the brush behind the words, so they are read on any ground.
+func _ink_banner() -> void:
+	if _banner_ink == null:
+		_banner_ink = Control.new()
+		_banner_ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_banner_ink.show_behind_parent = true
+		_banner_ink.draw.connect(_draw_banner_ink)
+		_banner.add_child(_banner_ink)
+	_banner_ink.queue_redraw()
+
+
+func _draw_banner_ink() -> void:
+	var tall: int = _banner.get_theme_font_size("font_size")
+	var wide: float = _banner.get_theme_font("font").get_string_size(
+		_banner.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, tall).x
+	var middle := Vector2(_banner.size.x * 0.5, _banner.get_line_height() * 0.52)
+	Paper.stroke(_banner_ink.get_canvas_item(), middle + Vector2(-wide * 0.5 - 18.0, 1.5),
+		middle + Vector2(wide * 0.5 + 12.0, -1.5), float(tall) * 1.7, Color(Paper.INK, 0.72), _banner.text.length())
 
 
 ## Hide the center banner briefly so it does not show through the pause title.
@@ -831,6 +958,10 @@ func set_boss(
 		detail: String = "") -> void:
 	if _boss.visible != alive:
 		_boss.visible = alive
+		# The streak steps up, clear of the guardian's name and health.
+		_combo.offset_top = COMBO_TOP - (COMBO_LIFT if alive else 0.0)
+		_combo.offset_bottom = _combo.offset_top + COMBO_TALL
+		_place_nova_bar()
 		if alive:
 			_boss.modulate.a = 0.0
 			create_tween().tween_property(_boss, "modulate:a", 1.0, 0.3)
@@ -865,13 +996,65 @@ func _set_boss_detail(detail: String, accent: Color) -> void:
 		_boss_detail.offset_top = 2.0
 		_boss_detail.offset_bottom = 14.0
 		_boss_detail.add_theme_font_override("font", _boss_name.get_theme_font("font"))
-		_boss_detail.add_theme_font_size_override("font_size", 9)
+		_boss_detail.add_theme_font_size_override("font_size", 11)
 		_boss_detail.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.08, 0.9))
 		_boss_detail.add_theme_constant_override("outline_size", 3)
 		_boss.add_child(_boss_detail)
 	_boss_detail.text = detail
 	_boss_detail.visible = not detail.is_empty()
 	_boss_detail.add_theme_color_override("font_color", accent.lerp(Color.WHITE, 0.35))
+
+
+## The way to the next streak nova, and a guardian's break gauge. One small bar each, built
+## the first time it is needed.
+var _nova_bar: MiniGauge = null
+var _break_bar: MiniGauge = null
+
+
+func set_nova_ratio(ratio: float) -> void:
+	if ratio <= 0.0 or not _combo.visible:
+		if _nova_bar != null:
+			_nova_bar.visible = false
+		return
+	if _nova_bar == null:
+		_nova_bar = MiniGauge.new()
+		_nova_bar.size = Vector2(64.0, 5.0)
+		add_child(_nova_bar)
+		_nova_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_place_nova_bar()
+	_nova_bar.visible = true
+	_nova_bar.show_ratio(ratio, Color(1.0, 0.82, 0.42))
+
+
+## Under the count.
+func _place_nova_bar() -> void:
+	if _nova_bar == null:
+		return
+	var bottom: float = _combo.offset_top + 9.0 + float(
+		_combo.get_theme_font_size("font_size"))
+	_nova_bar.position = Vector2(size.x * 0.5 - 32.0, bottom)
+
+
+## `left` is how much of the streak's window remains, 0 to 1. Its last second blinks.
+func set_combo_window(left: float) -> void:
+	if not _combo.visible:
+		return
+	_combo.modulate.a = 1.0 if left > 0.32 \
+		else 0.45 + 0.55 * absf(cos(left * 26.0))
+
+
+func set_break(ratio: float, open: bool) -> void:
+	if _break_bar == null:
+		if ratio <= 0.0:
+			return
+		_break_bar = MiniGauge.new()
+		_boss.add_child(_break_bar)
+		_break_bar.size = Vector2(150.0, 5.0)
+	# Under the health bar, and under the line that names mutations when there is one.
+	var named: bool = _boss_detail != null and _boss_detail.visible
+	_break_bar.position = Vector2(_boss.size.x * 0.5 - 75.0,
+		_boss.size.y + (15.0 if named else 2.0))
+	_break_bar.show_ratio(ratio, Color(0.6, 1.0, 0.8) if open else Color(1.0, 0.95, 0.72))
 
 
 func debug_boss_visible() -> bool:
@@ -887,6 +1070,11 @@ const COMBO_TONES: Array[Color] = [
 	Color(0.85, 0.9, 1, 1), Color(1, 0.92, 0.7, 1), Color(1, 0.82, 0.5, 1),
 	Color(1, 0.68, 0.4, 1), Color(1, 0.52, 0.36, 1), Color(1, 0.38, 0.34, 1),
 ]
+
+## Where the streak stands, and how far it steps up while a guardian is there.
+const COMBO_TOP: float = 58.0
+const COMBO_TALL: float = 24.0
+const COMBO_LIFT: float = 26.0
 
 var _combo_tier: int = 0
 
@@ -907,6 +1095,7 @@ func set_combo(count: int, tier: int) -> void:
 	if tier <= _combo_tier:
 		return
 	_combo_tier = tier
+	hero_tag.feel("laugh", 1.6)
 	_combo.scale = Vector2(1.5, 1.5)
 	create_tween().tween_property(_combo, "scale", Vector2.ONE, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -18,10 +18,10 @@ const FONT_BOLD: Font = preload("res://assets/third_party/fonts/Galmuri11-Bold-M
 ## Rows here are built in code from the shared world classes. Found memories
 ## take the lit chip, undiscovered ones the plain chip.
 
-const HEADLINE: Color = Color(1, 0.87, 0.6, 1)
-const TEXT: Color = Color(0.92, 0.94, 1, 1)
-const TEXT_SECOND: Color = Color(0.72, 0.78, 0.96, 1)
-const LOCKED: Color = Color(0.5, 0.54, 0.7, 1)
+const HEADLINE: Color = Color(0.56, 0.27, 0.05)
+const TEXT: Color = Paper.INK
+const TEXT_SECOND: Color = Paper.INK_SOFT
+const LOCKED: Color = Color(0.165, 0.118, 0.149, 0.6)
 
 @onready var _frame: PanelContainer = $Frame
 @onready var _header: HBoxContainer = $Frame/Margin/Rows/Header
@@ -50,7 +50,6 @@ func open() -> void:
 	# Book tab and rail crest, hung on first open, never in `_ready`:
 	# the arena holds this panel closed and hidden decor would spend the
 	# node budget for nothing.
-	WorldChrome.ensure_tab(_frame, "book")
 	if _header.get_node_or_null("WorldCrest") == null:
 		_header.add_child(WorldChrome.crest("book"))
 		_header.move_child(_header.get_child(-1), 0)
@@ -100,7 +99,6 @@ func _make_header(section: Dictionary) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(WorldChrome.bead())
 	var label_key: String = str(section.get("label", ""))
 	# Not expanded: an expanding label splits the row, and the act number ended up
 	# a screen-width away from its own title.
@@ -132,6 +130,11 @@ func _make_row(section: Dictionary, entry: Dictionary) -> Control:
 	card.add_child(lines)
 	if not found:
 		lines.add_child(_label("?  " + tr("CHRONICLE_LOCKED"), 10, LOCKED, false))
+	elif entry.has("night"):
+		var night: int = int(entry["night"])
+		lines.add_child(_label(_night_title(night), 10, TEXT, true))
+		if night <= StoryNights.MAIN_NIGHTS:
+			lines.add_child(_label(_question_line(night), 10, TEXT_SECOND, false))
 	else:
 		var keys: Array = entry["keys"]
 		for index in keys.size():
@@ -142,6 +145,18 @@ func _make_row(section: Dictionary, entry: Dictionary) -> Control:
 	card.focus_entered.connect(_select_row.bind(section, entry))
 	_mark_selected(card, str(entry["id"]) == _selected_id)
 	return card
+
+
+func _night_title(night: int) -> String:
+	return "%s, %s" % [tr("NIGHT_COUNT") % night, StoryNights.title(night)]
+
+
+## The question a night left, and the night that answered it once that one is behind you.
+func _question_line(night: int) -> String:
+	var done: int = Chronicle.nights_done()
+	var stamp: String = tr("CLOSED_QUESTION") % int(StoryNights.ANSWERS[night]) \
+		if StoryNights.is_answered(night, done) else tr("OPEN_QUESTION")
+	return "%s: %s" % [stamp, StoryNights.faded(StoryNights.question(night), done)]
 
 
 func _on_row_input(
@@ -189,7 +204,7 @@ func _select_quiet(entry_id: String) -> bool:
 
 
 func _mark_selected(card: WorldFrame, selected: bool) -> void:
-	card.face_tint = Color(1.16, 1.09, 0.9) if selected else Color.WHITE
+	card.face_tint = Color(1.0, 0.82, 0.55) if selected else Color.WHITE
 
 
 ## The open page: section, memory title and every recorded line at reading
@@ -199,13 +214,22 @@ func _show_page(section: Dictionary, entry: Dictionary) -> void:
 	var label_key: String = str(section.get("label", ""))
 	_page_section.text = tr(str(section["title"])) \
 		if label_key.is_empty() \
-		else "%s · %s" % [tr(label_key), tr(str(section["title"]))]
+		else "%s  %s" % [tr(label_key), tr(str(section["title"]))]
 	for child in _page_body.get_children():
 		_page_body.remove_child(child)
 		child.queue_free()
 	if not found:
 		_page_title.text = "?"
 		_page_body.add_child(_label(tr("CHRONICLE_LOCKED"), 12, LOCKED, false))
+	elif entry.has("night"):
+		var night: int = int(entry["night"])
+		var done: int = Chronicle.nights_done()
+		var hero: String = Vault.hero_path().get_file().get_basename()
+		_page_title.text = _night_title(night)
+		for line in StoryNights.page(night, hero, done):
+			_page_body.add_child(_label(line, 12, TEXT_SECOND, false))
+		if night <= StoryNights.MAIN_NIGHTS:
+			_page_body.add_child(_label(_question_line(night), 12, HEADLINE, false))
 	else:
 		var keys: Array = entry["keys"]
 		_page_title.text = tr(str(keys[0])) if not keys.is_empty() else ""
@@ -232,7 +256,7 @@ func _flat_index(entry_id: String) -> int:
 
 func _label(text: String, size: int, color: Color, bold: bool, expand: bool = true) -> Label:
 	var label: Label = Label.new()
-	label.text = text
+	label.text = Words.kept(text)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Only a label that fills its row may wrap. An autowrapping label that does not
 	# expand has no width to wrap against and collapses to one character a line.

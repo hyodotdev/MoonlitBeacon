@@ -10,7 +10,6 @@ extends SceneTree
 
 const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const SPIRIT_SCENE: PackedScene = preload("res://scenes/actors/spirit.tscn")
-const PLAYER_SCENE: PackedScene = preload("res://scenes/actors/player.tscn")
 const ARENA_SCENE_PATH: String = "res://scenes/gameplay/arena.tscn"
 const KIND_PATHS: Array[String] = [
 	"res://resources/rooms/forest.tres",
@@ -20,8 +19,6 @@ const KIND_PATHS: Array[String] = [
 	"res://resources/rooms/marsh.tres",
 	"res://resources/rooms/ruins.tres",
 ]
-const HEROES: Array[String] = [
-	"warden", "knight", "keeper", "dancer", "sage", "eclipse"]
 const SEED: int = 730_421
 ## A dodge game has to keep reading its enemies through all of this, so no effect
 ## colour may carry more opacity than this. Raising it needs a look at a screen.
@@ -38,9 +35,6 @@ func _init() -> void:
 func _run() -> void:
 	for path in KIND_PATHS:
 		await _test_room(load(path) as RoomKind)
-	_test_actor_lighting()
-	_test_sheet_margins()
-	_test_margin_check_can_fail()
 	await _test_sparks()
 	_test_scene_wiring()
 	_test_soft_disc()
@@ -60,7 +54,6 @@ func _test_room(kind: RoomKind) -> void:
 	room.build(kind, SEED)
 	var shadows: RoomShadows = room.get_node("Shadows") as RoomShadows
 	var tone: RoomTone = room.get_node("Tone") as RoomTone
-	var flora: RoomFlora = room.get_node("Flora") as RoomFlora
 	var lights: RoomLights = room.get_node("Lights") as RoomLights
 	var atmosphere: RoomAtmosphere = room.get_node("Atmosphere") as RoomAtmosphere
 
@@ -69,22 +62,25 @@ func _test_room(kind: RoomKind) -> void:
 	_expect_equal(tone.patch_count(), kind.tone_count, "%s colour patches" % label)
 	_expect_equal(lights.dapple_count(), kind.dapple_count, "%s moonlight dapples" % label)
 	_expect_equal(atmosphere.shaft_count(), kind.beam_count, "%s light shafts" % label)
-	_expect_true(flora.plant_count() > 0, "%s has plants on the floor" % label)
-	_expect_true(flora.plant_count() <= kind.flora_count * 3, "%s plant count is bounded" % label)
-	_expect_true(lights.glow_count() > 0, "%s mushrooms and flowers glow" % label)
+	var decor: Node2D = room.get_node("Decor") as Node2D
+	_expect_true(decor.get_child_count() > 150, "%s is dressed" % label)
+	_expect_true(decor.get_child_count() + room.get_node("Structures").get_child_count() <= 560,
+		"%s keeps its node budget (%d)" % [label, decor.get_child_count()])
+	_expect_equal(room.get_node("Flats").get_child_count(), 0,
+		"%s draws what lies on the floor in one node" % label)
 
-	for at in flora.plant_positions():
-		if not room.is_clear(at, 8.0):
-			_expect_true(false, "%s plant at %s stands on a structure" % [label, at])
-			break
-	_checked += 1
+	var buried: int = 0
+	for piece in decor.get_children():
+		var at: Vector2 = (piece as Node2D).position
+		buried += int(Room.PLAY.grow(-20.0).has_point(at) and not room.is_clear(at, 6.0))
+	_expect_equal(buried, 0, "%s no plant stands in a tree" % label)
 
 	# The same seed builds the same floor; another seed builds another.
-	var signature: String = _floor_signature(shadows, flora)
+	var signature: String = _floor_signature(room)
 	room.build(kind, SEED)
-	_expect_equal(_floor_signature(shadows, flora), signature, "%s floor is deterministic" % label)
+	_expect_equal(_floor_signature(room), signature, "%s floor is deterministic" % label)
 	room.build(kind, SEED + 1)
-	_expect_not_equal(_floor_signature(shadows, flora), signature, "%s another seed, another floor" % label)
+	_expect_not_equal(_floor_signature(room), signature, "%s another seed, another floor" % label)
 	room.build(kind, SEED)
 	# Rebuilding clears the last room; nothing piles up.
 	_expect_equal(shadows.cast_count(), _cast_count_for(kind, SEED), "%s rebuild leaves no old shadows" % label)
@@ -95,28 +91,18 @@ func _test_room(kind: RoomKind) -> void:
 	_expect_true(kind.dapple_color.a <= MAX_FAINT_ALPHA, "%s dapples are faint" % label)
 	for color in kind.tone_colors:
 		_expect_true(color.a <= MAX_FAINT_ALPHA, "%s colour patch is faint" % label)
-	_expect_true(kind.flora_glow <= 1.0, "%s plant glow is within range" % label)
 
-	# The decor draws in a few batches: one material per sheet, none for flat pieces.
-	var lit: int = 0
-	var flat: int = 0
-	for child in room.get_node("Decor").get_children():
-		var sprite: Sprite2D = child as Sprite2D
-		if sprite == null:
-			continue
-		if sprite.material == null:
-			flat += 1
-		else:
-			lit += 1
-			_expect_true(
-				sprite.material == Room.NATURE_MATERIAL or sprite.material == Room.STILL_MATERIAL,
-				"%s decor uses only the two shared materials" % label)
-	_expect_true(lit > flat, "%s most decor is lit and only flat pieces are left plain" % label)
-	for structure in room.get_node("Structures").get_children():
-		var sprite: Sprite2D = structure.get_child(0) as Sprite2D
-		_expect_true(sprite != null and sprite.material == Room.STILL_MATERIAL,
-			"%s structure is lit" % label)
-		break
+	# One atlas and two materials for the whole place, so it draws in a few batches.
+	var strangers: int = 0
+	for layer: String in ["Decor", "Structures"]:
+		for child in room.get_node(layer).get_children():
+			var sprite: Sprite2D = child as Sprite2D
+			if sprite == null or sprite.texture != kind.kit.atlas \
+					or not (sprite.material == Room.GROW_MATERIAL
+						or sprite.material == Room.STILL_MATERIAL):
+				strangers += 1
+	_expect_equal(strangers, 0, "%s pieces share one atlas and two materials" % label)
+	_test_veil(room, label)
 
 	# The motes are drawn by the atmosphere, follow the camera, and never change in number.
 	_expect_equal(atmosphere.mote_count(), kind.mote_count, "%s motes" % label)
@@ -130,11 +116,36 @@ func _test_room(kind: RoomKind) -> void:
 	await process_frame
 
 
-## What the shadow layer and the flora layer hold, as one comparable string.
-func _floor_signature(shadows: RoomShadows, flora: RoomFlora) -> String:
-	var parts: PackedStringArray = PackedStringArray([str(shadows.cast_count())])
-	for at in flora.plant_positions():
+## A tall piece lets you see who stands behind it, and nobody else.
+func _test_veil(room: Room, label: String) -> void:
+	var veil: Dictionary = room._veils[0]
+	var sprite: Sprite2D = veil["sprite"]
+	var someone := Node2D.new()
+	root.add_child(someone)
+	room.watched = someone
+	someone.position = (veil["cover"] as Rect2).get_center()
+	for _step in 40:
+		room._process(0.05)
+	_expect_true(is_equal_approx(sprite.modulate.a, Room.VEIL_ALPHA),
+		"%s a tree clears for someone behind it" % label)
+	someone.position = Vector2(sprite.position.x, float(veil["foot"]) + 12.0)
+	for _step in 40:
+		room._process(0.05)
+	_expect_true(is_equal_approx(sprite.modulate.a, 1.0),
+		"%s a tree is solid again for someone in front" % label)
+	room.watched = null
+	someone.free()
+
+
+## Where every shadow, plant and floor piece is, as one comparable string.
+func _floor_signature(room: Room) -> String:
+	var parts: PackedStringArray = PackedStringArray([
+		str((room.get_node("Shadows") as RoomShadows).cast_count())])
+	for piece in room.get_node("Decor").get_children():
+		var at: Vector2 = (piece as Node2D).position
 		parts.append("%d,%d" % [roundi(at.x), roundi(at.y)])
+	for flat in room._lying:
+		parts.append(str((flat["at"] as Vector2).round()))
 	return "|".join(parts)
 
 
@@ -146,107 +157,6 @@ func _cast_count_for(kind: RoomKind, seed_value: int) -> int:
 	var count: int = (fresh.get_node("Shadows") as RoomShadows).cast_count()
 	fresh.queue_free()
 	return count
-
-
-func _test_actor_lighting() -> void:
-	var player: Player = PLAYER_SCENE.instantiate() as Player
-	var player_sprite: AnimatedSprite2D = player.get_node("Sprite") as AnimatedSprite2D
-	_expect_true(player_sprite.material is ShaderMaterial, "the hero is lit by the actor shader")
-	var spirit: Node2D = SPIRIT_SCENE.instantiate() as Node2D
-	var spirit_sprite: AnimatedSprite2D = spirit.get_node("Sprite") as AnimatedSprite2D
-	_expect_true(spirit_sprite.material is ShaderMaterial, "a spirit is lit by the actor shader")
-	_expect_true(player_sprite.material == spirit_sprite.material,
-		"hero and spirits share one material, so they batch")
-	var polish: ShaderMaterial = player_sprite.material as ShaderMaterial
-	_expect_true(polish.shader != null and polish.shader.code.contains("shader_type canvas_item"),
-		"the actor shader is a canvas item shader")
-	# The shadow sits at the feet and leans the way the world's shadows do.
-	var hero_shadow: Sprite2D = player.get_node("Shadow") as Sprite2D
-	_expect_true(hero_shadow.position.x > 0.0, "the hero's shadow leans away from the moon")
-	_expect_true(player.get_node("MoonPool") != null, "the hero stands in a small pool of moonlight")
-	player.free()
-	spirit.free()
-
-
-## The outline shader draws into the clear pixel beside the art, and reads one pixel
-## further to find it. Every frame therefore needs a clear pixel down its left, right
-## and top edges, or it would draw a line on the frame's own edge and pick up the
-## neighbouring frame's. The bottom row is exempt: feet touch it and nothing is drawn
-## below them.
-func _test_sheet_margins() -> void:
-	for path in _spirit_paths():
-		var kind: SpiritKind = load(path) as SpiritKind
-		if kind == null or kind.sheet == null:
-			continue
-		var cell: Vector2i = Vector2i(kind.cell, kind.cell)
-		var columns: int = maxi(kind.facings, 1)
-		var rows: int = maxi(kind.frames, 1)
-		if kind.behavior == SpiritKind.Behavior.GUARDIAN:
-			# Guardian sheets are frames in one row.
-			columns = maxi(kind.frames, 1)
-			rows = 1
-		_check_margin(kind.sheet, cell, columns, rows, path.get_file())
-		for extra in [
-				kind.guardian_windup_sheet, kind.guardian_alt_windup_sheet,
-				kind.guardian_charge_sheet, kind.guardian_recover_sheet]:
-			if extra != null:
-				_check_margin(extra, cell, kind.guardian_state_frames, 1,
-					"%s %s" % [path.get_file(), (extra as Texture2D).resource_path.get_file()])
-	for hero_id in HEROES:
-		var hero: Hero = load("res://resources/heroes/%s.tres" % hero_id) as Hero
-		_check_margin(hero.walk_sheet, hero.sprite_cell, 4, hero.walk_frames, "%s walk" % hero_id)
-		_check_margin(hero.idle_sheet, hero.sprite_cell, 4, hero.idle_frames, "%s idle" % hero_id)
-
-
-func _spirit_paths() -> PackedStringArray:
-	var paths := PackedStringArray()
-	for file in DirAccess.get_files_at("res://resources"):
-		if file.ends_with(".tres"):
-			paths.append("res://resources/%s" % file)
-	return paths
-
-
-func _check_margin(texture: Texture2D, cell: Vector2i, columns: int, rows: int, label: String) -> void:
-	var image: Image = texture.get_image()
-	if image == null or image.is_empty():
-		_expect_true(false, "%s sheet can be read" % label)
-		return
-	if image.is_compressed():
-		image.decompress()
-	_expect_equal(_dirty_edge_pixels(image, cell, columns, rows), 0,
-		"%s frames keep a clear pixel on the left, right and top" % label)
-
-
-## Opaque pixels on the left, right or top edge of any frame.
-func _dirty_edge_pixels(image: Image, cell: Vector2i, columns: int, rows: int) -> int:
-	var dirty: int = 0
-	for column in columns:
-		for row in rows:
-			var origin: Vector2i = Vector2i(column * cell.x, row * cell.y)
-			for x in cell.x:
-				if image.get_pixel(origin.x + x, origin.y).a > 0.0:
-					dirty += 1
-			for y in cell.y:
-				if image.get_pixel(origin.x, origin.y + y).a > 0.0 \
-						or image.get_pixel(origin.x + cell.x - 1, origin.y + y).a > 0.0:
-					dirty += 1
-	return dirty
-
-
-## The margin check has to be able to fail, or a green run proves nothing.
-func _test_margin_check_can_fail() -> void:
-	var clean: Image = Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	clean.set_pixel(8, 8, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(clean, Vector2i(16, 16), 1, 1), 0, "art inside the frame is clean")
-	var left: Image = clean.duplicate() as Image
-	left.set_pixel(0, 5, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(left, Vector2i(16, 16), 1, 1), 1, "art on the left edge is caught")
-	var top: Image = clean.duplicate() as Image
-	top.set_pixel(7, 0, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(top, Vector2i(16, 16), 1, 1), 1, "art on the top edge is caught")
-	var bottom: Image = clean.duplicate() as Image
-	bottom.set_pixel(7, 15, Color.WHITE)
-	_expect_equal(_dirty_edge_pixels(bottom, Vector2i(16, 16), 1, 1), 0, "feet on the bottom row are allowed")
 
 
 func _test_sparks() -> void:

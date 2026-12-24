@@ -69,6 +69,7 @@ func _ready() -> void:
 
 		var camera := Camera2D.new()
 		camera.position = FRAME_AT
+		camera.zoom = Vector2.ONE * Room.WORLD_CAMERA_ZOOM
 		holder.add_child(camera)
 		camera.make_current()
 

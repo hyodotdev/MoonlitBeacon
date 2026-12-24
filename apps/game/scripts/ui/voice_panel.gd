@@ -15,6 +15,9 @@ extends Control
 
 ## The strip paints from the shared world classes; see `_ready`.
 const PANEL_HEIGHT: float = 34.0
+const TWO_LINE_HEIGHT: float = 52.0
+## What is left for words beside the face.
+const TEXT_WIDTH: float = 372.0
 const PORTRAIT: float = 24.0
 const MARGIN_X: float = 5.0
 const FONT: Font = preload(
@@ -61,14 +64,14 @@ func _ready() -> void:
 	_icon = TextureRect.new()
 	_icon.name = &"Portrait"
 	_icon.custom_minimum_size = Vector2(PORTRAIT, PORTRAIT)
-	# Without this the 72x72 crop keeps its native minimum and pushes the
+	# Without this the picture keeps its native minimum and pushes the
 	# strip out of the viewport; the cell, not the texture, sets the size.
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	# The row is taller than the cell (the 13px line sets its height); hold
 	# the portrait at 24x24 centered instead of stretching with the row.
 	_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# The 72×72 painted head crop lands in a 24 cell; smooth the downscale.
+	# The 160×160 portrait lands in a 24 cell; smooth the downscale.
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_icon)
@@ -77,7 +80,7 @@ func _ready() -> void:
 	_text.name = &"Text"
 	_text.add_theme_font_override("font", FONT)
 	_text.add_theme_font_size_override("font_size", FONT_SIZE)
-	_text.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 1.0))
+	_text.add_theme_color_override("font_color", Paper.INK)
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -87,17 +90,34 @@ func _ready() -> void:
 
 ## Show one line. If already up, swap the sentence and restart the timer.
 func say(hero: Hero, line: String) -> void:
+	say_as(hero.portrait if hero != null else null, line)
+
+
+## How long a line stays up.
+static func hold_for(line: String) -> float:
+	return HOLD_BASE + HOLD_PER_CHAR * float(line.length())
+
+
+## The same strip with any face beside it: a line of the story is often somebody else's.
+func say_as(face: Texture2D, line: String) -> void:
 	if line.is_empty():
 		return
-	if hero != null:
-		_icon.texture = hero.idle_icon_texture()
-	_text.text = line
+	if face != null:
+		_icon.texture = face
+	# A long line takes a second row instead of ending in dots: a clue cut short is no clue.
+	var wide: bool = FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x > TEXT_WIDTH
+	_text.text = Words.kept(line) if wide else line
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	# An ellipsis measured before the strip has grown would leave the row empty.
+	_text.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if wide \
+		else TextServer.OVERRUN_TRIM_ELLIPSIS
+	offset_top = -(TWO_LINE_HEIGHT if wide else PANEL_HEIGHT) - 6.0
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	visible = true
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 1.0, FADE)
-	_tween.tween_interval(HOLD_BASE + HOLD_PER_CHAR * float(line.length()))
+	_tween.tween_interval(hold_for(line))
 	_tween.tween_property(self, "modulate:a", 0.0, FADE * 2.0)
 	_tween.tween_callback(func() -> void: visible = false)
 

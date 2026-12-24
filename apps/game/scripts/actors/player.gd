@@ -9,7 +9,7 @@ extends CharacterBody2D
 ## That way Lesson 8 enemies reuse the same body (they have no stick), and Lesson 12 can
 ## layer dash without touching the input side.
 
-## Facing. Matches the sprite-sheet column order.
+## Facing, for what follows the body: the rules, a moon ring, a capture.
 enum Facing { DOWN, UP, LEFT, RIGHT }
 
 ## Walk speed. World pixels per second.
@@ -87,6 +87,10 @@ const DEFAULT_ATTACK_DAMAGE: int = 10
 var attack_damage: int = DEFAULT_ATTACK_DAMAGE
 ## How long the blade stays up. The 3-frame art plays fully inside this window.
 const SLASH_SECONDS: float = 0.18
+## The arena draws the crescent that matches the hit; this sprite is only the glint under it.
+const SLASH_ALPHA: float = 0.4
+## World pixels per texel of the glint.
+const SLASH_TEXEL: float = 0.5
 ## Blade appears this far from the body.
 const SLASH_OFFSET: float = 13.0
 ## Body center. Feet are the origin, so the art sits this far above.
@@ -98,42 +102,28 @@ const SLASH_PIVOT: Vector2 = Vector2(0, -6)
 ## from the candle, and the cast cue sits on it. Gun heroes aim from the hand
 ## and fire from the muzzle instead (see `muzzle_origin`).
 const MOONLIGHT_ORIGIN: Vector2 = Vector2(0, -20)
-## Painted-arm attack articulation, degrees of wrist arc about the shoulder.
-## A rotation keeps the wrist on its rest circle, so the cut never asks the
-## arm to extend past straight; the elbow bends through two-bone IK to absorb
-## the arc. Gun wrists track the kick (`WeaponRig.attack_shift_now`) instead
-## and fold back, except straight up-aims, which bow out below.
-const ARM_SWING_WARDEN: float = 35.0
-const ARM_SWING_DANCER: float = 30.0
-const ARM_SWING_ECLIPSE: float = 35.0
-## Elbow bend through the cut: the fraction the wrist draws toward the
-## shoulder at peak. A pure arc would swing a stiff arm; the tuck flexes the
-## elbow while the blade rotates about the grip.
-const ARM_TUCK_MELEE: float = 0.15
-## Torso commit with the attack, cell px. The upper body leans rigidly while
-## the live legs keep stepping; the shoulder rides the torso it is attached
-## to. Small on purpose: the arm is the action, this is the brace.
-const TORSO_LUNGE_MELEE: float = 5.0
-const TORSO_KICK_RANGED: float = 6.0
-## Up-aim gun path: the arm hangs straight down, so a straight kick would
-## extend past the elbow. Bow outward (pole x) this far instead, in cell px,
-## plus a touch back; the torso shift carries the visible kick.
-const UP_BOW_OUT: float = 2.0
-const UP_BOW_BACK: float = 0.5
-## Sprite draw offset the seat math assumes, in texture px (scaled by the
-## hero scale at draw). Cell (72,96) lands on position + this times scale.
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -8.0)
 const MOONLIGHT_CAST_SECONDS: float = MoonlightCast.CAST_SECONDS
-## Hero art is already painted as if lit by moonlight. Undo the Player root night tint
-## (0.315, 0.35, 0.57) on the sprite only so the face does not die into a purple blotch.
-## Brightening the root overexposes Slash and MoonfireAura.
-const HERO_READABILITY_TINT: Color = Color(3.175, 2.857, 1.754, 1)
-## Sprite offset the foot planting assumes. Breathe animates the live offset,
-## so the formula reads this base value instead.
-const HERO_BASE_OFFSET_Y: float = -8.0
-## Tuned body factor the legacy position formula was built around. Painted
-## heroes render at visual_scale 0.255 = 1/3 of this for 3× cells.
-const LEGACY_BODY_FACTOR: float = 0.765
+## The soles stand this far above the node's own point, inside the shadow.
+const FEET_Y: float = -2.0
+## Where the weapon hand hangs: this far beside the middle of the body, this far up.
+const HAND_SIDE: float = 8.5
+const HAND_UP: float = 14.0
+## Half of the leftward part of an aim over which the hand crosses from right to left.
+const HAND_CROSSING: float = 0.3
+## A resting weapon keeps pointing at the last target this long before it turns with the walk.
+const AIM_MEMORY: float = 0.7
+## The body's own part in a blow, a shot and a dash: lean in radians, step in world pixels.
+const LEAN_SWING: float = 0.13
+const LEAN_SHOT: float = 0.10
+const STEP_SWING: float = 3.0
+const STEP_SHOT: float = 2.0
+const DASH_STRETCH: float = 0.14
+## A landing squashes and springs back over this many seconds.
+const LAND_SECONDS: float = 0.16
+const LAND_SQUASH: float = 0.16
+## How long a hero jumps for joy when a beacon catches.
+const CHEER_SECONDS: float = 0.9
+const CHEER_HOP: float = 5.0
 
 ## Bounds that keep the player inside the arena. Coordinates in the base resolution.
 ## Held inward of the dense tree edge.
@@ -152,16 +142,17 @@ var _terrain_room: Room = null
 ## from anywhere on screen, not only near the gate. That really happened.
 var gate_path: Rect2 = Rect2()
 
+## The room the body takes up around `Pose`, for whoever checks what a camera would see.
+const BODY_BOX: Rect2 = Rect2(-21.6, -41.4, 43.2, 43.2)
 const FACING_NAMES: Array[StringName] = [&"down", &"up", &"left", &"right"]
 
-@export var facing: Facing = Facing.DOWN:
-	set = _set_facing
+@export var facing: Facing = Facing.DOWN
 
-@onready var _sprite: AnimatedSprite2D = $Sprite
+## Where the body stands, leans and stretches. The stage dresses the hero's figure from this.
+@onready var _pose: Node2D = $Pose
 @onready var _moonlight_cast: MoonlightCast = $MoonlightCast
 @onready var _ring: Node2D = $ChargeRing
 @onready var _slash: Sprite2D = $Slash
-@onready var _breathe: AnimationPlayer = $Breathe
 
 ## Drawn held-weapon layer and Eclipse orbit blades. Built in code so the Player scene
 ## keeps one shape for every hero; both clear/freeze with the body itself. The orbit
@@ -171,43 +162,16 @@ var _scythe: ScytheOrbit = null
 ## Moon-ember aura marker. Created on the first awakening; runs that never wake
 ## moonfire never pay its node. Seated exactly where the old scene node sat.
 var _moonfire: MoonfireAura = null
-## Sprite rest height. The attack split never moves the sprite itself.
-var _sprite_base_y: float = -8.0
-var _hero_scale: float = 0.255
 var _hero: Hero = null
-var _hero_id: String = "warden"
-## Attack split render: frozen planted legs, armless torso, articulated arms.
-## Hidden at rest (the baked sprite shows); swapped in for primary attacks. The main
-## chain always exists; the off chain and the stacked nub join on first need
-## (Dancer/Eclipse attacks), so single-hand heroes never pay their nodes.
-var _legs: Sprite2D = null
-var _torso: Sprite2D = null
-var _arm_main: ArmRig = null
-var _arm_off: ArmRig = null
-var _nub: Sprite2D = null
-var _split_shown: bool = false
-var _attack_facing: String = "down"
-var _torso_textures: Dictionary = {}
-## Unshifted torso seat while the split shows; the commit shift adds per tick.
-var _torso_base: Vector2 = Vector2.ZERO
-## Baked-sprite state at the split swap, plus the live gait clock that keeps
-## the hidden sprite and the drawn legs stepping through the attack.
-var _split_walking: bool = false
-var _split_animation: StringName = &""
-var _split_facing: int = 0
-var _gait_time: float = 0.0
-## Facing hold: a primary attack faces its target until its rig finishes
-## while locomotion continues underneath; movement re-faces once it does.
+## A primary attack faces its target until the weapon settles, while the feet keep walking.
 var _face_hold: float = 0.0
-## Draw-layer VFX suppression for the motion harness no-VFX pass. Production
-## attack methods run normally; cue draws stay dark.
+## Seconds since the weapon last had a target.
+var _since_aim: float = 999.0
+var _land_left: float = 0.0
+var _cheer_left: float = 0.0
+var _won: bool = false
+## Pictures without effects: cues stay dark while body and weapon move as in play.
 var _vfx_suppressed: bool = false
-## Negative-control probe for the motion regression: the arm chains hold
-## their rest pose while the weapon rides the computed wrist and cues fire
-## normally. The articulation test must fail with this on. Production never
-## sets it; the test restores it before finishing.
-var _debug_arm_freeze: bool = false
-static var _rig_geometry: Dictionary = {}
 
 var _walking: bool = false
 var _attack_cooldown: float = 0.0
@@ -217,11 +181,6 @@ var _slash_back: Sprite2D = null
 var _full_wave: float = -1.0
 var _starfall_preview: float = -1.0
 var _starfall_preview_count: int = 1
-## One to three short fan afterimages left by an empowered slash.
-var _slash_echo_wave: float = -1.0
-var _slash_echo_angle: float = 0.0
-var _slash_echo_half_arc: float = 0.0
-var _slash_echo_reach: float = 0.0
 ## Desired direction this frame. Arena fills it every frame.
 var _wish: Vector2 = Vector2.ZERO
 var _knock_left: float = 0.0
@@ -244,83 +203,16 @@ var _debug_direction_capture_vfx_suppressed: bool = false
 
 
 func _ready() -> void:
-	# Final heroes already have 4-frame idle, so full-body offset animation is unnecessary.
-	# Even at 4× scale a 1px Breathe is a 4px jump, so pin the Sprite baseline.
-	_breathe.stop()
-	_sprite_base_y = _sprite.position.y
-	_hero_scale = _sprite.scale.x
-	_sprite.offset = Vector2(0.0, -8.0)
-	_set_facing(facing)
+	texture_filter = TEXTURE_FILTER_LINEAR
 	_slash.visible = false
+	_slash.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_rig = WeaponRig.new()
 	_rig.name = "WeaponRig"
 	add_child(_rig)
 	_rig.configure(_hero_profile, _hero_primary, _hero_secondary)
-	# The far crescent, orbit, off hand, nub, and aura join on first need
-	# (`_ensure_*`); heroes that never need one never pay its node.
-	_build_attack_split()
-
-
-## Build the attack split nodes: live legs, armless torso, and the main arm
-## chain. Siblings after the sprite at the same depth, so tree order layers
-## them; the weapon rig (z=2) stays above them all. Split sprites wear the
-## baked readability tint and polish, so the attack body renders exactly as
-## bright as the idle body it replaces. The off chain and nub join on first
-## need in this same relative order.
-func _build_attack_split() -> void:
-	_legs = Sprite2D.new()
-	_legs.name = "AttackLegs"
-	_legs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_torso = Sprite2D.new()
-	_torso.name = "AttackTorso"
-	_torso.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_arm_main = ArmRig.new()
-	_arm_main.name = "ArmMain"
-	for node in [_legs, _torso, _arm_main]:
-		node.visible = false
-		add_child(node)
-	_match_split_light()
-
-
-## Match the baked body light on every split sprite: readability tint plus
-## the polish material, so the attack body never blinks dark.
-func _match_split_light() -> void:
-	if _sprite == null:
-		return
-	var polish: Material = _sprite.material
-	for patch in [_legs, _torso, _nub]:
-		if patch != null:
-			patch.self_modulate = HERO_READABILITY_TINT
-			patch.material = polish
-	for chain in [_arm_main, _arm_off]:
-		if chain != null:
-			chain.set_render_tint(HERO_READABILITY_TINT, polish)
-
-
-## Lazily built attack nodes. Each is created once on first need and kept:
-## repeated attacks, hero switches, and recoveries never duplicate one, and
-## heroes that never need one never pay its node. Insertion order reproduces
-## the old eager tree exactly where same-depth draw order matters.
-func _ensure_arm_off() -> ArmRig:
-	if _arm_off == null:
-		_arm_off = ArmRig.new()
-		_arm_off.name = "ArmOff"
-		_arm_off.visible = false
-		add_child(_arm_off)
-		_match_split_light()
-	return _arm_off
-
-
-func _ensure_nub() -> Sprite2D:
-	if _nub == null:
-		_nub = Sprite2D.new()
-		_nub.name = "AttackNub"
-		_nub.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_nub.visible = false
-		add_child(_nub)
-		move_child(_nub, _arm_main.get_index())
-		_match_split_light()
-	return _nub
+	# The far crescent, orbit and aura join on first need (`_ensure_*`); heroes that never
+	# need one never pay its node.
+	_seat_weapon()
 
 
 func _ensure_slash_back() -> Sprite2D:
@@ -357,19 +249,12 @@ func _ensure_moonfire() -> MoonfireAura:
 	return _moonfire
 
 
-## Build eight animations from the chosen hero's sheets.
-##
-## If the resource is empty or the sheet is smaller than declared cells, return false and
-## keep the Player scene's default animations. One missing custom asset must not make the
-## character invisible or stop the run.
+## Take over the chosen hero's weapon, light and trail. False without a hero: the run then goes on
+## as it was instead of stopping over one missing resource.
 func apply_hero_visual(hero: Hero) -> bool:
-	if hero == null or _sprite == null:
-		return false
-	var frames: SpriteFrames = _build_hero_frames(hero)
-	if frames == null:
+	if hero == null:
 		return false
 	_hero = hero
-	_hero_id = hero.id
 	_hero_profile = hero.attack_profile
 	_hero_vfx_tier = clampi(hero.vfx_tier, 0, 5)
 	_hero_primary = hero.projectile_primary
@@ -386,27 +271,8 @@ func apply_hero_visual(hero: Hero) -> bool:
 	elif _scythe != null:
 		_scythe.configure(_hero_primary, _hero_secondary)
 		_scythe.set_active(false)
-	_sprite.sprite_frames = frames
-	_sprite.self_modulate = HERO_READABILITY_TINT
-	# Painted cells are 3× the legacy pixels at 1/3 the legacy 0.765 body
-	# factor, so the world body renders pixel-identical. Position runs the
-	# legacy formula on the world cell, then corrects for the offset scaling
-	# with the node: at 0.765 the legacy feet float 5.64px above the root, and
-	# muzzle seats and BODY_CENTER were measured against that rendering.
-	# Read the base offset, not the live one: Breathe animates offset, and a
-	# mid-breath hero swap must not shift the feet.
-	_sprite.scale = Vector2.ONE * hero.visual_scale
-	_hero_scale = hero.visual_scale
-	var world_cell: float = float(hero.sprite_cell.y) * hero.visual_scale \
-		/ LEGACY_BODY_FACTOR
-	_sprite.position.y = -float(maxi(int(round(world_cell)) - 16, 0)) * 0.5 \
-		+ (LEGACY_BODY_FACTOR - hero.visual_scale) * HERO_BASE_OFFSET_Y
-	_sprite_base_y = _sprite.position.y
-	# A fresh hero starts settled: no cut or kick carries across the swap.
-	_load_attack_rig()
-	_end_attack_pose()
-	_update_rest_seat()
-	_play_current()
+	# A fresh hero starts settled: no blow or shot carries across the swap.
+	_settle_weapon()
 	return true
 
 
@@ -416,57 +282,6 @@ func attack_profile_id() -> int:
 
 func hero_vfx_tier() -> int:
 	return _hero_vfx_tier
-
-
-func _build_hero_frames(hero: Hero) -> SpriteFrames:
-	if hero.walk_sheet == null or hero.idle_sheet == null:
-		return null
-	if hero.sprite_cell.x <= 0 or hero.sprite_cell.y <= 0:
-		return null
-	if hero.walk_frames <= 0 or hero.idle_frames <= 0:
-		return null
-
-	var directions: int = FACING_NAMES.size()
-	var required_width: int = hero.sprite_cell.x * directions
-	var required_walk_height: int = hero.sprite_cell.y * hero.walk_frames
-	var required_idle_height: int = hero.sprite_cell.y * hero.idle_frames
-	var walk_size: Vector2 = hero.walk_sheet.get_size()
-	var idle_size: Vector2 = hero.idle_sheet.get_size()
-	if walk_size.x < required_width or walk_size.y < required_walk_height:
-		return null
-	if idle_size.x < required_width or idle_size.y < required_idle_height:
-		return null
-
-	var result := SpriteFrames.new()
-	result.remove_animation(&"default")
-	for direction in directions:
-		_add_sheet_animation(result, &"walk_" + FACING_NAMES[direction],
-			hero.walk_sheet, direction, hero.walk_frames,
-			hero.sprite_cell, hero.walk_fps)
-		_add_sheet_animation(result, &"idle_" + FACING_NAMES[direction],
-			hero.idle_sheet, direction, hero.idle_frames,
-			hero.sprite_cell, hero.idle_fps)
-	return result
-
-
-func _add_sheet_animation(
-		frames: SpriteFrames,
-		animation: StringName,
-		sheet: Texture2D,
-		direction: int,
-		frame_count: int,
-		cell: Vector2i,
-		fps: float,
-	) -> void:
-	frames.add_animation(animation)
-	frames.set_animation_loop(animation, true)
-	frames.set_animation_speed(animation, maxf(fps, 1.0))
-	for frame_index in frame_count:
-		var texture := AtlasTexture.new()
-		texture.atlas = sheet
-		texture.region = Rect2(
-			direction * cell.x, frame_index * cell.y, cell.x, cell.y)
-		frames.add_frame(animation, texture)
 
 
 ## Can the moonlight blade fire right now.
@@ -491,7 +306,7 @@ func attack(direction: Vector2, full_moon: bool = false) -> void:
 	# facing for the whole cut while locomotion continues. A sidearm swings
 	# its cue only and never touches facing, seat, or pose.
 	if not melee_sidearm:
-		_face_primary_target(direction)
+		face_toward(direction)
 		_start_primary_swing(direction, full_moon)
 	if _hero_profile == Hero.AttackProfile.ECLIPSE and not full_moon:
 		# The scythe sweep is a ring, not a crescent: pulse the orbit instead.
@@ -505,18 +320,17 @@ func attack(direction: Vector2, full_moon: bool = false) -> void:
 			melee_sidearm)
 
 
-## Start the held-weapon cut for a primary melee attack, and tie the Eclipse
-## orbit sweep to it: same contact angle, sign, and span. Seats the weapon in
-## the painted wrist, swaps in the attack split, and holds facing. Sidearms
-## never reach here — they swing the slash cue, not the held weapon.
+## Start the held weapon's blow for a primary melee attack, and tie the Eclipse orbit sweep to
+## it: same angle, side and span. Sidearms never reach here; they swing the slash cue only.
 func _start_primary_swing(direction: Vector2, full_moon: bool) -> void:
 	if _rig == null or _debug_direction_capture_vfx_suppressed:
 		return
 	var span: float = WeaponRig.attack_span_for(
 		_hero_profile, attack_cooldown_time)
 	_face_hold = span
+	_since_aim = 0.0
 	var sign: float = _rig.play_primary_swing(direction, span)
-	_begin_attack_pose()
+	_seat_weapon()
 	if _hero_profile == Hero.AttackProfile.ECLIPSE and not full_moon \
 			and _scythe != null:
 		_scythe.pulse(direction.normalized().angle(), sign, span)
@@ -562,37 +376,27 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 	# Stacking reach many times would stretch the 128×32 sprite across half the screen,
 	# and that much alpha fill would land on every hit.
 	var shown: float = minf(reach, 3.2)
-	_slash.scale = Vector2(shown * bulk, shown * width * bulk)
+	_slash.scale = Vector2(shown * bulk, shown * width * bulk) * SLASH_TEXEL
 	_slash.position = SLASH_PIVOT + direction.normalized() * SLASH_OFFSET * reach
 	var slash_light: Color = _hero_primary.lerp(Color.WHITE, 0.44 + 0.20 * heat)
 	_slash.modulate = Color(
 		slash_light.r * (3.2 + 1.2 * heat),
 		slash_light.g * (3.2 + 1.0 * heat),
-		slash_light.b * (3.2 + 0.8 * heat), 1.0)
-	if slash_rank > 0:
-		# Afterimages store a smaller angle and radius than Arena's real fan.
-		# `_draw` below also origins at zero so it never looks like it cut an out-of-hit enemy.
-		_slash_echo_wave = 0.0
-		_slash_echo_angle = angle
-		_slash_echo_half_arc = PI if full_moon \
-			else deg_to_rad(attack_arc) * 0.5
-		_slash_echo_reach = attack_range * (1.15 if full_moon else 1.0)
-		queue_redraw()
-	else:
-		_slash_echo_wave = -1.0
+		slash_light.b * (3.2 + 0.8 * heat), SLASH_ALPHA)
 	if full_moon:
 		# Two crescents and a spreading ring. Arena also switches the hit to 360°.
 		_ensure_slash_back()
 		_slash_back.rotation = angle + PI
-		_slash_back.scale = Vector2(shown * bulk * 1.08, shown * maxf(width, 1.2) * bulk)
+		_slash_back.scale = Vector2(shown * bulk * 1.08, shown * maxf(width, 1.2) * bulk) \
+			* SLASH_TEXEL
 		_slash_back.position = SLASH_PIVOT - direction.normalized() * SLASH_OFFSET * reach
 		var back_light: Color = _hero_secondary.lerp(Color.WHITE, 0.48)
 		_slash_back.modulate = Color(
-			back_light.r * 4.4, back_light.g * 4.4, back_light.b * 4.4, 1.0)
+			back_light.r * 4.4, back_light.g * 4.4, back_light.b * 4.4, SLASH_ALPHA)
 		_slash_back.frame = 0
 		_slash_back.visible = true
 		_slash.modulate = Color(
-			slash_light.r * 4.4, slash_light.g * 4.4, slash_light.b * 4.4, 1.0)
+			slash_light.r * 4.4, slash_light.g * 4.4, slash_light.b * 4.4, SLASH_ALPHA)
 		_full_wave = 0.0
 		queue_redraw()
 
@@ -632,6 +436,11 @@ func _show_slash(direction: Vector2, full_moon: bool = false) -> void:
 ##
 ## The player does not know beacons directly. Lesson 8 enemies reuse this body and
 ## do not light beacons.
+## For the ring at the feet (`Weave`): how full it is and how hot the hands are, 0 to 1.
+var weave_filled: float = 0.0
+var weave_heat: float = 0.0
+
+
 func set_charge(ratio: float) -> void:
 	_ring.set_progress(ratio)
 
@@ -646,98 +455,25 @@ func moonlight_origin() -> Vector2:
 	return to_global(MOONLIGHT_ORIGIN)
 
 
-## Facing one aim snaps to: the dominant axis, exactly like `face_toward`.
-static func facing_for(aim: Vector2) -> String:
-	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 \
-		else Vector2.RIGHT
-	if absf(flat.x) > absf(flat.y):
-		return "left" if flat.x < 0.0 else "right"
-	return "up" if flat.y < 0.0 else "down"
+## Where the weapon hand hangs for one aim, from the player's own point: beside the body on the
+## side the weapon points to, the right side when it points straight up or down, and a little
+## lower when it points down. The hand crosses over gradually: an aim is worked out again from
+## the hand it gives, and a hand that jumped sides would send that shot past its target.
+static func hand_seat(aim: Vector2) -> Vector2:
+	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 else Vector2.RIGHT
+	return Vector2(HAND_SIDE * clampf(1.0 + flat.x / HAND_CROSSING, -1.0, 1.0),
+		-HAND_UP + flat.y * 2.0)
 
 
-## Facing direction vector for one facing name.
-static func facing_vector_for(facing: String) -> Vector2:
-	match facing:
-		"left":
-			return Vector2.LEFT
-		"right":
-			return Vector2.RIGHT
-		"up":
-			return Vector2.UP
-	return Vector2.DOWN
-
-
-## Rest wrist seat for one hero and facing, player-local: the painted hand
-## that holds the weapon, measured in the attack rig bake. Seats follow the
-## AIM's facing (the hand is where the weapon points), never the body facing,
-## so firing right while walking left keeps a coherent grip.
-static func wrist_seat_for(hero_id: String, facing: String, base_y: float,
-		hero_scale: float) -> Vector2:
-	var wrist: Vector2 = rest_wrist_cell(hero_id, facing)
-	return cell_to_local(wrist, base_y, hero_scale)
-
-
-## Main-hand rest wrist in torso-space cell px: the grip at contact.
-static func rest_wrist_cell(hero_id: String, facing: String) -> Vector2:
-	var geometry: Dictionary = rig_geometry_for(hero_id)
-	var entry: Dictionary = (geometry.get("facings", {}) as Dictionary).get(
-		facing, {})
-	var arms: Dictionary = entry.get("arms", {})
-	var side: String = main_hand_side(hero_id, facing)
-	if arms.has(side):
-		var wrist: Array = (arms[side] as Dictionary).get("W", [72, 96])
-		return Vector2(float(wrist[0]), float(wrist[1]))
-	return Vector2(72, 96)
-
-
-## Which baked arm is the weapon hand: the viewer-right arm front-on, the
-## near arm in profile. Dancer's cutter varies per attack (see below).
-static func main_hand_side(_hero_id: String, facing: String) -> String:
-	if facing == "down" or facing == "up":
-		return "right"
-	return "near"
-
-
-## Torso-space cell px to player-local, with the torso commit shift applied.
-static func cell_to_local(cell: Vector2, base_y: float, hero_scale: float,
-		shift_cells: Vector2 = Vector2.ZERO) -> Vector2:
-	return Vector2(0.0, base_y) \
-		+ (SPRITE_OFFSET + (cell - Vector2(72, 96))) * hero_scale \
-		+ shift_cells * hero_scale
-
-
-## Attack rig bake for one hero id, cached. Holds joints, patches, cutline.
-static func rig_geometry_for(hero_id: String) -> Dictionary:
-	if _rig_geometry.has(hero_id):
-		return _rig_geometry[hero_id]
-	var path: String = "res://assets/custom/actors/heroes/%s/rig/rig.json" \
-		% hero_id
-	var parsed: Variant = JSON.parse_string(
-		FileAccess.get_file_as_string(path))
-	_rig_geometry[hero_id] = parsed if parsed is Dictionary else {}
-	return _rig_geometry[hero_id]
-
-
-## Rig-origin offset from the painted wrist for one aim: melee grips hang
-## behind the origin (`WeaponRig.GRIP_BACK`), gun pivots sit ahead of the
-## stock hand, so the origin stands off the wrist and the grip lands on it.
-static func seat_offset_for(
-	profile: Hero.AttackProfile, aim: Vector2
-) -> Vector2:
-	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 \
-		else Vector2.RIGHT
-	if HeroWeapons.primary_side(profile) == HeroWeapons.Side.RANGED:
-		return flat * WeaponRig.stock_back(profile)
-	return flat * WeaponRig.GRIP_BACK
-
-
-## Rest rig position for one aim, player-local: the painted wrist of the aim's
-## facing plus the seat offset, so the drawn grip sits exactly on the hand.
-## Seats follow the AIM's facing, never the body facing, so firing right while
-## walking left keeps a coherent grip.
-func rest_rig_seat(aim: Vector2) -> Vector2:
-	return wrist_seat_for(_hero_id, facing_for(aim), _sprite_base_y,
-		_hero_scale) + seat_offset_for(_hero_profile, aim)
+## Put the weapon in the hand of its aim. A hero seen from behind holds it in front of the
+## body, so the body covers it.
+func _seat_weapon() -> void:
+	if _rig == null:
+		return
+	var aim: Vector2 = _rig.aim()
+	_rig.position = hand_seat(aim)
+	_rig.off_hand = Vector2(-2.0 * _rig.position.x, 0.0)
+	_rig.show_behind_parent = aim.y < 0.0 and absf(aim.y) >= absf(aim.x)
 
 
 ## World point shots are aimed from: the held pivot of the current facing
@@ -745,7 +481,7 @@ func rest_rig_seat(aim: Vector2) -> Vector2:
 ## backup. The first rough pass; `hand_for_aim` refines it per aim.
 func shot_anchor() -> Vector2:
 	if HeroWeapons.primary_side(_hero_profile) == HeroWeapons.Side.RANGED:
-		return to_global(rest_rig_seat(facing_vector()))
+		return to_global(hand_seat(facing_vector()))
 	return to_global(MOONLIGHT_ORIGIN)
 
 
@@ -755,7 +491,7 @@ func shot_anchor() -> Vector2:
 func hand_for_aim(aim: Vector2) -> Vector2:
 	if HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
 		return to_global(MOONLIGHT_ORIGIN)
-	return to_global(rest_rig_seat(aim))
+	return to_global(hand_seat(aim))
 
 
 ## World launch point for one resolved aim: the held gun's muzzle — the rest
@@ -765,8 +501,17 @@ func muzzle_origin(aim: Vector2) -> Vector2:
 	if HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
 		return to_global(MOONLIGHT_ORIGIN)
 	var flat: Vector2 = aim.normalized() if aim.length() > 0.01 else Vector2.RIGHT
-	return to_global(rest_rig_seat(aim)) \
+	return to_global(hand_seat(aim)) \
 		+ flat * WeaponRig.muzzle_length(_muzzle_kind())
+
+
+## Where the gun is seen to end, when the 3D view shows the hero. Only the flashes go there: the
+## shot still starts where the rules say.
+func show_muzzle(at: Vector2) -> void:
+	if _rig == null or HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
+		return
+	_rig.seen_mouth = _rig.to_local(at)
+	_moonlight_cast.position = to_local(at)
 
 
 ## A 0.16s cue that "the character sent moonlight" without growing a separate attack sheet.
@@ -787,21 +532,21 @@ func play_moonlight_cast(direction: Vector2, count: int = 1) -> void:
 	# Only the primary owns the body: it faces its target and holds that
 	# facing for the whole discharge. A sidearm spark never touches it.
 	if not ranged_sidearm:
-		_face_primary_target(cast_direction)
+		face_toward(cast_direction)
 		_start_primary_shot(cast_direction)
 	if _rig != null and not _debug_direction_capture_vfx_suppressed:
 		_rig.flash(cast_direction, _muzzle_kind(), ranged_sidearm)
 
 
-## Start the held-gun discharge: face held by the caller, weapon seated in the
-## painted wrist, attack split swapped in. Sidearms never reach here.
+## Start the held gun's shot. Sidearms never reach here.
 func _start_primary_shot(direction: Vector2) -> void:
 	if _rig == null or _debug_direction_capture_vfx_suppressed:
 		return
 	var span: float = WeaponRig.attack_span_for(_hero_profile, -1.0)
 	_face_hold = span
+	_since_aim = 0.0
 	_rig.play_primary_shot(direction, span)
-	_begin_attack_pose()
+	_seat_weapon()
 
 
 ## Muzzle grammar per hero. Rifle snaps, the shotgun blooms, the cannon booms.
@@ -820,7 +565,7 @@ func _muzzle_kind() -> StringName:
 ## which faces, seats, and poses; a lone call without a live kick starts one
 ## defensively through the same path. Never faces on its own.
 func recoil(direction: Vector2) -> void:
-	if _sprite == null or direction.length() < 0.01:
+	if direction.length() < 0.01:
 		return
 	if _debug_direction_capture_vfx_suppressed:
 		return
@@ -828,476 +573,65 @@ func recoil(direction: Vector2) -> void:
 		_start_primary_shot(direction.normalized())
 
 
-## Load the attack rig bake for the current hero: armless torso strips per
-## facing. Arm patches load per attack facing in `_begin_attack_pose`.
-func _load_attack_rig() -> void:
-	_torso_textures.clear()
-	var geometry: Dictionary = rig_geometry_for(_hero_id)
-	var facings: Dictionary = geometry.get("facings", {})
-	for facing in facings:
-		var entry: Dictionary = facings[facing]
-		var path: String = "res://assets/custom/actors/heroes/%s/rig/%s" \
-			% [_hero_id, str(entry.get("torso", ""))]
-		if ResourceLoader.exists(path):
-			_torso_textures[facing] = load(path) as Texture2D
-
-
-## Swap in the attack split for the current facing: pause and hide the baked
-## sprite on its frame, show that frame's legs plus the armless torso and the
-## arm chains, and seat the weapon in the painted wrist. The hidden sprite
-## keeps its gait clock, so the drawn legs step through the attack. Safe to
-## call on a rapid restart: a new aim re-seats everything for its own facing
-## while the live gait clock keeps striding, so the frame and sub-frame
-## progress never reset.
-func _begin_attack_pose() -> void:
-	if _sprite == null or _rig == null or _legs == null or _hero == null:
-		return
-	var facing_name: String = FACING_NAMES[facing]
-	_attack_facing = facing_name
-	var geometry: Dictionary = rig_geometry_for(_hero_id)
-	var entry: Dictionary = (geometry.get("facings", {}) as Dictionary).get(
-		facing_name, {})
-	if entry.is_empty():
-		return
-	var cutline: float = float(geometry.get("cutline", 156))
-	var cell: Vector2i = _hero.sprite_cell
-	# Live legs: the current frame's own strip below the cutline, so the feet
-	# start exactly mid-stride with no pop; the gait clock steps it on.
-	var sheet: Texture2D = _hero.walk_sheet \
-		if str(_sprite.animation).begins_with("walk_") else _hero.idle_sheet
-	var atlas := AtlasTexture.new()
-	atlas.atlas = sheet
-	atlas.region = Rect2(int(facing) * cell.x,
-		_sprite.frame * cell.y + cutline, cell.x, cell.y - cutline)
-	_legs.texture = atlas
-	_legs.offset = SPRITE_OFFSET
-	_legs.scale = Vector2.ONE * _hero_scale
-	_legs.position = Vector2(0.0, _sprite_base_y) \
-		+ (Vector2(72.0, (cutline + cell.y) / 2.0) - Vector2(72, 96)) \
-		* _hero_scale
-	# Armless torso overlays the same upper region; per-tick shift leans it.
-	_torso.texture = _torso_textures.get(facing_name) as Texture2D
-	_torso.offset = SPRITE_OFFSET
-	_torso.scale = Vector2.ONE * _hero_scale
-	_torso_base = Vector2(0.0, _sprite_base_y) \
-		+ (Vector2(72.0, (cutline + 8.0) / 2.0) - Vector2(72, 96)) \
-		* _hero_scale
-	_torso.position = _torso_base
-	_configure_attack_arms(entry)
-	var first_swap: bool = not _split_shown
-	_split_walking = _walking
-	_split_animation = _sprite.animation
-	_split_facing = int(facing)
-	if first_swap:
-		_gait_time = (float(_sprite.frame) + _sprite.frame_progress) \
-			/ maxf(_gait_fps(), 1.0)
-	_sprite.pause()
-	_sprite.visible = false
-	_legs.visible = true
-	_torso.visible = true
-	_split_shown = true
-	_refresh_attack_rig(0.0)
-
-
-## Hang the baked arm chains for one attack: main hand always, off hand for
-## Dancer's brace and Eclipse's mirror, stacked nub for Eclipse in profile.
-func _configure_attack_arms(entry: Dictionary) -> void:
-	var arms: Dictionary = entry.get("arms", {})
-	if _arm_off != null:
-		_arm_off.visible = false
-	if _nub != null:
-		_nub.visible = false
-	_rig.brace_local = Vector2.ZERO
-	_rig.main_half = &"upper"
-	_rig.brace_half = &"lower"
-	if _hero_profile == Hero.AttackProfile.DANCER:
-		_configure_dancer_arms(entry, arms)
-	elif _hero_profile == Hero.AttackProfile.ECLIPSE:
-		_configure_eclipse_arms(entry, arms)
-	else:
-		_setup_arm(_arm_main,
-			main_hand_side(_hero_id, _attack_facing), arms)
-		_arm_main.visible = true
-
-
-func _setup_arm(chain: ArmRig, side: String, arms: Dictionary) -> void:
-	if not arms.has(side):
-		chain.visible = false
-		return
-	var arm: Dictionary = arms[side]
-	var upper_path: String = "res://assets/custom/actors/heroes/%s/rig/%s" \
-		% [_hero_id, str((arm["upper"] as Dictionary).get("file", ""))]
-	var fore_path: String = "res://assets/custom/actors/heroes/%s/rig/%s" \
-		% [_hero_id, str((arm["fore"] as Dictionary).get("file", ""))]
-	var upper_tex: Texture2D = load(upper_path) as Texture2D
-	var fore_tex: Texture2D = load(fore_path) as Texture2D
-	if upper_tex == null or fore_tex == null:
-		chain.visible = false
-		return
-	var upiv: Array = (arm["upper"] as Dictionary).get("pivot", [0, 0])
-	var fpiv: Array = (arm["fore"] as Dictionary).get("pivot", [0, 0])
-	var s: Array = arm.get("S", [72, 96])
-	var e: Array = arm.get("E", [72, 96])
-	var w: Array = arm.get("W", [72, 96])
-	var pole: Array = arm.get("pole", [1.0, 0.35])
-	chain.configure(upper_tex, fore_tex,
-		Vector2(float(upiv[0]), float(upiv[1])),
-		Vector2(float(fpiv[0]), float(fpiv[1])),
-		Vector2(float(s[0]), float(s[1])),
-		Vector2(float(e[0]), float(e[1])),
-		Vector2(float(w[0]), float(w[1])),
-		float(arm.get("L1", 1.0)), float(arm.get("L2", 1.0)),
-		Vector2(float(pole[0]), float(pole[1])))
-	chain.cell_scale = _hero_scale
-
-
-## Dancer hands: action 0 cuts the upper fang, action 1 the lower, each from
-## its own handle. Front views alternate cutters (right, then left) with the
-## other bracing; profiles cut near either way and brace the real far hand.
-## Both fangs stay gripped in both modes.
-func _configure_dancer_arms(entry: Dictionary, arms: Dictionary) -> void:
-	var variant: int = _rig.attack_variant() if _rig != null else 0
-	_rig.main_half = &"upper" if variant == 0 else &"lower"
-	_rig.brace_half = &"lower" if variant == 0 else &"upper"
-	if _attack_facing == "down" or _attack_facing == "up":
-		var cutter: String = "right" if variant == 0 else "left"
-		var bracer: String = "left" if variant == 0 else "right"
-		_setup_arm(_arm_main, cutter, arms)
-		_setup_arm(_ensure_arm_off(), bracer, arms)
-		_arm_main.visible = true
-		_arm_off.visible = true
-	else:
-		_setup_arm(_arm_main, "near", arms)
-		_arm_main.visible = true
-
-
-## Eclipse hands: front views sweep main plus a mirrored off arm; profiles
-## stack the off hand on the main grip (the far hand left its hip).
-func _configure_eclipse_arms(entry: Dictionary, arms: Dictionary) -> void:
-	if _attack_facing == "down" or _attack_facing == "up":
-		_setup_arm(_arm_main, "right", arms)
-		_setup_arm(_ensure_arm_off(), "left", arms)
-		_arm_main.visible = true
-		_arm_off.visible = true
-	else:
-		_setup_arm(_arm_main, "near", arms)
-		_arm_main.visible = true
-		if entry.has("nub_off"):
-			var nub_entry: Dictionary = entry["nub_off"]
-			var path: String = \
-				"res://assets/custom/actors/heroes/%s/rig/%s" \
-				% [_hero_id, str(nub_entry.get("file", ""))]
-			var tex: Texture2D = load(path) as Texture2D \
-				if ResourceLoader.exists(path) else null
-			if tex != null:
-				_ensure_nub()
-				var grip: Array = nub_entry.get("grip", [4, 1])
-				_nub.texture = tex
-				_nub.offset = tex.get_size() / 2.0 \
-					- Vector2(float(grip[0]), float(grip[1]))
-				_nub.scale = Vector2.ONE * _hero_scale
-				_nub.visible = true
-
-
-## Wrist target for the main hand, torso-space cell px. Melee arcs the wrist
-## about the shoulder with the cut sign and tucks it in at peak, so the hand
-## sweeps, the elbow bends, and the blade rotates about the grip; the arc
-## never extends the arm past straight. Guns fold the wrist back along the
-## live kick, except up-aims, which bow outward (the arm hangs straight down
-## there; a straight kick would overextend it). The weapon seats on the solved
-## wrist, so the grip is exact at every instant; the clamp is a safety net the
-## tests watch, not a travel source.
-func _main_wrist_target(progress: float) -> Vector2:
-	var rest: Vector2 = _arm_main.rest_wrist_cell()
-	if HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
-		var swing: float = ARM_SWING_WARDEN
-		match _hero_profile:
-			Hero.AttackProfile.DANCER:
-				swing = ARM_SWING_DANCER
-			Hero.AttackProfile.ECLIPSE:
-				swing = ARM_SWING_ECLIPSE
-		return _arc_wrist_target(rest, _arm_main.shoulder_cell(), swing,
-			progress)
-	if _attack_facing == "up":
-		var env: float = WeaponRig.attack_envelope(
-			progress, WeaponRig.SHOT_PEAK_SLIDE)
-		return rest + Vector2(_up_bow_sign() * UP_BOW_OUT,
-			UP_BOW_BACK) * env
-	return rest + _rig.attack_shift_now() / _hero_scale
-
-
-## Melee wrist arc for one rest wrist and shoulder: sweep with the cut sign,
-## tuck toward the shoulder at peak so the elbow bends.
-func _arc_wrist_target(rest: Vector2, shoulder: Vector2, swing_deg: float,
-		progress: float) -> Vector2:
-	var env: float = WeaponRig.attack_envelope(
-		progress, WeaponRig.SWING_PEAK_PUSH)
-	var theta: float = deg_to_rad(swing_deg) * env * _rig.attack_sign()
-	var arc: Vector2 = shoulder + (rest - shoulder).rotated(theta)
-	return shoulder + (arc - shoulder) * (1.0 - ARM_TUCK_MELEE * env)
-
-
-## Outward bow direction for an up-aim discharge: the arm's own pole side.
-func _up_bow_sign() -> float:
-	var entry: Dictionary = (rig_geometry_for(_hero_id).get("facings", {}) \
-		as Dictionary).get(_attack_facing, {})
-	var arms: Dictionary = entry.get("arms", {})
-	var side: String = main_hand_side(_hero_id, _attack_facing)
-	if arms.has(side):
-		return signf(float((arms[side] as Dictionary).get("pole",
-			[1.0])[0]))
-	return 1.0
-
-
-## Torso commit shift at one progress point, cell px: melee leans in, guns
-## rock back. Shoulders ride it; frozen legs never do.
-func _torso_shift_cells(progress: float) -> Vector2:
-	var facing_vec: Vector2 = facing_vector_for(_attack_facing)
-	if HeroWeapons.primary_side(_hero_profile) != HeroWeapons.Side.RANGED:
-		return facing_vec * TORSO_LUNGE_MELEE * WeaponRig.attack_envelope(
-			progress, WeaponRig.SWING_PEAK_PUSH)
-	return -facing_vec * TORSO_KICK_RANGED * WeaponRig.attack_envelope(
-		progress, WeaponRig.SHOT_PEAK_SLIDE)
-
-
-## Pose the live split for the rig's current progress: torso shift, arm
-## chains, weapon grip at the painted wrist, brace fang, off nub, plus the
-## stepping legs. The wrist world position is the single source every seat
-## derives from — no offset is ever applied twice. Called every physics tick,
-## and directly by tests.
-func _refresh_attack_rig(delta: float = 0.0) -> void:
-	if not _split_shown or _rig == null or _sprite == null:
-		return
-	var progress: float = _rig.attack_progress()
-	if progress < 0.0:
-		progress = 0.0
-	var shift: Vector2 = _torso_shift_cells(progress)
-	_torso.position = _torso_base + shift * _hero_scale
-	var origin: Vector2 = cell_to_local(
-		Vector2.ZERO, _sprite_base_y, _hero_scale, shift)
-	_arm_main.cell_origin = origin
-	_arm_main.cell_scale = _hero_scale
-	if _arm_off != null:
-		_arm_off.cell_origin = origin
-		_arm_off.cell_scale = _hero_scale
-	_step_attack_gait(maxf(delta, 0.0))
-	var target: Vector2 = _main_wrist_target(progress)
-	if _debug_arm_freeze:
-		_arm_main.pose(_arm_main.rest_wrist_cell())
-		_pose_off_hand(progress, true)
-		_rig.position = cell_to_local(
-			target, _sprite_base_y, _hero_scale, shift) \
-			+ seat_offset_for(_hero_profile, _rig.attack_aim())
-	else:
-		_arm_main.pose(target)
-		_pose_off_hand(progress)
-		_rig.position = cell_to_local(
-			_arm_main.wrist_cell(), _sprite_base_y, _hero_scale, shift) \
-			+ seat_offset_for(_hero_profile, _rig.attack_aim())
-	_update_brace_seat(shift)
-
-
-## Live gait under the attack: the hidden sprite keeps stepping at its own
-## walk/idle rate, and the drawn legs mirror its sheet and frame, so thighs,
-## knees, and boots all travel while the body holds its aim. Stationary idle
-## barely advances, so planted feet stay planted. Walk/idle and facing
-## switches preserve the stride progress in frames, never the frame alone,
-## so the clock never steps backward.
-func _step_attack_gait(delta: float) -> void:
-	if _hero == null or _legs == null:
-		return
-	var want: StringName = StringName(
-		("walk_" if _walking else "idle_") + FACING_NAMES[facing])
-	if _sprite.animation != want:
-		var old_fps: float = _hero.walk_fps \
-			if str(_sprite.animation).begins_with("walk_") \
-			else _hero.idle_fps
-		var progress: float = _gait_time * old_fps
-		_sprite.animation = want
-		var new_fps: float = _gait_fps()
-		var frames: int = maxi(_gait_frames(), 1)
-		_gait_time = progress / maxf(new_fps, 1.0)
-		_sprite.set_frame_and_progress(
-			int(progress) % frames, fposmod(progress, 1.0))
-	elif delta > 0.0:
-		_gait_time += delta
-		var stepped: float = _gait_time * _gait_fps()
-		_sprite.set_frame_and_progress(
-			int(stepped) % maxi(_gait_frames(), 1),
-			fposmod(stepped, 1.0))
-	_update_attack_legs()
-
-
-## Drawn legs follow the hidden sprite: same sheet, same column, same frame,
-## cropped below the cutline. The whole strip steps, never just the boots.
-func _update_attack_legs() -> void:
-	if _hero == null or _legs == null or _legs.texture == null:
-		return
-	var geometry: Dictionary = rig_geometry_for(_hero_id)
-	var cutline: float = float(geometry.get("cutline", 156))
-	var cell: Vector2i = _hero.sprite_cell
-	var sheet: Texture2D = _hero.walk_sheet \
-		if str(_sprite.animation).begins_with("walk_") else _hero.idle_sheet
-	var atlas: AtlasTexture = _legs.texture as AtlasTexture
-	if atlas == null:
-		return
-	atlas.atlas = sheet
-	atlas.region = Rect2(int(facing) * cell.x,
-		_sprite.frame * cell.y + cutline, cell.x, cell.y - cutline)
-
-
-func _gait_fps() -> float:
-	if _hero == null:
-		return 9.0
-	return _hero.walk_fps if _walking else _hero.idle_fps
-
-
-func _gait_frames() -> int:
-	if _hero == null:
-		return 4
-	return _hero.walk_frames if _walking else _hero.idle_frames
-
-
-## Off hand per hero: Dancer's brace holds still, Eclipse's mirror sweeps
-## with the cutter, Eclipse's profile nub stacks on the main grip. Frozen
-## holds rest everywhere (the nub stacks on the resting main wrist).
-func _pose_off_hand(progress: float, frozen: bool = false) -> void:
-	if _hero_profile == Hero.AttackProfile.DANCER:
-		if _arm_off != null and _arm_off.visible:
-			_arm_off.pose(_arm_off.rest_wrist_cell())
-	elif _hero_profile == Hero.AttackProfile.ECLIPSE:
-		if _arm_off != null and _arm_off.visible:
-			if frozen:
-				_arm_off.pose(_arm_off.rest_wrist_cell())
-				return
-			_arm_off.pose(_arc_wrist_target(_arm_off.rest_wrist_cell(),
-				_arm_off.shoulder_cell(), ARM_SWING_ECLIPSE, progress))
-		elif _nub != null and _nub.visible:
-			var entry: Dictionary = (rig_geometry_for(_hero_id).get(
-				"facings", {}) as Dictionary).get(_attack_facing, {})
-			var stack: Array = (entry.get("nub_off", {}) as Dictionary).get(
-				"stack", [0, 3])
-			var stack_vec := Vector2(float(stack[0]), float(stack[1]))
-			_nub.position = cell_to_local(
-				_arm_main.wrist_cell() + stack_vec,
-				_sprite_base_y, _hero_scale, _current_shift_cells())
-
-
-func _current_shift_cells() -> Vector2:
-	var progress: float = _rig.attack_progress()
-	if progress < 0.0:
-		progress = 0.0
-	return _torso_shift_cells(progress)
-
-
-## Brace fang seat for Dancer: the bracing wrist in rig-local coords, so the
-## off fang rides its own real hand while the cutter sweeps.
-func _update_brace_seat(shift: Vector2) -> void:
-	if _hero_profile != Hero.AttackProfile.DANCER:
-		_rig.brace_local = Vector2.ZERO
-		return
-	var brace_cell: Vector2
-	if _arm_off != null and _arm_off.visible:
-		brace_cell = _arm_off.wrist_cell()
-	else:
-		var entry: Dictionary = (rig_geometry_for(_hero_id).get(
-			"facings", {}) as Dictionary).get(_attack_facing, {})
-		var grips: Dictionary = entry.get("static_grips", {})
-		var pt: Array = (grips.get("far", [72, 96]) as Array)
-		brace_cell = Vector2(float(pt[0]), float(pt[1]))
-	_rig.brace_local = cell_to_local(
-		brace_cell, _sprite_base_y, _hero_scale, shift) - _rig.position
-
-
-## Rest seat: weapon in the painted wrist of the held aim's facing, brace
-## fang in its own hand, both fangs gripped. Recomputes from the held aim so
-## even a directly poked rig position comes home.
-func _update_rest_seat() -> void:
-	if _rig == null:
-		return
-	var aim: Vector2 = _rig.aim()
-	_rig.position = rest_rig_seat(aim)
-	_rig.main_half = &"upper"
-	_rig.brace_half = &"lower"
-	_rig.brace_local = Vector2.ZERO
-	if _hero_profile != Hero.AttackProfile.DANCER:
-		return
-	var facing_name: String = facing_for(aim)
-	var geometry: Dictionary = rig_geometry_for(_hero_id)
-	var entry: Dictionary = (geometry.get("facings", {}) as Dictionary).get(
-		facing_name, {})
-	var brace_cell := Vector2(72, 96)
-	if facing_name == "down" or facing_name == "up":
-		brace_cell = _rest_cell_of(entry, "left")
-	else:
-		var grips: Dictionary = entry.get("static_grips", {})
-		var pt: Array = grips.get("far", [72, 96])
-		brace_cell = Vector2(float(pt[0]), float(pt[1]))
-	_rig.brace_local = cell_to_local(
-		brace_cell, _sprite_base_y, _hero_scale) - _rig.position
-
-
-func _rest_cell_of(entry: Dictionary, side: String) -> Vector2:
-	var arms: Dictionary = entry.get("arms", {})
-	if arms.has(side):
-		var wrist: Array = (arms[side] as Dictionary).get("W", [72, 96])
-		return Vector2(float(wrist[0]), float(wrist[1]))
-	return Vector2(72, 96)
-
-
-## End the split: settle the rig, hide the pose, show the sprite. The hidden
-## sprite kept stepping through the attack, so the restore resumes its live
-## frame and sub-frame progress instead of the swap frame, never replaying
-## into frame zero. Always re-seats the weapon, so a mid-attack cancel
-## leaves nothing offset.
-func _end_attack_pose() -> void:
+## Drop whatever the weapon is doing and put it back in the hand.
+func _settle_weapon() -> void:
 	_face_hold = 0.0
 	if _rig != null:
 		_rig.clear_attack()
-	if not _split_shown:
-		return
-	_split_shown = false
-	_arm_main.pose(_arm_main.rest_wrist_cell())
-	if _arm_off != null and _arm_off.visible:
-		_arm_off.pose(_arm_off.rest_wrist_cell())
-	_legs.visible = false
-	_torso.visible = false
-	_arm_main.visible = false
-	if _arm_off != null:
-		_arm_off.visible = false
-	if _nub != null:
-		_nub.visible = false
-	if _sprite != null:
-		_sprite.visible = true
-		_resume_attack_gait()
-	_update_rest_seat()
+	_seat_weapon()
+	_pose_body(0.0)
 
 
-## Resume the baked clock after the attack split: the explicit gait clock
-## hands its frame and sub-frame progress back to the sprite, which resumes
-## playing from there. Setting the animation or replaying it would park on
-## frame zero, so the seat is applied after the switch and the clock resumes
-## with a nameless play.
-func _resume_attack_gait() -> void:
-	if _sprite == null:
+## Lean, step and squash for what the body is doing this tick, about the soles.
+func _pose_body(delta: float) -> void:
+	_land_left = maxf(_land_left - delta, 0.0)
+	_cheer_left = maxf(_cheer_left - delta, 0.0)
+	_since_aim += delta
+	var lean: float = 0.0
+	var step := Vector2.ZERO
+	var stretch := Vector2.ONE
+	if _rig != null and _rig.attack_live():
+		var aim: Vector2 = _rig.attack_aim()
+		if _rig.attack_kind() == WeaponRig.ATK_SWING:
+			var push: float = WeaponRig.attack_envelope(_rig.attack_progress(), 0.25)
+			lean = LEAN_SWING * aim.x * push
+			step = aim * STEP_SWING * push
+			stretch = Vector2(1.0 + 0.05 * push, 1.0 - 0.05 * push)
+		else:
+			var kick: float = WeaponRig.attack_envelope(
+				_rig.attack_progress(), WeaponRig.SHOT_PEAK)
+			lean = -LEAN_SHOT * aim.x * kick
+			step = -aim * STEP_SHOT * kick
+			stretch = Vector2(1.0 + 0.06 * kick, 1.0 - 0.06 * kick)
+	if _dash_left > 0.0:
+		var pull: float = DASH_STRETCH * minf(_dash_left / DASH_SECONDS * 2.0, 1.0)
+		stretch = Vector2(1.0 + pull, 1.0 - pull * 0.7) \
+			if absf(velocity.x) >= absf(velocity.y) \
+			else Vector2(1.0 - pull * 0.7, 1.0 + pull)
+	elif _land_left > 0.0:
+		var ratio: float = _land_left / LAND_SECONDS
+		var squash: float = LAND_SQUASH * ratio * cos((1.0 - ratio) * PI * 1.5)
+		stretch = Vector2(1.0 + squash, 1.0 - squash)
+	if _cheering():
+		step.y -= absf(sin(_cheer_left / CHEER_SECONDS * TAU)) * CHEER_HOP
+	_pose.rotation = lean
+	_pose.position = Vector2(0.0, FEET_Y) + step
+	_pose.scale = stretch
+	if _rig == null:
 		return
-	if _hero == null:
-		_play_current()
-		return
-	var want: StringName = StringName(
-		("walk_" if _walking else "idle_") + FACING_NAMES[facing])
-	var old_fps: float = _hero.walk_fps \
-		if str(_sprite.animation).begins_with("walk_") \
-		else _hero.idle_fps
-	var progress: float = _gait_time * old_fps
-	if _sprite.animation != want:
-		_sprite.animation = want
-		var new_fps: float = _gait_fps()
-		_gait_time = progress / maxf(new_fps, 1.0)
-	var frames: int = maxi(_gait_frames(), 1)
-	_sprite.set_frame_and_progress(
-		int(progress) % frames, fposmod(progress, 1.0))
-	_sprite.play()
+	if _since_aim > AIM_MEMORY and not _rig.attack_live():
+		_rig.rest_toward(facing_vector())
+		_seat_weapon()
+
+
+## A beacon caught, or the road is won: jump for joy, unless there is something to do.
+func cheer() -> void:
+	_cheer_left = CHEER_SECONDS
+
+
+func _cheering() -> bool:
+	return _cheer_left > 0.0 and not _walking and _dash_left <= 0.0 \
+		and _knock_left <= 0.0 and not _weapon_live()
 
 
 ## Pass Arena's moonfire awakening state to the body-side marker.
@@ -1343,6 +677,19 @@ func is_dashing() -> bool:
 	return _dash_left > 0.0
 
 
+## Seconds since the dash began, or infinity when not dashing.
+func dash_age() -> float:
+	return DASH_SECONDS - _dash_left if _dash_left > 0.0 else INF
+
+
+## Give back this share of the dash's wait, but leave at least `least` of it if that much is
+## still to go. Returns what is left.
+func refund_dash(share: float, least: float = 0.0) -> float:
+	_dash_cooldown = maxf(_dash_cooldown - dash_cooldown_time * share,
+		minf(_dash_cooldown, least))
+	return _dash_cooldown
+
+
 ## Arena calls this on the dash button. During cooldown it does nothing.
 func dash(direction: Vector2) -> bool:
 	if _dash_cooldown > 0.0 or direction.length() < 0.01:
@@ -1350,10 +697,8 @@ func dash(direction: Vector2) -> bool:
 	_dash_cooldown = dash_cooldown_time
 	_dash_left = DASH_SECONDS
 	velocity = direction.normalized() * DASH_SPEED
-	# A live primary keeps facing its target through the dash; the pose
-	# finishes its span and settles while the body slides. The rig itself
-	# is the hold, so an exhausted countdown never turns the body early.
-	if _face_hold <= 0.0 and not _attack_rig_live():
+	# A live primary keeps facing its target through the dash.
+	if _face_hold <= 0.0 and not _weapon_live():
 		face_toward(direction)
 	if not (OS.is_debug_build() and _debug_direction_capture_vfx_suppressed):
 		_dash_streak_direction = direction.normalized()
@@ -1383,7 +728,7 @@ func debug_set_direction_capture_vfx_suppressed(value: bool) -> void:
 	_continue_burst_left = 0.0
 	if _slash_play != null and _slash_play.is_valid():
 		_slash_play.kill()
-	_end_attack_pose()
+	_settle_weapon()
 	if _rig != null:
 		_rig.clear()
 		_rig.visible = false
@@ -1395,7 +740,6 @@ func debug_set_direction_capture_vfx_suppressed(value: bool) -> void:
 		_slash_back.visible = false
 	_full_wave = -1.0
 	_starfall_preview = -1.0
-	_slash_echo_wave = -1.0
 	_moonlight_cast.stop()
 	_moonlight_cast.visible = false
 	_ring.set_progress(0.0)
@@ -1428,7 +772,6 @@ func set_vfx_suppressed(value: bool) -> void:
 			_slash_back.visible = false
 		_full_wave = -1.0
 		_starfall_preview = -1.0
-		_slash_echo_wave = -1.0
 		_ring.visible = false
 		if _moonfire != null:
 			_moonfire.visible = false
@@ -1449,7 +792,7 @@ func debug_direction_capture_vfx_hidden() -> bool:
 		and (_moonfire == null or not _moonfire.visible) \
 		and not _slash.visible and slash_back_hidden \
 		and _full_wave < 0.0 and _starfall_preview < 0.0 \
-		and _slash_echo_wave < 0.0 and _dash_streak_left <= 0.0
+		and _dash_streak_left <= 0.0
 
 
 ## Knock back on hit. Away from where the spirit was.
@@ -1462,6 +805,7 @@ func knock_back(from_position: Vector2) -> void:
 		away = Vector2.DOWN
 	velocity = away * KNOCKBACK_SPEED
 	_knock_left = KNOCKBACK_SECONDS
+	_cheer_left = 0.0
 
 
 ## Facing as a vector. Used when dashing while standing still.
@@ -1491,6 +835,7 @@ func resume_after_continue(clear_radius: float) -> void:
 	if not _stopped_for_result:
 		return
 	_stopped_for_result = false
+	_won = false
 	_wish = Vector2.ZERO
 	velocity = Vector2.ZERO
 	process_mode = Node.PROCESS_MODE_INHERIT
@@ -1504,8 +849,11 @@ func resume_after_continue(clear_radius: float) -> void:
 	queue_redraw()
 
 
-func stop_for_result() -> void:
+func stop_for_result(won: bool = false) -> void:
 	_stopped_for_result = true
+	_won = won
+	_cheer_left = 0.0
+	_land_left = 0.0
 	_wish = Vector2.ZERO
 	velocity = Vector2.ZERO
 	_knock_left = 0.0
@@ -1521,12 +869,11 @@ func stop_for_result() -> void:
 		_slash_back.visible = false
 	_full_wave = -1.0
 	_starfall_preview = -1.0
-	_slash_echo_wave = -1.0
 	_moonlight_cast.stop()
 	_ring.set_progress(0.0)
 	if _moonfire != null:
 		_moonfire.set_active(false)
-	_end_attack_pose()
+	_settle_weapon()
 	if _rig != null:
 		_rig.clear()
 	if _scythe != null:
@@ -1558,15 +905,12 @@ func _physics_process(delta: float) -> void:
 		if _starfall_preview > 1.0:
 			_starfall_preview = -1.0
 		queue_redraw()
-	if _slash_echo_wave >= 0.0:
-		_slash_echo_wave += delta * 5.4
-		if _slash_echo_wave > 1.0:
-			_slash_echo_wave = -1.0
-		queue_redraw()
 	if _knock_left > 0.0:
 		_knock_left -= delta                     # Ignore the stick while knocked back
 	elif _dash_left > 0.0:
 		_dash_left -= delta                      # Ignore the stick during dash too
+		if _dash_left <= 0.0:
+			_land_left = LAND_SECONDS
 	else:
 		var target: Vector2 = _wish * speed
 		var rate: float = ACCELERATION if _wish.length() > 0.0 else FRICTION
@@ -1584,15 +928,13 @@ func _physics_process(delta: float) -> void:
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.y = clampf(position.y, bounds.position.y, _lower_limit())
 
-	# A primary attack faces its target until the actual rig finishes while
-	# locomotion continues underneath; movement re-faces once it does. The
-	# physics countdown and the rig clock tick separately, so the countdown
-	# alone must never release the hold early.
+	# A primary attack faces its target until the weapon settles while the feet keep walking.
+	# The countdown and the weapon's own clock tick separately; both must be done.
 	_face_hold = maxf(_face_hold - delta, 0.0)
-	if _face_hold <= 0.0 and not _attack_rig_live():
+	if _face_hold <= 0.0 and not _weapon_live():
 		face_toward(_wish)
 	set_walking(velocity.length() > WALK_THRESHOLD)
-	_update_attack_pose(delta)
+	_pose_body(delta)
 
 
 ## Short circular afterglow for full-moon slash and moon dance. No permanent node or physics watch.
@@ -1624,66 +966,33 @@ func _draw() -> void:
 		var eased: float = 1.0 - pow(1.0 - burst_progress, 2.0)
 		var burst_radius: float = lerpf(10.0, _continue_burst_radius, eased)
 		var burst_fade: float = pow(1.0 - burst_progress, 1.4)
-		var burst_tone: Color = _hero_secondary.lerp(Color.WHITE, 0.46)
-		draw_arc(Vector2(0.0, -7.0), burst_radius, 0.0, TAU, 40,
-			Color(burst_tone.r * 1.8, burst_tone.g * 1.8,
-				burst_tone.b * 1.8, 0.88 * burst_fade), 2.4, false)
-		draw_arc(Vector2(0.0, -7.0), burst_radius * 0.72, 0.0, TAU, 32,
-			Color(1.0, 0.94, 0.68, 0.46 * burst_fade), 1.2, false)
-		for ray_index in 8:
-			var ray: Vector2 = Vector2.RIGHT.rotated(
-				TAU * float(ray_index) / 8.0)
-			draw_line(
-				Vector2(0.0, -7.0) + ray * burst_radius * 0.80,
-				Vector2(0.0, -7.0) + ray * burst_radius,
-				Color(1.0, 0.88, 0.58, 0.55 * burst_fade), 1.2, false)
+		var burst_tone: Color = _hero_secondary.lerp(Color.WHITE, 0.46) * WeaponRig.PAINT_TINT
+		burst_tone.a = burst_fade
+		var chest := Vector2(0.0, -7.0)
+		MoonLight.swell(self, chest, burst_radius, burst_tone)
+		MoonLight.burst(self, chest, burst_radius,
+			Color(1.0, 0.92, 0.66, 0.8 * burst_fade) * WeaponRig.PAINT_TINT)
 
 	if _dash_streak_left > 0.0:
 		var progress: float = _dash_streak_left / DASH_STREAK_SECONDS
 		var trail: Vector2 = -_dash_streak_direction
 		var side := Vector2(-trail.y, trail.x)
-		var tone: Color = _hero_secondary.lerp(Color.WHITE, 0.28)
-		var color := Color(
-			tone.r * 1.9, tone.g * 1.9, tone.b * 1.9, 0.38 * progress)
-		# Do not copy the full silhouette — leave short 1px lines beside the body.
-		# Parent `_draw` runs before the Sprite child, so the lines sit behind the body.
+		var tone: Color = _hero_secondary.lerp(Color.WHITE, 0.4) * WeaponRig.PAINT_TINT
+		tone.a = 0.7 * progress
+		# Do not copy the full silhouette: three strokes of light run into the body.
+		# Parent `_draw` runs before the Sprite child, so they sit behind it.
 		var center := Vector2(0.0, -11.0)
-		draw_line(center + side * 4.0 + trail * 3.0,
-			center + side * 4.0 + trail * 13.0, color, 1.0, false)
-		draw_line(center - side * 4.0 + trail * 5.0,
-			center - side * 4.0 + trail * 11.0,
-			Color(color.r, color.g, color.b, color.a * 0.72), 1.0, false)
-
-	if _slash_echo_wave >= 0.0:
-		var echo_count: int = mini(ceili(float(slash_rank) / 2.0), 3)
-		for i in echo_count:
-			# Rear rings start slightly late so they read as multi-hit afterimages, not one thick stroke.
-			var delayed: float = _slash_echo_wave - 0.07 * float(i)
-			if delayed < 0.0:
-				continue
-			var progress: float = clampf(delayed, 0.0, 1.0)
-			var fade: float = 1.0 - progress
-			# Center on the real hit origin, not SLASH_PIVOT. Cap radius at 86% and
-			# angle at 88% so even with stroke width they stay inside the real attack fan.
-			var radius_ratio: float = 0.46 + 0.32 * progress + 0.04 * float(i)
-			var radius: float = _slash_echo_reach * minf(radius_ratio, 0.86)
-			var visual_half_arc: float = _slash_echo_half_arc * (
-				0.76 + 0.04 * progress)
-			var color := Color(0.55, 0.82, 1.12, (0.52 - 0.08 * float(i)) * fade)
-			if slash_rank >= 5:
-				color = Color(1.18, 0.82, 0.34, (0.58 - 0.08 * float(i)) * fade)
-			draw_arc(Vector2.ZERO, radius,
-				_slash_echo_angle - visual_half_arc,
-				_slash_echo_angle + visual_half_arc,
-				18 + 4 * i, color, 1.4 + 0.35 * float(i), false)
+		for stroke: Vector3 in [Vector3(-7.0, 20.0, 5.0), Vector3(0.0, 30.0, 8.0), Vector3(7.0, 17.0, 5.0)]:
+			var at: Vector2 = center + side * stroke.x
+			MoonLight.streak(self, at + trail * stroke.y, at, stroke.z, tone)
 
 	if _full_wave >= 0.0:
 		var fade: float = 1.0 - _full_wave
 		var reach: float = lerpf(18.0, attack_range * 1.3, _full_wave)
-		draw_arc(SLASH_PIVOT, reach, 0.0, TAU, 36,
-			Color(1.0, 0.82, 0.42, 0.88 * fade), 3.0, false)
-		draw_arc(SLASH_PIVOT, reach * 0.78, 0.0, TAU, 28,
-			Color(0.72, 0.58, 1.0, 0.58 * fade), 1.5, false)
+		MoonLight.swell(self, SLASH_PIVOT, reach,
+			Color(1.0, 0.84, 0.46, 0.95 * fade) * WeaponRig.PAINT_TINT)
+		MoonLight.burst(self, SLASH_PIVOT, reach * 0.8,
+			Color(0.86, 0.76, 1.0, 0.7 * fade) * WeaponRig.PAINT_TINT, _full_wave)
 
 	if _starfall_preview >= 0.0:
 		var fade: float = 1.0 - _starfall_preview
@@ -1692,28 +1001,8 @@ func _draw() -> void:
 		for i in _starfall_preview_count:
 			var direction: Vector2 = Vector2.UP.rotated(
 				TAU * float(i) / float(_starfall_preview_count))
-			draw_line(SLASH_PIVOT + direction * inner,
-				SLASH_PIVOT + direction * outer,
-				Color(0.5, 0.86, 1.0, 0.9 * fade), 2.2)
-			draw_circle(SLASH_PIVOT + direction * outer, 2.4,
-				Color(1.0, 0.94, 0.68, 0.88 * fade))
-
-
-## Face a primary target without losing the stride. `face_toward` replays the
-## baked walk/idle from frame zero on a direction change, which is right for
-## ordinary stick turns — but a first attack turning to its target must keep
-## the current frame and sub-frame progress, exactly like a mid-attack
-## retrigger, so the split entry seeds from the live stride. Only the two
-## primary entries call this; sidearms never face at all.
-func _face_primary_target(direction: Vector2) -> void:
-	if _sprite == null or _split_shown:
-		face_toward(direction)
-		return
-	var held_frame: int = _sprite.frame
-	var held_progress: float = _sprite.frame_progress
-	face_toward(direction)
-	_sprite.set_frame_and_progress(
-		held_frame % maxi(_gait_frames(), 1), held_progress)
+			MoonLight.streak(self, SLASH_PIVOT + direction * inner, SLASH_PIVOT + direction * outer,
+				10.0, Color(0.72, 0.92, 1.0, 0.95 * fade) * WeaponRig.PAINT_TINT)
 
 
 ## Lesson 6 passes stick direction as-is. Near-zero length leaves facing unchanged.
@@ -1731,50 +1020,8 @@ func set_walking(value: bool) -> void:
 	if _walking == value:
 		return
 	_walking = value
-	_play_current()
 
 
-func _set_facing(value: Facing) -> void:
-	facing = value
-	if _sprite == null:
-		return                                   # Setter runs before `@onready`
-	_play_current()
-
-
-## Whether the held weapon is mid-cut or mid-kick. The facing hold reads
-## this, never the countdown alone: the two clocks tick separately.
-func _attack_rig_live() -> bool:
+## Whether the held weapon is in the middle of a blow or a shot.
+func _weapon_live() -> bool:
 	return _rig != null and _rig.attack_live()
-
-
-## Drive the live attack split, and settle it the tick the motion ends. A
-## directly poked rig still poses; an ended one always comes home. Called
-## every physics tick, and directly by tests and harnesses that drive the rig
-## by hand with the same step size.
-func _update_attack_pose(delta: float = 0.0) -> void:
-	if _rig == null or _sprite == null:
-		return
-	if _rig.attack_live():
-		if _split_shown:
-			_refresh_attack_rig(delta)
-		else:
-			face_toward(_rig.attack_aim())
-			_face_hold = maxf(_face_hold, _rig.attack_span() \
-				* (1.0 - _rig.attack_progress()))
-			_begin_attack_pose()
-	elif _split_shown:
-		_end_attack_pose()
-
-
-## Play the baked walk/idle for the current state. While the attack split
-## shows, the hidden sprite stays paused and `_step_attack_gait` owns its
-## frame, so this stages nothing and never starts a second clock.
-func _play_current() -> void:
-	if _split_shown:
-		return
-	var want: String = ("walk_" if _walking else "idle_") \
-		+ FACING_NAMES[facing]
-	if _sprite.animation != StringName(want):
-		_sprite.play(want)
-	elif not _sprite.is_playing():
-		_sprite.play()

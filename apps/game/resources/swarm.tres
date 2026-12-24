@@ -1,25 +1,22 @@
-[gd_resource type="Resource" script_class="SpiritKind" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/spirits/swarm.png" id="sheet"]
 
 [resource]
 script = ExtResource("script")
 display_name = "작은 불티"
 barrage = 1
-barrage_share = 0.2
-barrage_interval = 6.5
-barrage_speed = 40.0
+barrage_share = 0.32
+barrage_interval = 4.2
+barrage_speed = 82.0
 barrage_count = 1
 barrage_spread = 0.0
 barrage_tint = 1
 barrage_source = 6
 behavior = 0
 
-sheet = ExtResource("sheet")
+model = "swarm"
 cell = 144
-facings = 4
-frames = 4
 lift = -8.0
 visual_scale = 0.3333333333333333
 speed = 118.0
@@ -30,4 +27,3 @@ stagger_seconds = 0.1
 body_scale = 0.72
 tint = Color(1, 1, 1, 1)
 spark_color = Color(0.88, 0.82, 1, 1)
-anim_fps = 6.0

@@ -57,7 +57,7 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Center/Rows"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
@@ -67,9 +67,9 @@ text = "LADDER_TITLE"
 visible = false
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.9, 1, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 text = "LADDER_PENDING"
 
@@ -81,7 +81,7 @@ theme_override_constants/separation = 6
 [node name="Name" type="LineEdit" parent="Center/Rows/Entry"]
 custom_minimum_size = Vector2(220, 26)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 12
 placeholder_text = "LADDER_NAME"
@@ -92,7 +92,6 @@ script = ExtResource("world_button")
 kind = "ember"
 custom_minimum_size = Vector2(90, 26)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 12
 text = "LADDER_SUBMIT"
@@ -108,7 +107,6 @@ kind = "steel"
 custom_minimum_size = Vector2(120, 26)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 12
 text = "SETTINGS_CLOSE"

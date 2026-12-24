@@ -7,9 +7,8 @@
 script = ExtResource("script")
 
 [node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 2
 light_mask = 0
-modulate = Color(2.2, 2.4, 3.0, 1)
-scale = Vector2(0.5, 0.5)
+scale = Vector2(0.2, 0.2)
 texture = ExtResource("blade")
-hframes = 4
-frame = 1
+hframes = 6

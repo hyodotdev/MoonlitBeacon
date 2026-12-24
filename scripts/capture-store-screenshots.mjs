@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Capture store originals from real Godot UI on the Pixel_10 AVD across five
+// Capture store originals from real Godot UI on the BooKoo_110_Candidate AVD across five
 // locales.
 //
 // Coordinates are recorded in the 808x360 internal resolution and scaled to the
@@ -141,11 +141,11 @@ const CLEAN_UI_FILES = Object.freeze({
 });
 
 const LOCALES = [
-  { asset: 'en-US', game: 'en', button: [348, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'ko-KR', game: 'ko', button: [292, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'ja-JP', game: 'ja', button: [404, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'zh-Hans', game: 'zh_CN', button: [460, 122], heroPath: HERO_PREVIEW_PATH },
-  { asset: 'zh-Hant', game: 'zh_TW', button: [516, 122], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'en-US', game: 'en', button: [348, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'ko-KR', game: 'ko', button: [292, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'ja-JP', game: 'ja', button: [404, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'zh-Hans', game: 'zh_CN', button: [460, 89], heroPath: HERO_PREVIEW_PATH },
+  { asset: 'zh-Hant', game: 'zh_TW', button: [516, 89], heroPath: HERO_PREVIEW_PATH },
 ];
 
 const EXPECTED_IAP_REVIEW_PRODUCT_IDS = [
@@ -224,7 +224,6 @@ const CAPTURE_INPUTS = [
   'apps/game/android/build/src/debug/AndroidManifest.xml',
   'apps/game/android/build/src/main/AndroidManifest.xml',
   'apps/game/android/build/src/main/java/com/godot/game/GodotApp.java',
-  'apps/game/android/build/src/release/AndroidManifest.xml',
   'apps/game/localization/moonlit.csv',
   'apps/game/assets/third_party/fonts/Galmuri11-Multilingual.tres',
   'apps/game/assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres',
@@ -667,8 +666,8 @@ function discoverEmulator(requestedSerial = '') {
     const avdName = String(
       run(adb, ['-s', requestedSerial, 'emu', 'avd', 'name']),
     ).split('\n')[0].trim();
-    if (avdName !== 'Pixel_10') {
-      fail(`${requestedSerial} AVD is not Pixel_10: ${avdName}`);
+    if (avdName !== 'BooKoo_110_Candidate') {
+      fail(`${requestedSerial} AVD is not BooKoo_110_Candidate: ${avdName}`);
     }
     serial = requestedSerial;
     return;
@@ -682,12 +681,12 @@ function discoverEmulator(requestedSerial = '') {
     const avdName = String(run(adb, ['-s', id, 'emu', 'avd', 'name']))
       .split('\n')[0]
       .trim();
-    return avdName === 'Pixel_10';
+    return avdName === 'BooKoo_110_Candidate';
   });
   if (pixelTenRows.length !== 1) {
     fail(
-      'capture requires exactly one Pixel_10 AVD in device state '
-      + `(emulators ${rows.length} total, Pixel_10 ${pixelTenRows.length})`,
+      'capture requires exactly one BooKoo_110_Candidate AVD in device state '
+      + `(emulators ${rows.length} total, BooKoo_110_Candidate ${pixelTenRows.length})`,
     );
   }
   serial = pixelTenRows[0][0];
@@ -1705,7 +1704,7 @@ function captureEvidence(
   { verifyInstalled = false, avdEvidence = null } = {},
 ) {
   if (avdEvidence === null || typeof avdEvidence !== 'object') {
-    fail('Pixel_10 AVD hardware/config proof is missing');
+    fail('BooKoo_110_Candidate AVD hardware/config proof is missing');
   }
   assertPhysicalSafeCaptures(captures);
   const attestation = assertCurrentCaptureBuild(CAPTURE_APK_PATH);
@@ -1717,7 +1716,7 @@ function captureEvidence(
     package: PACKAGE,
     device: serial,
     captured_at: new Date().toISOString(),
-    avd_name: 'Pixel_10',
+    avd_name: 'BooKoo_110_Candidate',
     api_level: 34,
     physical_size: avdEvidence.physical_size,
     density: avdEvidence.density,
@@ -1989,15 +1988,15 @@ async function main() {
   const density = parsedWmDensity(adbRun(['shell', 'wm', 'density']));
   const avdConfigSourcePath = join(
     homedir(),
-    '.android/avd/Pixel_10.avd/config.ini',
+    '.android/avd/BooKoo_110_Candidate.avd/config.ini',
   );
   if (!existsSync(avdConfigSourcePath)) {
-    fail(`Pixel_10 config.ini source is missing: ${avdConfigSourcePath}`);
+    fail(`BooKoo_110_Candidate config.ini source is missing: ${avdConfigSourcePath}`);
   }
   const avdConfigBytes = readFileSync(avdConfigSourcePath);
   const avdConfigProof = assertAndroidAvdCaptureContract({
     target: 'pixel-phone',
-    avdName: 'Pixel_10',
+    avdName: 'BooKoo_110_Candidate',
     apiLevel,
     configBytes: avdConfigBytes,
     physicalSize,
@@ -2061,13 +2060,19 @@ async function main() {
   // discovered emulator briefly offline. Before install, confirm the same serial
   // is back in real device state.
   await waitForCaptureDeviceOnline('APK install');
-  if (freshInstall) {
+  // `adb uninstall` answers an app that is not there with an internal error, so ask first.
+  const installed = spawnSync(adb, ['-s', serial, 'shell', 'pm', 'path', PACKAGE], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    env: CAPTURE_CHILD_ENV,
+  });
+  if (freshInstall && String(installed.stdout).includes('package:')) {
     const uninstall = spawnSync(adb, ['-s', serial, 'uninstall', PACKAGE], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
       env: CAPTURE_CHILD_ENV,
     });
-    if (uninstall.status !== 0 && !String(uninstall.stdout).includes('Unknown package')) {
+    if (uninstall.status !== 0) {
       fail(`app uninstall for fresh install failed: ${uninstall.stderr || uninstall.stdout}`);
     }
   }

@@ -2,33 +2,11 @@ extends SceneTree
 
 ## Confirm terrain-structure determinism, safe zones, and real movement blocking.
 
+const ACTOR_RADIUS: float = 4.0
 const ROOM_SCENE: PackedScene = preload("res://scenes/gameplay/room.tscn")
-const CASES: Array[Dictionary] = [
-	{
-		"path": "res://resources/rooms/forest.tres",
-		"count": 32,
-	},
-	{
-		"path": "res://resources/rooms/field.tres",
-		"count": 28,
-	},
-	{
-		"path": "res://resources/rooms/camp.tres",
-		"count": 30,
-	},
-	{
-		"path": "res://resources/rooms/frost.tres",
-		"count": 28,
-	},
-	{
-		"path": "res://resources/rooms/marsh.tres",
-		"count": 30,
-	},
-	{
-		"path": "res://resources/rooms/ruins.tres",
-		"count": 30,
-	},
-]
+const KINDS: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
+## More seeds than one, for the rules a single lucky map could keep by chance.
+const PLAN_SEEDS: Array[int] = [70, 4_011, 90_210]
 const SAFE_POINTS: Array[Vector2] = [
 	Vector2(950, 590),
 	Vector2(124, 590), Vector2(1776, 590),
@@ -37,17 +15,9 @@ const SAFE_POINTS: Array[Vector2] = [
 	Vector2(130, 590), Vector2(1770, 590),
 	Vector2(160, 1020), Vector2(950, 1050), Vector2(1740, 1020),
 ]
-const CHASE_TICKS: int = 120
 const CHASE_STEP: float = 2.0
 const ROUTE_STEP: float = 40.0
 const ROUTE_RADIUS: float = 8.0
-const MIN_VISIBLE_STRUCTURES: int = 2
-const DENSITY_REGRESSION_SEEDS: Array[int] = [70]
-const VIEW_CENTERS: Array[Vector2] = [
-	Vector2(494, 270), Vector2(950, 270), Vector2(1406, 270),
-	Vector2(494, 590), Vector2(950, 590), Vector2(1406, 590),
-	Vector2(494, 910), Vector2(950, 910), Vector2(1406, 910),
-]
 const ROUTE_TARGETS: Array[Vector2] = [
 	Vector2(124, 590), Vector2(1776, 590),
 	Vector2(950, 124), Vector2(950, 1056),
@@ -63,87 +33,55 @@ func _init() -> void:
 
 func _run() -> void:
 	var signatures: PackedStringArray = PackedStringArray()
-	for terrain_case in CASES:
+	for id in KINDS:
 		var room: Room = ROOM_SCENE.instantiate() as Room
 		root.add_child(room)
-		var room_kind: RoomKind = load(str(terrain_case["path"])) as RoomKind
-		var expected_count: int = int(terrain_case["count"])
+		var room_kind: RoomKind = load("res://resources/rooms/%s.tres" % id) as RoomKind
 
 		room.build(room_kind, 730_421)
-		_expect_equal(
-			room.terrain_obstacle_count(),
-			expected_count,
-			"%s structure count" % room_kind.display_name)
-		_expect_true(
-			room_kind.obstacle_tileset.resource_path.begins_with(
-				"res://assets/custom/world/terrain/"),
-			"%s custom structure sheet" % room_kind.display_name)
+		var first_count: int = room.terrain_obstacle_count()
 		var first_signature: String = room.terrain_obstacle_signature()
 		signatures.append(first_signature)
-		_expect_false(first_signature.is_empty(), "%s structure signature" % room_kind.display_name)
+		_expect_false(first_signature.is_empty(), "%s structure signature" % id)
 
 		# Rebaking the same node leaves no old structures and coordinates match exactly.
 		room.build(room_kind, 730_421)
-		_expect_equal(
-			room.terrain_obstacle_count(),
-			expected_count,
-			"%s rebuild has no duplicate structures" % room_kind.display_name)
-		_expect_equal(
-			room.terrain_obstacle_signature(),
-			first_signature,
-			"%s same-seed determinism" % room_kind.display_name)
-
+		_expect_equal(room.terrain_obstacle_count(), first_count,
+			"%s rebuild has no duplicate structures" % id)
+		_expect_equal(room.terrain_obstacle_signature(), first_signature,
+			"%s same-seed determinism" % id)
 		room.build(room_kind, 730_422)
-		_expect_not_equal(
-			room.terrain_obstacle_signature(),
-			first_signature,
-			"%s different seed changes placement" % room_kind.display_name)
-		room.build(room_kind, 730_421)
+		_expect_not_equal(room.terrain_obstacle_signature(), first_signature,
+			"%s different seed changes placement" % id)
 
-		for point in SAFE_POINTS:
-			_expect_true(
-				room.is_clear(point, 10.0),
-				"%s start/gate/spawn safety %s" % [room_kind.display_name, point])
+		for plan_seed in PLAN_SEEDS:
+			room.build(room_kind, plan_seed)
+			_test_place(room, "%s seed %d" % [id, plan_seed])
+		room.build(room_kind, 730_421)
+		_test_place(room, id)
 
 		var snapshot: Array[Dictionary] = room.terrain_obstacle_snapshot()
-		_expect_false(snapshot.is_empty(), "%s collision circles exist" % room_kind.display_name)
 		if not snapshot.is_empty():
-			_test_visual_collision_contract(
-				room, snapshot, expected_count, room_kind.display_name)
-			_test_view_density(room, snapshot, room_kind.display_name)
-			_test_swept_collision(room, snapshot[0], room_kind.display_name)
-			_test_collision(room, snapshot[0], room_kind.display_name)
+			_test_swept_collision(room, snapshot[0], id)
+			# The walk needs room to start from: a neighbour there would push it off its line first.
+			var walked: bool = false
+			for obstacle in snapshot:
+				if room.is_clear(_run_up(obstacle), ACTOR_RADIUS):
+					_test_collision(room, obstacle, id)
+					walked = true
+					break
+			_expect_true(walked, "%s has a structure to walk at" % id)
 			var chase_obstacle: Dictionary = _find_chase_obstacle(room, snapshot)
-			_expect_false(
-				chase_obstacle.is_empty(),
-				"%s repeated-chase test structure" % room_kind.display_name)
+			_expect_false(chase_obstacle.is_empty(), "%s repeated-chase test structure" % id)
 			if not chase_obstacle.is_empty():
-				_test_repeated_chase(room, chase_obstacle, room_kind.display_name)
-		for target in ROUTE_TARGETS:
-			_expect_true(
-				_has_safe_route(room, Room.MAP * 0.5, target),
-				"%s safe reach from center to gate %s" % [
-					room_kind.display_name, target])
-
-		# This is the seed whose wide retry jitter pushed the lower-right structure off screen.
-		for density_seed in DENSITY_REGRESSION_SEEDS:
-			room.build(room_kind, density_seed)
-			var density_snapshot: Array[Dictionary] = room.terrain_obstacle_snapshot()
-			_expect_equal(
-				density_snapshot.size(),
-				expected_count,
-				"%s density-regression seed %d structure count" % [
-					room_kind.display_name, density_seed])
-			_test_view_density(
-				room,
-				density_snapshot,
-				"%s density-regression seed %d" % [room_kind.display_name, density_seed])
+				_test_repeated_chase(room, chase_obstacle, id)
 
 		room.queue_free()
 		await process_frame
 
-	_expect_not_equal(signatures[0], signatures[1], "forest vs field structure placements are distinct")
-	_expect_not_equal(signatures[1], signatures[2], "field vs camp structure placements are distinct")
+	for index in range(1, signatures.size()):
+		_expect_not_equal(signatures[index - 1], signatures[index],
+			"%s and %s are laid out differently" % [KINDS[index - 1], KINDS[index]])
 
 	if _failed > 0:
 		printerr("terrain-structure test failed — ", _failed, "/", _checked, " case(s)")
@@ -153,142 +91,77 @@ func _run() -> void:
 	quit(0)
 
 
-## Confirm each collision circle has one custom structure drawing at the same pivot.
-## Contract that invisible walls and walkable large props do not come back.
-func _test_visual_collision_contract(
-		room: Room,
-		obstacles: Array[Dictionary],
-		expected_count: int,
-		display_name: String,
-	) -> void:
+## Everything one built place must keep, whatever its seed.
+func _test_place(room: Room, label: String) -> void:
+	var snapshot: Array[Dictionary] = room.terrain_obstacle_snapshot()
+	_expect_true(snapshot.size() >= room.kind.obstacle_count - 4
+			and snapshot.size() <= room.kind.obstacle_count + 18,
+		"%s solid piece count (%d)" % [label, snapshot.size()])
+	for point in SAFE_POINTS:
+		_expect_true(room.is_clear(point, 10.0), "%s start/gate/spawn safety %s" % [label, point])
+	_test_pictures_match_collision(room, snapshot, label)
+	_test_plan(room, snapshot, label)
+	var emptiest: int = 99
+	for view in Room.view_samples():
+		var inside: int = 0
+		for obstacle in snapshot:
+			inside += int(view.has_point(obstacle["at"]))
+		emptiest = mini(emptiest, inside)
+	_expect_true(emptiest >= Room.SOLIDS_PER_VIEW,
+		"%s every part of the map has cover (%d)" % [label, emptiest])
+	for target in ROUTE_TARGETS:
+		_expect_true(_has_safe_route(room, Room.MAP * 0.5, target),
+			"%s safe reach from center to gate %s" % [label, target])
+
+
+## Each collision circle has one picture whose foot stands on it, so invisible walls and
+## big things you can walk through do not come back.
+func _test_pictures_match_collision(
+		room: Room, obstacles: Array[Dictionary], label: String) -> void:
 	var structures: Node2D = room.get_node("Structures") as Node2D
-	_expect_equal(
-		structures.get_child_count(),
-		expected_count,
-		"%s art and collision structure count 1:1" % display_name)
-	var zoom: float = room.kind.art_zoom
-	var aligned: bool = true
-	for index in obstacles.size():
-		var structure: Node2D = structures.get_child(index) as Node2D
-		var sprite: Sprite2D = structure.get_child(0) as Sprite2D
-		var variant: int = int(obstacles[index]["variant"])
-		var world: Rect2 = Room.OBSTACLE_REGIONS[variant]
-		# World rects map to sheet rects at art_zoom and draw back down, so
-		# the pivot and the collision circle never move with the art.
-		var want_region := Rect2(
-			world.position * zoom, world.size * zoom)
+	_expect_equal(structures.get_child_count(), obstacles.size(),
+		"%s art and collision count 1:1" % label)
+	var kit: RoomKit = room.kind.kit
+	var aligned: bool = structures.get_child_count() == obstacles.size()
+	for index in mini(obstacles.size(), structures.get_child_count()):
+		var sprite: Sprite2D = structures.get_child(index) as Sprite2D
+		var piece: String = str(obstacles[index]["piece"])
+		var foot: Vector2 = kit.foot(piece)
+		if sprite.flip_h:
+			foot.x = kit.size(piece).x - foot.x
 		aligned = aligned \
-			and structure.position.is_equal_approx(obstacles[index]["at"]) \
-			and sprite.texture == room.kind.obstacle_tileset \
-			and sprite.region_enabled \
-			and sprite.region_rect == want_region \
-			and sprite.scale.is_equal_approx(Vector2.ONE / zoom) \
-			and sprite.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR \
-			and sprite.position == Room.OBSTACLE_SPRITE_OFFSET
-	_expect_true(aligned, "%s art pivot matches collision circle" % display_name)
+			and kit.role(piece) in RoomKit.SOLID \
+			and kit.radius(piece) > 0.0 \
+			and is_equal_approx(float(obstacles[index]["radius"]), kit.radius(piece)) \
+			and sprite.position.is_equal_approx(obstacles[index]["at"]) \
+			and sprite.texture == kit.atlas \
+			and sprite.region_rect == kit.pieces[piece]["region"] \
+			and sprite.scale.is_equal_approx(Vector2.ONE * kit.grow(piece) / RoomKit.TEXELS) \
+			and (sprite.offset * sprite.scale).is_equal_approx(-foot)
+	_expect_true(aligned, "%s art foot matches collision circle" % label)
 
 
-## Sweep the playable region with a 3×3 live camera sample. In each of the nine samples,
-## two large colliding structures are visible as real opaque pixels.
-func _test_view_density(
-		room: Room,
-		obstacles: Array[Dictionary],
-		display_name: String,
-	) -> void:
-	var camera_world_view: Vector2 = Room.VIEW / Room.WORLD_CAMERA_ZOOM
-	var alpha_bounds: Array[Rect2] = _obstacle_alpha_bounds(room)
-	for center in VIEW_CENTERS:
-		var camera_rect: Rect2 = Rect2(
-			center - camera_world_view * 0.5,
-			camera_world_view)
-		var count: int = 0
-		for obstacle in obstacles:
-			var variant: int = int(obstacle["variant"])
-			var local_alpha: Rect2 = alpha_bounds[variant]
-			var draw_rect: Rect2 = Rect2(
-				(obstacle["at"] as Vector2) + Room.OBSTACLE_SPRITE_OFFSET \
-					+ local_alpha.position,
-				local_alpha.size)
-			if camera_rect.intersects(draw_rect):
-				count += 1
-		_expect_true(
-			count >= MIN_VISIBLE_STRUCTURES,
-			"%s on-screen cover density %s (%d)" % [display_name, center, count])
-
-	_test_anchor_extremes(room, alpha_bounds, display_name)
-
-
-## Live PNG silhouette bounds excluding the cell's transparent padding.
-##
-## Scans sheet pixels (world rects times art_zoom) and returns world rects, so
-## the density math below stays in world units whatever the art zoom.
-func _obstacle_alpha_bounds(room: Room) -> Array[Rect2]:
-	var image: Image = room.kind.obstacle_tileset.get_image()
-	var zoom: float = room.kind.art_zoom
-	var result: Array[Rect2] = []
-	for region in Room.OBSTACLE_REGIONS:
-		var sheet_size: Vector2i = Vector2i(region.size * zoom)
-		var sheet_origin: Vector2i = Vector2i(region.position * zoom)
-		var min_x: int = sheet_size.x
-		var min_y: int = sheet_size.y
-		var max_x: int = -1
-		var max_y: int = -1
-		for local_y in sheet_size.y:
-			for local_x in sheet_size.x:
-				var source: Vector2i = sheet_origin + Vector2i(local_x, local_y)
-				if image.get_pixelv(source).a <= 0.0:
-					continue
-				min_x = mini(min_x, local_x)
-				min_y = mini(min_y, local_y)
-				max_x = maxi(max_x, local_x)
-				max_y = maxi(max_y, local_y)
-		_expect_true(max_x >= min_x and max_y >= min_y, "structure variant alpha silhouette exists")
-		result.append(Rect2(
-			Vector2(min_x, min_y) / zoom,
-			Vector2(max_x - min_x + 1, max_y - min_y + 1) / zoom))
-	return result
-
-
-## Every anchor, however structure variants and allowed jitter corners combine, must show
-## at least two must be visible. Stops a check that only one RNG seed would pass.
-func _test_anchor_extremes(
-		room: Room,
-		alpha_bounds: Array[Rect2],
-		display_name: String,
-	) -> void:
-	var camera_size: Vector2 = Room.VIEW / Room.WORLD_CAMERA_ZOOM
-	var jitter: Vector2 = Room.OBSTACLE_JITTER * Room.COVERAGE_JITTER_SCALE
-	var corners: Array[Vector2] = [
-		Vector2(-jitter.x, -jitter.y), Vector2(jitter.x, -jitter.y),
-		Vector2(-jitter.x, jitter.y), Vector2(jitter.x, jitter.y),
-	]
-	var anchors: Array[Vector2] = room._obstacle_anchors()
-	var anchor_count: int = mini(room.kind.obstacle_count, anchors.size())
-	for center in VIEW_CENTERS:
-		var camera_rect: Rect2 = Rect2(center - camera_size * 0.5, camera_size)
-		var guaranteed_visible: int = 0
-		for index in anchor_count:
-			var base: Vector2 = Room.PLAY.position + Vector2(
-				anchors[index].x * Room.PLAY.size.x,
-				anchors[index].y * Room.PLAY.size.y)
-			var visible_at_all_extremes: bool = true
-			for local_alpha in alpha_bounds:
-				for corner in corners:
-					var draw_rect: Rect2 = Rect2(
-						base + corner + Room.OBSTACLE_SPRITE_OFFSET \
-							+ local_alpha.position,
-						local_alpha.size)
-					if not camera_rect.intersects(draw_rect):
-						visible_at_all_extremes = false
-						break
-				if not visible_at_all_extremes:
-					break
-			if visible_at_all_extremes:
-				guaranteed_visible += 1
-		_expect_true(
-			guaranteed_visible >= MIN_VISIBLE_STRUCTURES,
-			"%s structure anchor worst-combo density %s (%d)" % [
-				display_name, center, guaranteed_visible])
+## The plan keeps its promises: roads reach the gates and the clearings, nothing solid stands
+## on a road, in the water or in a clearing, and a beacon has dry open ground to stand on.
+func _test_plan(room: Room, obstacles: Array[Dictionary], label: String) -> void:
+	var plan: RoomPlan = room.plan
+	for gate in ROUTE_TARGETS:
+		_expect_true(plan.road_distance(gate) < 20.0, "%s a road leads to gate %s" % [label, gate])
+	_expect_equal(plan.clearings.size(), 4, "%s four clearings" % label)
+	for clearing in plan.clearings:
+		_expect_true(plan.road_distance(clearing) <= 0.0, "%s a road leads to a clearing" % label)
+		_expect_true(plan.water_distance(clearing) > 60.0, "%s a clearing is dry" % label)
+		_expect_true(room.is_clear(clearing, 60.0), "%s a clearing is open" % label)
+	for site in room.beacon_sites():
+		_expect_true(room.is_clear(site, 42.0, 10.0), "%s a beacon has room" % label)
+	var landmarks: int = 0
+	var in_the_way: int = 0
+	for obstacle in obstacles:
+		var at: Vector2 = obstacle["at"]
+		landmarks += int(room.kind.kit.role(str(obstacle["piece"])) == "landmark")
+		in_the_way += int(plan.road_distance(at) < 0.0 or plan.in_water(at))
+	_expect_equal(in_the_way, 0, "%s nothing solid on a road or in the water" % label)
+	_expect_equal(landmarks, room.kind.landmark_count, "%s landmarks" % label)
 
 
 ## Circle-segment sweep must block long low-FPS moves and must not block segments outside the tangent.
@@ -332,12 +205,16 @@ func _test_swept_collision(
 		"%s resting circle inside structure detected immediately" % display_name)
 
 
+func _run_up(obstacle: Dictionary) -> Vector2:
+	return (obstacle["at"] as Vector2) - Vector2(float(obstacle["radius"]) + ACTOR_RADIUS + 42.0, 0.0)
+
+
 func _test_collision(room: Room, obstacle: Dictionary, display_name: String) -> void:
 	var center: Vector2 = obstacle["at"]
 	var obstacle_radius: float = float(obstacle["radius"])
-	var actor_radius: float = 4.0
-	var approach: float = obstacle_radius + actor_radius + 42.0
-	var start: Vector2 = center - Vector2(approach, 0.0)
+	var actor_radius: float = ACTOR_RADIUS
+	var start: Vector2 = _run_up(obstacle)
+	var approach: float = center.x - start.x
 	var motion: Vector2 = Vector2(approach * 2.0, 0.0)
 	var resolved: Vector2 = room.resolve_terrain_motion(start, motion, actor_radius)
 
@@ -364,7 +241,7 @@ func _find_chase_obstacle(room: Room, obstacles: Array[Dictionary]) -> Dictionar
 	return {}
 
 
-## Circle a front-facing collider for 120 ticks under live chase that re-aims at the player every tick.
+## Circle a front-facing collider, for as long as walking round it takes, under live chase that re-aims at the player every tick.
 ## Do not only look at endpoints; check each move's distance, non-intrusion, and side detour to block teleport-through.
 func _test_repeated_chase(
 		room: Room,
@@ -377,10 +254,12 @@ func _test_repeated_chase(
 	var reach: float = clearance + 42.0
 	var start: Vector2 = center - Vector2(reach, 0.0)
 	var target: Vector2 = center + Vector2(reach, 0.0)
+	# Half way round, there and off again, and a tenth to spare.
+	var ticks: int = ceili((PI * clearance + 84.0) * 1.1 / CHASE_STEP)
 	var first_path: PackedVector2Array = _trace_chase(
-		room, start, target, actor_radius)
+		room, start, target, actor_radius, ticks)
 	var second_path: PackedVector2Array = _trace_chase(
-		room, start, target, actor_radius)
+		room, start, target, actor_radius, ticks)
 
 	var all_clear: bool = true
 	var bounded_steps: bool = true
@@ -449,10 +328,11 @@ func _trace_chase(
 		start: Vector2,
 		target: Vector2,
 		actor_radius: float,
+		ticks: int,
 	) -> PackedVector2Array:
 	var result: PackedVector2Array = PackedVector2Array([start])
 	var current: Vector2 = start
-	for tick in CHASE_TICKS:
+	for tick in ticks:
 		var to_target: Vector2 = target - current
 		var motion: Vector2 = to_target.limit_length(CHASE_STEP)
 		current = room.resolve_terrain_motion(

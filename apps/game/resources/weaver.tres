@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="SpiritKind" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/spirits/weaver.png" id="sheet"]
 
 [resource]
 script = ExtResource("script")
@@ -11,15 +10,13 @@ orbit_radius = 88.0
 orbit_closing = 9.0
 barrage = 1
 barrage_share = 1.0
-barrage_interval = 1.8
-barrage_speed = 46.0
+barrage_interval = 1.9
+barrage_speed = 80.0
 barrage_count = 1
 barrage_spread = 0.0
 barrage_tint = 1
-sheet = ExtResource("sheet")
+model = "weaver"
 cell = 144
-facings = 4
-frames = 4
 lift = -8.0
 visual_scale = 0.3333333333333333
 speed = 92.0
@@ -30,4 +27,3 @@ stagger_seconds = 0.1
 body_scale = 0.92
 tint = Color(1, 1, 1, 1)
 spark_color = Color(0.8, 0.6, 1, 1)
-anim_fps = 6.0

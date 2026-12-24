@@ -37,7 +37,7 @@ func _ready() -> void:
 	await _test_keyboard_and_gamepad_focus()
 	await _test_double_press()
 	await _test_close_and_pause_restore()
-	await _test_world_draw_scale()
+	await _test_paper()
 
 	get_tree().paused = false
 	if _failed > 0:
@@ -61,7 +61,7 @@ func _test_layout_all_locales() -> void:
 			tr("BEACON_CHOICE_TITLE"),
 			"%s beacon title translation" % locale)
 		_expect_equal(
-			_label("Subtitle").text,
+			Words.plain(_label("Subtitle").text),
 			_translated_int("BEACON_CHOICE_SUBTITLE", 2),
 			"%s beacon overcharge numbers" % locale)
 		_check_layout("%s beacon" % locale)
@@ -70,7 +70,7 @@ func _test_layout_all_locales() -> void:
 		_panel.call("open_beacon", beacon, 2, false)
 		await _settle_layout()
 		_expect_equal(
-			_choice_label("Right", "Description").text,
+			Words.plain(_choice_label("Right", "Description").text),
 			tr("BEACON_CHOICE_RIGHT_DESC_MAX"),
 			"%s max-power overcharge description" % locale)
 		_check_layout("%s max-power beacon" % locale)
@@ -92,7 +92,7 @@ func _test_layout_all_locales() -> void:
 			tr("CYCLE_CHOICE_MAP_BEYOND_TITLE"),
 			"%s beyond-the-map title" % locale)
 		_expect_equal(
-			_label("Subtitle").text,
+			Words.plain(_label("Subtitle").text),
 			tr("CYCLE_CHOICE_MAP_BEYOND_SUBTITLE"),
 			"%s beyond-the-map subtitle" % locale)
 		_expect_equal(
@@ -100,7 +100,7 @@ func _test_layout_all_locales() -> void:
 			tr("CYCLE_CHOICE_MAP_BEYOND_LEFT_TITLE"),
 			"%s beyond-the-map left" % locale)
 		_expect_equal(
-			_choice_label("Right", "Description").text,
+			Words.plain(_choice_label("Right", "Description").text),
 			tr("CYCLE_CHOICE_MAP_BEYOND_RIGHT_DESC"),
 			"%s beyond-the-map right description" % locale)
 		_check_layout("%s beyond the map" % locale)
@@ -307,47 +307,22 @@ func _on_chosen(mode: int, choice: int, context: Variant) -> void:
 	_emissions.append({"mode": mode, "choice": choice, "context": context})
 
 
-## The world kit maps source texels to logical units explicitly: StyleBoxTexture
-## passes margins through as destination edges, so a 48px margin corner would
-## draw 48 logical pixels wide. WorldChrome.slices proves 48 -> 12, 32 -> 8,
-## 56 -> 14 and 16 -> 4 here, and that the custom-drawn controls keep native
-## text, focus, minimum sizes and hitboxes.
-func _test_world_draw_scale() -> void:
-	var panel_slices: Array = WorldChrome.slices(
-		Vector2i(144, 144), Vector2(640, 300), 48.0, 12.0)
-	var corner_dst: Rect2 = panel_slices[0][1]
-	_expect_equal(corner_dst.size, Vector2(12, 12),
-		"panel corner draws 12 logical units")
-	var corner_src: Rect2 = panel_slices[0][0]
-	_expect_equal(corner_src.size, Vector2(48, 48),
-		"panel corner samples 48 source texels")
-	var middle_dst: Rect2 = panel_slices[4][1]
-	_expect_equal(middle_dst, Rect2(12, 12, 616, 276),
-		"panel middle fills between the fixed edges")
-	var button_slices: Array = WorldChrome.slices(
-		Vector2i(80, 80), Vector2(132, 32), 32.0, 8.0)
-	_expect_equal((button_slices[0][0] as Rect2).size, Vector2(32, 32),
-		"button corner samples 32 source texels")
-	_expect_equal((button_slices[0][1] as Rect2).size, Vector2(8, 8),
-		"button corner draws 8 logical units")
-	var card_slices: Array = WorldChrome.slices(
-		Vector2i(176, 176), Vector2(200, 160), 56.0, 14.0)
-	_expect_equal((card_slices[0][1] as Rect2).size, Vector2(14, 14),
-		"card corner draws 14 logical units")
-	var bar_slices: Array = WorldChrome.slices(
-		Vector2i(48, 48), Vector2(300, 10), 16.0, 4.0)
-	_expect_equal((bar_slices[0][1] as Rect2).size, Vector2(4, 4),
-		"bar corner draws 4 logical units")
-	# An undersized control clamps the destination edge instead of inverting
-	# the middle band into negative rects.
-	var tiny: Array = WorldChrome.slices(
-		Vector2i(48, 48), Vector2(6, 10), 16.0, 4.0)
-	_expect_equal((tiny[4][1] as Rect2).size, Vector2(0, 2),
-		"undersized middle clamps instead of inverting")
-	for pair in tiny:
-		_expect_true((pair[1] as Rect2).size.x >= 0.0
-			and (pair[1] as Rect2).size.y >= 0.0,
-			"no inverted destination rect when undersized")
+## Every sheet is cut from its own size: the same one twice is the same sheet, another is another,
+## and none of them leaves the control it is laid on or eats into it by more than a hair.
+func _test_paper() -> void:
+	for edge: Paper.Edge in [Paper.Edge.CUT, Paper.Edge.TORN]:
+		for size: Vector2 in [Vector2(640, 300), Vector2(132, 32), Vector2(24, 24), Vector2(6, 10)]:
+			var sheet: PackedVector2Array = Paper.outline(size, edge, 3)
+			_expect_equal(sheet, Paper.outline(size, edge, 3), "a sheet stays as it was cut")
+			_expect_true(sheet != Paper.outline(size, edge, 4), "two sheets are never alike")
+			_expect_true(not Geometry2D.triangulate_polygon(sheet).is_empty(), "%s can be laid" % size)
+			var bounds := Rect2(sheet[0], Vector2.ZERO)
+			for point: Vector2 in sheet:
+				bounds = bounds.expand(point)
+			_expect_true(Rect2(Vector2.ZERO, size).grow(1.0).encloses(bounds), "%s stays inside" % size)
+			_expect_true(bounds.size.x > size.x - 6.0 and bounds.size.y > size.y - 6.0, "%s fills it" % size)
+	for color: Color in [Color(1.0, 0.86, 0.5), Color(0.4, 0.9, 0.5), Color(0.72, 0.92, 1.0), Color.WHITE]:
+		_expect_true(Paper.ink_of(color).get_luminance() < 0.42, "%s is read on paper" % color)
 
 	# The live choice buttons keep native behavior under the custom paint:
 	# text, minimum size, keyboard focus and tap hitboxes are untouched.

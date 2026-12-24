@@ -1,9 +1,7 @@
-[gd_resource type="Resource" script_class="Hero" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="Hero" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/walk.png" id="2_walk"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/idle.png" id="3_idle"]
-[ext_resource type="Texture2D" path="res://assets/custom/actors/heroes/dancer/portrait.png" id="4_portrait"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/portraits/dancer.png" id="4_portrait"]
 
 [resource]
 script = ExtResource("1")
@@ -11,7 +9,7 @@ id = "dancer"
 display_name = "HERO_DANCER_NAME"
 description = "HERO_DANCER_DESC"
 unlock_cost = 90
-health = 3
+health = 4
 speed_scale = 1.25
 damage_scale = 0.9
 dash_scale = 0.6
@@ -19,15 +17,6 @@ opening = Array[String](["res://resources/relics/moon_ring.tres", "res://resourc
 accent = Color(0.95, 0.6, 0.73, 1)
 attack_profile = 1
 vfx_tier = 1
-projectile_primary = Color(0.72, 0.38, 1, 1)
-projectile_secondary = Color(1, 0.48, 0.85, 1)
-walk_sheet = ExtResource("2_walk")
-idle_sheet = ExtResource("3_idle")
+projectile_primary = Color(0.5, 0.42, 1, 1)
+projectile_secondary = Color(0.76, 0.86, 1, 1)
 portrait = ExtResource("4_portrait")
-sprite_cell = Vector2i(144, 192)
-preview_crop = Rect2i(36, 96, 72, 72)
-walk_frames = 4
-idle_frames = 4
-visual_scale = 0.255
-walk_fps = 12.0
-idle_fps = 4.0
