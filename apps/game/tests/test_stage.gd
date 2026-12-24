@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_heroes()
 	_test_leaps()
 	_test_open_ground()
+	_test_first_fires()
 	await _test_night()
 	print("stage: %d checks, %d failed" % [_checked, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -42,6 +43,26 @@ func _test_everyone_has_a_model() -> void:
 		if not entry.is_empty():
 			_expect(ResourceLoader.exists(StageModel.FOLDER + str(entry[0]) + ".glb"),
 				"%s has its model" % file)
+
+
+## Each shader costs a phone half a second or more once. Every one of them has to be made behind the
+## opening picture, with a beacon of its own on the screen, or a night stops for it instead.
+func _test_first_fires() -> void:
+	var made: Array[String] = []
+	for shader: Shader in FirstFires.PAINTS:
+		made.append(shader.resource_path.get_file())
+	var folder: String = "res://shaders/stage/"
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() == "gdshader":
+			_expect(made.has(file), "%s is made at the first start" % file)
+	_expect(made.size() <= 12, "the stage draws with 12 shaders at most, not %d" % made.size())
+	_expect(FirstFires.PLACES.size() == made.size(), "one beacon for each shader")
+	for screen: Vector2 in [Vector2(808.0, 360.0), Vector2(780.0, 360.0), Vector2(480.0, 360.0)]:
+		for place: Vector3 in FirstFires.PLACES:
+			var foot: Vector2 = FirstFires.spot(place, screen)
+			_expect(Rect2(Vector2.ZERO, screen).encloses(Rect2(
+				foot - Vector2(place.z * 0.5, place.z), Vector2.ONE * place.z)),
+				"the beacon at %s stands on a screen of %s" % [place, screen])
 
 
 func _test_heroes() -> void:

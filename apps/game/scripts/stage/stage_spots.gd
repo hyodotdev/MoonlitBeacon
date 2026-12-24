@@ -9,7 +9,8 @@ var _used: int = 0
 var _high: float = 0.04
 
 
-static func make(shader: Shader, high: float) -> StageSpots:
+## `kind` says which of the pictures of `shader` a spot is.
+static func make(shader: Shader, kind: int, high: float) -> StageSpots:
 	var spots := StageSpots.new()
 	spots._high = high
 	var many := MultiMesh.new()
@@ -23,6 +24,7 @@ static func make(shader: Shader, high: float) -> StageSpots:
 	spots.multimesh = many
 	var paint := ShaderMaterial.new()
 	paint.shader = shader
+	paint.set_shader_parameter("kind", kind)
 	spots.material_override = paint
 	spots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The spots move every frame; working out their bounds each time would cost more than it saves.

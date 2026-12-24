@@ -7,7 +7,7 @@ extends SubViewport
 ## neither does the light. So each is pressed flat along the sunlight, photographed once from
 ## straight above, and the ground wears that picture. Whoever moves has a `StageSpots` shadow.
 
-const FLAT_SHADER: Shader = preload("res://shaders/stage/shade_flat.gdshader")
+const FLAT_SHADER: Shader = preload("res://shaders/stage/grown.gdshader")
 ## Only the camera in here sees this layer.
 const LAYER: int = 1 << 15
 const WIDE: int = 2048
@@ -65,8 +65,9 @@ func _add(twin: GeometryInstance3D, kind: Kind, picture: Texture2D, where: Trans
 		var paint := ShaderMaterial.new()
 		paint.shader = FLAT_SHADER
 		paint.set_shader_parameter("along", _along)
-		paint.set_shader_parameter("kind", int(kind))
-		paint.set_shader_parameter("ink", picture)
+		paint.set_shader_parameter("kind", 2 + int(kind))
+		if picture != null:
+			paint.set_shader_parameter("atlas" if kind == Kind.CARD else "leaves", picture)
 		_paints[kind] = paint
 	twin.material_override = _paints[kind]
 	_twins.add_child(twin)

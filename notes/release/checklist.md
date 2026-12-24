@@ -408,3 +408,16 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Checks | 88 game checks and 37 others passed on the submitted source. Apple's validation passed with no errors. The store pictures were read back by checksum |
 | Found on the way | a start of a night could lock up on a black screen: 3 of 24 starts on a busy Mac. Build 18 had it. After the fix 72 starts finished; `scripts/lib/worker-load.test.mjs` refuses the pattern |
 | Tools | do not archive iOS while the store pictures are being made: the archive changes `export_presets.cfg` for a moment and the picture check then refuses good captures. Move the old `builds/shots/store-platform/android/ten-inch-tablet` away before a tablet capture, or it stops at the last step |
+
+## 5.0.1 (2026-12-24, not released)
+
+| | |
+| --- | --- |
+| Why | the two rows under "Known in 5.0.0": the first launch after an install stood still, and the first hint named a light on the ground that is gone |
+| What changed | 28 stage shaders became 12 and work out their own light; `FirstFires` makes them one to a frame behind the opening picture and lights a beacon for each. `TUTORIAL_MOVE` sends the player to the small map, in 5 languages |
+| Pixel 2, app data cleared, release build | longest stop once the game's scripts are loaded: 11.2 s before, 1.3 s after. Title shown at 21 s before, 19.5 s after, with beacons lighting from 8.5 s on. First night after that: one stop of 1.8 s behind the picture (a debug build of 5.0.0 stopped for 11.9 s) |
+| Still there | about 7 s of opening picture at every start on the Pixel 2 while scripts load. Same as in 5.0.0 |
+| Look | six places, title and hero panel compared before and after: mean difference at most 1.2 of 255 |
+| Versions | Android versionCode 24, iOS build 20 |
+| Not checked | iPhone and iPad: neither was reachable. iOS may not keep the shaders between starts, so look at a second start there |
+| Store pictures | not taken again: the look is unchanged. `pnpm check:store-screenshots` reports them as stale because the source changed |

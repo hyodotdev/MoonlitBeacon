@@ -20,7 +20,7 @@ title: The game we are making
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.0.0 (iOS build 19 / Android versionCode 23) |
+| Project version | 5.0.1 (iOS build 20 / Android versionCode 24) |
 
 ### One-line pitch
 
@@ -854,6 +854,11 @@ On top of that the room is lit as one scene, with moonlight from the upper left:
   into the dark; the HUD is drawn after it and is not graded;
 - heroes, spirits and guardians wear one ink line and one soft light
   (`shaders/stage/`), so models made one at a time look like one family;
+- the light is worked out inside those shaders (`light.gdshaderinc`), not by the engine's lamps,
+  and related paints share one shader with a `kind`. A phone needs half a second or more for each
+  shader the first time, so there are 12 of them, not 28;
+- the first start makes all 12 one after the other (`FirstFires`): every finished one lights a
+  beacon on the hills of the opening picture. Later starts fetch them and show no beacon;
 - a defeated spirit bursts into moon dust in its own colour (`KillSparks`, one node
   for every burst).
 

@@ -1502,6 +1502,23 @@ phone, one change at a time:
 - **Switching off the outline for crowds did nothing**, so the outline stayed. Measure first, then
   keep only what helped.
 
+### The first start after an install
+
+Players kept the same phone, installed the game and looked at a picture that did not move for twenty
+seconds. A shader is translated on the phone the first time it is used, and nothing else is drawn
+meanwhile. Measured on the phone from 2017, one shader at a time:
+
+- **Even an almost empty shader takes about 0.4 seconds.** So the number of shaders matters more than
+  their length. There were 28; related ones now share one file with a `kind`, and 12 are left.
+- **The engine's lamps made four of them three times as slow.** The stage has one sky, one moon and one fire, so
+  `light.gdshaderinc` works that light out itself. Pictures from before and after were compared: the
+  largest mean difference was 1.2 of 255.
+- **What is left is shown.** `FirstFires` makes one shader at a time behind the opening picture, and
+  each finished one lights a beacon on the hills. The longest stop went from 11.2 to 1.3 seconds.
+
+The phone keeps the result, so later starts show no beacon. When you test this, clear the app's data
+first, or you measure the second start.
+
 ### The bug nobody could see
 
 A danger mark must lie on the ground, under the feet. So the marks go to a `SubViewport` of their own,

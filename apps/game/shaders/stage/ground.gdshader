@@ -1,8 +1,10 @@
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+render_mode unshaded, shadows_disabled;
 
 // The floor of a place in the 3D view. The same three pictures and the same two painted masks as
 // `storybook_ground.gdshader`, so a road is where the rules think it is.
+
+#include "light.gdshaderinc"
 
 uniform sampler2D ground_tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D road_tex : source_color, repeat_enable, filter_linear_mipmap;
@@ -80,7 +82,6 @@ void fragment() {
 	vec4 mark = texture(marks, SCREEN_UV);
 	// The renderer adds colours up as light, so the shares of a mix need the curve of the screen.
 	// Without it every warning came out brown.
-	ALBEDO = color * floor_tint.rgb * pow(1.0 - mark.a, 0.4545);
-	EMISSION = mark.rgb / max(mark.a, 0.004) * pow(mark.a, 0.4545);
-	ROUGHNESS = 1.0;
+	ALBEDO = lit(color * floor_tint.rgb * pow(1.0 - mark.a, 0.4545), light_on(NORMAL, VERTEX, VIEW_MATRIX, 0.0),
+		mark.rgb / max(mark.a, 0.004) * pow(mark.a, 0.4545));
 }

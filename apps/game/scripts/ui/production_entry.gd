@@ -57,6 +57,8 @@ var _confirm_card: PanelContainer = null
 var _hall_seq: int = 0
 var _hall_live_seq: int = 0
 var _music_seq: int = 0
+## The picture held while a phone makes its shaders for the first time. Null at any other time.
+var _fires: FirstFires = null
 
 
 ## Tests and the exercise tool drive the entry against an injected host.
@@ -82,6 +84,7 @@ func _ready() -> void:
 	_title.set_external_start(true)
 	_title.external_start_requested.connect(_on_title_start)
 	_title.external_hall_requested.connect(_on_hall)
+	_fires = FirstFires.before(_title.get_node("Stage") as Node3D, self)
 	var host: Node = _host()
 	if host == null:
 		_fade_in_music()
@@ -809,7 +812,7 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 		title_state["expected_version"] = "v" + str(ProjectSettings.get_setting(
 			"application/config/version", "0.0.0"))
 		if not _entry.is_title_rest() or loader_active \
-				or gate_panel_open or confirm_visible:
+				or gate_panel_open or confirm_visible or is_instance_valid(_fires):
 			title_state["ready"] = false
 		return title_state
 	if kind in ["shrine", "hero_preview", "iap_review"]:

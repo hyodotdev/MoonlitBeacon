@@ -5,8 +5,8 @@ extends MultiMeshInstance3D
 ## then each figure's `draw`, then `finish`.
 
 const MOST: int = 96
-const PAINT_SHADER: Shader = preload("res://shaders/stage/crowd.gdshader")
-const EDGE_SHADER: Shader = preload("res://shaders/stage/crowd_edge.gdshader")
+const PAINT_SHADER: Shader = preload("res://shaders/stage/figure.gdshader")
+const EDGE_SHADER: Shader = preload("res://shaders/stage/edge.gdshader")
 
 ## How wide one is seen from above, before any scaling.
 var girth: float = 1.0
@@ -36,9 +36,11 @@ static func make(model: String, size: float, look: Dictionary, line: float) -> S
 	crowd.middle = mesh.get_aabb().get_center().y * size
 	var paint := ShaderMaterial.new()
 	paint.shader = PAINT_SHADER
+	paint.set_shader_parameter("many", true)
 	paint.set_shader_parameter("paint", load(StageModel.FOLDER + model + ".jpg"))
 	var edge := ShaderMaterial.new()
 	edge.shader = EDGE_SHADER
+	edge.set_shader_parameter("kind", 1)
 	edge.set_shader_parameter("width", line / size)
 	for key: String in look:
 		paint.set_shader_parameter(key, look[key])

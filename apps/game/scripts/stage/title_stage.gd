@@ -13,16 +13,14 @@ extends Node3D
 ## The frog has landed and has an opinion.
 signal frog_spoke
 
-const SKY_SHADER: Shader = preload("res://shaders/stage/title_sky.gdshader")
-const HILL_SHADER: Shader = preload("res://shaders/stage/title_hill.gdshader")
+const PAPER_SHADER: Shader = preload("res://shaders/stage/paper.gdshader")
+## The shadows on the ground, the fires and the clouds.
+const SOFT_SHADER: Shader = preload("res://shaders/stage/soft.gdshader")
 ## Where the moon rabbits work on the sheet of the sky, and how far they reach.
 const MOON := Vector2(-21.8, -1.9)
 const MOON_SIZE: float = 4.4
-const CLOUD_SHADER: Shader = preload("res://shaders/stage/title_cloud.gdshader")
 const GROUND_SHADER: Shader = preload("res://shaders/stage/title_ground.gdshader")
-const FLAME_SHADER: Shader = preload("res://shaders/stage/flame.gdshader")
-const BLOB_SHADER: Shader = preload("res://shaders/stage/blob.gdshader")
-const PLANT_SHADER: Shader = preload("res://shaders/stage/plant.gdshader")
+const PLANT_SHADER: Shader = preload("res://shaders/stage/grown.gdshader")
 const GRASS: Texture2D = preload("res://assets/custom/world/storybook/forest_ground.png")
 const EARTH: Texture2D = preload("res://assets/custom/world/storybook/camp_ground.png")
 const SNOW: Texture2D = preload("res://assets/custom/world/storybook/frost_ground.png")
@@ -156,7 +154,6 @@ var _clouds: Array[Dictionary] = []
 var _drum: Node3D = null
 ## The first beacon already burns over the first picture.
 var _turned: float = 0.33
-var _fire: OmniLight3D = null
 var _embers: CPUParticles3D = null
 var _beacons: Array[Dictionary] = []
 var _standing: Array[Dictionary] = []
@@ -217,22 +214,12 @@ func _build_light() -> void:
 	var air := Environment.new()
 	air.background_mode = Environment.BG_COLOR
 	air.background_color = Color("152038")
-	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	air.ambient_light_color = AMBIENT
-	air.ambient_light_energy = 0.95
 	var world := WorldEnvironment.new()
 	world.environment = air
 	add_child(world)
-	var moon := DirectionalLight3D.new()
-	moon.rotation_degrees = Vector3(-38.0, -34.0, 0.0)
-	moon.light_color = MOONLIGHT
-	moon.light_energy = 0.8
-	add_child(moon)
-	_fire = OmniLight3D.new()
-	_fire.light_color = FIRE
-	_fire.omni_range = 12.0
-	_fire.omni_attenuation = 1.1
-	add_child(_fire)
+	StageLight.sky(AMBIENT, 0.95)
+	StageLight.sun(MOONLIGHT, 0.8, Vector3(-38.0, -34.0, 0.0))
+	StageLight.put_out()
 	_camera = Camera3D.new()
 	_camera.fov = FIELD
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -250,13 +237,14 @@ func _reshape() -> void:
 	_camera.v_offset = maxf(view.y / maxf(view.x, 1.0) - FLATTEST, 0.0) * LIFT
 
 
-func _sheet(shader: Shader, wide: Vector2, at: Vector3, order: int) -> MeshInstance3D:
+func _sheet(shader: Shader, kind: int, wide: Vector2, at: Vector3, order: int) -> MeshInstance3D:
 	var sheet := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = wide
 	sheet.mesh = quad
 	var paint := ShaderMaterial.new()
 	paint.shader = shader
+	paint.set_shader_parameter("kind", kind)
 	paint.set_shader_parameter("grain", Paper.GRAIN)
 	paint.render_priority = order
 	sheet.material_override = paint
@@ -273,7 +261,7 @@ func _build_paper() -> void:
 	var seen := Transform3D(Basis(), VIEW).looking_at(LOOK)
 	_paper.transform = seen.scaled_local(Vector3.ONE * PAPER_SCALE) * laid.affine_inverse()
 	add_child(_paper)
-	var sky: MeshInstance3D = _sheet(SKY_SHADER, Vector2(120.0, 80.0), Vector3(0.0, 7.0, -52.0), -5)
+	var sky: MeshInstance3D = _sheet(PAPER_SHADER, 0, Vector2(120.0, 80.0), Vector3(0.0, 7.0, -52.0), -5)
 	(sky.material_override as ShaderMaterial).set_shader_parameter("span", Vector2(120.0, 80.0))
 	(sky.material_override as ShaderMaterial).set_shader_parameter("moon", MOON)
 	(sky.material_override as ShaderMaterial).set_shader_parameter("moon_size", MOON_SIZE)
@@ -282,7 +270,7 @@ func _build_paper() -> void:
 	_paper.add_child(_moon)
 	for hill: Array in HILLS:
 		var span := Vector2(110.0, 26.0)
-		var sheet: MeshInstance3D = _sheet(HILL_SHADER, span,
+		var sheet: MeshInstance3D = _sheet(PAPER_SHADER, 1, span,
 			Vector3(hill[0], hill[1] - span.y * 0.2, hill[2]), 0)
 		var paint: ShaderMaterial = sheet.material_override
 		paint.set_shader_parameter("span", span)
@@ -294,7 +282,7 @@ func _build_paper() -> void:
 		_hills.append(paint)
 	for index in 4:
 		var wide: float = [9.0, 6.4, 7.6, 5.0][index]
-		var cloud: MeshInstance3D = _sheet(CLOUD_SHADER, Vector2(wide, wide * 0.5), Vector3(
+		var cloud: MeshInstance3D = _sheet(SOFT_SHADER, 3, Vector2(wide, wide * 0.5), Vector3(
 			[-10.0, 10.5, 23.0, -31.0][index], [0.9, 9.4, 3.0, 9.6][index],
 			[-44.0, -47.0, -45.0, -48.0][index]), index - 4)
 		var paint: ShaderMaterial = cloud.material_override
@@ -310,7 +298,8 @@ func _new_flame(size: float) -> MeshInstance3D:
 	quad.center_offset = Vector3(0.0, size * 0.65, 0.0)
 	flame.mesh = quad
 	var paint := ShaderMaterial.new()
-	paint.shader = FLAME_SHADER
+	paint.shader = SOFT_SHADER
+	paint.set_shader_parameter("kind", 1)
 	paint.set_shader_parameter("warm", Color(1.0, 0.45, 0.14))
 	flame.material_override = paint
 	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -354,7 +343,7 @@ func _build_world() -> void:
 	ground.material_override = paint
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_drum.add_child(ground)
-	_shadows = StageSpots.make(BLOB_SHADER, 0.0)
+	_shadows = StageSpots.make(SOFT_SHADER, 0, 0.0)
 	_shadows.custom_aabb = AABB(Vector3.ONE * -60.0, Vector3.ONE * 120.0)
 	add_child(_shadows)
 
@@ -374,7 +363,7 @@ func _build_things() -> void:
 		_beacons.append({"angle": angle, "hearth": hearth, "flame": flame, "lit": 0.0})
 		for thing: Array in THINGS[PLACES[place]]:
 			_stand(thing[0], _angle_of(place, thing[1]), thing[2], thing[3], thing[4])
-	_fire.light_energy = 0.0
+	StageLight.put_out()
 	_embers = _new_scraps(18, 2.4, Color(1.0, 0.84, 0.42), Color(0.86, 0.25, 0.12))
 	# The fire has burnt for a while: a spark that is still to be born shows as a black speck in it.
 	_embers.preprocess = _embers.lifetime
@@ -429,12 +418,9 @@ func _new_scraps(many: int, seconds: float, from: Color, to: Color) -> CPUPartic
 	glow.set_color(1, to)
 	scraps.color_ramp = glow
 	var scrap: ArrayMesh = _scrap()
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	paint.vertex_color_use_as_albedo = true
-	paint.vertex_color_is_srgb = true
-	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var paint := ShaderMaterial.new()
+	paint.shader = PAPER_SHADER
+	paint.set_shader_parameter("kind", 2)
 	scrap.surface_set_material(0, paint)
 	scraps.mesh = scrap
 	add_child(scraps)
@@ -712,11 +698,10 @@ func _burn(delta: float) -> void:
 		if grown > 0.0 and (nearest.is_empty() or absf(off) < absf(_from_top(nearest["angle"]))):
 			nearest = beacon
 	if nearest.is_empty():
-		_fire.light_energy = 0.0
+		StageLight.put_out()
 		return
 	var at: Transform3D = seat(_from_top(nearest["angle"]) * WORLD, BEACON_Z + 1.6, 2.6)
-	_fire.position = at.origin
-	_fire.light_energy = (3.4 + flicker * 4.0) * float(nearest["lit"]) * (1.0 + 0.75 * _flare)
+	StageLight.fire(at.origin, FIRE, (3.4 + flicker * 4.0) * float(nearest["lit"]) * (1.0 + 0.75 * _flare))
 	_embers.position = at.origin + Vector3(0.0, -0.4, -1.2)
 
 
