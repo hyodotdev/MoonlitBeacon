@@ -42,7 +42,7 @@ otherwise.
 
 E04 missed its Nov 13 decision and was closed late on Dec 25: too few listing
 visitors from any source, 0 of 5 sessions. Trailers of the
-5.0.1 game (G16) went to YouTube as unlisted videos and to Play's review on Dec 26;
+5.0.1 game (G16) are on YouTube as unlisted videos and on the Play listing since Dec 26;
 every earlier video and the P1 itch.io set show the game before the 3D renewal. **P2 is withdrawn and P1 needs a new build and new pictures.**
 The sections below keep the plans as they were written.
 

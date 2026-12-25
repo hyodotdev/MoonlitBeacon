@@ -1000,8 +1000,8 @@
         "Dec 25: Play Console still carries the icon of Aug 27 and the pixel-art feature graphic of Aug 20; the 5.0 pair in notes/release/store-assets/play was never uploaded",
         "Dec 26: App Store header and search results pictures submitted to App Review (2 items); after approval they still have to be chosen and published on the 5.0.1 page",
         "Dec 26: Google Play icon and five feature graphics sent for review (10 listing changes, all five languages), labelled as made with AI at the user's decision, and so are the 60 phone and 10-inch screenshots Play lists (the 7-inch ones are the phone files). Play lists that submission (45) as released the same day",
-        "Dec 26: five 5.0.1 trailers are on YouTube, unlisted, not made for kids: en SuPVpYm1tQc, ko 5MjxEzk0I3g, ja 5DfHzHMzFBg, zh-CN 7DJlrFBKVxI, zh-TW HjoSWPG82pc. They are 30 fps copies under 10 MB because the browser upload stops there; the 60 fps masters stay in builds/store-5.0.1/youtube. The five links went into the Play video field and to review (submission 46)",
-        "Still open: Play review of the videos, App Review of the two App Store pictures (Waiting for Review on Dec 26), and the app previews, which need the next app version"
+        "Dec 26: five 5.0.1 trailers are on YouTube, unlisted, not made for kids: en SuPVpYm1tQc, ko 5MjxEzk0I3g, ja 5DfHzHMzFBg, zh-CN 7DJlrFBKVxI, zh-TW HjoSWPG82pc. They are 30 fps copies under 10 MB because the browser upload stops there; the 60 fps masters stay in builds/store-5.0.1/youtube. The five links are in the Play video field (submission 46, released Dec 26); the public page of each language carries its own video",
+        "Still open: App Review of the two App Store pictures (Waiting for Review on Dec 26), and the app previews, which need the next app version"
       ]
     },
     {

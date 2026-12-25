@@ -15,7 +15,7 @@ Links: [course](https://moonlitbeacon.hyo.dev/MoonlitBeacon/course) ·
 - [x] Verified course and first-play invitation publication (Oct 13)
 - [x] E04 decision (late, inconclusive)
 - [x] Trailer of the 5.0.1 game (G16)
-- [ ] Store reviews of the trailers and the App Store pictures (G16)
+- [ ] App Review of the two App Store pictures, then publish them (G16)
 - [ ] First complete week after the 5.0 release, Dec 28 - Jan 3 (G18)
 - [x] App Store numbers (G17)
 - [ ] Five manual first-play sessions (0 of 5)

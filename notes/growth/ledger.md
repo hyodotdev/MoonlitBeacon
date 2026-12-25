@@ -296,9 +296,9 @@ are not authoritative over the current user instructions or newer observations.
   (submission 45, released). They and the 60 screenshots Play lists carry the AI
   label, as the user chose.
 - Dec 26: five trailers are on YouTube as unlisted videos (links in G16), and the
-  Play video field of each language points to its own one (submission 46, in
-  review; approval puts them live). They are 30 fps copies under 10 MB; the 60 fps
+  Play video field of each language points to its own one (submission 46,
+  released the same day; seen on the public page in all five languages). They are 30 fps copies under 10 MB; the 60 fps
   masters are in `builds/store-5.0.1/youtube`.
-- Next: G16 the two store reviews, then publishing the App Store pictures, G18 the first
+- Next: G16 App Review of the two App Store pictures, then publishing them, G18 the first
   complete week after the release (Dec 28 - Jan 3). No experiment is running.
   Budget 0 KRW, telemetry off, no message or post sent.
