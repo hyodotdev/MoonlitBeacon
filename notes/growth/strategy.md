@@ -180,8 +180,8 @@ unverified at 1fps).
 
 ## Review cadence and boundaries
 
-Every Monday 10:00 Asia/Seoul since Dec 26, 2026 (Monday/Thursday before). Next planned review Dec 28 — a plan,
-not a saved automation. The steps of a run are in [weekly-review.md](weekly-review.md). E03 decision Oct 2 missed, late Oct 13 verdict
+Every Monday 10:00 Asia/Seoul since Dec 26, 2026 (Monday/Thursday before). Next planned review Dec 28, saved as the
+scheduled task `moonlit-weekly-growth` in the Claude desktop app. The steps of a run are in [weekly-review.md](weekly-review.md). E03 decision Oct 2 missed, late Oct 13 verdict
 inconclusive; E02 decision Oct 9 passed with no verified launch (not_run);
 E04 launched Oct 13, decision Nov 13 missed, late Dec 25 verdict
 inconclusive.
