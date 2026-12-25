@@ -256,3 +256,49 @@ are not authoritative over the current user instructions or newer observations.
 - Next planned review Oct 15 (plan only; no schedule verified). Budget
   stays 0 KRW. `growth:check`, `test:growth` pass; diff check in the
   implementer report.
+
+## 2026-12-25 — Late review: E04 closed inconclusive, videos out of date
+
+- No review was recorded between Oct 13 and today. The Oct 15 review and the
+  Nov 13 E04 decision were both missed; the original dates stay on record.
+- **E04: inconclusive (late).** The window is now pinned to Oct 14-20, seven
+  complete days after the verified publication. Listing visitors from all
+  sources together were far below the 100 the contract asks for, so the course
+  share cannot reach it either. The campaign rows themselves were not read:
+  Play moved the store analysis report, and no source/campaign breakdown was
+  found on the pages that replaced it. Manual sessions: 0 of 5, no volunteer
+  mail under the invitation subject. A passive page is not a channel; this is
+  no verdict on the game. (Counts are in state.json, not here.)
+- **Reach is still the constraint.** The listing gets too few visitors for any
+  conversion, retention or difficulty question.
+- **Both trailers show the game before 3D.** The Play listing video of Sep and
+  the unlisted YouTube one are pixel art. The public Play page shows no video
+  of ours today; when it went away was not checked. P2 is withdrawn. P1 (itch.io) is also stale: its APK
+  and pictures are 2.1.0.
+- Release seen in the console: 5.0.1 (24) in production, full rollout, 177 of
+  178 countries, Dec 24. App Store lookup returns 5.0.1 for KR and US,
+  released 2026-12-24T14:52:46Z.
+- App Store Connect asked for a sign-in twice, then the user signed in and
+  Nov 24 - Dec 23 was read. People see the app in lists and hardly ever open its
+  page: impressions grew several times over the Sep 21 window, page views did
+  not. Retention still says Not Enough Data. App Store Connect shows 5.0.1 as
+  Ready for Distribution. The header, search result and app preview slots are
+  empty, so the pictures people see in lists are the next thing to fix.
+- **Google Play still shows the old icon and the pixel-art feature graphic**
+  (console dates Aug 27 and Aug 20). The release of 5.0.0 replaced the 90
+  screenshots only. The Play video field is empty.
+- Made for G16: a 38 s trailer and a 29 s app preview in five
+  languages, the App Store header and search results pictures, and a feature
+  graphic in five languages. All of it is the real 5.0.1 game rendered on a Mac
+  with staged fights; files are in `builds/store-5.0.1` (ignored by git).
+- Dec 26: the App Store header and search results pictures went to App Review.
+  The new Play icon and five feature graphics passed Google's review the same day
+  (submission 45, released). They and the 60 screenshots Play lists carry the AI
+  label, as the user chose.
+- Dec 26: five trailers are on YouTube as unlisted videos (links in G16), and the
+  Play video field of each language points to its own one (submission 46, in
+  review; approval puts them live). They are 30 fps copies under 10 MB; the 60 fps
+  masters are in `builds/store-5.0.1/youtube`.
+- Next: G16 the two store reviews, then publishing the App Store pictures, G18 the first
+  complete week after the release (Dec 28 - Jan 3). No experiment is running.
+  Budget 0 KRW, telemetry off, no message or post sent.

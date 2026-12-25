@@ -1,6 +1,6 @@
 # Growth strategy
 
-Revised 2026-09-26. `state.json` holds sourced observations, attempts, work and
+Revised 2026-12-25. `state.json` holds sourced observations, attempts, work and
 verdicts; `ledger.md` explains decisions. The current tracker is GitHub **#1**.
 The preserved `archive-20260918.md` is historical evidence, not current
 instructions or permission.
@@ -38,15 +38,23 @@ Observed acquisitions are Browse/India; no Korean value exists anywhere. Stay
 geo-agnostic — English-first creative, no KR-only spend — until data says
 otherwise.
 
-## Active program: E04 running (E03 closed Oct 13)
+## Active program: none (E04 closed inconclusive Dec 25)
+
+E04 missed its Nov 13 decision and was closed late on Dec 25: too few listing
+visitors from any source, 0 of 5 sessions. Trailers of the
+5.0.1 game (G16) went to YouTube as unlisted videos and to Play's review on Dec 26;
+every earlier video and the P1 itch.io set show the game before the 3D renewal. **P2 is withdrawn and P1 needs a new build and new pictures.**
+The sections below keep the plans as they were written.
+
+### E03 record
 
 E03 observed the already-published Play listing video (`2JeLS582sRA`, last
 publish Sep 18) per [video-measurement.md](video-measurement.md). No verified
 verdict exists by the original Oct 2 decision deadline (deadline missed). A
 matched after-week was read on Oct 13; the late verdict is **inconclusive**:
-sparse observational data cannot establish a listing-video effect. E04 is
-now the single running program (launched Oct 13, verified publication);
-preparation elsewhere below is not a launch.
+sparse observational data cannot establish a listing-video effect. E04
+followed it (launched Oct 13, verified publication); preparation elsewhere
+below is not a launch.
 
 The old E01 recruitment has no launch evidence: **not_run**, not a failed
 product hypothesis. Its replacement is P3, not a rerun.
@@ -115,7 +123,7 @@ verified by direct fetch Sep 26. Tracked store links for the course-to-game
 funnel are added (homepage Play section, first-play page); the funnel input
 went live with the Oct 13 verified publication below.
 
-## E04 — course channel program (running, the single coordinated experiment)
+## E04 — course channel program (closed inconclusive Dec 25)
 
 Question: does the course move readers to the store, and where do fresh
 volunteers get stuck. One identity covers both the attributed Play read
@@ -172,10 +180,11 @@ unverified at 1fps).
 
 ## Review cadence and boundaries
 
-Monday/Thursday 10:00 Asia/Seoul. Next planned review Oct 15 — a plan,
+Monday/Thursday 10:00 Asia/Seoul. Next planned review Dec 28 — a plan,
 not a saved automation. E03 decision Oct 2 missed, late Oct 13 verdict
 inconclusive; E02 decision Oct 9 passed with no verified launch (not_run);
-E04 launched Oct 13 and running.
+E04 launched Oct 13, decision Nov 13 missed, late Dec 25 verdict
+inconclusive.
 Fetch origin/main before
 each run, preserve other work, and report divergence. Read state/log/tracker,
 collect with permitted connectors/browser, judge overdue hypotheses, finish
