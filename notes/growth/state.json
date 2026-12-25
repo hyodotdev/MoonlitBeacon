@@ -1090,11 +1090,11 @@
     "status": "not_authorized"
   },
   "monitoring": {
-    "cadence": "Monday/Thursday 10:00 Asia/Seoul",
+    "cadence": "Monday 10:00 Asia/Seoul",
     "nextReview": "2026-12-28",
     "monthlyDecision": "2026-10-02",
-    "automationId": "automation",
+    "automationId": null,
     "lastScheduledReview": "2026-09-21",
-    "verification": "Sep 21 direct Play/ASC collection completed. Heartbeat saved target, ACTIVE status, unchanged cadence and thread verified. Sep 19 completion remains unverified. Oct 13 verified course publication observed at 2026-10-13T09:10:47.475Z; no console read and no schedule verification in this round. Dec 25: manual review by the director at the user's request; Play read directly, App Store Connect blocked at sign-in. No review was recorded between Oct 13 and Dec 25; whether the scheduled automation still runs is unverified."
+    "verification": "Sep 21 direct Play/ASC collection completed. Heartbeat saved target, ACTIVE status, unchanged cadence and thread verified. Sep 19 completion remains unverified. Oct 13 verified course publication observed at 2026-10-13T09:10:47.475Z; no console read and no schedule verification in this round. Dec 25: manual review by the director at the user's request; Play read directly, App Store Connect blocked at sign-in. No review was recorded between Oct 13 and Dec 25; whether the scheduled automation still runs is unverified. Dec 26: the user asked for a weekly review that does the growth work by itself; the steps are in notes/growth/weekly-review.md. No scheduled task exists yet; creating it was blocked and needs the user's approval."
   }
 }
