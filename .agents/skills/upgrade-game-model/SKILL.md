@@ -22,8 +22,8 @@ The user's standing wishes, in their words:
 ## What a run may do
 
 Running this skill is the user's request to **review, build, test, document and commit locally**. The agent that runs it
-builds the changes itself: the point is what the new model can do. (This is the exception to the director and
-implementer split in [`AGENTS.md`](../../../AGENTS.md); everything else there still binds.)
+builds the changes itself: the point is what the new model can do. Everything in [`AGENTS.md`](../../../AGENTS.md)
+still binds.
 
 It is **not** a yes to: a push, a pull request, a merge, a store upload or submission, new store screenshots, buying
 anything, creating accounts or keys, or signing in anywhere. If the user's message for this run says to ship it, those

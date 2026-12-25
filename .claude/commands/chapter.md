@@ -14,13 +14,6 @@ is in the table below.
 
 ---
 
-## Who writes it
-
-The director does not write these documents. Brief the implementer with this file as the spec
-([`/muse`](./muse.md)): the file list, the lesson list, the four requirements and the prose skeleton below are what
-the brief points at. Everything under **Wrap-up** that edits a file (the table of contents link, the two `README.md`
-rows) is part of that brief; the steps that only run something (verify, device, commit, tag) are the director's.
-
 ## What to create
 
 | File | Audience |

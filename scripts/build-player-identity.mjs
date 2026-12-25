@@ -60,7 +60,7 @@ function usage() {
     '  --clean         Remove the staged config again.',
     '  --build-android Compile the Android plugin AAR from pinned deps.',
     '  --build-ios     Compile the iOS static library from pinned deps.',
-    '  --fetch-deps    Fetch the pinned iOS Firebase SDK (director runs it).',
+    '  --fetch-deps    Fetch the pinned iOS Firebase SDK (needs the network).',
     '  --platform      Which provider config to require (default all).',
     '  --debug         Build the debug variant (default release).',
     '  --dry-run       With --build-*: report prerequisites only.',

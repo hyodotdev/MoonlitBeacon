@@ -32,9 +32,6 @@ there. Fix and run again.
 4–7 follow the rules in [`.claude/commands/commit.md`](../../../.claude/commands/commit.md).
 The repo rule **do not push without user confirmation** still applies here.
 
-Step 1 goes through the implementer (`/muse`, skill `muse-director`): the director briefs, judges and accepts, and
-never implements. Steps 2 to 8 are the director's operations.
-
 :::note There is no dedicated slash command for step 5
 This repo has no `/review-pr`. PR review is given by bots on the PR and by
 CI. Looking again yourself when there is no human reviewer is

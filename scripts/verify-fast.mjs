@@ -70,7 +70,7 @@ function gameCases() {
 }
 
 function otherSteps() {
-  const slow = ['docs:build', 'test:play-release-package', 'test:muse', 'test:app-store-release'];
+  const slow = ['docs:build', 'test:play-release-package', 'test:app-store-release'];
   const all = steps('verify')
     .filter((step) => step !== 'test:game' && step !== 'check:docs')
     .flatMap((step) => (step === 'check:assets' ? steps('check:assets') : [step]));

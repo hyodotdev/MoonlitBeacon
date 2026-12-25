@@ -135,12 +135,7 @@ EOF
 ```
 
 **Attribution.** End the message with the attribution line your agent tool prescribes (Claude Code's session
-reminder gives the exact line; do not copy a model name from this page). When the implementer wrote the change,
-add one more trailer after it:
-
-```text
-Implemented-by: <the line `pnpm muse who --line` prints>
-```
+reminder gives the exact line; do not copy a model name from this page).
 
 **type**
 

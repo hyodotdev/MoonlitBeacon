@@ -76,7 +76,7 @@
     "hosting:build": "pnpm player-care:build && pnpm docs:build && node apps/player-care/hosting-build.mjs",
     "hosting:check": "node apps/player-care/hosting-check.mjs",
     "test:hosting": "node --test apps/player-care/hosting.test.mjs",
-    "verify": "pnpm test:android-build && pnpm test:iapkit-config && pnpm test:godot-iap-vendor && pnpm test:play-release-package && pnpm test:export-preflight && pnpm test:ios-build && pnpm test:app-store-release && pnpm test:store-contact && pnpm test:store-metadata && pnpm test:analytics && pnpm test:firestore-index && pnpm test:gate-locale && pnpm test:check-locale && pnpm test:player-care && pnpm test:hosting && pnpm test:muse && pnpm test:game && pnpm game:check && pnpm check:scripts && pnpm check:locale && pnpm check:store-metadata && pnpm check:skills && pnpm check:hygiene && pnpm check:assets && pnpm check:store-graphics && pnpm docs:build && pnpm check:docs",
+    "verify": "pnpm test:android-build && pnpm test:iapkit-config && pnpm test:godot-iap-vendor && pnpm test:play-release-package && pnpm test:export-preflight && pnpm test:ios-build && pnpm test:app-store-release && pnpm test:store-contact && pnpm test:store-metadata && pnpm test:analytics && pnpm test:firestore-index && pnpm test:gate-locale && pnpm test:check-locale && pnpm test:player-care && pnpm test:hosting && pnpm test:godot-run && pnpm test:game && pnpm game:check && pnpm check:scripts && pnpm check:locale && pnpm check:store-metadata && pnpm check:skills && pnpm check:hygiene && pnpm check:assets && pnpm check:store-graphics && pnpm docs:build && pnpm check:docs",
     "verify:fast": "node scripts/verify-fast.mjs",
     "check:locale": "node .github/scripts/check-locale.mjs && node scripts/godot.mjs --headless --path apps/game --script res://tools/check_locale.gd",
     "check:store-metadata": "node scripts/check-store-metadata.mjs",
@@ -93,8 +93,7 @@
     "course:create": "node scripts/course-create.mjs",
     "course:verify": "node scripts/course-verify.mjs",
     "test:course": "node --test scripts/lib/course-practice.test.mjs scripts/lib/course-verify-lib.test.mjs",
-    "test:muse": "node --test scripts/lib/muse-config.test.mjs scripts/lib/muse-run.test.mjs scripts/lib/muse-workspace.test.mjs scripts/lib/muse-cli.test.mjs scripts/lib/muse-judge.test.mjs scripts/lib/godot-run.test.mjs",
-    "muse": "node scripts/muse.mjs",
+    "test:godot-run": "node --test scripts/lib/godot-run.test.mjs",
     "godot:isolated": "node scripts/godot-run.mjs"
   },
   "packageManager": "pnpm@10.20.0+sha512.cf9998222162dd85864d0a8102e7892e7ba4ceadebbf5a31f9c2fce48dfce317a9c53b9f6464d1ef9042cba2e02ae02a9f7c143a2b438cd93c91840f0192b9dd"
