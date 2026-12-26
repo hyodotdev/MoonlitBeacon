@@ -37,7 +37,8 @@ Do not stop in between to ask what to do next. Decide, and say in one line what 
 2. Read the last entries of [`notes/workflow/upgrade-log.md`](../../../notes/workflow/upgrade-log.md): scores, what
    earlier runs changed, what they left, what was tried and thrown away.
 3. Read `apps/docs/docs/game.md`, the newest plan in `notes/plans/`, and the "Rules" of `AGENTS.md`.
-4. Run the checks once so that later failures are known to be yours:
+4. Import once (`node scripts/godot-run.mjs --import --timeout 540`), or the tools stop with `Identifier … not declared`.
+5. Run the checks once so that later failures are known to be yours:
    `node scripts/verify-fast.mjs <log folder>`.
 
 Logs, pictures and temporary builds go to the storage the user's own instructions name, not into the repo.
@@ -49,7 +50,8 @@ Never judge from code. Take the numbers and the pictures **before** touching any
 | To see | Run (each file explains its own arguments at the top) |
 | --- | --- |
 | How a run goes: hits, beacons, bosses, stuck, frame time | `tools/play_bot.tscn`, every hero, several seeds, early and late cycles |
-| Whether growth keeps pace with the night | `tools/soak_run.tscn`, `tools/route_stats.tscn` |
+| Whether growth keeps pace with the night | `tools/soak_run.tscn` |
+| Whether every place is offered evenly | `--script res://tools/route_stats.gd` (a script, it has no scene) |
 | The 3D stage, per hero and place | `tools/shot_stage.tscn` |
 | Guardians, telegraphs, skills, blows | `shot_guardians`, `shot_telegraphs`, `shot_skills`, `shot_impact` |
 | Screens and panels | `shot_ui`, `shot_hud`, `shot_hero_panel`, `shot_dialogue`, `shot_journey`, `lodge_review` |
@@ -91,7 +93,7 @@ once over ten tweaks. A new model should also redo the thing earlier models coul
 
 | Part | Where |
 | --- | --- |
-| 3D figures and props | `apps/game/tools/stage/`: `heroes.py`, `props.py`; the joke each figure wears is in `jokes.py`, its solids in `charm.py`; then `split_glb.py`, reimport, `bake_heroes.tscn` |
+| 3D figures and props | `apps/game/tools/stage/`: `heroes.py`, `props.py`; the joke each figure wears is in `jokes.py`, its solids in `charm.py`; then `split_glb.py` and reimport |
 | Faces in dialogue | one sheet of eight per person in `notes/workflow/muse/art/…/faces/`, cut by `tools/pack_faces.py` |
 | Which face for which line | `scripts/gameplay/story_moods.gd`, one word per line |
 | Story | `scripts/gameplay/story_nights.gd`, words in `localization/moonlit.csv` (five languages, every one of them) |

@@ -21,6 +21,7 @@ request, read the matching file and follow it.
 | Store deploy / submit for review / App Store · Play | `.claude/skills/ship-release/SKILL.md` |
 | Review / anything off | `.claude/commands/review.md` |
 | Go over the whole game and improve it / a new model is out | `.claude/skills/upgrade-game-model/SKILL.md` |
+| Play N rounds and fix what looks off / loop enhance / polish pass | `.claude/skills/loop-enhance/SKILL.md` |
 
 Whole-repo rules are in [`AGENTS.md`](../../../AGENTS.md). Below is the
 summary.

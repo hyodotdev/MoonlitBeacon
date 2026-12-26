@@ -24,6 +24,7 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 | Release | `.claude/commands/release.md` |
 | Review a change | `.claude/commands/review.md` |
 | Go over the whole game and make it better (a new model is out) | `.claude/skills/upgrade-game-model/SKILL.md` |
+| Play N rounds and fix what looks off (`/loop-enhance [N]`) | `.claude/skills/loop-enhance/SKILL.md` |
 
 | Command | What it does |
 | --- | --- |
