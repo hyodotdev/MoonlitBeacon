@@ -1190,7 +1190,14 @@ export function fetchIosDeps({ root, outDir, spawn = spawnSync } = {}) {
   if (!agreement.ok) {
     return { ok: false, podsDir, output: '', checks: [agreement.error] };
   }
-  const install = runBridgeBuild({ command: 'pod', args: ['install'], cwd: dir, spawn });
+  // CocoaPods stops on a non-UTF-8 shell, which is what a script often gets.
+  const install = runBridgeBuild({
+    command: 'pod',
+    args: ['install'],
+    cwd: dir,
+    env: { ...process.env, LANG: 'en_US.UTF-8', LC_ALL: 'en_US.UTF-8' },
+    spawn,
+  });
   if (!install.ok) {
     return {
       ok: false,
@@ -1213,6 +1220,8 @@ export function fetchIosDeps({ root, outDir, spawn = spawnSync } = {}) {
         '-arch', 'arm64',
         '-configuration', config,
         `SYMROOT=${buildDir}`,
+        // Pods declare iOS 9 to 13; Xcode 27 refuses anything below 15.
+        `IPHONEOS_DEPLOYMENT_TARGET=${IDENTITY_PINS.iosPodsPlatform}`,
         'CODE_SIGNING_ALLOWED=NO',
         '-quiet',
         'build',

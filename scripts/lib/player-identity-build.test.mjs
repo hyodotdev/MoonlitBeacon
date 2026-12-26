@@ -905,7 +905,7 @@ test('ios deps fetch installs pods, builds frameworks, and links them', () => {
       root: REPO_ROOT,
       outDir,
       spawn: (command, args, options) => {
-        seen.push({ command, args, cwd: options.cwd });
+        seen.push({ command, args, cwd: options.cwd, env: options.env });
         if (command === 'xcodebuild') fakeFrameworkBuild(outDir);
         return { status: 0, stdout: command === 'pod' ? 'Pod installation complete' : '', stderr: '' };
       },
@@ -913,6 +913,7 @@ test('ios deps fetch installs pods, builds frameworks, and links them', () => {
     assert.deepEqual(seen[0].command, 'pod');
     assert.deepEqual(seen[0].args, ['install']);
     assert.equal(seen[0].cwd, outDir);
+    assert.equal(seen[0].env.LC_ALL, 'en_US.UTF-8');
     const builds = seen.filter((call) => call.command === 'xcodebuild');
     assert.equal(builds.length, 2);
     for (const built of builds) {
@@ -920,6 +921,7 @@ test('ios deps fetch installs pods, builds frameworks, and links them', () => {
       assert.ok(built.args.includes('iphoneos'));
       assert.ok(built.args.includes('arm64'));
       assert.ok(built.args.some((arg) => arg.startsWith('SYMROOT=')));
+      assert.ok(built.args.includes('IPHONEOS_DEPLOYMENT_TARGET=15.0'));
       assert.ok(!built.args.some((arg) => arg.includes('simulator')));
     }
     assert.ok(builds.some((built) => built.args.includes('Debug')));
