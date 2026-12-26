@@ -13,7 +13,6 @@ export const CONTENT = {
   navPrivacy: 'Privacy Policy',
   navTerms: 'Terms',
   navSupport: 'Support',
-  navDocs: 'Course & Docs',
   mainNavLabel: 'Pages',
   contentsLabel: 'On this page',
   navLanguageLabel: 'Language',

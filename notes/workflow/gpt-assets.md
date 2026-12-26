@@ -17,7 +17,7 @@ stays as provenance.
 2. Convert: trim/endoce to the spec below, PNG-8 or PNG-24, no JPG in
    `res://` (import bloat + artifacts on pixel edges).
 3. Wire only used files into `apps/game/assets/`, record each in
-   `apps/docs/docs/assets/manifest.md` (third-party section stays for
+   `docs/assets/manifest.md` (third-party section stays for
    packs; GPT art gets its own rows with batch + license note).
 4. Run `pnpm verify` + `pnpm check:assets`. Game-visual changes also need
    `pnpm check:store-screenshots` reported (never auto-recapture) and a

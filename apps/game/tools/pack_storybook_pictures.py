@@ -11,7 +11,7 @@ The painted pictures are kept as notes/workflow/muse/art/5-0-0/pictures/*.webp. 
 keeps its size: `gate_lodge.gd` places the walls, the desk and the gate by fractions of it.
 The icon is the painted Warden (`icon-warden`) before a night sky drawn here, so the round
 Android icon and the square iOS one show the same picture. `build_app_icon_assets.py` checks
-the four files and writes the site's logo and favicon from them.
+the four files.
 """
 
 from __future__ import annotations

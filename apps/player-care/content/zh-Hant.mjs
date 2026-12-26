@@ -12,7 +12,6 @@ export const CONTENT = {
   navPrivacy: '隱私權政策',
   navTerms: '使用條款',
   navSupport: '支援',
-  navDocs: '課程與文件',
   mainNavLabel: '頁面',
   contentsLabel: '本頁內容',
   navLanguageLabel: '語言',

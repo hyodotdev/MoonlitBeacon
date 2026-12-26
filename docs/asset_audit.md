@@ -75,7 +75,7 @@ The default slash is a dedicated sheet and no longer shares a texture with Moon 
 | `GALMURI` | Galmuri | Lee Minseo | SIL OFL 1.1 | keep OFL text and font name |
 
 Detailed original paths and conversion history use
-`apps/docs/docs/assets/manifest.md` and `apps/game/docs/licenses/` as the source.
+`docs/assets/manifest.md` and `apps/game/docs/licenses/` as the source.
 
 ## 3. Full list of 83 baseline assets
 

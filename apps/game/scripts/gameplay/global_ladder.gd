@@ -29,7 +29,7 @@ const COLLECTION: String = "scores"
 ## but baking it into the repo lets a fork burn someone else's quota.
 ## No file and global is off entirely — that is the default.
 ##
-## How to make it is in the leaderboard section of `apps/docs/docs/rebuild.md`.
+## How to make it is in the leaderboard section of `docs/rebuild.md`.
 const KEY_PATH: String = "res://firebase.cfg"
 
 ## How many rows to fetch from the global board.

@@ -20,7 +20,7 @@ Branch → commit → (after confirmation) push. **A PR only when the user asks 
 ```text
 /commit apps/game
 /commit --all
-/commit apps/docs --push
+/commit docs --push
 ```
 
 ---
@@ -74,12 +74,10 @@ Do not prefix with a tool name such as `codex/`, `claude/`, or `agent/`.
 | --- | --- | --- |
 | `feat/` | Game features | `feat/beacon-scene` |
 | `fix/` | Bug fixes | `fix/vignette-scale` |
-| `docs/` | Lesson prose and reference | `docs/chapter-02` |
-| `media/` | Clips, posters, assets | `media/chapter-01-editor-clip` |
+| `docs/` | Documents | `docs/game-rules` |
+| `media/` | Pictures, assets | `media/spirit-art` |
 | `chore/` | Config and cleanup | `chore/gitignore` |
 | `refactor/` | Structure changes | `refactor/title-menu` |
-
-If a lesson number is involved, put it in the name: `docs/chapter-03-instances`.
 
 ## 2. Check current status
 
@@ -94,8 +92,8 @@ Stage by path. Do not mix game and docs in one commit.
 
 ```bash
 git add apps/game          # game
-git add apps/docs          # course site
-git add notes              # author-only docs
+git add apps/player-care   # privacy, Terms, support pages
+git add docs notes         # documents and working notes
 ```
 
 ## 4. Review the staging area
@@ -113,14 +111,11 @@ git diff --cached --name-only | grep "\.godot/" && echo "!!! stop"
 
 # Original asset ZIPs must not be included
 git diff --cached --name-only | grep -E "_downloads/|_asset_sources/|\.zip$"
-
-# Clips going into the repo must not exceed 1MB
-find apps/docs/static/video -name "*.mp4" -size +1M
 ```
 
 ## 5. Commit
 
-**Write commit messages in English.** This is an English course project.
+**Write commit messages in English.**
 Only the subject line follows conventional-commit form.
 
 ```bash
@@ -143,8 +138,8 @@ reminder gives the exact line; do not copy a model name from this page).
 | --- | --- |
 | `feat` | New game feature |
 | `fix` | Bug fix |
-| `docs` | Lesson prose and reference |
-| `media` | Clips, posters, images |
+| `docs` | Documents |
+| `media` | Images |
 | `chore` | Config and cleanup |
 | `refactor` | Same behavior, different structure |
 
@@ -153,13 +148,12 @@ reminder gives the exact line; do not copy a model name from this page).
 | scope | Path |
 | --- | --- |
 | `game` | `apps/game/` |
-| `course` | `apps/docs/course/` |
-| `docs` | `apps/docs/docs/` |
+| `care` | `apps/player-care/` |
+| `docs` | `docs/` |
 | `notes` | `notes/` |
 | `skills` | `.claude/` |
 
-**Do not write "Phase".** Number lessons `Lesson 1`, `Lesson 2`.
-Commit messages too.
+**Do not write "Phase".** Commit messages too.
 
 ## 6. Push (after confirmation)
 
@@ -214,7 +208,7 @@ gh pr create --base main --title "<type>(<scope>): <summary>" --body "$(cat <<'E
 ## Checked
 
 - [ ] `godot --headless --path apps/game --quit` exit code 0
-- [ ] `pnpm docs:build` passed
+- [ ] `pnpm verify` passed
 - [ ] Ran on a device (if applicable)
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
@@ -259,15 +253,14 @@ gh pr view <number> --json labels --jq '[.labels[].name] | join(" · ")'
 | Label | When to attach |
 | --- | --- |
 | `🎮 game` | `apps/game/` — scenes, scripts, resources |
-| `📚 course` | `apps/docs/course/` — lesson prose |
-| `🎬 video` | Clips, posters, `notes/tools/capture/` |
+| `🎬 video` | Store trailers |
 | `🖼 assets` | Asset intake or replacement, manifest updates |
 
 ### Pick from org-wide labels
 
 | Label | When to attach |
 | --- | --- |
-| `📖 documentation` | `apps/docs/docs/`, README, plans |
+| `📖 documentation` | `docs/`, README, plans |
 | `💨 ci` | `.github/workflows/` |
 | `🤖 android` | APK, export preset, device work |
 | `🎯 feature` | New feature |
@@ -276,7 +269,7 @@ gh pr view <number> --json labels --jq '[.labels[].name] | join(" · ")'
 | `🎨 design` | Screen layout or presentation changes |
 | `🔖 license` | License notices and source copies |
 | `📘 release` | Version bump, shipping |
-| `🚀 cd` | Pages deploy, deploy config |
+| `🚀 cd` | Deploy config |
 
 **Do not create a label before searching with `gh label list`.**
 There are 58 org-wide labels. Create one only when it really does not exist.
@@ -297,9 +290,8 @@ gh run view <run-id> --log-failed | tail -40    # on failure
 
 | Workflow | When it runs |
 | --- | --- |
-| CI | Always — docs build · game check · repo rules |
+| CI | Always — player pages and server · game check · repo rules |
 | Android APK · AAB | PRs that change `apps/game/**` |
-| Deploy Docs | Only when started manually from Actions |
 
 ---
 
@@ -309,11 +301,10 @@ If several tracks changed at once, split them in this order.
 
 | Order | Path | Why |
 | --- | --- | --- |
-| 1 | `apps/game/` | Game first. Docs explain the game |
-| 2 | `apps/docs/static/` | Clips and posters |
-| 3 | `apps/docs/course/`, `apps/docs/docs/` | Lesson prose and reference |
-| 4 | `notes/` | Plans and scripts |
-| 5 | `.claude/`, `README.md` | How we work |
+| 1 | `apps/game/` | Game first. Documents explain the game |
+| 2 | `apps/player-care/` | Pages the stores link to |
+| 3 | `docs/`, `notes/` | Documents and records |
+| 4 | `.claude/`, `README.md` | How we work |
 
 ## Examples
 
@@ -324,7 +315,7 @@ feat(game): extract the beacon into its own scene
 
 The brazier, flame, sparks, and smoke that lived inline in
 title_menu.tscn now live in scenes/objectives/beacon.tscn.
-Lesson 3 places three instances of it.
+
 
 - PointLight2D energy is an export so intensity can be tuned
 - The three particle systems stay as children (they must move as one)
@@ -332,25 +323,13 @@ Lesson 3 places three instances of it.
 <attribution trailers, see below>
 ```
 
-**Adding a clip**
-
-```text
-media(course): add Lesson 2 node-tree assembly clip
-
-Silent 38s, 1212x736, 612KB. Inside the repo clip budget.
-The 1920x1080 master with narration is in builds/footage/ (not in git).
-
-<attribution trailers, see below>
-```
-
 **Docs**
 
 ```text
-docs(course): write Lesson 2 prose
+docs(game): say how the finisher charges
 
-- Explain nodes and scenes through the beacon scene
-- Add the scene-save location rule in section 3-2
-- Seven done criteria
+- Correct the table of charge per hit
+- Add the case where the hero is hit while charging
 
 <attribution trailers, see below>
 ```

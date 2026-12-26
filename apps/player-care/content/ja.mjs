@@ -12,7 +12,6 @@ export const CONTENT = {
   navPrivacy: 'プライバシーポリシー',
   navTerms: '利用規約',
   navSupport: 'サポート',
-  navDocs: '講座・ドキュメント',
   mainNavLabel: '頁',
   contentsLabel: 'この頁の内容',
   navLanguageLabel: '言語',

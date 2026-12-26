@@ -14,8 +14,7 @@ extends Node
 ##
 ## Run it headless, with a throwaway HOME:
 ##
-##     HOME=$(mktemp -d) node scripts/godot.mjs --headless --path apps/game \
-##         res://tools/soak_run.tscn -- cycles=14 seed=7 speed=4 zone=60 tag=new
+##     node scripts/godot-run.mjs --timeout 3300 res://tools/soak_run.tscn -- cycles=14 seed=7 speed=4 zone=60 tag=new
 ##
 ## Keep `speed` at 4 or below. At 8 the game's own catch-up loops (a frame that runs long gets a
 ## bigger step, which makes the next frame longer) spiral into single frames that take a minute,

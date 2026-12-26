@@ -14,7 +14,7 @@
 // repo.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { agentSkillSyncProblems } from '../../scripts/lib/agent-skill-sync.mjs';
 import { containsForbiddenPhaseTerm } from '../../scripts/lib/hygiene-terms.mjs';
 
@@ -25,7 +25,7 @@ if (
   !containsForbiddenPhaseTerm('phase-03')
   || containsForbiddenPhaseTerm('_diagnostic_broadphase_checks')
 ) {
-  throw new Error('lesson-term checker word-boundary contract is broken');
+  throw new Error('term checker word-boundary contract is broken');
 }
 
 const git = (...args) =>
@@ -46,14 +46,13 @@ const TERM_EXEMPT = /^apps\/game\/addons\/godot-iap\//;
 for (const file of tracked) {
   if (!TERM_SCOPE.test(file) || TERM_EXEMPT.test(file) || !isText(file)) continue;
   readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    if (containsForbiddenPhaseTerm(line)) problems.push(`${file}:${i + 1}: "phase" — number lessons as 'Lesson N' (case-insensitive)`);
+    if (containsForbiddenPhaseTerm(line)) problems.push(`${file}:${i + 1}: "phase" — write step, part or version (case-insensitive)`);
   });
 }
 
 // --- 2. Things that must not be committed -----------------------------------
 // `.godot/` contains export_credentials.cfg, which holds the signing
-// keystore password. `_tmp_*` are scenes created briefly inside res://
-// while extracting a clip, then deleted.
+// keystore password. `_tmp_*` are scenes created briefly inside res://.
 const FORBIDDEN = [
   [/\.godot\//, '.godot/ is committed. It contains the signing keystore password'],
   [/\.zip$/, 'an original asset ZIP is committed'],
@@ -66,27 +65,7 @@ for (const file of tracked) {
   }
 }
 
-// --- 3. Clip budget — silent and under 1MB ----------------------------------
-const clips = tracked.filter((f) => f.startsWith('apps/docs/static/video/') && f.endsWith('.mp4'));
-let biggest = 0;
-for (const clip of clips) {
-  const bytes = statSync(clip).size;
-  biggest = Math.max(biggest, bytes);
-  if (bytes > 1024 * 1024) problems.push(`${clip}: ${(bytes / 1024).toFixed(0)}KB — over 1MB`);
-  try {
-    const audio = execFileSync(
-      'ffprobe',
-      ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', clip],
-      { encoding: 'utf8' }
-    ).trim();
-    if (audio) problems.push(`${clip}: has an audio stream — repo clips must be silent`);
-  } catch {
-    notes.push('ffprobe is missing, skipped the silence check');
-    break;
-  }
-}
-
-// --- 4. Godot output paths are relative to apps/game ------------------------
+// --- 3. Godot output paths are relative to apps/game ------------------------
 // `--export-*` takes the preset name first, then the output path. Omitting
 // the path entirely uses the preset's export_path, which is fine.
 const OUTPUT_PATH = [
@@ -102,7 +81,7 @@ for (const file of tracked) {
   });
 }
 
-// --- 5. Hardcoded absolute paths --------------------------------------------
+// --- 4. Hardcoded absolute paths --------------------------------------------
 // Comments are allowed. An explanation like "this path used to be baked in"
 // is how the next person learns why the code is shaped this way. Only
 // executable lines are blocked.
@@ -126,7 +105,7 @@ for (const file of tracked) {
   });
 }
 
-// --- 6. BOM direction is opposite -------------------------------------------
+// --- 5. BOM direction is opposite -------------------------------------------
 // PowerShell 5.1 reads a BOM-less .ps1 as ANSI and the parser dies on Hangul
 // comments. Godot, on the other hand, treats a BOM as part of the key name.
 const hasBom = (p) => readFileSync(p).subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf]));
@@ -136,13 +115,13 @@ for (const file of tracked.filter((f) => f.endsWith('.ps1'))) {
 if (hasBom('apps/game/project.godot'))
   problems.push('apps/game/project.godot: has a BOM — Godot will read it as part of the key name');
 
-// --- 7. Claude/Codex skills share one source --------------------------------
+// --- 6. Claude/Codex skills share one source --------------------------------
 // .claude/skills is the source; .agents/skills is a byte-identical mirror.
 // Editing the two copies separately would make the same request see different
 // review scopes, so CI blocks that.
 problems.push(...agentSkillSyncProblems());
 
-// --- 8. project.godot locked values -----------------------------------------
+// --- 7. project.godot locked values -----------------------------------------
 // The editor has actually reverted values.
 const LOCKED = [
   'window/size/viewport_width=808',
@@ -165,7 +144,7 @@ for (const locked of LOCKED) {
   }
 }
 
-// --- 9. iOS release uses the App Store method --------------------------------
+// --- 8. iOS release uses the App Store method --------------------------------
 // Enterprise does not show up on a device debug build but blocks App Store IAP shipping.
 const iosExport = readFileSync('apps/game/export_presets.cfg', 'utf8').split('\n');
 const appStoreReleaseMethod = 'application/export_method_release=0';
@@ -177,7 +156,7 @@ if (!iosExport.includes(appStoreReleaseMethod)) {
   );
 }
 
-// --- 10. Music imported as looping ------------------------------------------
+// --- 9. Music imported as looping ------------------------------------------
 // `.ogg` import defaults to loop=false. If it snaps back, music plays one
 // loop then goes quiet, while the game still runs, so no other check catches it.
 for (const file of tracked.filter((f) => /audio\/music\/.*\.ogg\.import$/.test(f))) {
@@ -185,7 +164,7 @@ for (const file of tracked.filter((f) => /audio\/music\/.*\.ogg\.import$/.test(f
     problems.push(`${file}: loop=true is missing — music will play one loop and stop`);
 }
 
-// --- 11. Values landed in `.env.example` ------------------------------------
+// --- 10. Values landed in `.env.example` ------------------------------------
 // This file is committed. `.env` is ignored, so it is easy to think this file
 // is safe too — it is the opposite. Once committed, deleting the file does
 // not remove it from git history, and a leaked Android keystore password
@@ -216,5 +195,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `repo rules ok — ${tracked.length} tracked · ${clips.length} clip(s) (max ${(biggest / 1024).toFixed(0)}KB) · ${LOCKED.length} project.godot locked value(s)`
+  `repo rules ok — ${tracked.length} tracked · ${LOCKED.length} project.godot locked value(s)`
 );

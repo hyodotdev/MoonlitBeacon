@@ -12,7 +12,7 @@ out of scope.
 | Package name | `com.crossplatformkorea.moonlitbeacon` |
 | App name | Moonlit Beacon |
 | Architecture | arm64-v8a |
-| Version | 3.0.0 (iOS build 10 / Android versionCode 15) |
+| Version | 5.1.0 (iOS build 21 / Android versionCode 25) |
 | Reference devices | iPad + Android phone, 7-inch, 10-inch tablet |
 | Orientation | landscape locked (Sensor Landscape) |
 
@@ -428,3 +428,17 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | iOS check | after the submission, the project of build 20 (same game data by checksum) was run on an Apple Silicon Mac as an iPhone app: beacons on the first start, title, none on the second start. A copy that walks in on its own showed the first night, shots and the gift cards |
 | Not checked | a real iPhone or iPad: none was reachable. So no speed, touch or purchase check there |
 | Store pictures | not taken again: the look is unchanged. `pnpm check:store-screenshots` reports them as stale because the source changed |
+
+## 5.1.0 release record (2026-12-26)
+
+| | |
+| --- | --- |
+| Why | ten rounds of play showed beacons and detours hidden behind trees, no arrow to a guardian above the screen, and a raid shouted where nobody was; and nobody could say where players stop |
+| What changed | trees no longer hide beacons and detours; an arrow points at a guardian off the screen; each place has its own line when a raid arrives; the skip button is translated. The game asks once, at the first start, whether it may send play statistics |
+| Versions | Android versionCode 25, iOS build 21, both built from commit `16bf61f` |
+| Google Play | Data safety: App interactions added (collected, not shared, optional, Analytics), Analytics added to Other actions. Production release at 100% in all targeted countries, notes in 5 languages. Both sent for review. Done on the web page, because `gplay` refuses production by design. Two warnings without effect: no deobfuscation file, no native symbols |
+| App Store | build 21 `VALID`; version 5.1.0 submitted 2026-12-26T12:40:29Z, submission `95218c28-2486-445e-bc68-c6727ae09a1a`, one item, released by itself after approval. Notes in 5 languages, 60 pictures carried over |
+| How it was submitted | `app-store-release.mjs --reuse-committed-gallery` could not run on this Mac: the capture report it compares with lies on the earlier machine. The report was not replaced by a made-up one. A small one-off script created the version, wrote the notes and submitted, with the same App Store client; no picture was touched |
+| Checks | `verify-fast` 126 checks, none failed; a run on the Android emulator |
+| Not checked | a real phone, sign-in, purchases, the iOS build running |
+| Left | App Privacy on the App Store: Product Interaction also for Analytics (web only, needs the owner's sign-in), then open the statistics server (`notes/release/analytics-launch.md`) |

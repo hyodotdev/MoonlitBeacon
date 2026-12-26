@@ -94,12 +94,12 @@ const RAID_SPAWN_STEP: float = 0.08
 ## the same spirit flooding in.
 const SPIRIT_UNLOCKS: Array = [
 	[0.0,   "res://resources/wisp.tres"],      # Wandering spirit — chases, and lets fall a slow ring now and then
-	[16.0,  "res://resources/drifter.tres"],   # Night bat — chases fast
+	[16.0,  "res://resources/drifter.tres"],   # Hooded moon sprite — chases
 	[26.0,  "res://resources/weaver.tres"],    # Orbiting soul — circles you, throwing as it goes
 	[60.0,  "res://resources/caster.tres"],    # Moonlight caster — keeps distance and throws a fan
-	[62.0,  "res://resources/ember.tres"],     # Ember spirit — faster than the player
+	[62.0,  "res://resources/ember.tres"],     # Flame imp — almost as fast as a walking hero
 	[86.0,  "res://resources/stalker.tres"],   # Night stalker — locks on and lunges
-	[144.0, "res://resources/swarm.tres"],     # Tiny ember — weak and very fast
+	[144.0, "res://resources/swarm.tres"],     # Bat — weak and very fast
 ]
 
 const MISSILE_CORE_TEXTURE_PATH: String = \
@@ -426,7 +426,7 @@ const LEVEL_FIRST: int = 5
 ## at roughly two kills per second, level 40 is **four hours.**
 ## Growth you cannot reach is growth that does not exist.
 ##
-## Lowered to 1.12 and **capped the threshold itself.** Multiply-only curves, however gentle, are still
+## Lowered to 1.14 and **capped the threshold itself.** Multiply-only curves, however gentle, are still
 ## exponential and hit the same wall. Keep one level under thirty kills and late game still sees a
 ## card about every 15s — the answer to "power-ups need to come fast."
 const LEVEL_GROWTH: float = 1.14

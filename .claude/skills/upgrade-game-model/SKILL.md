@@ -36,7 +36,7 @@ Do not stop in between to ask what to do next. Decide, and say in one line what 
 1. `git status`, `git log --oneline -15`. Work that is not yours stays untouched; branch off `main` if on it.
 2. Read the last entries of [`notes/workflow/upgrade-log.md`](../../../notes/workflow/upgrade-log.md): scores, what
    earlier runs changed, what they left, what was tried and thrown away.
-3. Read `apps/docs/docs/game.md`, the newest plan in `notes/plans/`, and the "Rules" of `AGENTS.md`.
+3. Read `docs/game.md`, the newest plan in `notes/plans/`, and the "Rules" of `AGENTS.md`.
 4. Import once (`node scripts/godot-run.mjs --import --timeout 540`), or the tools stop with `Identifier … not declared`.
 5. Run the checks once so that later failures are known to be yours:
    `node scripts/verify-fast.mjs <log folder>`.
@@ -102,9 +102,9 @@ once over ten tweaks. A new model should also redo the thing earlier models coul
 - New pictures come from the image service the user named last (see memory). Upload our own picture as the reference,
   describe an original design, never name another work's characters. If the service is overloaded, go on with something
   else and come back. Do not open a paid model service unless the user said it is free to use now.
-- A new asset is recorded in `apps/docs/docs/assets/manifest.md` and `apps/game/tools/custom_asset_contracts.json`.
+- A new asset is recorded in `docs/assets/manifest.md` and `apps/game/tools/custom_asset_contracts.json`.
 - The rules in `AGENTS.md` that are easy to break here: locked values, no comments in `project.godot`, no "Phase",
-  no model names in documents, the package name, clips silent and under 1 MB.
+  no model names in documents, the package name.
 
 ## 5. Prove it
 
@@ -116,7 +116,7 @@ once over ten tweaks. A new model should also redo the thing earlier models coul
 
 ## 6. Write it down
 
-- `apps/docs/docs/game.md` and every page that says how something used to be; the newest plan in `notes/plans/`; the
+- `docs/game.md` and every page that says how something used to be; the newest plan in `notes/plans/`; the
   store text if a player would notice the change.
 - One entry in `notes/workflow/upgrade-log.md`: date, scores before and after, what changed, what was thrown away and
   why, what is left for the next model. This is what makes the next run better than this one.

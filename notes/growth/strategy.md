@@ -114,7 +114,9 @@ prepared, none scheduled.
 - No PII, no recording without consent, manual notes until G10 lands.
 - One coordinated program (E04 below), not two concurrent exposures.
 
-### P4 — Course site deploy (shipped Sep 26, was a dependency)
+### P4 — Course site deploy (shipped Sep 26; removed Dec 26 at the user's request)
+
+The course no longer exists. P3 through course readers and E04 cannot be repeated. The rest of this part is history.
 
 Sixteen lessons live at `hyodotdev.github.io/MoonlitBeacon/` with all clips
 re-shot in English: PR #3 merged (`da0e0db`), deploy workflow success,

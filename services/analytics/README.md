@@ -11,7 +11,7 @@ owner. It runs on [Convex](https://www.convex.dev). It is deployed and shut; ope
 | `convex/events.ts` | Store once, stop at 300 a minute and 3,000 a day, delete after 90 days, read by the owner |
 | `tests/contract.test.ts` | Fails when the lists here and in the game's `analytics.gd` differ |
 
-The folder is a pnpm workspace of its own, so its packages stay out of the course site's lockfile.
+The folder is a pnpm workspace of its own, so its packages stay out of the root lockfile.
 `convex/_generated/` is written by the Convex tool and committed.
 
 ## Commands, from the repository root

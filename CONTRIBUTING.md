@@ -28,12 +28,9 @@ skipped there — that skip is expected, not a failure.
 
 ## Rules that CI enforces
 
-- Lesson numbers are written **Lesson 1**, **Lesson 2**. Do not use the
-  standalone word `phase` in `apps/`, `notes/`, or `README.md`.
-- File names stay `chapter-01`, `chapter-02`.
+- Do not use the standalone word `phase` in `apps/`, `notes/`, or `README.md`.
 - `.godot/` is never committed. It can hold Android keystore passwords.
 - `export_presets.cfg` is committed; `export_credentials.cfg` is not.
-- Course clips in `apps/docs/static/video/` are silent and under 1 MB.
 - Keep `com.crossplatformkorea.moonlitbeacon` as the Android/iOS application
   id. Changing it would publish a different store app.
 
@@ -46,4 +43,4 @@ bytes.
 
 Do not copy Ninja Adventure's Godot demo scenes or scripts into `res://`.
 Copy only the art files you actually use, and record them in
-`apps/docs/docs/assets/manifest.md`.
+`docs/assets/manifest.md`.

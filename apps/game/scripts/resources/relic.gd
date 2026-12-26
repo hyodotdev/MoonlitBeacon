@@ -1,14 +1,14 @@
 class_name Relic
 extends Resource
 
-## One relic. Pick one of three when a beacon lights.
+## One relic. Pick one of three at every level, and levels come from beaten spirits.
 ##
 ## Same pattern as `SpiritKind` and `RoomKind` — **one `.tres` is one relic,
 ## and adding a new relic does not grow the code.**
 ##
-## This is the answer to "do it once and done." Lighting a beacon used to
-## raise one number; now every lighting is a fork. Three picks per run, so
-## each run is a different character.
+## This is the answer to "do it once and done." Growing used to
+## raise one number; now every level is a fork, so each run is a different
+## character.
 
 ## What it changes. The arena reads this and feeds it to the player.
 enum Effect {

@@ -8,7 +8,6 @@
 
 - Build: <!-- e.g. Play 2.1.0, direct APK, `godot --path apps/game` on main -->
 - Device / OS: <!-- e.g. Pixel 10 / Android 15, emulator, Windows desktop -->
-- Lesson, if you were following the course: <!-- e.g. Lesson 8 -->
 
 ## Steps to reproduce
 

@@ -1,6 +1,6 @@
 ---
 name: moonlit-workflows
-description: Use when a MoonlitBeacon repo request for commit/push/PR, a full check, Android device confirmation, all-direction E2E visual review of characters/monsters/items/graphics, course-clip capture, or starting a new lesson arrives in natural language without a slash command. Holds the rules, terminology (Lesson N), capture pipeline, and device-verification procedure for this monorepo of a Godot 4.7 game plus a Docusaurus course site.
+description: Use when a MoonlitBeacon repo request for commit/push/PR, a full check, Android device confirmation, all-direction E2E visual review of characters/monsters/items/graphics arrives in natural language without a slash command. Holds the rules, terminology and device-verification procedure for this Godot 4.7 game and its player pages.
 ---
 
 # Moonlit Beacon workflows
@@ -15,8 +15,6 @@ request, read the matching file and follow it.
 | Check / anything wrong / does it build | `.claude/commands/verify.md` |
 | Put it on the phone / device check / APK | `.claude/commands/device.md` |
 | Check characters, monsters, graphics / all-direction E2E | `references/visual-e2e.md` |
-| Shoot a clip / record / video | `.claude/commands/record.md` |
-| Start Lesson N / new lesson | `.claude/commands/chapter.md` |
 | Ship / release / itch.io | `.claude/commands/release.md` |
 | Store deploy / submit for review / App Store · Play | `.claude/skills/ship-release/SKILL.md` |
 | Review / anything off | `.claude/commands/review.md` |
@@ -30,13 +28,13 @@ summary.
 
 ## What this repo is
 
-A 2D top-down dodge game **Moonlit Beacon** built in Godot 4.7.1, and a
-**16-lesson course** of its making, managed in one repo.
+The top-down action game **Moonlit Beacon** built in Godot 4.7.1 (2D rules under a 3D picture).
 
 ```text
 apps/game/      Godot project (res:// root)
-apps/docs/      Docusaurus — docs/(reference) + course/(lessons) two instances
-notes/          Author-only — plans, recording scripts, pipeline. Not on the site
+apps/player-care/  Privacy, Terms and support pages the stores link to
+docs/           How the game works, setup, assets and licenses
+notes/          Plans, release and growth records
 _downloads/     Original asset ZIPs    (not in git)
 _asset_sources/ Unpacked sources       (not in git)
 builds/         Build and footage output (not in git)
@@ -48,25 +46,12 @@ builds/         Build and footage output (not in git)
 
 ### Terminology
 
-**Do not write "Phase".** Number lessons `Lesson 1`, `Lesson 2`. File names
-are `chapter-01`, `chapter-02`. That applies to docs, commit messages, and
+**Do not write "Phase".** Say step, part or version. That applies to docs, commit messages, and
 code comments.
-
-### Docs
-
-The docs site is **what students see**. Plans, recording scripts, capture
-pipelines, and other production notes live in `notes/` and stay off the
-site.
-
-Do **not** put editorial policy or presenter directions in lesson prose.
-Sentences like "this page is text-first and video is secondary", "you must
-emphasize this", or "show this for at least 3 seconds" are for us. Send
-them to `notes/`.
 
 ### Screen
 
-**Whatever lesson you stop on, that screen must be usable as a store
-screenshot.** No gray rectangles, debug text, default fonts, or placeholders
+**What a player sees is finished work.** No gray rectangles, debug text, default fonts, or placeholders
 on screen. Do not prototype logic as gray boxes and skin it later.
 
 On a request to confirm visual quality of characters, monsters, items, VFX,
@@ -94,17 +79,10 @@ the Android signing keystore password.
 
 Do not put originals in `res://`. The Ninja Adventure pack alone is 89MB.
 **Copy only files actually used** into `apps/game/assets/third_party/` and
-record them in the [asset manifest](../../../apps/docs/docs/assets/manifest.md).
+record them in the [asset manifest](../../../docs/assets/manifest.md).
 
 Do not copy code or scenes from Ninja Adventure's Godot demo project.
 Read it only as a reference for sprite-frame layout.
-
-### Clips
-
-What goes directly in the repo is **silent and under 1MB**. Narrated masters
-live in `builds/footage/` and go to YouTube.
-Do not check in a whole lesson. Attach a short clip only where you have to
-see it to understand the section.
 
 ---
 
@@ -146,15 +124,8 @@ android.intent.category.LAUNCHER 1` is reliable.
 
 ### Do not put comments in `project.godot`
 
-The editor strips them all on open-and-save. Write "why this value" in the
-docs.
-
-### Docs build needs a commit
-
-`showLastUpdateTime` reads git log. Zero commits and `pnpm docs:build`
-fails. The dev server is unaffected. The dev server returns 200 for missing
-paths because of SPA fallback, so **dead links are caught only by the
-build.**
+The editor strips them all on open-and-save. Write "why this value" in
+`docs/setup.md`.
 
 ### BOM direction is opposite
 
@@ -166,10 +137,3 @@ PowerShell `.ps1` **must have a BOM** or Hangul comments break.
 
 `adb exec-out screencap -p > x.png` is ruined.
 Receive with `adb shell screencap` → `adb pull`.
-
-### Capture on the right-hand monitor
-
-A fullscreen game on the left monitor pins the cursor so clicks do not go
-where you want.
-
-Details are in the [recording pipeline](../../../notes/workflow/recording.md).

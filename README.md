@@ -1,57 +1,115 @@
 # Moonlit Beacon
 
-> A top-down survivor in small 3D places. Light the beacons in forest, field, and camp, then
-> grow three weapon paths from spirit embers and relics and take on the
-> guardians — and the next, harder cycle.
+![Moonlit Beacon title screen](docs/screenshots/title.jpg)
 
-![Moonlit Beacon title screen](docs/screenshots/04-title.png)
+**The lights have gone out along the old road, and somebody has to walk it.** Moonlit Beacon is a survivor action
+game for phones: one thumb moves, the hero fights alone, and you decide where to run, what to pick up and when to
+turn back.
 
-| Moonlight barrage | Storm Fieldwing |
+[**Google Play**](https://play.google.com/store/apps/details?id=com.crossplatformkorea.moonlitbeacon) ·
+[**App Store**](https://apps.apple.com/app/id6796293839) ·
+English, 한국어, 日本語, 简体中文, 繁體中文
+
+| Night Forest | Frost Pass |
 | --- | --- |
-| ![Late-game missile volley](docs/screenshots/01-moonlight-barrage.png) | ![Guardian boss fight](docs/screenshots/02-field-guardian.png) |
+| ![A hero with a ring of moonlight among spirits in the forest](docs/screenshots/night-forest.jpg) | ![The Beacon Keeper in the snow](docs/screenshots/night-frost.jpg) |
+| **A finisher: raining swords** | **The guardian of the marsh** |
+| ![Swords of light falling on spirits](docs/screenshots/finisher.jpg) | ![A huge toad guardian with its health bar](docs/screenshots/guardian-marsh.jpg) |
 
-This repository is **open source (MIT)** and has one purpose: a real game
-you can play, and the course that builds it, in the same place. It is a
-**shipping Godot 4.7 game** on Google Play and the App Store, a 16-lesson
-course that follows the official Godot intro sequence without cloning
-`Dodge the Creeps!`, and a public example of
-[godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap)
-with [IAPKit](https://kit.openiap.dev) purchase verification.
+## The game
 
-Clone it, run it, read the course alongside the code it produced, and send
-improvements back: contributions are welcome
-([CONTRIBUTING.md](CONTRIBUTING.md)).
+- **Light three beacons, then meet the guardian.** Light a beacon gently and walk on, or make it roar: hold off a raid
+  for more loot. After the guardian, go home with what you have or take one more, harder round.
+- **Dash at the last moment.** Slip out of a blow just before it lands and the night slows down around you.
+- **Grow three ways.** Sixteen relics and nine skills feed the volley, the blade or the ring that circles you, and
+  each way ends in an evolution of its own.
+- **Leave the road.** A chest, a chest with teeth, a potion cart, a rabbit that will not be caught.
+- **A story to follow.** Heroes and guardians talk, bicker and change their faces. Eight rounds bring it to its
+  end, and behind it lies an endless road that never stops getting harder.
 
-Docs site: **https://hyodotdev.github.io/MoonlitBeacon/**
-(auto-deploys when `apps/docs/` changes land on `main`)
+### Six heroes
+
+![The six heroes](docs/screenshots/models-heroes.jpg)
+
+| Hero | Weapon | How it fights |
+| --- | --- | --- |
+| Moonlit Warden | sword | wide cuts up close |
+| Shadow Dancer | twin blades | the fastest cuts, and they knock small bullets out of the air |
+| Beacon Keeper | lantern shotgun | a broad burst that falls off fast |
+| Silver Moon Knight | heavy cannon | a slow shell, then a blast where it lands |
+| Eclipse Mage | scythe | full circles, with a safe hole at the feet |
+| Constellation Sage | piercing rifle | one long bolt through the whole line |
+
+### Six places, six guardians
+
+![The six guardians](docs/screenshots/models-guardians.jpg)
+
+Night Forest, Moonlit Field, Abandoned Camp, Frost Pass, Mirewood Marsh and Moonlit Ruins. Each has its own raid and a
+guardian that shows every attack before it lands. The whole rule book is in [The game](docs/game.md).
+
+## Run it
+
+You need [Godot 4.7.1 Standard](https://godotengine.org/download/archive/4.7.1-stable/), Node.js 20+ and `pnpm`. The
+clone holds every model, picture and sound.
+
+```bash
+git clone https://github.com/hyodotdev/MoonlitBeacon.git
+cd MoonlitBeacon
+pnpm install
+pnpm game:editor   # once, so that Godot imports the assets
+pnpm game          # play; the mouse is your thumb
+```
+
+`scripts/godot.mjs` finds Godot on PATH or in the usual places. Set `GODOT_BIN` if it cannot.
 
 | | |
 | --- | --- |
-| Engine | Godot **4.7.1 Standard**, GDScript, Compatibility renderer |
-| Internal resolution | **808 × 360** landscape (`orientation=4`) |
-| Stretch | `canvas_items` + `expand`, nearest-neighbor filter |
-| Reference device | Pixel 10 — 2424 × 1080 landscape, arm64-v8a |
-| Controls | Full-screen floating move stick, auto-attack, dash button |
-| IAP | **godot-iap 3.6.1** + IAPKit (publishable key at export time) |
-| Application id | `com.crossplatformkorea.moonlitbeacon` |
-| Version | **5.1.0** |
-| License | MIT code; third-party assets keep their own ([notices](THIRD_PARTY_NOTICES.md)) |
+| `pnpm verify` | every check that CI runs |
+| `pnpm android:build`, then `pnpm android:run` | APK, installed and started on a phone or emulator |
+| `pnpm ios:devices`, then `pnpm ios:run` | an attached iPhone or iPad; the simulator cannot run Godot 4.7.1 |
 
-808 × 360 is exactly one third of the Pixel 10 landscape panel, so the flat
-rules, the HUD and the 3D view under them share one integer 3× scale. Aspect is `expand`, not `keep`, so extra width
-becomes extra view instead of letterbox.
+Build Android with these commands, not with `godot --export-debug`: they install the export template and keep Play
+Billing out of the APK that is not for the store. More in [Setup](docs/setup.md).
 
-Windows / Web are out of the current ship scope. Desktop runs are for
-development. `pointing/emulate_touch_from_mouse=true` lets the virtual stick
-work with a mouse.
+## How it is built
 
-## Using this as a reference
+The rules run in 2D and the picture is drawn in 3D. A hero, a spirit and a bullet are flat shapes that hit each other
+on a plane; `scripts/stage/` reads their places and puts models, light and shadows there. The rules never ask the
+picture anything, so a night can be played by a bot without a window, and that is how the game is tested.
 
-Moonlit Beacon is a shipping example of
-[godot-iap](https://openiap.dev/docs/setup/godot) **3.6.1** with
-[IAPKit](https://kit.openiap.dev) purchase verification. It sells one-time
-products and consumables on the App Store and Google Play. There are no
-subscriptions.
+| | |
+| --- | --- |
+| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Screen | 808 × 360 landscape, a third of a Pixel 10, `canvas_items` + `expand` |
+| Purchases | [godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap) 3.6.1 with [IAPKit](https://kit.openiap.dev); one-time products, no subscription |
+| Version | 5.1.0 |
+
+```text
+apps/game/           the Godot project
+  scripts/gameplay/    the night: beacons, waves, growth, records
+  scripts/actors/      hero, spirits, guardians
+  scripts/stage/       the 3D picture of that night
+  scripts/ui/          screens
+  scripts/iap/         purchases
+  tests/  tools/       checks, the bot that plays, the cameras
+apps/player-care/    privacy, Terms and support pages
+services/analytics/  server for play statistics, only from players who agree
+docs/                how the game works, and its assets
+notes/               plans, release and growth records
+stores/              pictures of the store pages
+```
+
+| Document | |
+| --- | --- |
+| [Setup](docs/setup.md) | how to run it, and why the settings are what they are |
+| [The game](docs/game.md) | rules, numbers, scoring |
+| [The rebuild](docs/rebuild.md) | why the first version was taken apart |
+| [Assets](docs/assets/manifest.md) | every file in the game and where it comes from |
+| [Monetize](docs/monetize.md) | what is sold, and what never should be |
+
+## Purchases, as an example to read
+
+The game is a shipping example of [godot-iap](https://openiap.dev/docs/setup/godot) with purchase verification.
 
 What the code shows:
 
@@ -77,7 +135,7 @@ To run purchases in your own copy, change:
    iOS builds sign with `MOONLIT_APPLE_TEAM_ID`, which defaults to this
    project's team.
 3. **Store products.** Create the SKUs listed in
-   [Monetize](apps/docs/docs/monetize.md) in App Store Connect and Play
+   [Monetize](docs/monetize.md) in App Store Connect and Play
    Console, or change the catalog in `iap_store.gd`.
 4. **IAPKit key.** Set `IAPKIT_API_KEY` to your project's `openiap-kit_pk_…`
    publishable key; never ship an `openiap-kit_sk_…` key. Store exports write
@@ -87,7 +145,7 @@ To run purchases in your own copy, change:
 
 How the pieces fit:
 
-- `apps/game/addons/godot-iap/` is the official 3.6.1 addon plus two small
+- `apps/game/addons/godot-iap/` is the official 3.6.1 addon plus three small
   patches, documented in [`vendor/godot-iap/README.md`](vendor/godot-iap/README.md).
   `pnpm test:godot-iap-vendor` checks them against the release.
 - The iOS frameworks live in `vendor/godot-iap-ios/bin/`, outside `res://`,
@@ -99,162 +157,25 @@ How the pieces fit:
   moves the Android plugin aside, and the `direct_distribution` feature keeps
   the shop off.
 
-See also [Monetize](apps/docs/docs/monetize.md) and
+See also [Monetize](docs/monetize.md) and
 [IAP store setup](notes/release/iap-store-setup.md).
 
-## Layout
+## Contributing
+
+Reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits and license
+
+The code is [MIT](LICENSE). Art, music, sounds and fonts keep their own licenses: see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [third-party assets](docs/assets/third-party.md).
 
 ```text
-MoonlitBeacon/
-  docs/              # maintainer art/audit notes (not the published site)
-  apps/
-    game/            # Godot project (res://)
-    docs/            # Docusaurus (GitHub Pages)
-      docs/          # reference
-      course/        # Lesson 1 … Lesson 16
-  services/analytics/ # opt-in play-event server (not deployed)
-  notes/             # maintainer plans, scripts, capture pipeline
-  vendor/godot-iap*  # official zip provenance + Moonlit patch
-  stores/            # store listing images
-  _downloads/        # original asset ZIPs (gitignored)
-  _asset_sources/    # unpacked originals (gitignored)
-  builds/            # export and capture output (gitignored)
+Engine      Godot Engine 4.7.1 — MIT License
+Art         Moonlit Beacon — original
+Music       Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
+Sound       Kenney UI Audio — Kenney — CC0
+Fonts       Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1
+            Noto Sans CJK SC — Google — SIL Open Font License 1.1
+Store SDK   godot-iap 3.6.1 — OpenIAP contributors — MIT License
+Made by     Hyo Dev
 ```
-
-Original asset packs stay outside `res://`. Only the files the game uses are
-copied into `apps/game/assets/third_party/` and listed in the
-[asset manifest](apps/docs/docs/assets/manifest.md).
-
-## Run the game
-
-1. Install [Godot 4.7.1 Standard](https://godotengine.org/download).
-2. Clone this repository.
-3. Follow the [asset download guide](apps/docs/docs/assets/download-guide.md)
-   if you are rebuilding art from upstream packs. The in-tree `assets/` copy is
-   already the used subset.
-4. Open `apps/game/project.godot`.
-
-```bash
-pnpm game          # run
-pnpm game:editor   # editor
-pnpm game:check    # headless open/quit
-pnpm verify        # CI-equivalent checks
-```
-
-`scripts/godot.mjs` finds Godot on PATH or in common install locations.
-Set `GODOT_BIN` if it cannot.
-
-## Android
-
-```bash
-pnpm android:build
-pnpm android:run
-```
-
-Do not call `godot --export-debug "Android"` yourself. `android:build`
-installs the export template, isolates Play Billing from the direct-distribution
-APK, and cleans Gradle leftovers.
-
-`am start -n …/com.godot.game.GodotApp` fails (`exported=false`).
-`android:run` launches with `monkey` against
-`com.crossplatformkorea.moonlitbeacon`.
-
-| | |
-| --- | --- |
-| Application id | `com.crossplatformkorea.moonlitbeacon` |
-| Arch | arm64-v8a |
-| Preset | `Android` in `apps/game/export_presets.cfg` |
-
-`pnpm android:bundle` writes a Play AAB with Billing + IAPKit. The key comes
-from `IAPKIT_API_KEY` or the macOS Keychain. The generated `iapkit.cfg` is
-deleted after export and is gitignored.
-
-## iOS
-
-Physical devices only. The Godot 4.7.1 iOS template has no arm64 simulator
-slice, and Apple Silicon simulator OpenGL ES is broken on current runtimes.
-
-```bash
-pnpm ios:devices
-pnpm ios:run
-```
-
-## Docs site
-
-Node 20+ and pnpm:
-
-```bash
-pnpm install
-pnpm docs:dev
-pnpm docs:build
-```
-
-| Doc | |
-| --- | --- |
-| [Intro](apps/docs/docs/intro.md) | overview and how to run |
-| [The game](apps/docs/docs/game.md) | scope, rules, scoring |
-| [Assets](apps/docs/docs/assets/download-guide.md) | download and license check |
-| [Third-party](apps/docs/docs/assets/third-party.md) | art, audio, godot-iap |
-| [Monetize](apps/docs/docs/monetize.md) | IAP products and verification |
-
-License text copies live in
-[`apps/game/docs/licenses/`](apps/game/docs/licenses/).
-
-## Lessons
-
-Course pages: [`apps/docs/course/`](apps/docs/course/).
-Maintainer plans, recording scripts, and the capture pipeline stay in
-[`notes/`](notes/) and are not published on the docs site.
-
-Each lesson ships function, art, sound, and UI together so a paused lesson
-still looks like a store screenshot.
-
-| Lesson | You learn | On screen |
-| --- | --- | --- |
-| 1 | Project setup, assets, title | Night-forest diorama, title, tap-to-start |
-| 2 | Nodes and scenes | One beacon burning in the clearing |
-| 3 | Instances | Three beacons in the arena |
-| 4 | First script | Beacons ignite in sequence |
-| 5 | Player scene | Four-direction idle |
-| 6 | Input | Floating stick walk |
-| 7 | Signals | 1.3 s ignite ring |
-| 8 | Enemies | Forest spirits chase |
-| 9 | Main loop | Moon gate and victory |
-| 10 | HUD | Hearts, time, beacons |
-| 11 | 0.1.0 on device | Playable on Pixel 10 |
-| 12 | Dash | Dash button and afterimage |
-| 13 | Three spirits + guardian | Music swap, guardian entrance |
-| 14 | Score and ranks | Result panel |
-| 15 | Settings, locales, credits | Live language switch |
-| 16 | QA and 1.0.0 | Signed APK path |
-
-The course stops at 1.0.0. The tutorial closed with 2.1.0, and the tree now carries the 3.0.0 renewal.
-
-## Credits
-
-```text
-Engine
-  Godot Engine 4.7.1 — MIT License
-
-Art and UI
-  Moonlit Beacon — Original assets
-
-Music and sound
-  Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
-  Kenney UI Audio — Kenney — CC0
-
-Font
-  Maplestory — ⓒ NEXON Korea
-  Noto Sans CJK SC — Google — SIL Open Font License 1.1
-
-Store SDK
-  godot-iap 3.6.1 — OpenIAP contributors — MIT License
-
-Made by
-  Hyo Dev
-```
-
-Game code is [MIT](LICENSE). Third-party assets keep their own licenses; see
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the
-[third-party assets](apps/docs/docs/assets/third-party.md) list.
-Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).

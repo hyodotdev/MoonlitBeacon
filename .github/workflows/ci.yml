@@ -20,63 +20,31 @@ env:
   GODOT_VERSION: 4.7.1
 
 jobs:
-  docs:
-    name: Docs build
+  services:
+    name: Player pages and server
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          # showLastUpdateTime reads each file's last commit from git log.
-          # A shallow clone cannot get the date, so the build breaks.
-          fetch-depth: 0
 
       # setup-node's cache: pnpm calls `pnpm store path`, so pnpm must be on PATH first.
       #
       # Do not add `version:` here. action-setup v6 hard-errors when the version
       # is set in two places, and package.json already pins `packageManager`.
-      # Reading it from there keeps CI on the same pnpm the lockfile was
-      # written with.
       - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          cache-dependency-path: services/analytics/pnpm-lock.yaml
 
       # The collection server, and that it takes exactly what the game sends.
       - name: Game analytics regression
         run: pnpm test:analytics && pnpm test:analytics-server
 
-      # onBrokenLinks: 'throw', so a dead link stops the build here.
-      # The dev server returns 200 for missing paths because of SPA fallback,
-      # so link checking is build-only.
-      - name: Docusaurus build
-        run: pnpm --filter @moonlit-beacon/docs build
-
-      # React's renderToPipeableStream leaks encoding-buffer padding into HTML
-      # when it hits multibyte characters such as Hangul (upstream bug).
-      # A NUL inside a TOC href makes that item go nowhere.
-      # The build script strips them with `scripts/strip-nul.mjs`, so this
-      # step only confirms they are gone.
-      #
-      # We used to run `grep -rlP '\x00'`. This runner's grep cannot handle a
-      # NUL in the pattern, so it **passed silently while NULs were present.**
-      # `|| true` hid that failure. Switched to node so it is not platform-dependent.
-      - name: No NUL bytes in the output
-        run: node scripts/strip-nul.mjs --check
-
-      # Internal anchors in TOC and body actually resolve to heading ids.
-      # onBrokenAnchors defaults to 'warn', so the build can pass with dead links.
-      - name: Internal anchor check
-        run: node .github/scripts/check-anchors.mjs
-
-      # A typo in `<Video src="video/x.mp4">` still lets Docusaurus build.
-      # static/ is copied as-is, so a missing file is not blocked by anyone.
-      # It only breaks on the student's screen.
-      - name: Videos and posters referenced by the body exist
-        run: node .github/scripts/check-media.mjs
+      # The privacy, support and terms pages the stores link to.
+      - name: Player pages
+        run: pnpm test:player-care && pnpm player-care:check
 
   game:
     name: Game check
@@ -232,10 +200,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-
-      # "Phase" term, do-not-commit list, clip budget (silent · 1MB), Godot
+      # "Phase" term, do-not-commit list, Godot
       # output paths, hardcoded absolute paths, .ps1 / project.godot BOM,
       # Claude/Codex skill sync, project.godot locked values, and music
       # loop=true, all in one pass.

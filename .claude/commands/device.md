@@ -138,7 +138,7 @@ sleep 3
 # Fail here and do not start recording if there is no title-hidden or combat-hidden proof.
 node scripts/android.mjs clean-ui wait
 adb shell screenrecord --time-limit 14 --bit-rate 16000000 /sdcard/clip.mp4
-adb pull /sdcard/clip.mp4 builds/footage/chapter-XX-device.mp4
+adb pull /sdcard/clip.mp4 builds/footage/device.mp4
 adb shell rm /sdcard/clip.mp4
 node scripts/android.mjs clean-ui clear
 ```
@@ -162,7 +162,7 @@ mirroring only.
 
 ## 5. What to check by eye
 
-Open the screenshot. If any of the following fails, that lesson is not done.
+Open the screenshot. If any of the following fails, the change is not done.
 
 If the work is checking character, monster, item, VFX, or terrain quality, or
 "every direction", first read the whole
@@ -178,12 +178,8 @@ as separate evidence.
 
 ## 6. If this is for capture
 
-If a device clip is going into a lesson, tidy the phone first.
+Tidy the phone first.
 
 - Do Not Disturb (a notification means you recapture)
 - Lengthen auto-sleep
-- Turn on Developer Options "Show taps" — thumb position is visible, so
-  control explanations are easier
 - Do not leave the `adb` device serial on screen for long
-
-How to shrink to repo size is in [`/record`](./record.md).

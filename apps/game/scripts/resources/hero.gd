@@ -74,7 +74,7 @@ enum AttackProfile {
 @export var projectile_primary: Color = Color(0.42, 0.72, 1.0, 1.0)
 @export var projectile_secondary: Color = Color(0.88, 0.96, 1.0, 1.0)
 
-## The hero itself is a 3D figure (`StageHero.HEROES`, by `id`). Here is only the one picture that
+## The hero itself is a 3D figure (`assets/custom/models/heroes/`, by `id`). Here is only the one picture that
 ## stands in for it where a figure would be too small: shrine and shop cards, the voice.
 ## It is cut from the calm face of the story (`tools/pack_faces.py`).
 @export_group("Visuals")

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "tracker": {
     "url": "https://github.com/hyodotdev/MoonlitBeacon/issues/1",
     "previousUrl": "https://github.com/hyodotdev/MoonlitBeacon/issues/44",
@@ -731,6 +731,59 @@
           "reason": "Not Enough Data; no D1/D7 mature denominator"
         }
       ]
+    },
+    {
+      "id": "play-grow-20261226",
+      "stream": "play-grow",
+      "platform": "android",
+      "observedAt": "2026-12-26",
+      "period": {
+        "start": "2026-11-28",
+        "end": "2026-12-25",
+        "timezone": "Console timezone unconfirmed"
+      },
+      "scope": "All countries, device metrics, last 28 days, no version filter",
+      "source": "https://play.google.com/console/u/1/developers/8586579003908337832/app/4976137865588677574/grow-overview",
+      "metrics": [
+        {
+          "key": "impressions",
+          "label": "Device impressions",
+          "value": 384,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "acquisitions",
+          "label": "Device acquisitions",
+          "value": 1,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "first_opens",
+          "label": "Displayed first-open devices",
+          "value": null,
+          "unit": "count",
+          "status": "unavailable",
+          "reason": "UI shows a dash and \"no data\""
+        },
+        {
+          "key": "monthly_active",
+          "label": "Monthly active devices",
+          "value": 1,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "d7",
+          "label": "7-day device retention",
+          "value": null,
+          "unit": "percent",
+          "status": "unavailable",
+          "reason": "UI shows a dash and \"no data\""
+        }
+      ],
+      "caveat": "Moving 28-day window, one day after the previous read; do not subtract the two. Console shows impressions +78% against the 28 days before. First opens and 7-day retention: Data unavailable"
     }
   ],
   "collectionAttempts": [
@@ -1024,7 +1077,8 @@
       "due": "2027-01-07",
       "nextReview": "2027-01-07",
       "evidence": [
-        "Window fixed in advance: Dec 28 - Jan 3, same listing filter as play-listing-week-20261225"
+        "Window fixed in advance: Dec 28 - Jan 3, same listing filter as play-listing-week-20261225",
+        "Dec 26: 5.1.0 handed to both stores. If it goes live during Dec 28 - Jan 3, the week mixes two versions: note the dates and read the next complete week as well"
       ]
     }
   ],

@@ -3,7 +3,7 @@ extends Control
 
 ## The whole place in the corner of the screen: where the hero is and what is left to do.
 ##
-## The map is five screens large. An arrow at the edge says which way to go, but not how far, nor
+## The map is about ten screens large. An arrow at the edge says which way to go, but not how far, nor
 ## what lies in between, and arrows on the ground were in the way of the fight. This is looked at
 ## when it is wanted.
 

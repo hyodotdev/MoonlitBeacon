@@ -340,7 +340,7 @@ when they are deleted or missing.
 ### 5. Game wiring
 
 - Copy the new file into `apps/game/assets/custom/`.
-- Record source and production method in `apps/docs/docs/assets/manifest.md`.
+- Record source and production method in `docs/assets/manifest.md`.
 - Confirm Godot import is Nearest, no mipmaps.
 - Do not delete the old asset immediately; retarget references to the new
   path.

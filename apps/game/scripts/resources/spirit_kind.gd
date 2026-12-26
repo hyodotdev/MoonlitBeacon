@@ -3,11 +3,10 @@ extends Resource
 
 ## Settings for one spirit kind.
 ##
-## Chapter 13 grows enemies to three. Three scenes means three places to edit —
-## that is the debt carried since Chapter 2.
-##
-## **One scene, many settings.** One `.tres` file is one enemy kind.
-## A new enemy needs neither code nor a scene.
+## **One scene, many settings.** One `.tres` file is one enemy kind, because seven
+## scenes would mean seven places to edit. A new enemy needs no scene, only its
+## row in `SPIRIT_UNLOCKS` (arena). A new `model` also needs a figure in
+## `StageCast.SPIRITS` and a size in `Flight.BODIES`.
 
 ## How it moves. **This is the axis that makes enemies feel different.**
 ##

@@ -8,7 +8,7 @@ failure.
 ```text
 /verify           everything
 /verify game      game only
-/verify docs      docs site only
+/verify pages     player pages and repo rules only
 ```
 
 ---
@@ -69,8 +69,7 @@ grep -n "^;" apps/game/project.godot | grep -v "^[1-7]:"
 If there are comments besides the first 7 lines (the engine writes those),
 delete them.
 **The editor strips every comment when it saves the project.** Keep this
-file values-only. Explain "why this value" in `apps/docs/docs/intro.md` and
-in the lesson prose.
+file values-only. Explain "why this value" in `docs/setup.md`.
 
 ### Assets in the right place
 
@@ -83,57 +82,17 @@ find apps/game/assets -type f -not -name "*.import" -not -name ".gitkeep" | wc -
 du -sh apps/game/assets
 ```
 
-## 2. Docs site
+## 2. Player pages and repo rules
 
 ```bash
-pnpm docs:build
-```
-
-:::danger Fails if there is not a single commit
-`showLastUpdateTime` is on, so the last-updated time at the bottom of a page
-is **read from git log**. Zero commits means there is nothing to read and
-the build fails. The dev server (`pnpm docs:dev`) is unaffected.
-:::
-
-`onBrokenLinks: 'throw'`, so a dead link stops the build.
-The dev server returns 200 for missing paths because of SPA fallback, so
-**link checking is build-only.**
-
-### Clip budget
-
-```bash
-# Clips going into the repo are silent and under 1MB
-for f in apps/docs/static/video/*.mp4; do
-  size=$(du -k "$f" | cut -f1)
-  audio=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$f")
-  dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
-  printf "%-34s %5s KB  %6.1fs  audio:%s\n" "$(basename $f)" "$size" "$dur" "${audio:-none}"
-done
-```
-
-If there is audio or it exceeds 1MB, do not put it in the repo.
-Narrated masters live in `builds/footage/` (not in git) and go to YouTube.
-
-### Terminology check
-
-```bash
+pnpm test:player-care && pnpm player-care:check
 node .github/scripts/check-hygiene.mjs
 ```
 
-This looks at more than terms: the do-not-commit list, clip budget, BOM, and
-`project.godot` locked values in one pass. **It is the same file CI's
-"repo rules" job calls.** Do not write your own grep — we once made local
+The first line checks the privacy, Terms and support pages, their links and the hosting settings.
+The second looks at terms, the do-not-commit list, BOM, and `project.godot` locked values in one pass.
+**It is the same file CI's "repo rules" job calls.** Do not write your own grep — we once made local
 case-sensitive, so lowercase `phase` passed locally and died only in CI.
-
-### Author-only docs did not leak onto the site
-
-```bash
-ls apps/docs/docs apps/docs/course
-```
-
-If something that belongs in `notes/` (plans, recording scripts, capture
-pipeline, AI prompts, release checklist) is inside `apps/docs/`, move it.
-Students see only **Course** and **Docs**.
 
 ## 3. Device (if applicable)
 
@@ -162,10 +121,9 @@ That one line runs everything CI's three jobs look at.
 | `check:scripts` | Even GDScript the title never reaches all compiles |
 | `check:locale` | Translation table vs keys in use, both languages actually load |
 | `check:store-metadata` | App/IAP localization gaps, platform character limits, public copy vs source CSV |
-| `check:hygiene` | Terms · do-not-commit · clip budget · BOM · `project.godot` locked values |
-| `check:assets` | Asset manifest, media referenced by the body |
+| `check:hygiene` | Terms · do-not-commit · BOM · `project.godot` locked values |
+| `check:assets` | Asset manifest, and every packed picture and sound rebuilt and compared |
 | `check:store-graphics` | Size, opacity, deterministic generation of tracked app/IAP graphics |
-| `docs:build` | Dead links (`onBrokenLinks: throw`) |
-| `check:docs` | NUL bytes, dead anchors |
+| `test:player-care`, `player-care:check` | Privacy, Terms and support pages: content, links, hosting settings |
 
 **Do not hand-assemble grep.** Keeping two copies is how they drifted.

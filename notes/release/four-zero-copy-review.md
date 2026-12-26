@@ -103,7 +103,7 @@ new account/save/Hall copy instead.
 
 ## Confirmed in source (copy may claim)
 
-- Painted art: `apps/docs/docs/assets/manifest.md` (painted masters,
+- Painted art: `docs/assets/manifest.md` (painted masters,
   4.0.0 world biomes, "where the art moved from pixels to a painting").
 - Guest door everywhere incl. offline; Google/Apple/Play Games readiness
   gated per provider: `production_host.gd` `begin_guest()`,

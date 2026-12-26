@@ -2,8 +2,19 @@
   "hosting": {
     "site": "moonlitbeacon-778ee",
     "public": "dist",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
     "cleanUrls": true,
-    "trailingSlash": false
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/MoonlitBeacon{,/**}",
+        "destination": "/",
+        "type": 302
+      }
+    ]
   }
 }

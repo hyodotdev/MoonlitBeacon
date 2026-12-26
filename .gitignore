@@ -48,13 +48,6 @@ node_modules/
 __pycache__/
 *.py[cod]
 
-# Docusaurus -----------------------------------------------------------------
-# .docusaurus/ is the build cache, build/ is the static output. Both can be
-# regenerated at any time.
-.docusaurus/
-.cache-loader/
-apps/docs/build/
-
 # Environment variables ------------------------------------------------------
 # Ignore local-only values. Shared names live in .env.example.
 .env.local

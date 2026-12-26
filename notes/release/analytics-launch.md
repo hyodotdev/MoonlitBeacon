@@ -1,8 +1,8 @@
 # Turning game analytics on
 
-**Where it stands, 2026-12-26.** The server runs and is shut; version 5.1.0 and the policy are
-prepared, neither is public. The live privacy page still says analytics are off, and a build without
-`ingest_url` never asks a player and never sends.
+**Where it stands, 2026-12-26.** The policy is live, 5.1.0 is in review on both stores, and the
+Google Play answers are sent. Left: the App Store privacy answer below, then step 4. The server runs
+and is shut, so the game keeps what agreeing players do on the device (at most 200 events, 14 days).
 
 Each step marked **yes** needs the owner's own go-ahead for that step. The order matters: the
 policy and the store answers must describe the build that players receive.
@@ -64,9 +64,9 @@ it was opened, and marks the first open of a day, a week and a month. The marks 
 6. On a real Android phone and a real iPhone, with the release candidate: no request before
    agreeing or after refusing, events after agreeing, none after withdrawing, and play without a
    connection goes on and is sent once later.
-7. **yes** — Deploy the player-care site with the policy for 5.1.0. The text is in the five files of
+7. Done: deploy the player-care site with the policy for 5.1.0. The text is in the five files of
    `apps/player-care/content/`, section `analytics`.
-8. **yes** — Change the store answers below and submit the build.
+8. Submitted on both stores. Google Play answers done; **App Store answer open**.
 9. Afterwards close the unused way in: `analytics_events_v1` in `firestore.rules` still lets anyone
    create a document of the right shape. Set it to `allow create: if false`, change the "valid
    create" case in `tests/cloud-rules/` with it, and deploy the rules (**yes**).

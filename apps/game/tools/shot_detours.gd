@@ -2,12 +2,13 @@ extends Node
 
 ## Photograph every detour in the real arena: waiting, at its turning point and spent.
 ##
-##     node scripts/godot-run.mjs --windowed res://tools/shot_detours.tscn --fixed-fps 60 -- out=/path
+##     node scripts/godot-run.mjs --windowed res://tools/shot_detours.tscn --fixed-fps 60 -- out=/path locale=en
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const NAMES: Array[String] = ["chest", "mimic", "table", "cart", "rabbit"]
 
 var _out: String = "res://../../builds/shots/detours"
+var _locale: String = "ko"
 
 
 func _ready() -> void:
@@ -19,8 +20,10 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("out="):
 			_out = arg.trim_prefix("out=")
+		elif arg.begins_with("locale="):
+			_locale = arg.trim_prefix("locale=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
-	TranslationServer.set_locale("ko")
+	TranslationServer.set_locale(_locale)
 	var arena: Node2D = ARENA.instantiate() as Node2D
 	add_child(arena)
 	await _wait(1.0)

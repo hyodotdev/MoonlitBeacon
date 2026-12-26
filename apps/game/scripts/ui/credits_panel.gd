@@ -8,7 +8,7 @@ extends Control
 ## free plan asks for the name.
 ##
 ## Copy here must match the "credit-screen wording" in
-## `apps/docs/docs/assets/third-party.md`. When assets grow, change both places.
+## `docs/assets/third-party.md`. When assets grow, change both places.
 
 signal closed
 

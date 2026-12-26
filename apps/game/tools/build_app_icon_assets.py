@@ -6,16 +6,13 @@ bakes the iOS 1024 master and the Android legacy/adaptive set from the painting;
 inspects their size, alpha, safe circle, and platform paths.
 
 The 108×108 fixed shape defs stay for the editor icon and older
-marketing-graphic determinism. Keep them for that. The docs site uses
-the painted launcher art instead, so these files are managed:
+marketing-graphic determinism. Keep them for that. These files are managed:
 
     assets/custom/ui/app_icon_master.png      1024×1024, opaque
     assets/custom/ui/app_icon_main.png        192×192, opaque
     assets/custom/ui/app_icon_foreground.png  432×432, graded alpha
     assets/custom/ui/app_icon_background.png  432×432, opaque
     icon.svg                                  legacy vector mark
-    ../docs/static/img/favicon.png            32×32, from app_icon_main.png
-    ../docs/static/img/logo.png               192×192, app_icon_main.png bytes
     builds/art-review/a4-ui/app-icon-preview.png
 
 The hood and the face of the Android adaptive foreground must sit inside the official
@@ -39,7 +36,6 @@ from typing import Iterable, Literal
 
 GAME_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DOCS_IMAGE_DIR = REPO_ROOT / "apps/docs/static/img"
 CUSTOM_UI_DIR = GAME_ROOT / "assets/custom/ui"
 REVIEW_DIR = REPO_ROOT / "builds/art-review/a4-ui"
 
@@ -977,14 +973,6 @@ def _validate_repository_links() -> None:
     ):
         raise RuntimeError("project.godot config/icon contract changed")
 
-    docusaurus = (
-        REPO_ROOT / "apps/docs/docusaurus.config.ts"
-    ).read_text(encoding="utf-8")
-    if "favicon: 'img/favicon.png'" not in docusaurus:
-        raise RuntimeError("Docusaurus favicon path contract changed")
-    if "logo: {alt: 'Moonlit Beacon', src: 'img/logo.png'}" not in docusaurus:
-        raise RuntimeError("Docusaurus logo path contract changed")
-
     contracts_path = GAME_ROOT / "tools/custom_asset_contracts.json"
     contracts = json.loads(contracts_path.read_text(encoding="utf-8"))
     by_id = {
@@ -1070,17 +1058,9 @@ def main() -> int:
     #
     # Keep the shape defs (`build_outputs`) and safe-circle check (`validate_outputs`) —
     # New art must keep the same 132px radius rule, and that number lives here.
-    # Only the editor icon.svg still comes from the shape definition. The docs
-    # site shows the painted launcher art: logo.png is app_icon_main.png bytes,
-    # favicon.png its exact 6x nearest decimation to 32×32.
+    # Only the editor icon.svg still comes from the shape definition.
     production: dict[Path, bytes] = {
         GAME_ROOT / "icon.svg": svg,
-        DOCS_IMAGE_DIR / "logo.png": (
-            CUSTOM_UI_DIR / "app_icon_main.png"
-        ).read_bytes(),
-        DOCS_IMAGE_DIR / "favicon.png": main_icon.resized_nearest(
-            32, 32
-        ).to_png(),
     }
     for name in (
         "app_icon_master.png",

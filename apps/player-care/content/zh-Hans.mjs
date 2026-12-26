@@ -12,7 +12,6 @@ export const CONTENT = {
   navPrivacy: '隐私政策',
   navTerms: '使用条款',
   navSupport: '支持',
-  navDocs: '课程与文档',
   mainNavLabel: '页面',
   contentsLabel: '本页内容',
   navLanguageLabel: '语言',

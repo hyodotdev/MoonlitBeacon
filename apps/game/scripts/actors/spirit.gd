@@ -2237,7 +2237,7 @@ func _current_volley() -> int:
 	return Volley.FOREST_RING
 
 
-## What the warning on the floor shows for the volley being wound up, the way a player reads it:
+## What the warning (buds round the body) shows for the volley being wound up, the way a player reads it:
 ## `kind` is fan, cross or ring; `base` the aim; `angles` every bolt of the volley and `slow` the slower second ring;
 ## `half` a fan's half-angle and `gap` the half-angle of the clear way facing the aim on a ring or a cross.
 ## The telegraph is drawn from this and the play bot reads it, so what is drawn, read and fired cannot differ.

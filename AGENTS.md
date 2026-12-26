@@ -1,7 +1,7 @@
 # AI agent guide
 
-This repo holds a top-down dodge game built in Godot 4.7.1 (2D rules, since 5.0.0 a
-3D view of them) and a **16-lesson course** that follows its making. These rules apply in every agent tool.
+This repo holds a top-down action game built in Godot 4.7.1 (2D rules, since 5.0.0 a
+3D view of them). These rules apply in every agent tool.
 
 **The agent that talks to the user does the work itself**: it understands the request, changes the files, runs the
 checks and reports. See [How work is done](#how-work-is-done).
@@ -19,8 +19,6 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 | Commit · push · PR | `.claude/commands/commit.md` |
 | Full check | `.claude/commands/verify.md` |
 | Confirm on a phone | `.claude/commands/device.md` |
-| Capture a course clip | `.claude/commands/record.md` |
-| Start a new lesson | `.claude/commands/chapter.md` |
 | Release | `.claude/commands/release.md` |
 | Review a change | `.claude/commands/review.md` |
 | Go over the whole game and make it better (a new model is out) | `.claude/skills/upgrade-game-model/SKILL.md` |
@@ -29,24 +27,19 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 | Command | What it does |
 | --- | --- |
 | `/commit` | Branch → commit → confirm, then push. A PR only when you ask for one |
-| `/verify` | Full check of game, docs, clips, and terminology |
+| `/verify` | Full check of the game, its assets, the player pages and the repo rules |
 | `/device` | Build APK → install on Pixel 10 → run → confirm |
-| `/record` | Capture course clips |
-| `/chapter` | Start a new lesson's documents |
 | `/release` | Signed APK + itch.io release |
 | `/review` | Review in-progress changes |
 
 ## Short summary
 
-- This repo is a **Godot 4.7.1 game + a 16-lesson course**.
-- **Do not write "Phase."** Lessons are numbered `Lesson 1`, `Lesson 2`; files are `chapter-01`.
-- **`notes/` is not published on the docs site.** Authors only.
+- This repo is a **Godot 4.7.1 game**. There is no course and no docs site; the user had them removed on 2026-12-26.
+- **Do not write "Phase."** Say step, part or version. CI checks it.
 - **Build it yourself, then prove it.** Measure before, change, test, look at what a player would see.
 - **Do not push without user confirmation.**
 - **Ask before an unrequested pull request.** A finished feature or workflow checklist is not permission. If the user has already requested the PR, proceed within that scope without asking again or requiring an approval file.
 - **Do not commit `.godot/`.** It holds the signing keystore password.
-- **The screen at the end of every lesson must be usable as a store screenshot.**
-  Do not leave gray rectangles or debug text.
 
 ---
 
@@ -73,16 +66,13 @@ still read. Do not add briefs there, and do not move the art without changing th
 
 ```text
 apps/game/      Godot project (res:// root)
-apps/docs/      Docusaurus
-  docs/           Reference — what students read
-  course/         Lessons — Lesson 1, Lesson 2, …
+apps/player-care/  Privacy, Terms and support pages the stores link to
+docs/           How the game works (game.md), setup, assets and licenses
 services/       Servers. analytics/ takes the opt-in play events; not deployed (see its README)
-notes/          Author-only. Not published on the docs site
-  plans/          Per-lesson plans
-  scripts/        Recording scripts
-  workflow/       Capture pipeline, AI prompts; muse/ is an archive (old briefs) plus source art
+notes/          Working notes
+  plans/          Plans of the versions
+  workflow/       The upgrade log, asset prompts; muse/ is an archive (old briefs) plus source art
   release/        Release checklist
-  tools/capture/  Screen-capture automation
 _downloads/     Original asset ZIPs    (not in git)
 _asset_sources/ Unpacked sources       (not in git)
 builds/         Build and footage output (not in git)
@@ -101,7 +91,7 @@ builds/         Build and footage output (not in git)
 | Controls | One floating joystick (full screen) — move. Attack is automatic; dash is a bottom-right button |
 | Package name | `com.crossplatformkorea.moonlitbeacon` — **do not change** even after the repo moved to `hyodotdev` (see below) |
 | Release | Direct-distribution Android APK + itch.io; Google Play and App Store after store review |
-| Docs | Docusaurus 3.10.2, `moonlitbeacon.hyo.dev/MoonlitBeacon/` (Pages mirror retained) |
+| Public site | `moonlitbeacon.hyo.dev` — privacy, Terms, support |
 | Credits | Author credited as `Hyo Dev` |
 
 ---
@@ -111,7 +101,7 @@ builds/         Build and footage output (not in git)
 ### `crossplatformkorea` in the package name is not a typo
 
 The repo moved from `crossplatformkorea/MoonlitBeacon` to
-**`hyodotdev/MoonlitBeacon`**, and the GitHub URL, docs site, and credits all
+**`hyodotdev/MoonlitBeacon`**, and the GitHub URL and credits all
 follow the new name. **The package name `com.crossplatformkorea.moonlitbeacon`
 stays as it is.**
 
@@ -123,26 +113,8 @@ the repository name.
 
 ### Do not write "Phase"
 
-Number lessons **Lesson 1, Lesson 2**. File names stay `chapter-01`,
-`chapter-02`. That applies to docs, commit messages, code comments, and
-branch names.
-
-### The docs site is what students see
-
-Plans, recording scripts, capture pipelines, and other production notes live
-in `notes/` and stay off the site.
-
-Do **not** put editorial policy or presenter directions in lesson prose.
-Sentences like "this page is text-first and video is secondary", "you must
-emphasize this", or "show this for at least 3 seconds" are for us.
-Leave only what helps a student.
-
-### Every lesson is a store screenshot
-
-**Whatever lesson you stop on, that screen must be usable as a store
-screenshot as-is.** No gray rectangles, debug text, default fonts, or
-placeholders on screen. Do not prototype logic as gray boxes and skin it
-later. Ship feature, art, sound, and UI together in the same lesson.
+Say step, part or version. That applies to docs, commit messages, code comments and branch names.
+`check-hygiene.mjs` looks for it in `apps/`, `notes/` and `README.md`.
 
 ### Do not push without user confirmation
 
@@ -161,7 +133,7 @@ finish the work  →  commit  →  push  →  open a PR  →  merge
 ```
 
 - A finished feature, a green `pnpm verify`, or a workflow that lists a PR step
-  (`/commit --pr`, the ship-release loop, the lesson checklist) is **not** a request.
+  (`/commit --pr`, the ship-release loop) is **not** a request.
   Ask whether they want the proposed PR before creating it; include its base,
   head, title and scope so they can decide.
 - A change that only touches `notes/` or `.claude/` never gets a PR, even if asked
@@ -262,7 +234,7 @@ keystore password**. `export_presets.cfg` has no secrets, so it is committed.
 
 The Ninja Adventure pack alone is 89MB. **Copy only files the project
 actually uses** into `apps/game/assets/third_party/` and record them in
-`apps/docs/docs/assets/manifest.md`.
+`docs/assets/manifest.md`.
 What currently lives in `apps/game/assets/` is the third-party selection plus
 originals: 289 files, about 78MB (excluding `.import`). About 15MB of that
 is one Noto Sans CJK original so Korean, Chinese, and Japanese player names
@@ -272,17 +244,10 @@ render without depending on the device font. Current numbers are whatever
 Do **not** copy code or scenes from Ninja Adventure's Godot demo project.
 Read it only as a reference for sprite-frame layout.
 
-### Clips in the repo are silent and under 1MB
-
-Narrated masters live in `builds/footage/` (not in git) and go to YouTube.
-Do not check in a whole lesson. Attach a short clip only where you have to
-see it to understand the section.
-
 ### Do not put comments in `project.godot`
 
 **If the editor opens and saves the file, it strips every comment and
-reorders keys.** Explain "why this value" in `apps/docs/docs/intro.md` and
-in the lesson prose.
+reorders keys.** Explain "why this value" in `docs/setup.md`.
 
 ---
 
@@ -327,7 +292,7 @@ audio plays and whether a picture appears.
 
 ### The Android emulator is the daily loop
 
-Keep a single AVD: `Pixel_10`. It matches the course target at
+Keep a single AVD: `Pixel_10`. It matches the reference device at
 **1080 × 2424 @ 420dpi**. The `avdmanager` catalog has no `pixel_10`, so it
 was created from the same-screen `pixel_9` profile.
 
@@ -392,21 +357,12 @@ If the device is `unavailable`, **turn on Developer Mode on the device.**
 Settings > Privacy & Security > Developer Mode → enable and reboot. You
 cannot enable it from the Mac.
 
-### The capture tools do not run on Mac
-
-`notes/tools/capture/` is all PowerShell + `user32.dll` P/Invoke + `gdigrab`.
-This Mac does not even have `pwsh`. **Treat it as frozen Windows-only.**
-Lesson 1 clips were shot with it, and the coordinate / discriminator-color
-constants are the only recapture reference, so do not delete it.
-
 ---
 
 ## Things that often bite in this environment
 
-The next five subsections — `godot` PATH, relative paths, `monkey`, NUL
-bytes, and needing a commit — apply **wherever you work.** The BOM,
-PowerShell `>`, and capture-monitor subsections apply **only on Windows.**
-They stay because many students use Windows.
+The next three subsections — `godot` PATH, relative paths and `monkey` — apply **wherever you work.** The BOM and
+PowerShell `>` subsections apply **only on Windows.**
 
 ### `godot` is not on PATH
 
@@ -421,7 +377,7 @@ For headless it prefers the `_console.exe` that actually emits stdout.
 pnpm game          # run the game
 pnpm game:editor   # open the editor
 pnpm game:check    # smoke-check (must be clean)
-pnpm verify        # game + locale + repo rules + assets + docs (same as CI)
+pnpm verify        # game + locale + repo rules + assets + player pages (same as CI)
 ```
 
 If it cannot find Godot it prints every place it looked. Set `GODOT_BIN` to
@@ -454,51 +410,6 @@ adb shell monkey -p com.crossplatformkorea.moonlitbeacon -c android.intent.categ
 `am start -n .../com.godot.game.GodotApp` fails with
 `SecurityException: not exported`. The real launcher is `GodotAppLauncher`.
 
-### Docs-build HTML mixes in NUL bytes (upstream bug, stripped at build)
-
-Docusaurus builds HTML with React's `renderToPipeableStream`.
-On multibyte characters (Hangul is the case we hit), **encoding-buffer
-padding leaks into the output**, so a syllable can come out as
-`glyph\0\0glyph`.
-
-Measured:
-
-| | |
-| --- | --- |
-| Source `.mdx` | clean |
-| webpack JS chunks | clean |
-| `--no-minify` | still present (not the minifier) |
-| Two builds | same locations and counts (not a race) |
-| **Linux CI** | **same leak** |
-
-Docusaurus's `client/renderToHtml.js` comments link the React issue.
-
-**We once wrote here that this was "only this PC." That was wrong.**
-It happens on CI too. CI passed then because the check itself was broken
-(see below).
-
-The `apps/docs` `build` script now strips them with `node scripts/strip-nul.mjs`.
-NUL has no legitimate place in HTML, so removing it restores the original
-characters. CI uses `--check` and only asks whether any remain.
-
-:::danger Do not hunt NULs with `grep -P '\x00'`
-The runner's grep cannot handle a NUL inside the pattern, so it **passed
-silently while NULs were present.** `|| true` hid that failure for almost
-two months. Use `node scripts/strip-nul.mjs --check`.
-:::
-
-The symptom shows up in TOC links. Heading ids are fine, but a NUL inside a
-TOC `href` makes that item go nowhere. `node .github/scripts/check-anchors.mjs`
-catches it.
-
-### Docs build requires at least one commit
-
-`showLastUpdateTime` is on, so the build reads git log. Zero commits and
-`pnpm docs:build` fails. The dev server is unaffected.
-
-The dev server's SPA fallback returns `200` for missing paths.
-**Dead links are caught only by `pnpm docs:build`** (`onBrokenLinks: 'throw'`).
-
 ### BOM direction is opposite (Windows)
 
 - PowerShell `.ps1` **must have a BOM**. Without one, 5.1 reads the file as
@@ -514,51 +425,26 @@ The dev server's SPA fallback returns `200` for missing paths.
 `adb exec-out screencap -p > x.png` is ruined.
 Write with `adb shell screencap -p /sdcard/x.png`, then `adb pull`.
 
-### Capture on the right-hand monitor (Windows only)
-
-A fullscreen game on the left monitor pins the cursor to the screen center,
-so `SetCursorPos` does nothing. This PC is two 4K displays at 200% scaling,
-so the virtual desktop is 7680 × 2160 and the right monitor starts at
-x = 3840.
-
 ---
 
 ## CI
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | PR and push to main | Docs build · analytics server · game/IAP regressions · headless game · 10 `project.godot` values · repo rules |
+| `ci.yml` | PR and push to main | Analytics server · player pages · game/IAP regressions · headless game · 10 `project.godot` values · repo rules |
 | `android.yml` | PRs that touch `apps/game/**` | Direct-distribution APK and Play debug AAB builds, channel isolation, then artifact upload |
-| `deploy-docs.yml` | Push to main touching `apps/docs/**`, or manual run | GitHub Pages deploy |
 
 The **repo rules** job in `ci.yml` calls `.github/scripts/check-hygiene.mjs` —
-the "Phase" term, the do-not-commit list, clip budget (silent · 1MB), Godot
-output paths, hardcoded absolute paths, BOM, locked `project.godot` values,
+the "Phase" term, the do-not-commit list, Godot output paths, hardcoded absolute paths, BOM, locked `project.godot` values,
 and music `loop=true`.
 
 **`pnpm verify` calls the same file.** Local and CI used to have separate
 checks, so they drifted — lowercase `phase` passed locally and died only in
 CI.
 
-:::info Pages is live — keep it that way
-The primary public site is now Firebase Hosting at
-`https://moonlitbeacon.hyo.dev`: five-language privacy, Terms and support
-at the root, and the course/reference under `/MoonlitBeacon/`. Sources
-live in `apps/player-care/` and `apps/docs/`; `pnpm hosting:build` and
-`pnpm hosting:check` compose and verify the hosting-only deployment.
-See `apps/player-care/README.md` for the exact deploy command. The existing
-GitHub Pages deployment remains a mirror.
-
-The repo is public and the Pages site exists with Source = **GitHub Actions**,
-so `deploy-docs.yml` auto-deploys on docs changes. Do not revert it to
-manual-only without a reason.
-
-History: while the repo was private in the hyodotdev Free org, Pages was not
-a target and the workflow was manual-only. Creating the site is a repo-admin
-action — the default `GITHUB_TOKEN` cannot do it (`Resource not accessible
-by integration`), so an admin creates it once via API or Settings. If the
-site is ever deleted, recreate it before expecting deploys to work.
-:::
+The public site is Firebase Hosting at `https://moonlitbeacon.hyo.dev`: privacy, Terms and support in five languages.
+The stores link to these pages, so their addresses must keep working. Sources and the deploy command are in
+`apps/player-care/README.md`.
 
 ## Commands used often
 
@@ -566,8 +452,7 @@ site is ever deleted, recreate it before expecting deploys to work.
 pnpm godot:isolated --timeout 150 --script res://tests/test_x.gd   # one Godot run, throwaway HOME
 godot --path apps/game                                    # run the game
 godot --headless --path apps/game --quit                  # smoke-check (exit 0)
-pnpm docs:dev                                             # docs site (localhost:3000/MoonlitBeacon/)
-pnpm docs:build                                           # static build — dead links are caught only here
+pnpm player-care:build && pnpm player-care:check           # privacy, Terms and support pages
 
 pnpm android:build
 pnpm android:run
@@ -627,7 +512,7 @@ screen or in shell history. If Keychain is empty, fill it first with
 of names and where to get them. Once committed, deleting the file does not
 remove it from git history, and a leaked Android keystore password cannot be
 rotated — Play treats the signing key as the app's identity.
-Check 11 in `check-hygiene.mjs` rejects anything to the right of `NAME=`.
+The last check in `check-hygiene.mjs` rejects anything to the right of `NAME=`.
 :::
 
 Follow-on App Store commands require `MOONLIT_ASC_KEY_ID`,

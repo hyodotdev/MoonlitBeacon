@@ -28,12 +28,11 @@ extends Node
 ##
 ## Headless and fast, with a throwaway HOME:
 ##
-##     HOME=$(mktemp -d) MOONLIT_VAULT_TEST_ROOT=$HOME node scripts/godot.mjs --headless --path apps/game \
-##         res://tools/play_bot.tscn -- runs=10 seed=3 speed=3 loops=2 tag=first
+##     node scripts/godot-run.mjs --timeout 3300 res://tools/play_bot.tscn -- runs=10 seed=3 speed=3 loops=2 tag=first
 ##
 ## Windowed, real time, with screenshots at the moments that matter (run it in the foreground):
 ##
-##     node scripts/godot.mjs --path apps/game res://tools/play_bot.tscn -- runs=2 speed=1 shots=1 tag=look
+##     node scripts/godot-run.mjs --windowed res://tools/play_bot.tscn -- runs=2 speed=1 shots=1 tag=look
 ##
 ## Output: one `PLAY {...}` line per run on stdout, a table at the end, `builds/play/<tag>.json`, and
 ## with `shots=1` PNGs under `builds/play/<tag>/`. Lives in `tools/`, which `_runtime_fingerprint()`

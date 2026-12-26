@@ -24,10 +24,10 @@ abort the merge and report it.
 4. **Finish one improvement** for the narrowest step of the funnel. On Dec 26 that was reach: people
    see the app in lists and hardly open its page. Candidates: title, subtitle, keywords and short
    description in five languages; the itch.io package at the current version; a featuring nomination
-   draft; course pages that search engines find; a fix for something reviews or crash reports show;
+   draft; a fix for something reviews or crash reports show;
    the app previews for the next version. Do not repeat what the ledger says was tried.
 5. **Verify**: `growth:check`, `test:growth`, `check:skills`, `check:hygiene`, `git diff --check`, and
-   what AGENTS.md asks for when the game, the course or store texts changed.
+   what AGENTS.md asks for when the game or store texts changed.
 6. **Record and commit locally**: state.json, ledger.md, strategy.md; the next review is the next Monday.
 
 ## Needs the user's yes each time

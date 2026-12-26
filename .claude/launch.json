@@ -2,10 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "docs",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["docs:dev"],
-      "port": 3000
+      "name": "player-care",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4173",
+        "--directory",
+        "apps/player-care/dist"
+      ],
+      "port": 4173
     }
   ]
 }

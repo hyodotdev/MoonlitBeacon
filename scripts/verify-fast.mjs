@@ -70,9 +70,9 @@ function gameCases() {
 }
 
 function otherSteps() {
-  const slow = ['docs:build', 'test:play-release-package', 'test:app-store-release'];
+  const slow = ['test:play-release-package', 'test:app-store-release'];
   const all = steps('verify')
-    .filter((step) => step !== 'test:game' && step !== 'check:docs')
+    .filter((step) => step !== 'test:game')
     .flatMap((step) => (step === 'check:assets' ? steps('check:assets') : [step]));
   return [...slow.filter((step) => all.includes(step)), ...all.filter((step) => !slow.includes(step))]
     .map((step) => ({ name: step, command: 'sh', words: ['-c', scripts[step] ? `pnpm -s ${step}` : step] }));
@@ -85,7 +85,5 @@ const queue = [
 ];
 const total = queue.length;
 await drain(queue);
-// Reads what `docs:build` wrote.
-if (!args.includes('--game')) await run({ name: 'check:docs', command: 'pnpm', words: ['-s', 'check:docs'] });
 console.log(`${total} checks, ${failed} failed, ${Math.round((Date.now() - began) / 1000)} s`);
 process.exit(failed > 0 ? 1 : 0);

@@ -1,12 +1,12 @@
 # Release
 
-Build a signed release APK and upload it to itch.io. Used in **Lesson 16**.
+Build a signed release APK and upload it to itch.io.
 
 ## Usage
 
 ```text
-/release 0.1.0        intermediate complete (Lesson 11)
-/release 1.0.0        full release (Lesson 16)
+/release 0.1.0        test build
+/release 1.0.0        full release
 /release --dry-run    build and verify only, no upload
 ```
 
@@ -220,7 +220,7 @@ layer.
 
 :::warning Do not skip the license notice
 The Godot engine needs an MIT notice. Fonts are OFL 1.1.
-Put it on **both** the credits screen (Lesson 15) and the itch.io page
+Put it on **both** the credits screen and the itch.io page
 description. Source copies live in `apps/game/docs/licenses/`.
 :::
 
@@ -296,8 +296,7 @@ git tag release-<version>
 # Push after user confirmation
 ```
 
-Update the status in the `apps/docs/course/intro.md` table of contents, and
-leave the release result in `notes/release/checklist.md`.
+Leave the release result in `notes/release/checklist.md`.
 
 ---
 
@@ -305,7 +304,7 @@ leave the release result in `notes/release/checklist.md`.
 
 | Version | When | Contents |
 | --- | --- | --- |
-| `0.0.1` | Lesson 1 | Title screen |
-| `0.1.0` | Lesson 11 | First complete build that plays a full run on a phone |
-| `0.9.0-rc1` | Early Lesson 16 | Release candidate |
-| `1.0.0` | Lesson 16 | APK + itch.io full release |
+| `0.0.1` | First screen | Title screen |
+| `0.1.0` | First full run | First complete build that plays a full run on a phone |
+| `0.9.0-rc1` | Before the release | Release candidate |
+| `1.0.0` | First release | APK + itch.io full release |

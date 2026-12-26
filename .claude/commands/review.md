@@ -31,22 +31,13 @@ git diff --cached --name-only | grep "\.godot/" && echo "!!! stop"
 
 # Original assets did not sneak in
 git diff --cached --name-only | grep -E "_downloads/|_asset_sources/|\.zip$"
-
-# Clips over 1MB
-find apps/docs/static/video -name "*.mp4" -size +1M
-
-# Clips with audio (repo clips are silent)
-for f in apps/docs/static/video/*.mp4; do
-  a=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$f")
-  [ -n "$a" ] && echo "has audio: $f"
-done
 ```
 
 ## 2. Terminology
 
 ```bash
 grep -rn "Phase\|phase-0" apps/ notes/ README.md AGENTS.md 2>/dev/null \
-  | grep -v node_modules | grep -v "\.docusaurus"
+  | grep -v node_modules
 ```
 
 **Must be 0 hits.**
@@ -88,31 +79,12 @@ grep -rn "Phase\|phase-0" apps/ notes/ README.md AGENTS.md 2>/dev/null \
       Pixel 10 device, full production-PNG, and automated checks kept separate
       per the [visual E2E evidence contract](../skills/moonlit-workflows/references/visual-e2e.md)
 
-## 4. Docs (`apps/docs/`)
+## 4. Documents and player pages
 
-- [ ] No editorial policy or presenter directions in lesson prose
-      ("video is secondary", "you must emphasize this", "show this for at least 3 seconds")
-- [ ] Production docs that belong in `notes/` did not leak onto the site
-- [ ] Lesson numbers are correct (from Lesson 1, `chapter-01`)
-- [ ] New clips came with a poster
-- [ ] Clips over 30 seconds do not have `silent` (that autoplays and loops)
+- [ ] `docs/game.md` says what the game does now
+- [ ] Privacy, Terms and support pages match what the app does (`apps/player-care/`)
 
-```bash
-# Dead links are caught only by the build. The dev server returns 200 for missing paths
-pnpm docs:build
-```
-
-## 5. Capture tools (`notes/tools/capture/`)
-
-- [ ] `.ps1` has a BOM (without one, 5.1 reads as ANSI and dies on Hangul comments)
-
-```bash
-for f in notes/tools/capture/*.ps1; do
-  [ "$(head -c 3 "$f" | xxd -p)" = "efbbbf" ] || echo "no BOM: $f"
-done
-```
-
-## 6. Last
+## 5. Last
 
 ```bash
 /verify

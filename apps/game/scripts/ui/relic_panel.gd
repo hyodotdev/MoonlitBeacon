@@ -1,10 +1,9 @@
 extends Control
 
-## 3-pick-1 relics that appear when a beacon lights.
+## 3-pick-1 relics that appear when a level is reached.
 ##
-## **This is the answer to "do it once and done."** Lighting a beacon used to
-## raise one number; now it is a fork. Three picks per run, so each run is a
-## different character.
+## **This is the answer to "do it once and done."** Growing used to
+## raise one number; now it is a fork, so each run is a different character.
 ##
 ## `process_mode = ALWAYS`. The game must pause while picking or spirits keep
 ## charging from behind. Same approach as the pause overlay (`pause_panel`).
@@ -354,7 +353,7 @@ func _draw_guardian_offer(grant_count: int = 1) -> Array[Relic]:
 
 
 ## A skill to put on the free card, or "" when none is due. A skill that has never been shown is
-## shown next, always; after that one offer in four carries an open skill.
+## shown next, always; after that 28 offers in a hundred carry an open skill.
 func _pick_skill() -> String:
 	var open: Array[String] = []
 	for path in SKILL_POOL:

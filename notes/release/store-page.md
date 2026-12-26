@@ -599,7 +599,7 @@ Font           Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1
 Store SDK      godot-iap 3.6.1 — OpenIAP contributors — MIT License
 Made by        Hyo Dev
 
-Source and course: https://github.com/hyodotdev/MoonlitBeacon
+Source: https://github.com/hyodotdev/MoonlitBeacon
 ```
 
 ## Google Play release notes — English (`en-US`)

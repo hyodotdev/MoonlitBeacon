@@ -1,5 +1,8 @@
 # Player-care publication note (4.0.0)
 
+> Record of October 2026. Since 2026-12-26 there is no course, and only the player pages are deployed. The command in
+> use is in `apps/player-care/README.md`.
+
 Short deploy handoff for the combined public site: the privacy/support/terms
 pages plus the course/reference under `/MoonlitBeacon/` from one Hosting
 deploy. Nothing here is published by the implementer; the director deploys

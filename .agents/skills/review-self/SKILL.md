@@ -59,11 +59,10 @@ These have actually come up. Start here every round.
 | **A bulk replace mashed different values together** | Scan for adjacent identical lines. Changing `phase-00`/`phase-01` to `chapter-01` once made both the same |
 | **Numbering system only half-changed** | There was a table whose heading said "Lesson" while values were still 0-based |
 | **A command written in the docs does not run** | Copy the written command as-is and run it. `pnpm verify` once failed because it could not find `godot` |
-| **Dead anchors** | `onBrokenAnchors` defaults to `warn`, so the build passes. Look with `node .github/scripts/check-anchors.mjs` |
 | **Hardcoded absolute paths** | `grep -rnE "[A-Za-z]:[\\\\/](Users|Github)" notes .claude scripts` — dies on someone else's PC |
 | **Placeholders left on screen** | Look at a device screenshot. Gray rectangles, debug strings, default fonts |
 | **Exaggerating a representative device run as all-direction E2E** | On a visual change, split the three rows in the [visual E2E evidence contract](../moonlit-workflows/references/visual-e2e.md) — physical device, production-PNG exhaustive, automated checks — and write empty cells in the direction matrix |
-| **Clip budget exceeded** | Silent? Under 1MB? |
+| **Documents left behind** | Does `docs/game.md` still say what the game does? Do the privacy and support pages? |
 
 ## Repeat rounds — until nothing more comes out
 

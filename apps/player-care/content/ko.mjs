@@ -12,7 +12,6 @@ export const CONTENT = {
   navPrivacy: '개인정보처리방침',
   navTerms: '이용약관',
   navSupport: '고객지원',
-  navDocs: '강좌·문서',
   mainNavLabel: '페이지',
   contentsLabel: '이 페이지에서',
   navLanguageLabel: '언어',

@@ -24,4 +24,4 @@ the original text copy is still saved in Lesson 1.
 The Android APK shows credits on the Lesson 15 credits screen, and the same
 credits go in the itch.io page description.
 
-See `apps/docs/docs/assets/third-party.md` for the summary.
+See `docs/assets/third-party.md` for the summary.

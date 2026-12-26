@@ -12,7 +12,7 @@ import { readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 
 const GAME = 'apps/game';
-const MANIFEST = 'apps/docs/docs/assets/manifest.md';
+const MANIFEST = 'docs/assets/manifest.md';
 
 // res:// paths the manifest claims to cover
 const md = readFileSync(MANIFEST, 'utf8');
