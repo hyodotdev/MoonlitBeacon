@@ -5,7 +5,7 @@ import { env, httpAction } from './_generated/server';
 import { MAX_BODY_BYTES, checkEvent } from './contract';
 
 // The answers are what the game's queue acts on (`_on_request_completed` in analytics.gd):
-// 200 and 4xx for a bad event take it off the queue, 429 and 503 keep it for a later try.
+// 200 and 4xx for a bad event take it off the queue, 401, 429 and 503 keep it for a later try.
 function answer(status: number, retryAfterSeconds?: number): Response {
   return new Response(null, {
     status,
@@ -20,7 +20,11 @@ http.route({
   method: 'POST',
   handler: httpAction(async (ctx, request) => {
     // Closed until the owner opens it, so that a deployment alone collects nothing.
-    if (env.INGEST_ENABLED !== 'true') return answer(503, 300);
+    const keys = (env.INGEST_KEYS ?? '').split(/\s+/).filter(Boolean);
+    if (env.INGEST_ENABLED !== 'true' || keys.length === 0) return answer(503, 300);
+    // Before anything is read or stored. It turns away whoever only knows the address; the key is in
+    // the app, so it does not stop somebody who takes the app apart.
+    if (!keys.includes(request.headers.get('X-Moonlit-Key') ?? '')) return answer(401);
     if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return answer(413);
     const text = await request.text();
     if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return answer(413);

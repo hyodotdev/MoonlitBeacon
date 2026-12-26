@@ -42,6 +42,7 @@ func _test_consent_and_configuration() -> void:
 		"analytics_enabled": true,
 		"analytics_ingestion_hardened": false,
 		"analytics_ingest_url": "https://ingest.test/v1/events",
+		"analytics_ingest_key": "k".repeat(43),
 	}
 	_expect_false(
 		FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
@@ -50,6 +51,11 @@ func _test_consent_and_configuration() -> void:
 	_expect_true(
 		FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
 		"only settings that also declare remote-collection protection are valid")
+	for key in ["", "short", "k".repeat(40) + "\r\nX: 1", "k k".repeat(12), "k".repeat(65)]:
+		public_ingestion["analytics_ingest_key"] = key
+		_expect_false(FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
+			"no collection without a key the server can know: %d letters" % key.length())
+	public_ingestion["analytics_ingest_key"] = "k".repeat(43)
 	for address in ["", "http://ingest.test/v1/events", "https://", "https://ingest.test",
 			"https://ingest.test/v1/events?key=1", "https://a b.test/v1", "ftp://ingest.test/v1"]:
 		public_ingestion["analytics_ingest_url"] = address
@@ -382,6 +388,8 @@ func _test_allowlists_and_request_body() -> void:
 		"accepts cycle-reward settlement as the end reason")
 
 	var request: Dictionary = analytics.call("_test_request") as Dictionary
+	_expect_equal((request.get("headers") as PackedStringArray)[1], "X-Moonlit-Key: " + "k".repeat(43),
+		"the server hears only a game that carries its key")
 	_expect_equal(request.get("url"), "https://ingest.test/v1/events",
 		"sends to the address in the build settings")
 	var body: Dictionary = request.get("body", {}) as Dictionary

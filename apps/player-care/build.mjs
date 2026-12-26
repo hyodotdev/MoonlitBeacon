@@ -617,6 +617,13 @@ export async function build(outDir) {
 // its own needle (same split-needle trick as check-hygiene.mjs AUTHOR_HOME).
 const BANNED_TERM = new RegExp(`\\bphas${'e'}\\b`, 'i');
 
+// The day counts the policy may name, because something keeps them: the analytics server's own
+// deletion date, read from its code, and the return checks of the game.
+const RETENTION_DAYS = /RETENTION_DAYS = (\d+);/.exec(
+  readFileSync(new URL('../../services/analytics/convex/contract.ts', import.meta.url), 'utf8'),
+)[1];
+const KEPT_DAYS = [`deleted after ${RETENTION_DAYS} days`, 'came back 1, 7 or 30 days later'];
+
 const FORBIDDEN = [
   [BANNED_TERM, 'banned lesson term'],
   [/no accounts?/i, 'stale no-account framing'],
@@ -657,7 +664,7 @@ const PRIVACY_COMMON = [
   'Firebase',
   'IAPKit',
   SUPPORT_EMAIL,
-  '4.0.0',
+  '5.1.0',
   LINKS.iapkitDocs,
   LINKS.iapkitPrivacy,
   LINKS.convexPrivacy,
@@ -667,6 +674,7 @@ const PRIVACY_COMMON = [
   LINKS.applePrivacy,
   'Mixpanel',
   'Convex',
+  RETENTION_DAYS,
 ];
 
 const PRIVACY_LOCALE = {
@@ -821,8 +829,9 @@ export async function checkBuilt(outDir) {
         problems.push(`${where}: <${tag}> opens ${opens}, closes ${closes}`);
       }
     }
+    const claims = KEPT_DAYS.reduce((rest, kept) => rest.replaceAll(kept, ''), text);
     for (const [pattern, label] of FORBIDDEN) {
-      if (pattern.test(text)) problems.push(`${where}: ${label}`);
+      if (pattern.test(claims)) problems.push(`${where}: ${label}`);
     }
 
     const strings = LOCALES.includes(expectedLang) ? content[expectedLang] : content.en;

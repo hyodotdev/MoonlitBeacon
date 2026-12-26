@@ -34,7 +34,7 @@ Docs site: **https://hyodotdev.github.io/MoonlitBeacon/**
 | Controls | Full-screen floating move stick, auto-attack, dash button |
 | IAP | **godot-iap 3.6.1** + IAPKit (publishable key at export time) |
 | Application id | `com.crossplatformkorea.moonlitbeacon` |
-| Version | **5.0.1** |
+| Version | **5.1.0** |
 | License | MIT code; third-party assets keep their own ([notices](THIRD_PARTY_NOTICES.md)) |
 
 808 × 360 is exactly one third of the Pixel 10 landscape panel, so the flat

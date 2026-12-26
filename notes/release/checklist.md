@@ -217,7 +217,8 @@ are in [`analytics-launch.md`](./analytics-launch.md).
       They bound cost, not truth: the address is public, so a stranger can
       still send events that look real
 - [ ] Release `firebase.cfg` has the correct `[firebase] web_api_key` and
-      `[analytics] enabled=true`, `ingestion_hardened=true`, `ingest_url`.
+      `[analytics] enabled=true`, `ingestion_hardened=true`, `ingest_url`, `ingest_key`
+      (`pnpm analytics:config`).
       `ingestion_hardened` is set only after the protection above is
       confirmed remotely; do not leave the config original in the repo,
       logs, or the direct-distribution APK

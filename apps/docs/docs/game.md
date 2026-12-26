@@ -20,7 +20,7 @@ title: The game we are making
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.0.1 (iOS build 20 / Android versionCode 24) |
+| Project version | 5.1.0 (iOS build 21 / Android versionCode 25) |
 
 ### One-line pitch
 
@@ -729,8 +729,8 @@ optional feature.
 
 Anonymous game analytics is a **opt-in consent feature** separate from
 the global ladder. It only runs when the shipping build's `firebase.cfg`
-has `[analytics] enabled=true`, `ingestion_hardened=true`, and an https
-`ingest_url`, **and** the player explicitly allows it. The first start
+has `[analytics] enabled=true`, `ingestion_hardened=true`, an https
+`ingest_url` and the server's `ingest_key`, **and** the player explicitly allows it. The first start
 asks once, before the login card; Settings changes the answer. The address belongs
 to the small server in `services/analytics`, which refuses any event that
 is not on its list, stops at a fixed number of events a day, and deletes

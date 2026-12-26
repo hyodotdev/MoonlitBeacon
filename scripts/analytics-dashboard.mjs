@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parseEventText } from './analyze-game-analytics.mjs';
 import { buildDashboard, renderPage } from './lib/analytics-dashboard.mjs';
+import { LIVE_SERVER } from './lib/analytics-server.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2).filter((arg) => arg !== '--');
@@ -22,7 +23,7 @@ const PAGE_SIZE = 2000;
 function readPage(cursor) {
   const request = JSON.stringify({ since: 0, paginationOpts: { numItems: PAGE_SIZE, cursor } });
   const result = spawnSync('pnpm', ['-s', 'exec', 'convex', 'run',
-    ...(args.includes('--local') ? [] : ['--prod']), 'events:page', request], {
+    ...(args.includes('--local') ? [] : ['--deployment', LIVE_SERVER]), 'events:page', request], {
     cwd: join(root, 'services/analytics'), encoding: 'utf8', maxBuffer: 256 * 1024 * 1024,
   });
   if (result.status !== 0) {

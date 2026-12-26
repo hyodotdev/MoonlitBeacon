@@ -267,7 +267,7 @@ Launch the app and open Store > Lantern Colors. This non-consumable unlocks Moon
       5-language privacy policy and both stores' privacy answers.
 - [ ] First checked the quota-limited collection server live, then injected
       the later-release `firebase.cfg` `[analytics] enabled=true`,
-      `ingestion_hardened=true` and `ingest_url` from outside the repo, and
+      `ingestion_hardened=true`, `ingest_url` and `ingest_key` from outside the repo, and
       confirmed
       consent/deny/withdraw on those Android and iOS builds on device.
 - [ ] Purchase product/transaction IDs are not in the game-analytics

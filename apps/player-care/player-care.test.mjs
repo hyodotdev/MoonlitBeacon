@@ -169,6 +169,19 @@ test('a changed picture is reported as stale', async () => {
   }
 });
 
+test('a day count that nothing keeps is refused', async () => {
+  const { dir } = await freshBuild();
+  try {
+    const page = join(dir, 'en', 'privacy.html');
+    const text = readFileSync(page, 'utf8');
+    assert.ok(text.includes('deleted after 90 days'));
+    writeFileSync(page, text.replace('deleted after 90 days', 'deleted after 60 days'));
+    await assert.rejects(checkBuilt(dir), /en\/privacy\.html: invented day-count deadline/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('dual layouts are byte-identical', async () => {
   const { dir, pages } = await freshBuild();
   try {

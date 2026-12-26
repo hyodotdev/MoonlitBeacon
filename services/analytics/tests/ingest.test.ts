@@ -8,6 +8,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   vi.stubEnv('INGEST_ENABLED', 'true');
+  vi.stubEnv('INGEST_KEYS', 'old-key new-key');
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -15,9 +16,9 @@ afterEach(() => {
 });
 
 type Server = ReturnType<typeof server>;
-const send = async (t: Server, body: unknown) => (await t.fetch('/v1/events', {
+const send = async (t: Server, body: unknown, key = 'new-key') => (await t.fetch('/v1/events', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', ...(key && { 'X-Moonlit-Key': key }) },
   body: typeof body === 'string' ? body : JSON.stringify(body),
 })).status;
 const stored = (t: Server) => t.run((ctx) => ctx.db.query('events').collect());
@@ -42,6 +43,23 @@ test('nothing is taken in until the owner opens it', async () => {
     expect(await send(t, sample())).toBe(503);
   }
   expect(await stored(t)).toHaveLength(0);
+});
+
+test('only a game that carries a key in use is heard', async () => {
+  const t = server();
+  for (const key of ['', 'wrong', 'old-key new-key', 'new-ke', 'NEW-KEY']) {
+    expect(await send(t, sample(), key), `key "${key}"`).toBe(401);
+  }
+  expect(await stored(t)).toHaveLength(0);
+  expect(await send(t, sample(1), 'old-key')).toBe(200);
+  expect(await send(t, sample(2), 'new-key')).toBe(200);
+  // A key that leaked is taken off the list; with no key at all nothing gets in.
+  vi.stubEnv('INGEST_KEYS', 'new-key');
+  expect(await send(t, sample(3), 'old-key')).toBe(401);
+  for (const none of ['', '  ']) {
+    vi.stubEnv('INGEST_KEYS', none);
+    expect(await send(t, sample(3), '')).toBe(503);
+  }
 });
 
 test('a request that could carry something else is refused as a whole', async () => {

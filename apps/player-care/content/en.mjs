@@ -40,7 +40,7 @@ export const CONTENT = {
 
   privacyTitle: 'Privacy Policy — Moonlit Beacon',
   privacyLede: 'What Moonlit Beacon collects, and how it is handled.',
-  updated: 'Updated for version 4.0.0.',
+  updated: 'Updated for version 5.1.0.',
   privacySections: [
     {
       id: 'sign-in',
@@ -127,7 +127,14 @@ export const CONTENT = {
       id: 'analytics',
       num: '8',
       h: 'Analytics',
-      html: `<p>Optional gameplay analytics stays off unless two switches agree: the shipped build's export configuration and your explicit consent in Settings, which defaults to off.</p>`,
+      html: `<ul class="tight">
+<li>Gameplay analytics are optional. The game asks when you first start it and sends nothing unless you agree. You can switch this on or off in Settings at any time, and refusing changes nothing about the game or its rewards.</li>
+<li>If you agree, the game sends how it was played: that it was opened and whether that was the first time that day, week or month; the heroes, relics and upgrades chosen; the nights and places reached; the length, score and outcome of a run; the day you first agreed and whether you came back 1, 7 or 30 days later; the app version, the kind of device (such as Android or iOS), the language and the time.</li>
+<li>It never sends your name, player ID, account, email, purchases, advertising ID or device ID. Records carry only temporary numbers, made anew each time the game starts and each time a run begins.</li>
+<li>Records are stored on servers in the United States provided by Convex (<a href="${LINKS.convexPrivacy}">privacy policy</a>) and deleted after 90 days. Convex handles your IP address to make the connection; it is not stored with the game's records.</li>
+<li>They are used only to find and fix the hard parts of the game. They are not used for advertising or tracking, and they are not sold.</li>
+<li>Switching it off deletes unsent records and the analytics data kept on your device at once. Records already sent cannot be traced to you, so they cannot be picked out; they are deleted after 90 days.</li>
+</ul>`,
     },
     {
       id: 'purchases',
@@ -158,7 +165,7 @@ export const CONTENT = {
       id: 'changes',
       num: '11',
       h: 'Changes to this policy',
-      html: `<p>When the game changes how it handles data, this page is updated with the new version. This edition covers version 4.0.0.</p>`,
+      html: `<p>When the game changes how it handles data, this page is updated with the new version. This edition covers version 5.1.0.</p>`,
     },
   ],
 

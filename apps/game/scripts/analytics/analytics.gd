@@ -793,7 +793,7 @@ func _try_flush() -> void:
 	_in_flight_id = str(request.get("id", ""))
 	var error: Error = _http.request(
 		str(request.get("url", "")),
-		["Content-Type: application/json"],
+		request.get("headers", PackedStringArray()),
 		HTTPClient.METHOD_POST,
 		JSON.stringify(request.get("body", {})))
 	if error != OK:
@@ -878,6 +878,10 @@ func _request_for_head() -> Dictionary:
 	return {
 		"id": document_id,
 		"url": str(_config.get("analytics_ingest_url", "")),
+		"headers": PackedStringArray([
+			"Content-Type: application/json",
+			"X-Moonlit-Key: " + str(_config.get("analytics_ingest_key", "")),
+		]),
 		"body": _request_body(document_id, payload),
 	}
 
@@ -1279,6 +1283,7 @@ func _test_configure(consent_granted: bool, config_enabled: bool = true,
 		"analytics_ingestion_hardened": config_enabled,
 		"analytics_allow_debug": true,
 		"analytics_ingest_url": "https://ingest.test/v1/events" if config_enabled else "",
+		"analytics_ingest_key": "k".repeat(43) if config_enabled else "",
 	}
 	_session_id = "1".repeat(32)
 	_queue_nonce = ""

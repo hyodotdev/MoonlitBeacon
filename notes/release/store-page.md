@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.0.1 |
+| Version | 5.1.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.0.1.apk` |
+| File | `MoonlitBeacon-5.1.0.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -605,101 +605,111 @@ Source and course: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.0.1
+Moonlit Beacon 5.1.0
 
-- The first start after installing no longer stops on a still picture. Beacons light up along the hills while the game gets ready.
-- The first night opens much sooner.
-- The first hint now sends you to the small map, where the beacons are marked.
+- Beacons and detours no longer hide behind trees and tents.
+- The arrow points at a Guardian even when it is off the screen or behind the small map.
+- Arriving somewhere new, you are told what to expect there.
+- New: the game asks once whether it may collect anonymous play statistics to improve the hard parts. Say no and nothing is sent. You can change your answer in Settings.
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.0.1
+달빛 봉화 5.1.0
 
-- 설치하고 처음 켤 때 화면이 멈춰 있던 문제를 고쳤습니다. 준비하는 동안 산등성이를 따라 봉화가 하나씩 켜집니다.
-- 첫 밤이 훨씬 빨리 열립니다.
-- 첫 안내가 봉화가 표시된 작은 지도를 알려 줍니다.
+- 봉화와 샛길이 나무나 천막 뒤에 숨지 않습니다.
+- 수호자가 화면 밖이나 작은 지도 뒤에 있어도 화살표가 알려 줍니다.
+- 새로운 곳에 들어서면 무엇이 기다리는지 알려 줍니다.
+- 새로 추가: 어려운 곳을 고치기 위해 익명 플레이 통계를 모아도 되는지 한 번 묻습니다. 거절하면 아무것도 보내지 않으며, 설정에서 언제든 바꿀 수 있습니다.
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.0.1
+月明かりの烽火 5.1.0
 
-- インストール後の初回起動で画面が止まったままになる問題を直しました。準備のあいだ、山の尾根に烽火が一つずつともります。
-- 最初の夜がずっと早く始まります。
-- 最初の案内で、烽火がのっている小さな地図を紹介するようにしました。
+- 烽火や寄り道が木や天幕の後ろに隠れなくなりました。
+- 守護者が画面の外や小さな地図の後ろにいても、矢印が場所を示します。
+- 新しい場所に入ると、何が待っているかをお知らせします。
+- 新機能：難しい箇所を直すため、匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます。
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.0.1
+月光烽火 5.1.0
 
-- 修复了安装后首次启动时画面停住不动的问题。准备期间，山脊上的烽火会一座座点亮。
-- 第一个夜晚打开得快多了。
-- 最初的提示会告诉你看小地图，烽火都标在上面。
+- 烽火和岔路不再被树木或帐篷挡住。
+- 守护者在画面外或小地图后面时，箭头也会指出它的位置。
+- 进入新地点时，会告诉你那里有什么在等着。
+- 新增：为了改进过难的地方，游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改。
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.0.1
+月光烽火 5.1.0
 
-- 修正了安裝後首次啟動時畫面停住不動的問題。準備期間，山脊上的烽火會一座座點亮。
-- 第一個夜晚開啟得快多了。
-- 最初的提示會告訴你看小地圖，烽火都標在上面。
+- 烽火和岔路不再被樹木或帳篷擋住。
+- 守護者在畫面外或小地圖後面時，箭頭也會指出牠的位置。
+- 進入新地點時，會告訴你那裡有什麼在等著。
+- 新增：為了改善過難的地方，遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改。
 ```
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.0.1
+Moonlit Beacon 5.1.0
 
-- The first start after installing no longer stops on a still picture. Beacons light up along the hills while the game gets ready.
-- The first night opens much sooner.
-- The first hint now sends you to the small map, where the beacons are marked.
+- Beacons and detours no longer hide behind trees and tents.
+- The arrow points at a Guardian even when it is off the screen or behind the small map.
+- Arriving somewhere new, you are told what to expect there.
+- New: the game asks once whether it may collect anonymous play statistics to improve the hard parts. Say no and nothing is sent. You can change your answer in Settings.
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.0.1
+달빛 봉화 5.1.0
 
-- 설치하고 처음 켤 때 화면이 멈춰 있던 문제를 고쳤습니다. 준비하는 동안 산등성이를 따라 봉화가 하나씩 켜집니다.
-- 첫 밤이 훨씬 빨리 열립니다.
-- 첫 안내가 봉화가 표시된 작은 지도를 알려 줍니다.
+- 봉화와 샛길이 나무나 천막 뒤에 숨지 않습니다.
+- 수호자가 화면 밖이나 작은 지도 뒤에 있어도 화살표가 알려 줍니다.
+- 새로운 곳에 들어서면 무엇이 기다리는지 알려 줍니다.
+- 새로 추가: 어려운 곳을 고치기 위해 익명 플레이 통계를 모아도 되는지 한 번 묻습니다. 거절하면 아무것도 보내지 않으며, 설정에서 언제든 바꿀 수 있습니다.
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.0.1
+月明かりの烽火 5.1.0
 
-- インストール後の初回起動で画面が止まったままになる問題を直しました。準備のあいだ、山の尾根に烽火が一つずつともります。
-- 最初の夜がずっと早く始まります。
-- 最初の案内で、烽火がのっている小さな地図を紹介するようにしました。
+- 烽火や寄り道が木や天幕の後ろに隠れなくなりました。
+- 守護者が画面の外や小さな地図の後ろにいても、矢印が場所を示します。
+- 新しい場所に入ると、何が待っているかをお知らせします。
+- 新機能：難しい箇所を直すため、匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます。
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.0.1
+月光烽火 5.1.0
 
-- 修复了安装后首次启动时画面停住不动的问题。准备期间，山脊上的烽火会一座座点亮。
-- 第一个夜晚打开得快多了。
-- 最初的提示会告诉你看小地图，烽火都标在上面。
+- 烽火和岔路不再被树木或帐篷挡住。
+- 守护者在画面外或小地图后面时，箭头也会指出它的位置。
+- 进入新地点时，会告诉你那里有什么在等着。
+- 新增：为了改进过难的地方，游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改。
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.0.1
+月光烽火 5.1.0
 
-- 修正了安裝後首次啟動時畫面停住不動的問題。準備期間，山脊上的烽火會一座座點亮。
-- 第一個夜晚開啟得快多了。
-- 最初的提示會告訴你看小地圖，烽火都標在上面。
+- 烽火和岔路不再被樹木或帳篷擋住。
+- 守護者在畫面外或小地圖後面時，箭頭也會指出牠的位置。
+- 進入新地點時，會告訴你那裡有什麼在等著。
+- 新增：為了改善過難的地方，遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改。
 ```
 
 ## Bug reports
