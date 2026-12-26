@@ -155,6 +155,11 @@ func _lay_out_map(lines: int) -> void:
 	_sheet.offset_bottom = panel.offset_bottom + 2.0
 
 
+## Where the small map lies on the screen, for the pointers that must not count on what is behind it.
+func map_paper() -> Rect2:
+	return _sheet.get_global_rect()
+
+
 ## The hero whose face looks out of the corner.
 func set_hero(id: String) -> void:
 	hero_tag.show_hero(id)
@@ -1050,10 +1055,12 @@ func set_break(ratio: float, open: bool) -> void:
 		_break_bar = MiniGauge.new()
 		_boss.add_child(_break_bar)
 		_break_bar.size = Vector2(150.0, 5.0)
-	# Under the health bar, and under the line that names mutations when there is one.
-	var named: bool = _boss_detail != null and _boss_detail.visible
-	_break_bar.position = Vector2(_boss.size.x * 0.5 - 75.0,
-		_boss.size.y + (15.0 if named else 2.0))
+	# Under the health bar, and under the line that names mutations, tails and all, when there is one.
+	var top: float = _boss.size.y + 2.0
+	if _boss_detail != null and _boss_detail.visible:
+		top = _boss_detail.position.y + _boss_detail.get_theme_font("font").get_height(
+			_boss_detail.get_theme_font_size("font_size"))
+	_break_bar.position = Vector2(_boss.size.x * 0.5 - 75.0, top)
 	_break_bar.show_ratio(ratio, Color(0.6, 1.0, 0.8) if open else Color(1.0, 0.95, 0.72))
 
 

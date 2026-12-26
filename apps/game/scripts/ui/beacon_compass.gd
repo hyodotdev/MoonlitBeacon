@@ -32,6 +32,8 @@ const EDGE_INSET: float = ARROW_REACH + 12.0
 ## Leave the edge intersection as-is and an upward target's arrow and text
 ## hide fully behind the HUD.
 const TOP_HUD_SAFE_Y: float = 126.0
+## With a guardian its traits and the gauge that breaks it hang under its health as well.
+const GUARDIAN_HUD_SAFE_Y: float = 156.0
 ## Down the left side the chips, the build lines and the ember gauge reach lower than that.
 const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
 ## The voice strip lies along the bottom, and the dash button fills the lower right corner.
@@ -59,6 +61,9 @@ const SHOW_MARGIN: float = 48.0
 ## be noise if the arrow popped.
 const SHOW_DELAY_SECONDS: float = 0.3
 
+## How far a body has to come out from behind the small map before the arrow goes.
+const COVER_SLACK: float = 10.0
+
 ## Beacons are gold, the exit teal, the guardian blood-red. Pair color with
 ## a short word and a mark so meaning survives color vision and a small screen.
 const BEACON_COLOR: Color = Color(1.0, 0.84, 0.48, 1)
@@ -75,6 +80,8 @@ const SIGNS: Dictionary = {Mark.BEACON: 1, Mark.EXIT: 2, Mark.GUARDIAN: 3, Mark.
 
 ## The pointer that was here first. This one makes way for it.
 var first: BeaconCompass = null
+## The paper of the small map on the screen. What stands behind it is not in sight.
+var cover := Rect2()
 
 var _mark: Mark = Mark.NONE
 var _tint: Color = BEACON_COLOR
@@ -119,9 +126,11 @@ func _process(delta: float) -> void:
 ## The arena reports this every frame. safe_rect is internal coords excluding
 ## OS gestures and the notch, so arrow and text do not hide behind system edges.
 ##
-## target_extent is the radius the target is drawn at. Judging origin as a
+## target_extent is half the width the target is drawn at. Judging origin as a
 ## point made a guardian "off-screen" when the origin barely left, even with
 ## half the body visible, so an arrow sat on the boss in front of you.
+## The body stands on its origin and reaches up from there (`_body`). Taken for a
+## circle round it, a guardian past the top edge counted as seen when it was not.
 ## delta is the caller's frame time. Used to measure the pre-show wait
 ## (SHOW_DELAY_SECONDS) in game time.
 ##
@@ -148,15 +157,17 @@ func point_to(
 	# margin, so do not scale it.
 	var target_screen_extent: float = target_extent * maxf(
 		canvas_transform.x.length(), canvas_transform.y.length())
-	# Any body overlap is "visible" — no arrow needed.
-	if safe_rect.grow(target_screen_extent).has_point(target_screen):
+	# Any body overlap is "visible" — no arrow needed, unless the small map lies over all of it.
+	var covered: bool = _is_covered(target_screen, target_screen_extent, safe_rect)
+	if not covered and _touches(_body(target_screen, target_screen_extent), safe_rect):
 		_show_wait_seconds = -1.0
 		_fade(false)
 		return
 	if not _showing:
 		# Ignore the just-left edge band (inside SHOW_MARGIN); it must stay
 		# beyond that for SHOW_DELAY_SECONDS in a row before showing.
-		if safe_rect.grow(target_screen_extent + SHOW_MARGIN).has_point(target_screen):
+		if not covered and _touches(
+				_body(target_screen, target_screen_extent).grow(SHOW_MARGIN), safe_rect):
 			_show_wait_seconds = -1.0
 			return
 		_show_wait_seconds = maxf(_show_wait_seconds, 0.0) + delta
@@ -194,6 +205,31 @@ func point_to(
 	_label.position = Vector2(middle - position.x - _label.size.x * 0.5, 20.0).rotated(-rotation)
 
 
+## What a body that stands at `at` takes up on the screen: little below its feet, most above them.
+static func _body(at: Vector2, extent: float) -> Rect2:
+	return Rect2(at.x - extent, at.y - extent * 1.6, extent * 2.0, extent * 1.8)
+
+
+## Like `intersects`, but a point counts as well.
+static func _touches(body: Rect2, screen: Rect2) -> bool:
+	return body.position.x < screen.end.x and body.end.x >= screen.position.x \
+		and body.position.y < screen.end.y and body.end.y >= screen.position.y
+
+
+## Whether the small map hides all that would be on the screen of a body, or the spot at the edge
+## where it would come in. Once the arrow is up the body has to come out a little further.
+func _is_covered(at: Vector2, extent: float, safe_rect: Rect2) -> bool:
+	var paper: Rect2 = cover if first == null or not is_instance_valid(first) else first.cover
+	if not paper.has_area():
+		return false
+	var body: Rect2 = _body(at, extent)
+	var low: Vector2 = body.position.clamp(safe_rect.position, safe_rect.end)
+	var high: Vector2 = body.end.clamp(safe_rect.position, safe_rect.end)
+	# The paper is pinned to the corner: what lies above it or to its right is off the screen.
+	paper = paper.expand(Vector2(safe_rect.end.x, safe_rect.position.y))
+	return paper.grow(COVER_SLACK if _showing else 0.0).encloses(Rect2(low, high - low))
+
+
 ## Where a ray from screen center along `direction` meets the screen edge.
 ##
 ## Orbit a fixed radius and it floats near center and blocks the view.
@@ -213,7 +249,7 @@ func _edge_point(direction: Vector2, safe_rect: Rect2) -> Vector2:
 	var edge: Vector2 = safe_rect.get_center() + direction * minf(tx, ty)
 	# Drop it to the first empty row under the top HUD, or lift it over what lies below. Rotation
 	# still aims at the real target, so a slight shift does not change which way to go.
-	var top: float = TOP_HUD_SAFE_Y
+	var top: float = GUARDIAN_HUD_SAFE_Y if _mark == Mark.GUARDIAN else TOP_HUD_SAFE_Y
 	if edge.x < safe_rect.position.x + LEFT_HUD_SAFE.x:
 		top = LEFT_HUD_SAFE.y
 	elif edge.x > safe_rect.end.x - MAP_SAFE.x:

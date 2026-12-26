@@ -39,12 +39,21 @@ func _run() -> void:
 	_point(compass, Vector2(404, 60), from)
 	_expect_false(_showing(compass), "no arrow for a boss visible at the top of the screen")
 
-	# A boss whose origin is just off screen but whose body still overlaps.
-	_point(compass, Vector2(404, -20), from)
-	_expect_false(_showing(compass), "no arrow when the body still overlaps the screen")
+	# A boss whose origin is just off screen but whose body still overlaps: it stands on its origin,
+	# so past the bottom edge its head looks in.
+	for spot: Vector2 in [Vector2(404, 400), Vector2(-20, 180), Vector2(828, 180)]:
+		for _i in 30:
+			_point(compass, spot, from, FRAME)
+		_expect_false(_showing(compass), "no arrow when the body still overlaps the screen %s" % spot)
+	# Past the top edge there is nothing left of it to see.
+	for _i in 30:
+		_point(compass, Vector2(404, -70), from, FRAME)
+	_expect_true(_showing(compass), "points at a guardian that stands above the screen")
+	_point(compass, Vector2(404, 60), from)
 
 	# Border zone (off screen but inside SHOW_MARGIN) — must not appear even if it flickers.
-	_point(compass, Vector2(404, -60), from)
+	for _i in 30:
+		_point(compass, Vector2(404, -40), from, FRAME)
 	_expect_false(_showing(compass), "does not appear in the border zone")
 
 	# Even fully off screen, it must not appear before SHOW_DELAY_SECONDS is filled.
@@ -90,8 +99,8 @@ func _run() -> void:
 		"stray wait resets when there is no target")
 
 	# With a zoomed camera, a 30px world radius becomes a 34px screen radius:
-	# even if the center is 30px above the screen, some of the body still shows, so an already-visible arrow must
-	# Using the radius in world coords as-is keeps this case visible.
+	# even if its feet are 52px under the screen, its head still shows, so an arrow that is up must go.
+	# Using the radius in world coords as-is (48px of body) keeps this case visible.
 	var camera := Camera2D.new()
 	camera.position = from
 	camera.zoom = Vector2.ONE * WORLD_CAMERA_ZOOM
@@ -101,14 +110,30 @@ func _run() -> void:
 	for _i in 30:
 		_point_at_screen(compass, Vector2(404, -240), from, FRAME)
 	_expect_true(_showing(compass), "still points at a distant guardian with a zoomed camera")
-	_point_at_screen(compass, Vector2(404, -30), from)
+	_point_at_screen(compass, Vector2(404, 412), from)
 	_expect_false(
 		_showing(compass),
 		"arrow hides when a zoomed guardian body still overlaps the screen")
 
-	# Nothing is written over the lines on the left, and two pointers keep apart.
+	# The small map hides what stands behind it, so a guardian there still needs its arrow.
 	camera.queue_free()
 	await get_tree().process_frame
+	(compass as BeaconCompass).cover = Rect2(662, 4, 138, 118)
+	_point(compass, Vector2(404, 60), from)
+	for spot: Vector2 in [Vector2(730, 60), Vector2(730, -50)]:
+		for _i in 30:
+			_point(compass, spot, from, FRAME)
+		_expect_true(_showing(compass), "points at a guardian behind the small map %s" % spot)
+		_expect_true(compass.position.y > 122.0 or compass.position.x < 662.0,
+			"and the arrow is not behind it too")
+		_point(compass, Vector2(620, 60), from)
+		_expect_false(_showing(compass), "no arrow once the body is out from behind the map")
+	for _i in 30:
+		_point(compass, Vector2(670, 60), from, FRAME)
+	_expect_false(_showing(compass), "no arrow while part of the body looks out beside the map")
+	(compass as BeaconCompass).cover = Rect2()
+
+	# Nothing is written over the lines on the left, and two pointers keep apart.
 	for _i in 30:
 		_point(compass, Vector2(-900, -500), from, FRAME)
 	_expect_true(compass.position.y >= BeaconCompass.LEFT_HUD_SAFE.y,

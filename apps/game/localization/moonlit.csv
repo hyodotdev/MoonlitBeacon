@@ -72,6 +72,7 @@ QUIT_YES,끝내기,Quit,終了,退出,退出
 QUIT_NO,돌아가기,Cancel,戻る,取消,取消
 RELIC_PICK,달빛이 하나를 내민다,The moonlight offers a gift,月明かりが贈り物を差し出す,月光送来一份礼物,月光送來一份禮物
 RELIC_GAINED,%s 하나 더! 이제 %d개,Another %s! That makes %d,%sをもう一つ！これで%d個,又得到%s！现在有%d个,又得到%s！現在有%d個
+RELIC_GAINED_FIRST,%s 얻었다!,You found %s!,%sを手に入れた！,得到%s！,得到%s！
 RELIC_DEW_HUNTER_NAME,이슬 사냥꾼,Dew Hunter,露の狩人,月露猎手,月露獵手
 RELIC_DEW_HUNTER_DESC,달빛 이슬이 1.5배 자주 떨어진다,Moon dew falls half again as often,月のしずくが1.5倍よく落ちる,月露掉落机会提高到1.5倍,月露掉落機會提高到1.5倍
 RELIC_HEAVY_ARROW_NAME,무거운 월륜,Heavy Moon Disc,重い月輪,重型月轮,重型月輪
@@ -229,6 +230,12 @@ RAID_CARAVAN,불씨를 나르는 녀석이다! 놓치지 마,Someone is hauling 
 RAID_SQUALL,눈보라다! 틈을 찾아 빠져나가,A blizzard! Find the gap and slip out,吹雪だ！すき間を見つけて抜けよう,暴风雪！找到空隙钻出去,暴風雪！找到空隙鑽出去
 RAID_TIDE,늪에서 올라온다! 사이로 빠져나가,They rise from the bog! Slip between them,沼から上がってくる！間を抜けよう,从沼泽里冒出来了！从中间穿过去,從沼澤裡冒出來了！從中間穿過去
 RAID_VIGIL,뒤에서도 온다! 돌아봐!,Behind you too! Turn around!,後ろからも来る！ふり向いて！,后面也有！快回头！,後面也有！快回頭！
+PLACE_FOREST_HINT,숲은 숨기 좋지. 둘러싸이면 봉화 쪽으로 뛰어,"Good hiding, this forest. If they ring you, run for the beacon",この森は隠れやすい。囲まれたら烽火のほうへ走れ,这林子好藏身。被围住就往烽火那边跑,這林子好藏身。被圍住就往烽火那邊跑
+PLACE_FIELD_HINT,들판은 사방이 트였어. 양쪽을 다 살펴,It is all open here. Watch both sides,ひらけた野原だ。両側に気をつけて,这片原野很开阔。两边都要留神,這片原野很開闊。兩邊都要留神
+PLACE_CAMP_HINT,이 야영지엔 불씨를 나르는 녀석이 있대,They say someone hauls embers through this camp,この野営地には火種を運ぶやつがいるらしい,听说这营地有家伙在搬火种,聽說這營地有傢伙在搬火種
+PLACE_FROST_HINT,여긴 눈보라가 벽처럼 밀려와. 틈을 찾아,Blizzards roll in like a wall here. Look for the gap,ここの吹雪は壁みたいに来る。すき間を探して,这里的暴风雪像墙一样压过来。要找空隙,這裡的暴風雪像牆一樣壓過來。要找空隙
+PLACE_MARSH_HINT,발밑을 조심해. 늪에 뭔가 숨어 있어,Mind your step. Something hides in the bog,足もとに気をつけて。沼に何かいる,小心脚下。沼泽里藏着东西,小心腳下。沼澤裡藏著東西
+PLACE_RUINS_HINT,폐허에선 뒤도 자주 돌아봐,"In these ruins, look behind you too",この廃墟では後ろにも気をつけて,在这废墟里也要留意背后,在這廢墟裡也要留意背後
 RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
 RELIC_DROPPED,%s 떨어뜨렸어! 9초 안에 주워!,You dropped %s! Grab it in 9 seconds!,%sを落とした！9秒以内に拾って！,%s掉了！9秒内捡回来！,%s掉了！9秒內撿回來！
 RELIC_RECLAIMED,%s 되찾았다!,Got %s back!,%sを取り戻した！,%s找回来了！,%s找回來了！
@@ -1369,3 +1376,4 @@ N13_GUARDIAN_1_ECLIPSE,"내 탓이라고, 줄곧 생각했다",My fault. I have 
 N14_END_1_KNIGHT,"나리가 나를 재우고, 제 발로 나갔군",So Nari put me to sleep and walked out on her own,ナリは私を眠らせ、自分の足で出ていったのか,娜莉让我睡着，自己走了出去,娜莉讓我睡著，自己走了出去
 N17_START_1_DANCER,나는 매듭을 하나 묶어 식탁에 올려 두었다,I tied a knot and left it on the table,結び目をひとつ作って、食卓に置いておいた,我打了一个绳结，放在饭桌上,我打了一個繩結，放在飯桌上
 N26_END_1_SAGE,내 이름이… 뭐였지? 방금까지 알았는데,My name… what was it? I knew it a moment ago,私の名は…何だった？今の今まで、覚えていたのに,我的名字……是什么来着？刚才还记得的,我的名字……是什麼來著？剛才還記得的
+DIALOGUE_SKIP,건너뛰기,Skip,スキップ,跳过,跳過

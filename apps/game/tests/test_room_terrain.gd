@@ -57,6 +57,12 @@ func _run() -> void:
 		for plan_seed in PLAN_SEEDS:
 			room.build(room_kind, plan_seed)
 			_test_place(room, "%s seed %d" % [id, plan_seed])
+		# One map in ten used to hide its beacon or its detour, so this looks at more maps.
+		for index in 12:
+			room.build(room_kind, 1_000 + index * 37)
+			for site in room.beacon_sites():
+				_expect_true(room.is_clear(site, 42.0, 10.0) and not room.is_behind(site),
+					"%s map %d keeps a beacon site %s open and in sight" % [id, index, site])
 		room.build(room_kind, 730_421)
 		_test_place(room, id)
 
@@ -154,6 +160,7 @@ func _test_plan(room: Room, obstacles: Array[Dictionary], label: String) -> void
 		_expect_true(room.is_clear(clearing, 60.0), "%s a clearing is open" % label)
 	for site in room.beacon_sites():
 		_expect_true(room.is_clear(site, 42.0, 10.0), "%s a beacon has room" % label)
+		_expect_false(room.is_behind(site), "%s nothing tall hides a beacon %s" % [label, site])
 	var landmarks: int = 0
 	var in_the_way: int = 0
 	for obstacle in obstacles:

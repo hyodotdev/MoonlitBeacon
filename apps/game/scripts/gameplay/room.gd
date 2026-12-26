@@ -58,6 +58,8 @@ const SOLIDS_PER_VIEW: int = 2
 const VEIL_ALPHA: float = 0.42
 const VEIL_SPEED: float = 5.0
 const VEIL_EVERY: int = 4
+## Pieces lower than this hide nothing.
+const HIDING_HEIGHT: float = 60.0
 
 ## Map start, four doors, and eight normal spawns stay clear regardless of seed.
 ##
@@ -185,12 +187,12 @@ func floor_paint() -> ShaderMaterial:
 	return _ground.material as ShaderMaterial
 
 
-## Open ground a beacon may stand in, one point per clearing.
+## Open ground a beacon may stand in, one point per clearing, never behind a tree or a tent.
 func beacon_sites() -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	if plan != null:
 		for clearing in plan.clearings:
-			result.append(nearest_clear(clearing, 42.0, 10.0))
+			result.append(nearest_in_sight(clearing, 42.0, 10.0))
 	return result
 
 
@@ -776,6 +778,34 @@ func nearest_clear(at: Vector2, radius: float = 0.0, margin: float = 0.0) -> Vec
 			if is_clear(candidate, radius, margin):
 				return candidate
 	return result
+
+
+## Whether a tall piece standing in front hides what stands at `at`.
+func is_behind(at: Vector2) -> bool:
+	for one in standing:
+		var foot: Vector2 = one["at"]
+		if at.y >= foot.y:
+			continue
+		var size: Vector2 = kind.kit.size(one["piece"])
+		if size.y > HIDING_HEIGHT and absf(at.x - foot.x) < size.x * 0.46 \
+				and at.y > foot.y - size.y:
+			return true
+	return false
+
+
+## `nearest_clear()` for something the player has to find: also out from behind tall pieces.
+## Falls back to the clear spot when everything around is covered.
+func nearest_in_sight(at: Vector2, radius: float = 0.0, margin: float = 0.0) -> Vector2:
+	var clear: Vector2 = nearest_clear(at, radius, margin)
+	if not is_behind(clear):
+		return clear
+	for ring in range(1, 13):
+		for spoke in 16:
+			var candidate: Vector2 = clear + Vector2.DOWN.rotated(
+				TAU * float(spoke) / 16.0) * float(ring) * 10.0
+			if is_clear(candidate, radius, margin) and not is_behind(candidate):
+				return candidate
+	return clear
 
 
 ## Split one physics tick of motion into small steps and slide along circle structures.

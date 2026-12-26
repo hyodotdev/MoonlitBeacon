@@ -142,7 +142,7 @@ grow_horizontal = 0
 focus_mode = 0
 theme_override_fonts/font = ExtResource("font")
 theme_override_font_sizes/font_size = 12
-text = "SKIP"
+text = "DIALOGUE_SKIP"
 
 [node name="Blip" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("blip")

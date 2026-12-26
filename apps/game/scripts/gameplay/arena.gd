@@ -5227,7 +5227,7 @@ func _announce_relic_gain(
 	if family == Relic.Family.NONE:
 		var gained: String = tr("CYCLE_REWARD_DOUBLE") % [
 			display_name, stack, _completed_cycle] \
-			if cycle_reward else tr("RELIC_GAINED") % [display_name, stack]
+			if cycle_reward else _relic_gained_line(display_name, stack)
 		_hud.announce(gained, relic.accent)
 		return
 
@@ -5257,6 +5257,13 @@ func _announce_relic_gain(
 			if cycle_reward else tr("EVOLUTION_PROGRESS_BANNER") % [
 				family_name, int(after["progress"]), int(after["evolve_at"])]
 	_hud.announce(message, Relic.family_accent(family))
+
+
+## The first one is not "another".
+func _relic_gained_line(display_name: String, stack: int) -> String:
+	if stack <= 1:
+		return tr("RELIC_GAINED_FIRST") % display_name
+	return tr("RELIC_GAINED") % [display_name, stack]
 
 
 func _refresh_evolution_hud(preferred: Relic.Family = Relic.Family.NONE) -> void:
@@ -5296,22 +5303,24 @@ func _strongest_family() -> Relic.Family:
 	return best
 
 
+## What to expect of this place, said on the way in. Nobody has attacked yet, so it must not
+## sound like the line `_raid()` shouts when somebody does.
 func _announce_world_rule() -> void:
 	if _over:
 		return
 	match _encounter_kind():
 		RoomKind.Encounter.CROSSFIRE:
-			_hud.announce(tr("RAID_CROSSFIRE"), Color(0.72, 0.88, 1.0, 1))
+			_hud.announce(tr("PLACE_FIELD_HINT"), Color(0.72, 0.88, 1.0, 1), 2.5)
 		RoomKind.Encounter.CARAVAN:
-			_hud.announce(tr("RAID_CARAVAN"), Color(1.0, 0.7, 0.38, 1))
+			_hud.announce(tr("PLACE_CAMP_HINT"), Color(1.0, 0.7, 0.38, 1), 2.5)
 		RoomKind.Encounter.SQUALL:
-			_hud.announce(tr("RAID_SQUALL"), Color(0.8, 0.9, 1.0, 1))
+			_hud.announce(tr("PLACE_FROST_HINT"), Color(0.8, 0.9, 1.0, 1), 2.5)
 		RoomKind.Encounter.TIDE:
-			_hud.announce(tr("RAID_TIDE"), Color(0.62, 1.0, 0.78, 1))
+			_hud.announce(tr("PLACE_MARSH_HINT"), Color(0.62, 1.0, 0.78, 1), 2.5)
 		RoomKind.Encounter.VIGIL:
-			_hud.announce(tr("RAID_VIGIL"), Color(1.0, 0.92, 0.66, 1))
+			_hud.announce(tr("PLACE_RUINS_HINT"), Color(1.0, 0.92, 0.66, 1), 2.5)
 		_:
-			_hud.announce(tr("RAID_AMBUSH"), Color(0.7, 1.0, 0.72, 1))
+			_hud.announce(tr("PLACE_FOREST_HINT"), Color(0.7, 1.0, 0.72, 1), 2.5)
 
 
 ## Actually apply one relic. Shared by `_on_relic_picked` and recompute.
@@ -5861,10 +5870,10 @@ func _flush_ember_drops() -> void:
 func _on_ember_collected(charge: float, _at: Vector2) -> void:
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
-	var shown_charge: int = 10 if _moonfire_on \
-		else mini(roundi(_moonfire_charge + charge), 10)
+	var shown_charge: int = mini(roundi(_moonfire_charge + charge), 10)
 	_gain_moonfire(charge)
-	if not _ember_help_shown:
+	# Nobody who is ablaze needs to hear how to get there. The line waits for the next ember.
+	if not _ember_help_shown and not _moonfire_on:
 		_ember_help_shown = true
 		_hud.announce(tr("EMBER_HELP") % shown_charge,
 			Color(0.48, 0.86, 1.0, 1))
@@ -7652,6 +7661,7 @@ func _refresh_beacon_visibility() -> void:
 func _point_compass(delta: float) -> void:
 	_draw_up_map()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
+	(_compass as BeaconCompass).cover = _hud.map_paper()
 	_point_detour(safe_rect, delta)
 
 	if _overcharge_beacon != null and is_instance_valid(_overcharge_beacon):

@@ -252,6 +252,10 @@ func _test_every_key_exists_in_every_locale() -> void:
 			"CHRONICLE_HINT", "CHRONICLE_LOCKED", "CHRONICLE_CLOSE", "HUD_WAVE",
 			"VOICE_CYCLE_7", "VOICE_CYCLE_8"]:
 		keys.append(key)
+	# The word on the button that leaves a conversation is a key like any other.
+	var scene: Control = (load("res://scenes/ui/dialogue_scene.tscn") as PackedScene).instantiate()
+	keys.append((scene.get_node("Skip") as Button).text)
+	scene.free()
 
 	var original: String = TranslationServer.get_locale()
 	for locale in LOCALES:

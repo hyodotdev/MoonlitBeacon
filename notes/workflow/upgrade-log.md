@@ -5,6 +5,37 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-26 — `/loop-enhance 10`
+
+Twenty-eight rounds in the end: ten, eight replays of a fix, and two more batches of five because the fixes went on. All six heroes, all
+six guardians, first night to endless road, nights 1, 4, 12 and 20. No scores: this was polish.
+
+**Changed.**
+
+- Walking into a place shouted the line of its raid ("An ambush!") with nobody there. Each place now has a line of
+  its own that says what to expect, and only a raid shouts.
+- The first relic of a kind was "Another …! That makes 1".
+- With the guardian above the screen the arrow stayed away: it took the body for a circle round the feet, but a figure
+  stands up from them. What the small map covers counted as seen too. The arrow also keeps off the gauge below the traits.
+- "Ten sets you ablaze" was said to somebody already ablaze. The tails of a guardian's traits touched the gauge below.
+- About one map in twenty hid its beacon behind a tree or a tent, and as many their detour. Those spots now move into the
+  open.
+- The button that leaves a conversation said SKIP in every language.
+
+**Thrown away.** "Your first %s!" for a new relic: one of them is called Second Light. Read a line with every name that
+can stand in it.
+A heart altar "behind the wagon" was only its arrow lying over the wagon; the altar was off the screen. Look for the
+thing itself before moving it.
+
+**Left for the next model.**
+
+- An arrow leaves from the middle of the screen, not from the hero. At the rim of the map, where the camera stops, it can
+  stand on the wrong side of the hero or on top of them, and over a wagon it reads as a label. Leaving from the hero puts it
+  on their head in the corners; it needs another idea.
+- The buttons of the settings are two or three pixels apart. There is no room without smaller buttons.
+- The bot calls a heart given to an altar a hit of cause `unknown`.
+
+
 ## 2026-12-23 — 5.0.0, before release
 
 The run the skill was made from, so the scores were given afterwards by the agent that built it,

@@ -40,6 +40,11 @@ func _run() -> void:
 	# Nothing may eat the queue while the test reads it.
 	arena.set_process(false)
 	await _test_every_place_raids(arena)
+	_test_arriving_is_not_a_raid(arena)
+	_test_first_relic_is_not_another(arena)
+	_test_ember_help_waits_for_the_fire_to_end(arena)
+	_test_traits_stand_clear_of_the_break_gauge(arena)
+	_test_pointers_know_the_small_map(arena)
 	await _test_squall(arena)
 	await _test_tide(arena)
 	await _test_vigil(arena)
@@ -89,6 +94,75 @@ func _test_every_place_raids(arena: Node2D) -> void:
 		await get_tree().process_frame
 	# A ruins vigil schedules its second beat; leave that place so it cannot land in the next test.
 	arena.set("_zone_serial", int(arena.get("_zone_serial")) + 1)
+
+
+## The way in says what to expect; only a raid shouts that somebody is attacking.
+func _test_arriving_is_not_a_raid(arena: Node2D) -> void:
+	var banner: Label = (arena.get("_hud") as Control).get("_banner") as Label
+	var before: String = TranslationServer.get_locale()
+	for locale in ["ko", "en", "ja", "zh_CN", "zh_TW"]:
+		TranslationServer.set_locale(locale)
+		var said: Array[String] = []
+		for place in PLACES:
+			_stand(arena, str(place["room"]), CENTER)
+			arena.call("_announce_world_rule")
+			var arriving: String = banner.text
+			arena.call("_raid")
+			_expect_true(not arriving.contains("_") and arriving != banner.text,
+				"%s arriving does not sound like its raid in %s (%s)" % [place["id"], locale, arriving])
+			_expect_true(arriving not in said, "%s has a line of its own in %s" % [place["id"], locale])
+			said.append(arriving)
+			(arena.get("_raid_queue") as Array).clear()
+	TranslationServer.set_locale(before)
+	arena.set("_zone_serial", int(arena.get("_zone_serial")) + 1)
+
+
+func _test_first_relic_is_not_another(arena: Node2D) -> void:
+	var before: String = TranslationServer.get_locale()
+	for locale in ["ko", "en", "ja", "zh_CN", "zh_TW"]:
+		TranslationServer.set_locale(locale)
+		var first: String = arena.call("_relic_gained_line", "Moon Ward", 1)
+		var second: String = arena.call("_relic_gained_line", "Moon Ward", 2)
+		_expect_true(first.contains("Moon Ward") and not first.contains("1"),
+			"the first relic is not counted in %s (%s)" % [locale, first])
+		_expect_true(second.contains("Moon Ward") and second.contains("2"),
+			"the second one is in %s (%s)" % [locale, second])
+	TranslationServer.set_locale(before)
+
+
+func _test_ember_help_waits_for_the_fire_to_end(arena: Node2D) -> void:
+	var banner: Label = (arena.get("_hud") as Control).get("_banner") as Label
+	arena.set("_ember_help_shown", false)
+	arena.set("_moonfire_on", true)
+	banner.text = ""
+	arena.call("_on_ember_collected", 1.0, CENTER)
+	_expect_equal(banner.text, "", "nobody ablaze is told how to get ablaze")
+	arena.set("_moonfire_on", false)
+	arena.set("_moonfire_charge", 0.0)
+	arena.call("_on_ember_collected", 1.0, CENTER)
+	_expect_equal(banner.text, tr("EMBER_HELP") % 1, "the first ember after it explains itself")
+
+
+func _test_traits_stand_clear_of_the_break_gauge(arena: Node2D) -> void:
+	var hud: Control = arena.get("_hud") as Control
+	hud.call("set_boss", true, 1.0, "Mirewood Toad", Color.GREEN, "Echo, Aegis")
+	hud.call("set_break", 0.5, false)
+	var line: Label = hud.get("_boss_detail") as Label
+	var font: Font = line.get_theme_font("font")
+	var foot: float = line.position.y + font.get_height(line.get_theme_font_size("font_size"))
+	_expect_true((hud.get("_break_bar") as Control).position.y >= foot,
+		"the break gauge lies under the letters (%.1f)" % foot)
+	var gauge: Rect2 = (hud.get("_break_bar") as Control).get_global_rect()
+	_expect_true(gauge.end.y <= BeaconCompass.GUARDIAN_HUD_SAFE_Y - 23.0,
+		"the arrow to a guardian stays off that gauge (%.1f)" % gauge.end.y)
+	hud.call("set_boss", false)
+
+
+func _test_pointers_know_the_small_map(arena: Node2D) -> void:
+	arena.call("_point_compass", 0.0)
+	var cover: Rect2 = (arena.get("_compass") as BeaconCompass).cover
+	var map: Control = (arena.get("_hud") as Control).get("minimap") as Control
+	_expect_true(cover.encloses(map.get_global_rect()), "the pointers know where the small map lies")
 
 
 ## A wall: one row (or more) straight across the approach, with a two-lane gap that is not at
