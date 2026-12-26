@@ -32,13 +32,9 @@ export const CONTENT = {
     { h: '유물로 무기를 키워요', p: '유물을 고를 때마다 싸우는 방법이 달라집니다. 밤마다 새로운 무기를 만들어 보세요.' },
     { h: '서른 밤의 이야기', p: '마을 사람들과 이야기를 나누며 나리가 사라진 까닭을 찾아보세요.' },
   ],
-  homeHelp: '도움이 필요하세요?',
-  homeContact:
-    `문의: <a href="${mailto}">${SUPPORT_EMAIL}</a>. 기록과 대조할 수 있게 플레이어 ID를 함께 보내 주세요.`,
 
   privacyTitle: '개인정보처리방침 — 달빛 봉화',
   privacyLede: '달빛 봉화가 어떤 정보를 모으고 어떻게 다루는지 알려드립니다.',
-  updated: '버전 5.1.0 기준입니다.',
   privacySections: [
     {
       id: 'sign-in',
@@ -163,7 +159,8 @@ export const CONTENT = {
       id: 'changes',
       num: '11',
       h: '방침 변경',
-      html: `<p>데이터 처리 방식이 바뀌면 이 페이지를 새 버전과 함께 고칩니다. 이 판은 버전 5.1.0을 다룹니다.</p>`,
+      html: `<p>데이터를 다루는 방식이 바뀌면 이 페이지를 고칩니다.</p>
+<p>시행일: 2026년 12월 26일</p>`,
     },
   ],
 
@@ -175,95 +172,54 @@ export const CONTENT = {
       num: '1',
       h: '문의',
       html: `<ul class="tight">
-<li><a href="${mailto}">${SUPPORT_EMAIL}</a>로 이메일해 주세요. 플레이어 ID(<code>MB-</code>&#8230;, 게임 계정 화면에 표시), 기기 종류와 OS 버전, 어떤 일이 있었는지 적어 주세요.</li>
-<li>비밀번호, 구매 토큰, 인증 코드는 보내지 마세요. 고객지원이 묻지도 않습니다.</li>
-<li>버그 제보는 <a href="${LINKS.issues}">GitHub Issues</a>도 환영합니다.</li>
-</ul>`,
-    },
-    {
-      id: 'products',
-      num: '2',
-      h: '현재 상품',
-      html: `<p>상점은 10종을 팝니다. 영구 소장 1회성 7종과 이어하기 코인 묶음 3종입니다.</p>
-%%PRODUCT_TABLE%%
-<ul class="tight">
-<li>영구 상품은 스토어 계정에 남아 재설치 후에도 구매 복원으로 돌아옵니다.</li>
-<li>코인 묶음은 1개·5개·10개를 줍니다. 코인 하나를 쓰면 쓰러진 자리에서 점수·레벨·유물을 유지하고 이어갑니다. 사용한 코인은 복원되지 않으며, 검증과 소모 처리가 끝나면 같은 묶음을 다시 살 수 있습니다.</li>
-<li>가격과 세금은 각 스토어 표시를 따릅니다.</li>
+<li><a href="${mailto}">${SUPPORT_EMAIL}</a>로 플레이어 ID(<code>MB-</code>&#8230;, 게임 계정 화면에 표시), 기기 종류, 어떤 일이 있었는지 보내 주세요.</li>
+<li>비밀번호, 구매 토큰, 인증 코드는 보내지 마세요.</li>
+<li>버그는 <a href="${LINKS.issues}">GitHub Issues</a>에 올려도 됩니다.</li>
 </ul>`,
     },
     {
       id: 'restore',
+      num: '2',
+      h: '구매 복원',
+      html: `<ul class="tight">
+<li>구매할 때 쓴 Apple 또는 Google Play 계정으로, 상점 맨 아래의 구매 복원을 누르세요.</li>
+<li>이미 쓴 이어하기 코인은 복원되지 않습니다.</li>
+<li>게임에 로그인하는 것만으로는 구매가 복원되지 않습니다.</li>
+</ul>`,
+    },
+    {
+      id: 'saves',
       num: '3',
-      h: '구매 복원과 게임 계정 로그인',
+      h: '저장',
       html: `<ul class="tight">
-<li>구매 복원(상점 하단)은 같은 스토어 계정(같은 Apple 계정, 같은 Google Play 계정)에서 재설치 후나 새 기기에서 영구 7종을 되찾습니다. 스토어와 검증 서비스 연결이 필요합니다.</li>
-<li>게임 계정 로그인(달빛 문의 Google·Apple)은 클라우드 저장과 전당 기록을 되찾습니다. 둘은 별개입니다. 로그인해도 구매가 복원되지 않고, 복원해도 로그인되지 않습니다.</li>
-<li>상점을 여는 데 로그인은 필요 없습니다. 타이틀에서 상점을 열면 상품이 보이고 구매 복원은 언제나 보입니다.</li>
+<li>게스트 기록은 이 기기에만 있습니다. 앱을 다시 설치하거나 기기를 바꾸면 사라집니다.</li>
+<li>Google이나 Apple로 로그인하면 다른 기기에서도 저장과 전당 기록을 되찾을 수 있습니다.</li>
+<li>기기와 클라우드의 저장이 다르면 어느 쪽을 쓸지 게임이 묻습니다.</li>
 </ul>`,
-    },
-    {
-      id: 'guests',
-      num: '4',
-      h: '게스트와 잃은 진행',
-      html: `<ul class="tight">
-<li>게스트 진행은 기기 전용입니다. 로그인 없이 재설치하거나 기기를 바꾸면 사라집니다.</li>
-<li>Google·Apple로 로그인하면 체크포인트의 클라우드 사본이 남습니다.</li>
-<li>로그아웃하면 이전 ID와 저장은 기기에 남고 새 게스트가 시작됩니다. 같은 제공자로 다시 로그인하면 그 계정의 ID와 보관된 저장으로 돌아갑니다.</li>
-<li>연결하지 않은 로컬 데이터는 재설치하거나 저장소를 지우면 사라질 수 있습니다(<a href="/ko/terms">약관</a>).</li>
-</ul>`,
-    },
-    {
-      id: 'conflicts',
-      num: '5',
-      h: '클라우드 충돌',
-      html: `<p>클라우드 사본이 다르면 양쪽을 보여 주고 덮어쓰기 전에 어느 쪽을 쓸지 묻습니다.</p>`,
     },
     {
       id: 'refunds',
-      num: '6',
+      num: '4',
       h: '환불',
       html: `<ul class="tight">
-<li>구매는 각 스토어의 결제·복원·환불 절차를 따르며, 이 게임이 별도 수수료나 환불 기한을 두지 않습니다.</li>
-<li>Apple 구매: Apple 공식 <a href="${LINKS.appleRefund}">문제 신고</a> 페이지에서 요청하세요.</li>
-<li>Google Play 구매: Google Play 공식 <a href="${LINKS.googleRefund}">환불 도움말</a>에서 요청하세요.</li>
-<li>환불이 확정되면 그 구매 권한만 회수되고 다른 영구 상품은 남습니다.</li>
+<li>Apple에서 산 경우: <a href="${LINKS.appleRefund}">문제 신고</a></li>
+<li>Google Play에서 산 경우: <a href="${LINKS.googleRefund}">환불 도움말</a></li>
+<li>환불하면 그 상품만 사라집니다.</li>
 </ul>`,
     },
     {
       id: 'offline',
-      num: '7',
-      h: '연결과 오프라인',
+      num: '5',
+      h: '오프라인',
       html: `<ul class="tight">
-<li>기본 플레이와 로컬 기록은 게스트로 오프라인에서도 됩니다.</li>
-<li>상품 조회, 구매, 구매 검증, 로그인, 클라우드 저장, 전당에는 인터넷 연결이 필요합니다.</li>
-<li>열두 시간이 지나 돌아오면 이어하기 코인 2개를 받습니다. 수령에는 연결이 필요하고, 오프라인에서도 플레이는 그대로 이어집니다.</li>
-<li>휴대전화에서는 다음 2코인을 받을 수 있을 때 알려주는 로컬 알림을 설정에서 켤 수 있으며 끄면 취소됩니다. 알림 자체가 코인을 지급하지는 않습니다.</li>
-<li>광고는 없습니다.</li>
-</ul>`,
-    },
-    {
-      id: 'privacy',
-      num: '8',
-      h: '개인정보',
-      html: `<ul class="tight">
-<li>계정·저장·전당 처리 방식: <a href="/ko/privacy">개인정보처리방침</a>.</li>
-<li>제공자 방침: <a href="${LINKS.firebasePrivacy}">Firebase</a>, <a href="${LINKS.googlePrivacy}">Google</a>, <a href="${LINKS.applePrivacy}">Apple</a>.</li>
+<li>게임은 인터넷 없이도 할 수 있습니다.</li>
+<li>구매, 로그인, 클라우드 저장, 전당에는 인터넷이 필요합니다.</li>
 </ul>`,
     },
   ],
 
   termsTitle: '이용약관 — 달빛 봉화',
   termsLede: '게임에 표시되는 이용약관 그대로입니다.',
-  termsNote: '게임 안의 이용약관과 같은 글입니다.',
-
-  tableCaption: '상점에서 파는 10종 전부입니다.',
-  typePermanent: '영구 소장',
-  typeConsumable: '소모성',
-  grantSupporter: '설정 › 크레딧의 이름 옆에 후원자 표식을 영구히 남깁니다.',
-  grantHero: '달빛 제단에서 이 영웅을 영구히 해금합니다. 균형형 대안입니다.',
-  grantLantern: '불씨·달빛·보랏빛·비취빛 불꽃. 꾸미기 전용입니다.',
-  grantCoins: (count) => `코인 ${count}개를 잔액에 더합니다.`,
 
   footerContact: '문의',
   footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',

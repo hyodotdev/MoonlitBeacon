@@ -1,10 +1,10 @@
 # Moonlit Beacon player-care site
 
-Small static privacy/support/terms site for Moonlit Beacon 4.0.0. No
+Small static privacy/support/terms site for Moonlit Beacon. No
 framework, no dependencies, no JavaScript in the pages, no fonts or pictures
 from elsewhere, no forms, no tracking. A dependency-free Node generator renders every route
-from locale content modules plus the live product catalog and the in-game
-Terms CSV.
+from locale content modules, the in-game Terms CSV and the version in the
+game's `project.godot`.
 
 ## Routes
 
@@ -20,6 +20,12 @@ support, and terms pages, plus English x-default and chooser routes:
 Every clean route ships as both `ROUTE.html` and `ROUTE/index.html` with
 identical bytes, so Firebase Hosting `cleanUrls` and plain static servers
 serve the same content.
+
+## What the pages say
+
+Only what somebody came for. No introduction under a heading, no list of what the
+game's own store shows, nothing said twice, no links that repeat the menu. The game's
+version stands once, small, in the footer.
 
 ## Look
 
@@ -43,21 +49,19 @@ Light and dark follow the device.
 ## Commands (run from the repo root)
 
 ```bash
-pnpm player-care:build   # render dist/ (reads notes/release/store-localizations.csv)
+pnpm player-care:build   # render dist/ (reads the game's Terms and version)
 pnpm player-care:check   # rebuild to a temp dir, verify routes/content/links
 pnpm test:player-care    # node --test regression suite (builds fresh, never mutates dist/)
 ```
 
 `dist/` is committed so the director inspects exactly the bytes that ship at
-the site root. Rebuild after any content or CSV change; `--check` fails on
+the site root. Rebuild after any change to the content, the Terms or the game's version; `--check` fails on
 stale output.
 
 ## Content sources
 
 - Privacy copy: `notes/release/privacy-four-zero-draft.md` statements S1–S8.
   Audit notes in that draft are NOT published as player copy.
-- Product inventory: `notes/release/store-localizations.csv` display names
-  and descriptions at build time (7 permanent + 3 coin packs, grants 1/5/10).
 - Purchase handling: `notes/release/iap-store-setup.md` privacy baseline.
 - Publisher/support: `notes/release/store-page.md`
   (Hyo Dev, copyright 2026 Hyo Jang, `hyo@hyo.dev`).

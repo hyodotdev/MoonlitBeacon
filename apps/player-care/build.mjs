@@ -4,29 +4,25 @@
 //   node apps/player-care/build.mjs --check      # rebuild to temp, verify, compare with dist/
 //   node apps/player-care/build.mjs --out DIR    # render to DIR (tests use this)
 //
-// Product names/descriptions always come from notes/release/store-localizations.csv,
-// so the support page matches the current catalog on every build.
+// The version in the footer is the one in the game's project.godot, so nobody has to keep it up to date.
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  COIN_GRANTS,
-  CSV_LOCALES,
   GATE_LOCALES,
   HREFLANG,
   LINKS,
   LOCALES,
-  PERMANENT_IDS,
-  PRODUCT_ORDER,
   SITE_BASE,
   SUPPORT_EMAIL,
 } from './content/shared.mjs';
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = dirname(APP_DIR);
-const CSV_PATH = join(REPO_ROOT, '..', 'notes', 'release', 'store-localizations.csv');
 export const GATE_CSV_PATH = join(APP_DIR, '..', 'game', 'localization', 'gate_entry.csv');
+export const GAME_VERSION = /^config\/version="([^"]+)"$/mu.exec(
+  readFileSync(join(APP_DIR, '..', 'game', 'project.godot'), 'utf8'),
+)[1];
 const DIST_DIR = join(APP_DIR, 'dist');
 // Pictures and the handwriting, made by the two programs in tools/ and copied as they are.
 const ART_DIR = join(APP_DIR, 'art');
@@ -102,45 +98,6 @@ export function parseCsv(text) {
   return rows.filter((candidate) => candidate.length > 1 || candidate[0] !== '');
 }
 
-// Products per site locale from the live catalog. Both platforms must agree
-// on name/description/type for the same product and locale.
-export function loadProducts(csvText) {
-  const rows = parseCsv(csvText);
-  const header = rows[0];
-  const byName = Object.fromEntries(header.map((name, index) => [name, index]));
-  const records = rows.slice(1).map((cells) => Object.fromEntries(
-    header.map((name, index) => [name, cells[index] ?? '']),
-  ));
-  const products = {};
-  for (const locale of LOCALES) {
-    products[locale] = PRODUCT_ORDER.map((productId) => {
-      const matches = records.filter(
-        (record) => record.record_type === 'iap'
-          && record.product_id === productId
-          && CSV_LOCALES[locale].includes(record.locale),
-      );
-      if (matches.length === 0) {
-        throw new Error(`catalog has no ${locale} row for ${productId}`);
-      }
-      const first = matches[0];
-      for (const match of matches) {
-        for (const key of ['product_type', 'display_name', 'description']) {
-          if (match[key] !== first[key]) {
-            throw new Error(`catalog disagrees on ${productId} ${locale} ${key}`);
-          }
-        }
-      }
-      return {
-        id: productId,
-        type: first.product_type,
-        name: first.display_name,
-        desc: first.description,
-      };
-    });
-  }
-  return products;
-}
-
 // In-game Terms rows, in modal order. The site publishes these cells
 // verbatim (escaped); the agreement itself is never edited here.
 export const TERMS_TITLE_KEY = 'gate.terms.title';
@@ -189,40 +146,9 @@ export function loadTerms(csvText) {
   return terms;
 }
 
-function grantText(content, product) {
-  if (product.id.endsWith('.supporter')) return content.grantSupporter;
-  if (product.id.endsWith('.lantern_colors')) return content.grantLantern;
-  if (product.id.includes('.hero_')) return content.grantHero;
-  return content.grantCoins(COIN_GRANTS[product.id]);
-}
-
 // Decoration only: the words beside a picture always say the same, so alt stays empty.
 function art(name, size, extra = '') {
   return `<img src="/art/${name}.webp" alt="" width="${size}" height="${size}"${extra}>`;
-}
-
-const PRODUCT_ART = {
-  supporter: 'second_light',
-  hero_dancer: 'hero_dancer',
-  hero_keeper: 'hero_keeper',
-  hero_knight: 'hero_knight',
-  hero_eclipse: 'hero_eclipse',
-  hero_sage: 'hero_sage',
-  lantern_colors: 'lantern_familiar',
-  continue_coin: 'sharp_moon',
-  continue_coin_5: 'pouch',
-  continue_coin_10: 'chest',
-};
-
-export function productList(content, products) {
-  const items = products.map((product) => {
-    const permanent = PERMANENT_IDS.has(product.id);
-    const type = permanent ? content.typePermanent : content.typeConsumable;
-    return `<li>${art(PRODUCT_ART[product.id.split('.').pop()], 72, ' loading="lazy"')}<div><strong>${escapeHtml(product.name)}</strong> <span class="tag${permanent ? '' : ' tag-used'}">${escapeHtml(type)}</span><p>${escapeHtml(product.desc)}</p><p class="grant">${escapeHtml(grantText(content, product))}</p></div></li>`;
-  }).join('\n');
-  return `<ul class="goods" aria-label="${escapeHtml(content.tableCaption)}">
-${items}
-</ul>`;
 }
 
 function alternates(kind) {
@@ -271,19 +197,17 @@ ${items}
 }
 
 function footerBlock(content) {
-  return `<footer><p>${escapeHtml(content.footerContact)}: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p><p>${escapeHtml(content.footerRights)}</p></footer>`;
+  return `<footer><p>${escapeHtml(content.footerContact)}: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p><p>${escapeHtml(content.footerRights)} \u00b7 v${escapeHtml(GAME_VERSION)}</p></footer>`;
 }
 
-function sectionsHtml(sections, productsHtml) {
+// A policy numbers its parts; support puts a picture in front of each instead.
+function sectionsHtml(sections, pictures = null) {
   return sections.map((section) => {
-    const body = productsHtml === null
-      ? section.html
-      : section.html.replace('%%PRODUCT_TABLE%%', productsHtml);
-    if (body.includes('%%PRODUCT_TABLE%%')) {
-      throw new Error(`unresolved product list in section ${section.id}`);
-    }
-    return `<section aria-labelledby="${section.id}"><h2 id="${section.id}"><span class="num" aria-hidden="true">${escapeHtml(section.num)}</span><span>${escapeHtml(section.h)}</span></h2>
-${body}</section>`;
+    const mark = pictures === null
+      ? `<span class="num" aria-hidden="true">${escapeHtml(section.num)}</span>`
+      : art(pictures[section.id], 56);
+    return `<section aria-labelledby="${section.id}"><h2 id="${section.id}">${mark}<span>${escapeHtml(section.h)}</span></h2>
+${section.html}</section>`;
   }).join('\n');
 }
 
@@ -300,21 +224,18 @@ ${body}</section>`;
 
 const SUPPORT_ART = {
   contact: 'letter',
-  products: 'pouch',
   restore: 'chest',
-  guests: 'ghost',
-  conflicts: 'swords',
-  refunds: 'trophy',
+  saves: 'ghost',
+  refunds: 'pouch',
   offline: 'shrine',
-  privacy: 'book',
 };
 
-// Links to the sections of the page: a path beside the policy, or picture tiles for support.
-function contentsNav(content, sections, tiles) {
+// Links to the parts of the policy, as a path beside it.
+function contentsNav(content, sections) {
   const items = sections.map((section) => (
-    `<li><a href="#${section.id}">${tiles ? art(SUPPORT_ART[section.id], 56) : ''}<span>${escapeHtml(section.h)}</span></a></li>`
+    `<li><a href="#${section.id}"><span>${escapeHtml(section.h)}</span></a></li>`
   )).join('\n');
-  return `<nav class="${tiles ? 'tiles' : 'path'}" aria-label="${escapeHtml(content.contentsLabel)}"><p>${escapeHtml(content.contentsLabel)}</p><ul>
+  return `<nav class="path" aria-label="${escapeHtml(content.contentsLabel)}"><p>${escapeHtml(content.contentsLabel)}</p><ul>
 ${items}
 </ul></nav>`;
 }
@@ -362,42 +283,25 @@ function shortTitle(title) {
   return title.split(' \u2014 ')[0];
 }
 
-const CARD_ART = { privacy: 'shrine', terms: 'book', support: 'letter' };
-
-function cardList(content, base, kinds) {
-  const labels = { privacy: content.navPrivacy, terms: content.navTerms, support: content.navSupport };
-  const ledes = { privacy: content.privacyLede, terms: content.termsLede, support: content.supportLede };
-  const items = kinds.map((kind) => (
-    `<li><a href="${base}/${kind}">${art(CARD_ART[kind], 88)}<strong>${breakable(labels[kind])}</strong><span>${escapeHtml(ledes[kind])}</span></a></li>`
-  )).join('\n');
-  return `<ul class="cards">
-${items}
-</ul>`;
-}
-
-function articleMain(content, { kind, base, sections, terms, productsHtml }) {
-  const title = content[`${kind}Title`];
-  const note = kind === 'terms' ? content.termsNote : content.updated;
-  const contents = kind === 'terms' ? '' : `${contentsNav(content, sections, kind === 'support')}\n`;
-  const body = kind === 'terms' ? termsSectionHtml(terms) : sectionsHtml(sections, productsHtml);
-  const others = ['privacy', 'terms', 'support'].filter((other) => other !== kind);
+function articleMain(content, { kind, sections, terms }) {
+  const contents = kind === 'privacy' ? `${contentsNav(content, sections)}\n` : '';
+  const body = kind === 'terms'
+    ? termsSectionHtml(terms)
+    : sectionsHtml(sections, kind === 'support' ? SUPPORT_ART : null);
   return `<article class="paper paper-${kind}">
 <div class="peek" aria-hidden="true">${art(`face_${kind}`, 200)}</div>
-<div class="intro"><h1>${breakable(shortTitle(title))}</h1>
-<p class="lede">${escapeHtml(content[`${kind}Lede`])}</p>
-<p class="updated">${escapeHtml(note)}</p></div>
+<div class="intro"><h1>${breakable(shortTitle(content[`${kind}Title`]))}</h1></div>
 ${contents}<div class="body">
 ${body}
 <div class="seal" aria-hidden="true"><img src="/art/seal.svg" alt="" width="104" height="104" loading="lazy"></div>
 </div>
-</article>
-${cardList(content, base, others)}`;
+</article>`;
 }
 
 const FEATURE_ART = ['beacon_on', 'chest', 'sharp_moon'];
 const HEROES = ['warden', 'dancer', 'keeper', 'knight', 'eclipse', 'sage'];
 
-function homeMain(content, heading, linksHtml) {
+function homeMain(content, heading, linksHtml = '') {
   const features = content.homeFeatures.map((feature, index) => (
     `<li>${art(FEATURE_ART[index], 88)}<h2>${escapeHtml(feature.h)}</h2><p>${escapeHtml(feature.p)}</p></li>`
   )).join('\n');
@@ -408,17 +312,12 @@ function homeMain(content, heading, linksHtml) {
 <p class="lede">${escapeHtml(content.homeLede)}</p></div>
 <ul class="features">
 ${features}
-</ul>
-<h2 class="help">${escapeHtml(content.homeHelp)}</h2>
-${linksHtml}
-<p class="contact">${content.homeContact}</p>
+</ul>${linksHtml}
 </div>`;
 }
 
 export async function renderPages() {
   const content = await loadContent();
-  const csvText = readFileSync(CSV_PATH, 'utf8');
-  const products = loadProducts(csvText);
   const terms = loadTerms(readFileSync(GATE_CSV_PATH, 'utf8'));
   const pages = new Map(); // clean route -> { file bodies per output path, lang }
 
@@ -431,12 +330,9 @@ export async function renderPages() {
     const en = content.en;
     const languages = LOCALES.map((locale) => {
       const strings = content[locale];
-      return `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(strings.languageNames[locale])}</a><span class="title">${escapeHtml(strings.gameName)}</span>
-<a href="/${locale}/privacy">${escapeHtml(strings.navPrivacy)}</a>
-<a href="/${locale}/terms">${escapeHtml(strings.navTerms)}</a>
-<a href="/${locale}/support">${escapeHtml(strings.navSupport)}</a></li>`;
+      return `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(strings.languageNames[locale])}</a><span class="title">${escapeHtml(strings.gameName)}</span></li>`;
     }).join('\n');
-    const main = homeMain(en, en.gameName, `<ul class="languages">\n${languages}\n</ul>`);
+    const main = homeMain(en, en.gameName, `\n<ul class="languages">\n${languages}\n</ul>`);
     const nav = navBlock(en, null, 'home');
     const lang = languageNav(en, 'en', '');
     emit('/', ['index.html'], pageShell({
@@ -464,10 +360,8 @@ export async function renderPages() {
     const lede = en[`${kind}Lede`];
     const main = articleMain(en, {
       kind,
-      base: '',
       sections: en[`${kind}Sections`],
       terms: terms.en,
-      productsHtml: kind === 'support' ? productList(en, products.en) : null,
     });
     const nav = navBlock(en, null, kind);
     const lang = languageNav(en, 'en', kind);
@@ -492,7 +386,7 @@ export async function renderPages() {
   // Locale indexes and the 15 localized pages.
   for (const locale of LOCALES) {
     const strings = content[locale];
-    const indexMain = homeMain(strings, strings.gameName, cardList(strings, `/${locale}`, ['privacy', 'terms', 'support']));
+    const indexMain = homeMain(strings, strings.gameName);
     const indexNav = navBlock(strings, locale, 'home');
     const indexLang = languageNav(strings, locale, '');
     emit(`/${locale}/`, [`${locale}.html`, `${locale}/index.html`], pageShell({
@@ -517,10 +411,8 @@ export async function renderPages() {
       const lede = strings[`${kind}Lede`];
       const main = articleMain(strings, {
         kind,
-        base: `/${locale}`,
         sections: strings[`${kind}Sections`],
         terms: terms[locale],
-        productsHtml: kind === 'support' ? productList(strings, products[locale]) : null,
       });
       const nav = navBlock(strings, locale, kind);
       const langNav = languageNav(strings, locale, kind);
@@ -575,7 +467,7 @@ ${links}
     }));
   }
 
-  return { pages, products, content, terms };
+  return { pages, content, terms };
 }
 
 export function expectedOutputs(pages) {
@@ -659,7 +551,6 @@ const PRIVACY_COMMON = [
   'Firebase',
   'IAPKit',
   SUPPORT_EMAIL,
-  '5.1.0',
   LINKS.iapkitDocs,
   LINKS.iapkitPrivacy,
   LINKS.convexPrivacy,
@@ -688,11 +579,11 @@ const SUPPORT_COMMON = [
 ];
 
 const SUPPORT_LOCALE = {
-  en: ['Restore purchases', 'Hall', '1, 5, or 10', 'stay with your store account'],
-  ko: ['구매 복원', '전당', '1개·5개·10개', '스토어 계정에 남아'],
-  ja: ['購入の復元', '殿堂', '1枚・5枚・10枚', 'ストアのアカウントに残り'],
-  'zh-Hans': ['恢复购买', '殿堂', '1、5、10', '归属商店账号'],
-  'zh-Hant': ['恢復購買', '殿堂', '1、5、10', '歸屬商店帳號'],
+  en: ['Restore purchases', 'Hall', 'Spent Continue Coins are not restored'],
+  ko: ['구매 복원', '전당', '이미 쓴 이어하기 코인은 복원되지 않습니다'],
+  ja: ['購入の復元', '殿堂', '使ったコンティニューコインは復元されません'],
+  'zh-Hans': ['恢复购买', '殿堂', '已使用的继续金币不能恢复'],
+  'zh-Hant': ['恢復購買', '殿堂', '已使用的繼續金幣不能恢復'],
 };
 
 const OUTBOUND_ALLOWLIST = new Set(Object.values(LINKS));
@@ -737,7 +628,7 @@ function resolveLocalLink(fromFile, href) {
 
 export async function checkBuilt(outDir) {
   const problems = [];
-  const { pages, products, content, terms } = await renderPages();
+  const { pages, content, terms } = await renderPages();
 
   const expected = new Set(expectedOutputs(pages));
 
@@ -855,22 +746,6 @@ export async function checkBuilt(outDir) {
     if (/support(\.html|\/index\.html)$/u.test(file)) {
       for (const token of [...SUPPORT_COMMON, ...SUPPORT_LOCALE[strings.lang]]) {
         if (!text.includes(token)) problems.push(`${where}: support page lacks "${token}"`);
-      }
-      for (const product of products[strings.lang]) {
-        if (!text.includes(product.name)) {
-          problems.push(`${where}: support page lacks product "${product.name}"`);
-        }
-        if (!text.includes(product.desc)) {
-          problems.push(`${where}: support page lacks description for "${product.name}"`);
-        }
-      }
-      for (const count of [1, 5, 10]) {
-        const grant = strings.grantCoins(count);
-        if (!text.includes(grant)) problems.push(`${where}: support page lacks coin grant "${grant}"`);
-      }
-      const permanentCount = (text.match(new RegExp(strings.typePermanent.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'), 'gu')) ?? []).length;
-      if (permanentCount < 7) {
-        problems.push(`${where}: expected 7 permanent rows, found ${permanentCount}`);
       }
     }
 
@@ -994,7 +869,7 @@ async function main(args) {
   const outDir = outIndex >= 0 ? args[outIndex + 1] : DIST_DIR;
   if (outIndex >= 0 && !outDir) throw new Error('--out needs a directory');
   const pages = await build(outDir);
-  process.stdout.write(`player-care build ok — ${expectedOutputs(pages).length} files -> ${relative(REPO_ROOT, outDir) || outDir}\n`);
+  process.stdout.write(`player-care build ok — ${expectedOutputs(pages).length} files -> ${relative(process.cwd(), outDir) || outDir}\n`);
 }
 
 const invokedAsScript = process.argv[1] !== undefined

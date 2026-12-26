@@ -5,6 +5,7 @@
 
 Nothing is drawn here. The site shows the same faces, beacons and things as the game, only
 smaller. The results in art/ are committed; run this again after one of the originals changed.
+`icon.png`, `hills.svg` and `hand.woff2` are not made here.
 """
 
 from pathlib import Path
@@ -27,7 +28,7 @@ FACES = {
 HEROES = ["warden", "dancer", "keeper", "knight", "eclipse", "sage"]
 MENU = ["beacon_off", "beacon_on", "book", "chest", "cog", "ghost", "pouch", "shrine",
         "signpost", "swords", "trophy"]
-ICONS = ["lantern_familiar", "second_light", "sharp_moon"]
+ICONS = ["sharp_moon"]
 
 
 def save(picture: Image.Image, name: str, quality: int = 86) -> None:
@@ -56,7 +57,6 @@ def main() -> None:
     save(card, "letter")
     save(Image.open(UI / "paper/grain.png").convert("RGB").resize((320, 320), Image.LANCZOS), "grain", 60)
     copyfile(UI / "paper/seal_win.svg", OUT / "seal.svg")
-    copyfile(APP.parent / "docs/static/img/logo.png", OUT / "icon.png")
 
 
 if __name__ == "__main__":

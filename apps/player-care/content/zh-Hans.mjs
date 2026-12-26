@@ -32,13 +32,9 @@ export const CONTENT = {
     { h: '用遗物培养武器', p: '每选一件遗物，战斗方式都会改变。每一夜都能打造新的武器。' },
     { h: '三十夜的故事', p: '和村里的人聊一聊，找出娜莉消失的原因。' },
   ],
-  homeHelp: '需要帮助吗？',
-  homeContact:
-    `联系：<a href="${mailto}">${SUPPORT_EMAIL}</a>。请附上玩家 ID，以便与记录核对。`,
 
   privacyTitle: '隐私政策 — 月光烽火',
   privacyLede: '说明月光烽火收集哪些信息，以及如何处理。',
-  updated: '内容对应 5.1.0 版本。',
   privacySections: [
     {
       id: 'sign-in',
@@ -163,7 +159,8 @@ export const CONTENT = {
       id: 'changes',
       num: '11',
       h: '政策变更',
-      html: `<p>信息处理方式变化时，本页随新版本更新。本版对应 5.1.0。</p>`,
+      html: `<p>信息处理方式变化时，本页会更新。</p>
+<p>生效日期：2026年12月26日</p>`,
     },
   ],
 
@@ -175,95 +172,54 @@ export const CONTENT = {
       num: '1',
       h: '联系我们',
       html: `<ul class="tight">
-<li>请发邮件到 <a href="${mailto}">${SUPPORT_EMAIL}</a>。请写明玩家 ID(<code>MB-</code>&#8230;，显示在游戏账号画面中)、设备型号与系统版本，以及发生了什么。</li>
-<li>不要发送密码、购买令牌或验证码；支持不会索取这些。</li>
-<li>Bug 报告也欢迎发到 <a href="${LINKS.issues}">GitHub Issues</a>。</li>
-</ul>`,
-    },
-    {
-      id: 'products',
-      num: '2',
-      h: '当前商品',
-      html: `<p>商店在售 10 项：7 项永久买断，3 档继续游戏金币。</p>
-%%PRODUCT_TABLE%%
-<ul class="tight">
-<li>永久商品归属商店账号，重装后可经“恢复购买”找回。</li>
-<li>金币档分别增加 1、5、10 枚金币。每次使用一枚，可保留分数、等级与遗物，从倒下之处继续。已使用的金币不可恢复；完成验证与消耗处理后可再次购买同一商品。</li>
-<li>价格与税费以各商店标示为准。</li>
+<li>请把玩家 ID(<code>MB-</code>&#8230;，显示在游戏账号画面中)、设备型号和遇到的问题发到 <a href="${mailto}">${SUPPORT_EMAIL}</a>。</li>
+<li>不要发送密码、购买令牌或验证码。</li>
+<li>Bug 也可以发到 <a href="${LINKS.issues}">GitHub Issues</a>。</li>
 </ul>`,
     },
     {
       id: 'restore',
+      num: '2',
+      h: '恢复购买',
+      html: `<ul class="tight">
+<li>用购买时的 Apple 或 Google Play 账号，点商店最下方的“恢复购买”。</li>
+<li>已使用的继续金币不能恢复。</li>
+<li>只登录游戏不会恢复购买。</li>
+</ul>`,
+    },
+    {
+      id: 'saves',
       num: '3',
-      h: '恢复购买与游戏账号登录',
+      h: '存档',
       html: `<ul class="tight">
-<li>“恢复购买”(商店底部)在同一商店账号(同一 Apple 账号、同一 Google Play 账号)下，于重装后或新设备上找回 7 项永久商品，需要连接商店与验证服务。</li>
-<li>游戏账号登录(月之门中的 Google/Apple)找回云存档与殿堂记录。两者相互独立：登录不会恢复购买，恢复也不会登录账号。</li>
-<li>打开商店不需要登录：在标题画面打开商店即可看到商品，“恢复购买”始终可见。</li>
+<li>游客进度只保存在本机，重装或更换设备后会丢失。</li>
+<li>用 Google 或 Apple 登录后，可以在其他设备上找回存档与殿堂记录。</li>
+<li>本机与云端的存档不同时，游戏会询问使用哪一个。</li>
 </ul>`,
-    },
-    {
-      id: 'guests',
-      num: '4',
-      h: '游客与丢失的进度',
-      html: `<ul class="tight">
-<li>游客进度只保存在本机。未登录就重装或更换设备，进度会丢失。</li>
-<li>用 Google/Apple 登录后，检查点的云端副本会保留。</li>
-<li>退出登录会保留原 ID 与存档，并启用全新游客；用同一提供方重新登录则回到该账号的 ID 与保留的存档。</li>
-<li>未关联的本地数据可能在重装或清除存储后丢失(<a href="/zh-Hans/terms">条款</a>)。</li>
-</ul>`,
-    },
-    {
-      id: 'conflicts',
-      num: '5',
-      h: '云存档冲突',
-      html: `<p>云端副本不一致时，游戏会同时展示两侧，在覆盖前请玩家选择保留哪一侧。</p>`,
     },
     {
       id: 'refunds',
-      num: '6',
+      num: '4',
       h: '退款',
       html: `<ul class="tight">
-<li>购买遵循各商店自己的支付、恢复与退款流程；本游戏不另设费用或退款期限。</li>
-<li>Apple 购买：请经 Apple 官方“<a href="${LINKS.appleRefund}">报告问题</a>”页面申请。</li>
-<li>Google Play 购买：请经 Google Play 官方<a href="${LINKS.googleRefund}">退款帮助</a>申请。</li>
-<li>退款确认后，只撤销该笔购买的权益，其他永久商品保留。</li>
+<li>在 Apple 购买：<a href="${LINKS.appleRefund}">报告问题</a></li>
+<li>在 Google Play 购买：<a href="${LINKS.googleRefund}">退款帮助</a></li>
+<li>退款后只会移除该商品。</li>
 </ul>`,
     },
     {
       id: 'offline',
-      num: '7',
-      h: '联网与离线',
+      num: '5',
+      h: '离线',
       html: `<ul class="tight">
-<li>基础玩法与本地记录可以游客身份离线使用。</li>
-<li>加载商品、购买与购买验证、登录、云存档与殿堂需要网络连接。</li>
-<li>相隔十二小时后回归可领取两枚继续金币；领取需要联网，离线也可继续游玩，只是领不到奖励。</li>
-<li>在手机上，可在设置中开启本地提醒，在下次2枚金币可领取时通知您；关闭后即取消。通知本身不会发放金币。</li>
-<li>游戏没有广告。</li>
-</ul>`,
-    },
-    {
-      id: 'privacy',
-      num: '8',
-      h: '隐私',
-      html: `<ul class="tight">
-<li>账号、存档与殿堂的处理方式见<a href="/zh-Hans/privacy">隐私政策</a>。</li>
-<li>提供方政策：<a href="${LINKS.firebasePrivacy}">Firebase</a>、<a href="${LINKS.googlePrivacy}">Google</a>、<a href="${LINKS.applePrivacy}">Apple</a>。</li>
+<li>游戏可以离线游玩。</li>
+<li>购买、登录、云存档与殿堂需要联网。</li>
 </ul>`,
     },
   ],
 
   termsTitle: '使用条款 — 月光烽火',
   termsLede: '与游戏中显示的使用条款一致。',
-  termsNote: '正文与游戏内条款相同。',
-
-  tableCaption: '商店在售的全部 10 项。',
-  typePermanent: '永久',
-  typeConsumable: '消耗型',
-  grantSupporter: '在“设置”›“制作名单”的名字旁永久显示支持者标记。',
-  grantHero: '在月光祭坛永久解锁该英雄。平衡型替代玩法。',
-  grantLantern: '余烬、月光、紫罗兰、翡翠四色烽火。仅改变外观。',
-  grantCoins: (count) => `余额增加 ${count} 枚金币。`,
 
   footerContact: '联系',
   footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',

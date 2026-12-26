@@ -33,13 +33,9 @@ export const CONTENT = {
     { h: 'Relics shape your weapon', p: 'Every relic you pick changes how you fight. No two nights build the same weapon.' },
     { h: 'Thirty nights of story', p: 'Talk with the people of the village and find out why Nari disappeared.' },
   ],
-  homeHelp: 'Need a hand?',
-  homeContact:
-    `Questions: <a href="${mailto}">${SUPPORT_EMAIL}</a>. Include your player ID so the request can be matched to your records.`,
 
   privacyTitle: 'Privacy Policy — Moonlit Beacon',
   privacyLede: 'What Moonlit Beacon collects, and how it is handled.',
-  updated: 'Updated for version 5.1.0.',
   privacySections: [
     {
       id: 'sign-in',
@@ -164,7 +160,8 @@ export const CONTENT = {
       id: 'changes',
       num: '11',
       h: 'Changes to this policy',
-      html: `<p>When the game changes how it handles data, this page is updated with the new version. This edition covers version 5.1.0.</p>`,
+      html: `<p>This page is updated when the game changes how it handles data.</p>
+<p>In effect since December 26, 2026.</p>`,
     },
   ],
 
@@ -177,101 +174,54 @@ export const CONTENT = {
       num: '1',
       h: 'Contact us',
       html: `<ul class="tight">
-<li>Email <a href="${mailto}">${SUPPORT_EMAIL}</a>. Include your player ID (<code>MB-</code>&#8230;, shown in the game's account panel), your device model and OS version, and what happened.</li>
-<li>Never send passwords, purchase tokens, or verification codes; support never asks for them.</li>
-<li>Bug reports are also welcome at <a href="${LINKS.issues}">GitHub Issues</a>.</li>
-</ul>`,
-    },
-    {
-      id: 'products',
-      num: '2',
-      h: 'Current items',
-      html: `<p>The store sells 10 items: 7 permanent one-time items and 3 Continue Coin packs.</p>
-%%PRODUCT_TABLE%%
-<ul class="tight">
-<li>Permanent items stay with your store account across reinstalls and come back through Restore purchases.</li>
-<li>Coin packs grant 1, 5, or 10 coins. One coin resumes a run where you fell with score, level, and relics kept. Spent coins are not restored; each pack can be bought again after verification and consumption.</li>
-<li>Prices and taxes follow each store's listing.</li>
+<li>Email <a href="${mailto}">${SUPPORT_EMAIL}</a> with your player ID (<code>MB-</code>&#8230;, in the game's account panel), your device, and what happened.</li>
+<li>Do not send passwords, purchase tokens, or verification codes.</li>
+<li>Bugs can also go to <a href="${LINKS.issues}">GitHub Issues</a>.</li>
 </ul>`,
     },
     {
       id: 'restore',
+      num: '2',
+      h: 'Restoring purchases',
+      html: `<ul class="tight">
+<li>Tap Restore purchases at the bottom of the Store, with the same Apple or Google Play account you bought with.</li>
+<li>Spent Continue Coins are not restored.</li>
+<li>Signing in to the game does not restore purchases.</li>
+</ul>`,
+    },
+    {
+      id: 'saves',
       num: '3',
-      h: 'Restore purchases vs game-account sign-in',
+      h: 'Saves',
       html: `<ul class="tight">
-<li>Restore purchases (at the bottom of the Store) recovers the 7 permanent items on the same store account (same Apple Account, same Google Play account) after reinstall or on a new device. It needs a connection to the store and the verification service.</li>
-<li>Game-account sign-in (Google or Apple in the moon gate) recovers cloud saves and the Hall entry. It is separate from store restore: signing in does not restore purchases, and restoring does not sign you in.</li>
-<li>No login is needed to open the Store: from the title screen, Store shows the items and Restore purchases is always visible.</li>
+<li>Guest progress is device-only. Reinstalling or changing devices loses it.</li>
+<li>Sign in with Google or Apple to get your save and Hall record back on another device.</li>
+<li>If the device and the cloud differ, the game asks which save to keep.</li>
 </ul>`,
-    },
-    {
-      id: 'guests',
-      num: '4',
-      h: 'Guests and lost progress',
-      html: `<ul class="tight">
-<li>Guest progress is device-only. Reinstalling or moving to a new device without signing in loses it.</li>
-<li>Sign in with Google or Apple to keep a cloud copy of your checkpoint.</li>
-<li>Signing out keeps the old ID and saves on the device and starts a fresh guest; signing back in with the same provider returns to that account's ID and kept saves.</li>
-<li>Unlinked local data may be lost if you reinstall or clear storage (<a href="/en/terms">Terms</a>).</li>
-</ul>`,
-    },
-    {
-      id: 'conflicts',
-      num: '5',
-      h: 'Cloud save conflicts',
-      html: `<p>When the cloud copy differs, the game shows both sides and asks which to keep before anything is overwritten.</p>`,
     },
     {
       id: 'refunds',
-      num: '6',
+      num: '4',
       h: 'Refunds',
       html: `<ul class="tight">
-<li>Purchases follow each store's own payment, restore, and refund procedures; this game adds no extra fees or refund windows.</li>
-<li>Apple purchases: request through Apple's official <a href="${LINKS.appleRefund}">Report a Problem</a> page.</li>
-<li>Google Play purchases: request through Google Play's official <a href="${LINKS.googleRefund}">refund help</a>.</li>
-<li>After a confirmed refund, only that purchase's entitlement is revoked; other permanent items stay.</li>
+<li>Bought from Apple: <a href="${LINKS.appleRefund}">Report a Problem</a></li>
+<li>Bought from Google Play: <a href="${LINKS.googleRefund}">refund help</a></li>
+<li>After a refund, only that item is removed.</li>
 </ul>`,
     },
     {
       id: 'offline',
-      num: '7',
-      h: 'Connection and offline play',
+      num: '5',
+      h: 'Playing offline',
       html: `<ul class="tight">
-<li>Core play and local records work offline as a guest.</li>
-<li>Loading store products, purchasing, purchase verification, sign-in, cloud saves, and the Hall need an internet connection.</li>
-<li>Returning after twelve hours grants two continue coins; claiming needs a connection, and offline play continues without the grant.</li>
-<li>On phones, Settings can switch on a local reminder when the next two coins are ready; turning it off cancels it. The notice never grants coins by itself.</li>
-<li>There are no ads.</li>
-</ul>`,
-    },
-    {
-      id: 'privacy',
-      num: '8',
-      h: 'Privacy',
-      html: `<ul class="tight">
-<li>How the game handles accounts, saves, and the Hall: <a href="/en/privacy">Privacy Policy</a>.</li>
-<li>Provider policies: <a href="${LINKS.firebasePrivacy}">Firebase</a>, <a href="${LINKS.googlePrivacy}">Google</a>, <a href="${LINKS.applePrivacy}">Apple</a>.</li>
+<li>The game itself works offline.</li>
+<li>Purchases, sign-in, cloud saves, and the Hall need a connection.</li>
 </ul>`,
     },
   ],
 
   termsTitle: 'Terms of Use — Moonlit Beacon',
   termsLede: 'The Terms of Use as shown in the game.',
-  termsNote: 'Same text as the in-game Terms.',
-
-  tableCaption: 'All 10 items sold in the store.',
-  typePermanent: 'Permanent',
-  typeConsumable: 'Consumable',
-  grantSupporter:
-    'Supporter mark beside your name in Settings \u203a Credits, kept permanently.',
-  grantHero:
-    'Unlocks this hero in the Moon Shrine, permanently. Balanced sidegrade.',
-  grantLantern:
-    'Beacon flames in Ember, Moon, Violet, and Jade. Cosmetic only.',
-  grantCoins: (count) =>
-    count === 1
-      ? 'Adds 1 coin to your balance.'
-      : `Adds ${count} coins to your balance.`,
 
   footerContact: 'Questions',
   footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',

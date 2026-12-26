@@ -1,5 +1,4 @@
-// Shared player-care site data: locales, outbound links, product order.
-// No dependencies. Product names come from store-localizations.csv at build.
+// Shared player-care site data: locales and outbound links. No dependencies.
 
 export const SITE_BASE = 'https://moonlitbeacon.hyo.dev';
 
@@ -28,38 +27,6 @@ export const LINKS = {
   convexPrivacy: 'https://www.convex.dev/legal/privacy',
   mixpanelPrivacy: 'https://mixpanel.com/legal/privacy-policy/',
   issues: 'https://github.com/hyodotdev/MoonlitBeacon/issues',
-};
-
-// Sale order on the support page: 7 permanent, then 3 coin packs.
-export const PRODUCT_ORDER = [
-  'com.crossplatformkorea.moonlitbeacon.supporter',
-  'com.crossplatformkorea.moonlitbeacon.hero_dancer',
-  'com.crossplatformkorea.moonlitbeacon.hero_keeper',
-  'com.crossplatformkorea.moonlitbeacon.hero_knight',
-  'com.crossplatformkorea.moonlitbeacon.hero_eclipse',
-  'com.crossplatformkorea.moonlitbeacon.hero_sage',
-  'com.crossplatformkorea.moonlitbeacon.lantern_colors',
-  'com.crossplatformkorea.moonlitbeacon.continue_coin',
-  'com.crossplatformkorea.moonlitbeacon.continue_coin_5',
-  'com.crossplatformkorea.moonlitbeacon.continue_coin_10',
-];
-
-export const PERMANENT_IDS = new Set(PRODUCT_ORDER.slice(0, 7));
-
-// Precise coin grant per consumable product.
-export const COIN_GRANTS = {
-  'com.crossplatformkorea.moonlitbeacon.continue_coin': 1,
-  'com.crossplatformkorea.moonlitbeacon.continue_coin_5': 5,
-  'com.crossplatformkorea.moonlitbeacon.continue_coin_10': 10,
-};
-
-// CSV locale columns mapped onto site paths (names match across both).
-export const CSV_LOCALES = {
-  en: ['en-US'],
-  ko: ['ko', 'ko-KR'],
-  ja: ['ja', 'ja-JP'],
-  'zh-Hans': ['zh-Hans', 'zh-CN'],
-  'zh-Hant': ['zh-Hant', 'zh-TW'],
 };
 
 // Game Terms locale columns (apps/game/localization/gate_entry.csv header)

@@ -6,8 +6,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { GATE_CSV_PATH, build, checkBuilt, compareTrees, expectedOutputs, loadProducts, loadTerms, renderPages } from './build.mjs';
-import { COIN_GRANTS, LINKS, LOCALES, PRODUCT_ORDER, SITE_BASE } from './content/shared.mjs';
+import { GAME_VERSION, GATE_CSV_PATH, build, checkBuilt, compareTrees, expectedOutputs, loadTerms, renderPages } from './build.mjs';
+import { LINKS, LOCALES, SITE_BASE } from './content/shared.mjs';
 import { FONT_PATH, subsetBody, unpackBody } from './tools/build-font.mjs';
 
 const RETENTION_TOKENS = {
@@ -197,32 +197,16 @@ test('dual layouts are byte-identical', async () => {
   }
 });
 
-test('support tables match the live catalog exactly', async () => {
-  const { dir } = await freshBuild();
+test('the version stands once, in the footer, and is the one of the game', async () => {
+  const { dir, pages } = await freshBuild();
   try {
-    const { products } = await renderPages();
-    assert.deepEqual(Object.keys(products), LOCALES);
-    for (const locale of LOCALES) {
-      assert.equal(products[locale].length, 10, `${locale} has 10 products`);
-      assert.deepEqual(
-        products[locale].map((product) => product.id),
-        PRODUCT_ORDER,
-      );
-      const permanent = products[locale].filter((product) => product.type === 'non_consumable');
-      const consumable = products[locale].filter((product) => product.type === 'consumable');
-      assert.equal(permanent.length, 7, `${locale} has 7 permanent items`);
-      assert.equal(consumable.length, 3, `${locale} has 3 coin packs`);
-      const body = readFileSync(join(dir, locale, 'support.html'), 'utf8');
-      for (const product of products[locale]) {
-        assert.ok(body.includes(product.name), `${locale} names ${product.id}`);
-        assert.ok(body.includes(product.desc), `${locale} describes ${product.id}`);
-      }
+    assert.match(GAME_VERSION, /^\d+\.\d+\.\d+$/u);
+    for (const file of expectedOutputs(pages)) {
+      if (!file.endsWith('.html')) continue;
+      const body = readFileSync(join(dir, file), 'utf8');
+      assert.equal(body.split(GAME_VERSION).length - 1, 1, file);
+      assert.ok(body.indexOf(GAME_VERSION) > body.indexOf('<footer>'), file);
     }
-    assert.deepEqual(COIN_GRANTS, {
-      'com.crossplatformkorea.moonlitbeacon.continue_coin': 1,
-      'com.crossplatformkorea.moonlitbeacon.continue_coin_5': 5,
-      'com.crossplatformkorea.moonlitbeacon.continue_coin_10': 10,
-    });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -347,20 +331,6 @@ test('checker fails when a terms paragraph is removed from output', async () => 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-test('catalog reader rejects cross-platform disagreement', () => {
-  const header = 'record_type,platform,locale,product_id,product_type,reference_name,display_name,short_description,subtitle,promotional_text,keywords,description,review_notes';
-  const row = (platform, name) => `"iap","${platform}","en-US","com.crossplatformkorea.moonlitbeacon.supporter","non_consumable","Moonlit Supporter","${name}","","","","","","Permanent supporter mark beside your name.",""`;
-  // One product mismatched between platforms is enough to fail loudly.
-  assert.throws(
-    () => loadProducts(`${header}\n${row('google', 'Moonlit Supporter')}\n${row('apple', 'Supporter X')}`),
-    /disagrees/,
-  );
-  assert.throws(
-    () => loadProducts(`${header}\n${row('google', 'Moonlit Supporter')}`),
-    /no en row for com\.crossplatformkorea\.moonlitbeacon\.hero_dancer/,
-  );
 });
 
 test('checker fails on a removed route file', async () => {
