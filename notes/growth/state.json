@@ -1054,8 +1054,8 @@
         "Dec 26: App Store header and search results pictures submitted to App Review (2 items); after approval they still have to be chosen and published on the 5.0.1 page",
         "Dec 26: Google Play icon and five feature graphics sent for review (10 listing changes, all five languages), labelled as made with AI at the user's decision, and so are the 60 phone and 10-inch screenshots Play lists (the 7-inch ones are the phone files). Play lists that submission (45) as released the same day",
         "Dec 26: five 5.0.1 trailers are on YouTube, unlisted, not made for kids: en SuPVpYm1tQc, ko 5MjxEzk0I3g, ja 5DfHzHMzFBg, zh-CN 7DJlrFBKVxI, zh-TW HjoSWPG82pc. They are 30 fps copies under 10 MB because the browser upload stops there; the 60 fps masters stay in builds/store-5.0.1/youtube. The five links are in the Play video field (submission 46, released Dec 26); the public page of each language carries its own video",
-        "Dec 26: 5.1.0 taken out of App Review at the user's word to fill the page: header and search results pictures placed in five languages, 10 app previews and 40 more screenshots uploaded, keywords, promotional texts and marketing URL set; read back without a difference",
-        "Still open: Apple's conversion of the previews, then submitting 5.1.0 (build 21) again; App Review of the two App Store pictures"
+        "Dec 26: 5.1.0 taken out of App Review at the user's word to fill the page: 10 app previews and 40 more screenshots uploaded, keywords, promotional texts and marketing URL set; read back without a difference; build 21 submitted again at 23:24 KST with automatic release",
+        "Still open: App Review of 5.1.0 and, separately, of the header and search results pictures; a version cannot carry them while they are in a review of their own, so place them in five languages after approval"
       ]
     },
     {
