@@ -1,8 +1,8 @@
 # Turning game analytics on
 
-**Where it stands, 2026-12-26.** The policy is live, 5.1.0 is in review on both stores, and the
-Google Play answers are sent. Left: the App Store privacy answer below, then step 4. The server runs
-and is shut, so the game keeps what agreeing players do on the device (at most 200 events, 14 days).
+**Where it stands, 2026-12-26.** The server is **open**. The policy is live, the privacy answers of both
+stores are given, and 5.1.0, the first version that can send anything, is in review on both. Left: steps
+6 and 9.
 
 Each step marked **yes** needs the owner's own go-ahead for that step. The order matters: the
 policy and the store answers must describe the build that players receive.
@@ -47,7 +47,9 @@ it was opened, and marks the first open of a day, a week and a month. The marks 
    events without a sign-in. A debug build of 5.1.0 on this Mac sent nothing before agreeing, three
    events after, none after withdrawing. The test events
    were deleted and the server shut again.
-4. **yes** — Open it, when the stores have the build with the new policy and answers:
+4. Done 2026-12-26, on the owner's word. Checked right after: a `GET` answers `404`, no key or a wrong
+   one `401`, the right key with an empty event `400` and with a body that is too large `413`. Nothing was
+   stored by the check. The command, should it ever be shut and opened again:
 
    ```bash
    pnpm --dir services/analytics exec convex env set INGEST_ENABLED true --deployment hyodev:moonlit-beacon:production
@@ -66,7 +68,7 @@ it was opened, and marks the first open of a day, a week and a month. The marks 
    connection goes on and is sent once later.
 7. Done: deploy the player-care site with the policy for 5.1.0. The text is in the five files of
    `apps/player-care/content/`, section `analytics`.
-8. Submitted on both stores. Google Play answers done; **App Store answer open**.
+8. Done: submitted on both stores, privacy answers given on both (App Store published 2026-12-26).
 9. Afterwards close the unused way in: `analytics_events_v1` in `firestore.rules` still lets anyone
    create a document of the right shape. Set it to `allow create: if false`, change the "valid
    create" case in `tests/cloud-rules/` with it, and deploy the rules (**yes**).

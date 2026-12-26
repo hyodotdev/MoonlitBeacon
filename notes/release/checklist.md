@@ -441,4 +441,5 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | How it was submitted | `app-store-release.mjs --reuse-committed-gallery` could not run on this Mac: the capture report it compares with lies on the earlier machine. The report was not replaced by a made-up one. A small one-off script created the version, wrote the notes and submitted, with the same App Store client; no picture was touched |
 | Checks | `verify-fast` 126 checks, none failed; a run on the Android emulator |
 | Not checked | a real phone, sign-in, purchases, the iOS build running |
-| Left | App Privacy on the App Store: Product Interaction also for Analytics (web only, needs the owner's sign-in), then open the statistics server (`notes/release/analytics-launch.md`) |
+| Store answers | App Store, 2026-12-26: Product Interaction also for Analytics; age rating, shared location and dating: No (stays 13+, Korea 12+); China mainland, security assessment and AI content services: No. The game is not sold in China mainland and has no chat, location or AI generation. Look at these again if one of them changes |
+| Statistics server | Open since 2026-12-26 (`notes/release/analytics-launch.md`) |

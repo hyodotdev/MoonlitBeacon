@@ -306,8 +306,8 @@ are not authoritative over the current user instructions or newer observations.
 ## 2026-12-26 — 5.1.0 goes to both stores, first look at reach after the new pictures
 
 - 5.1.0 is in review on Google Play (production, all countries) and on the App Store.
-  It is the first version that can say where players stop, for those who agree. The server stays shut until the App
-  Store privacy answers name the purpose.
+  It is the first version that can say where players stop, for those who agree. The App Store privacy
+  answers name the purpose and the server is open since the same day.
 - Play, Nov 28 - Dec 25, read in the console: the game is shown much more often than in the 28 days before, and
   still hardly anybody installs. First opens and retention: no data. The icon and pictures that replaced the pixel
   art went live only on Dec 26, so this window says nothing about them.

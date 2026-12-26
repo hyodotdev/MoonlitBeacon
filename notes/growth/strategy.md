@@ -205,9 +205,10 @@ recipient, exact copy, attribution, budget ceiling and stop rule before requesti
 any missing approval. Previously reported account actions are history, not reusable
 authorization. Do not ask repeatedly about the same login problem.
 
-In-app telemetry stays disabled. Reusable event code exists, but authentication,
-quota, idempotent acknowledgements, consent/withdrawal, TTL/export provenance,
-platform device checks and store disclosures must precede activation.
+Play statistics are open since Dec 26, 2026: 5.1.0 and later send them, and only for
+players who agreed. `pnpm analytics:dashboard` shows them; limits, privacy answers and how to
+shut the server are in `notes/release/analytics-launch.md`. Players who refuse are not in the
+numbers, so read them as a sample, not as everybody.
 
 ## Commands
 
