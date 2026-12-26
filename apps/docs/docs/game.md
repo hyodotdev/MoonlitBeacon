@@ -627,7 +627,7 @@ return, and stays hidden on defeat.
 | --- | --- |
 | `records.cfg` | best score and best rank |
 | `records.cfg.tmp` | temp file used only while atomically saving the best record |
-| `settings.cfg` | language, music and SFX volume, anonymous analytics consent, local cohort start/version and D1/D7/D30 check bits |
+| `settings.cfg` | language, music and SFX volume, anonymous analytics consent, local cohort start/version, last open day, and D1/D7/D30 check bits |
 | `analytics_consent.revoked` | local refusal marker so a save error cannot turn anonymous analytics back on next launch |
 | `vault.cfg` | moon shards, 6 boon tiers, unlocked characters, continue-coin balance and grant-transaction ledger |
 | `ladder.json` | local top 10 with name, character, app version, score, rank, cycle |
@@ -729,14 +729,19 @@ optional feature.
 
 Anonymous game analytics is a **opt-in consent feature** separate from
 the global ladder. It only runs when the shipping build's `firebase.cfg`
-has `[analytics] enabled=true`, `ingestion_hardened=true`, and a Firebase
-web API key, **and** Settings explicitly allows it. The protection check
-is turned on only after App Check is actually enforced and sends valid
-tokens, or after the ingest path is replaced with an authenticated,
-quota-bearing one. Name, ladder nickname, purchase/transaction IDs,
+has `[analytics] enabled=true`, `ingestion_hardened=true`, and an https
+`ingest_url`, **and** the player explicitly allows it. The first start
+asks once, before the login card; Settings changes the answer. The address belongs
+to the small server in `services/analytics`, which refuses any event that
+is not on its list, stops at a fixed number of events a day, and deletes
+each one after 90 days. `ingestion_hardened` is set only after that
+server was checked live. Name, ladder nickname, purchase/transaction IDs,
 device ID, permanent install ID, and free text are never sent. Only a
 temporary ID used for app launch and one run records allowed game events
-and aggregated D1/D7/D30 return checkpoints. Returns count only when the
+and aggregated D1/D7/D30 return checkpoints. To count the players of a
+day, a week, or a month without an ID, the device remembers the last day
+the game was opened and marks the first open of each. A run also says on
+which story night it began and ended. Returns count only when the
 app is foregrounded on the exact UTC calendar D1/D7/D30, and do not
 backfill late relaunches. Refuse or revoke and the queue and local
 analytics cohort are cleared; rewards and game progress do not change.
@@ -744,18 +749,18 @@ analytics cohort are cleared; rewards and game progress do not change.
 2.0.0 had no in-app game-event instrumentation, and the 2.1.0 store
 submission also ships analytics disabled because a protected ingest path
 was not ready. Do not compare those two versions' event funnels. The
-first baseline is the consent cohort of a later version that has verified
-App Check or a protected proxy. Summarize Firestore export JSON/JSONL
-with
+first baseline is the consent cohort of the first version that ships with
+that server's address. `pnpm analytics:dashboard` reads the events through
+the owner's own sign-in and writes a stats page plus
+`builds/analytics/events.jsonl`; go deeper into one version with
 `pnpm analytics:report -- --file <path> --version <active-version> --to YYYY-MM-DD`.
 `--version` splits play-event app version from retention's first-consent
 version, so a return after an update stays in the original consent
 cohort. `--to` is the UTC observation end date when the export completed,
 and is required. Retention hides rates below a default minimum sample of
-20. Privacy policy, store data notices, deploying Firestore rules,
-indexes, and 90-day TTL, ingest protection against spam and cost
-attacks, and confirming release config plus real-device transmission are
-**shipping gates** that source code alone does not finish.
+20. Deploying the server, the privacy policy, the store data notices, and
+confirming release config plus real-device transmission are **shipping
+gates** that source code alone does not finish.
 
 ### Languages
 

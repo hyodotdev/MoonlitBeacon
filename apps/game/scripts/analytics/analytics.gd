@@ -6,12 +6,13 @@ extends Node
 ## session_id, each run a new run_id, and retry nonce/sequence live only in a
 ## local file. Event names and properties cannot grow past the allow-list below,
 ## so player names, product IDs, advertising IDs, and device IDs cannot leak in.
+## The server (`services/analytics`) holds the same list and refuses the rest;
+## its `tests/contract.test.ts` compares the two.
 
 const FirebaseConfigScript: Script = preload("res://scripts/net/firebase_config.gd")
 
 const SAVE_PATH: String = "user://analytics.json"
 const TEMP_SAVE_PATH: String = "user://analytics.json.tmp"
-const COLLECTION: String = "analytics_events_v1"
 const SCHEMA_VERSION: int = 1
 const MAX_PENDING: int = 200
 const QUEUE_PRIORITY_DETAIL: int = 0
@@ -43,11 +44,11 @@ const RETENTION_BITS: Array[int] = [1, 2, 4]
 
 const EVENT_PROPERTY_KEYS: Dictionary = {
 	"analytics_activated": ["cohort_version", "cohort_day"],
-	"app_opened": ["open_kind"],
+	"app_opened": ["open_kind", "new_day", "new_week", "new_month"],
 	"retention_checkpoint": ["day", "cohort_version", "cohort_day"],
 	"hero_selected": ["hero"],
 	"boon_purchased": ["boon", "rank", "shards_spent"],
-	"run_started": ["hero", "boon_tier"],
+	"run_started": ["hero", "boon_tier", "night"],
 	"tutorial_step_completed": ["step", "elapsed_ms"],
 	"relic_chosen": ["relic", "family", "source", "stack", "cycle", "elapsed_ms"],
 	"beacon_choice": ["beacon", "cycle", "terrain", "mode", "elapsed_ms"],
@@ -63,7 +64,7 @@ const EVENT_PROPERTY_KEYS: Dictionary = {
 	"continue_used": ["cycle", "elapsed_ms"],
 	"run_ended": [
 		"reason", "cycle", "duration_ms", "score", "kills", "beacons",
-		"guardians", "relics", "continues",
+		"guardians", "relics", "continues", "night",
 	],
 }
 
@@ -108,6 +109,11 @@ const STRING_PROPERTY_VALUES: Dictionary = {
 
 const INTEGER_PROPERTY_RANGES: Dictionary = {
 	"day": [1, 30],
+	"new_day": [0, 1],
+	"new_week": [0, 1],
+	"new_month": [0, 1],
+	# The story's 30 nights, and 31 for everything after them.
+	"night": [1, 31],
 	"rank": [1, 20],
 	"shards_spent": [0, 1000000],
 	"boon_tier": [0, 100],
@@ -150,6 +156,8 @@ var _test_fail_next_metadata_save: bool = false
 var _test_cohort_unix: int = 0
 var _test_cohort_version: String = ""
 var _test_retention_mask: int = 0
+var _test_last_open_day: int = 0
+var _test_fail_next_open_save: bool = false
 
 
 func _ready() -> void:
@@ -207,7 +215,7 @@ func configured() -> bool:
 	return not OS.is_debug_build() or bool(_config.get("analytics_allow_debug", false))
 
 
-## True only on a shipping build with config, consent, and key all present.
+## True only on a shipping build with config, consent, and an address all present.
 func enabled() -> bool:
 	return _consent_granted and configured()
 
@@ -281,11 +289,34 @@ func activate(open_kind: String = "cold") -> bool:
 			return false
 		cohort = _cohort_metadata()
 	cohort["mask"] = _reconcile_queued_retention(cohort)
-	if not track("app_opened", {"open_kind": open_kind}):
+	var opened: Dictionary = _first_open_marks(now_unix, int(cohort.get("last_open_day", 0)))
+	opened["open_kind"] = open_kind
+	if not track("app_opened", opened):
 		return false
 	_enqueue_crossed_retention(now_unix, cohort)
 	_cold_launch_recorded = true
 	return true
+
+
+## Whether this is the first open of its UTC day, week (from Monday) and month.
+##
+## Adding these up counts how many players a day or a month had without an ID
+## that could tell two of them apart: the last open day stays on the device.
+## It is saved before the event is queued, so a failed save counts a player
+## too few times rather than twice.
+func _first_open_marks(now_unix: int, last_day: int) -> Dictionary:
+	var today: int = floori(now_unix / 86400.0)
+	var marks: Dictionary = {"new_day": 0, "new_week": 0, "new_month": 0}
+	if today == last_day or not _save_last_open_day(today):
+		return marks
+	marks["new_day"] = 1
+	# 1970-01-01 was a Thursday.
+	if last_day <= 0 or floori((today + 3) / 7.0) != floori((last_day + 3) / 7.0):
+		marks["new_week"] = 1
+	if last_day <= 0 or _day_string(today * 86400).left(7) \
+			!= _day_string(last_day * 86400).left(7):
+		marks["new_month"] = 1
+	return marks
 
 
 func _record_foreground() -> bool:
@@ -428,14 +459,16 @@ func _cohort_metadata() -> Dictionary:
 			"unix": _test_cohort_unix,
 			"version": _test_cohort_version,
 			"mask": _test_retention_mask,
+			"last_open_day": _test_last_open_day,
 		}
 	var settings: Node = get_node_or_null("/root/Settings")
 	if settings == null:
-		return {"unix": 0, "version": "", "mask": 0}
+		return {"unix": 0, "version": "", "mask": 0, "last_open_day": 0}
 	return {
 		"unix": int(settings.get("analytics_cohort_unix")),
 		"version": str(settings.get("analytics_cohort_version")),
 		"mask": int(settings.get("analytics_retention_mask")),
+		"last_open_day": int(settings.get("analytics_last_open_day")),
 	}
 
 
@@ -472,8 +505,21 @@ func _mark_retention(bit: int) -> bool:
 	return (int(settings.get("analytics_retention_mask")) & bit) != 0
 
 
+func _save_last_open_day(day: int) -> bool:
+	if _test_mode:
+		if _test_fail_next_open_save:
+			_test_fail_next_open_save = false
+			return false
+		_test_last_open_day = day
+		return true
+	var settings: Node = get_node_or_null("/root/Settings")
+	return settings != null and settings.has_method("mark_analytics_open_day") \
+		and bool(settings.call("mark_analytics_open_day", day))
+
+
 func _clear_cohort_metadata() -> void:
 	if _test_mode:
+		_test_last_open_day = 0
 		_test_cohort_unix = 0
 		_test_cohort_version = ""
 		_test_retention_mask = 0
@@ -829,14 +875,19 @@ func _request_for_head() -> Dictionary:
 	var payload: Dictionary = item.get("event", {}) as Dictionary
 	if not _valid_loaded_payload(payload) or not _is_document_id(document_id):
 		return {}
-	var key: String = str(_config.get("web_api_key", ""))
-	if _test_mode:
-		key = "test-key"
 	return {
 		"id": document_id,
-		"url": FirebaseConfigScript.document_create_url(COLLECTION, document_id, key),
-		"body": _firestore_body(payload),
+		"url": str(_config.get("analytics_ingest_url", "")),
+		"body": _request_body(document_id, payload),
 	}
+
+
+## The payload as queued, less the local expiry: the server sets its own.
+func _request_body(document_id: String, payload: Dictionary) -> Dictionary:
+	var body: Dictionary = payload.duplicate(true)
+	body.erase("expires_at_unix")
+	body["id"] = document_id
+	return body
 
 
 func _on_request_completed(_result: int, response_code: int,
@@ -878,42 +929,6 @@ func _drop_head() -> void:
 func _schedule_retry() -> void:
 	_next_attempt_msec = Time.get_ticks_msec() + ceili(_retry_seconds * 1000.0)
 	_retry_seconds = minf(_retry_seconds * 2.0, MAX_RETRY_SECONDS)
-
-
-func _firestore_body(payload: Dictionary) -> Dictionary:
-	var property_fields: Dictionary = {}
-	for key in (payload.get("properties", {}) as Dictionary).keys():
-		property_fields[str(key)] = _firestore_value(
-			(payload.get("properties", {}) as Dictionary).get(key))
-	var fields: Dictionary = {
-		"schema": {"integerValue": str(int(payload.get("schema", SCHEMA_VERSION)))},
-		"event": {"stringValue": str(payload.get("event", ""))},
-		"client_at": {
-			"timestampValue": _timestamp_string(int(payload.get("client_at_unix", 0))),
-		},
-		"client_day": {"stringValue": str(payload.get("client_day", ""))},
-		"expires_at": {
-			"timestampValue": _timestamp_string(int(payload.get("expires_at_unix", 0))),
-		},
-		"session_id": {"stringValue": str(payload.get("session_id", ""))},
-		"app_version": {"stringValue": str(payload.get("app_version", ""))},
-		"platform": {"stringValue": str(payload.get("platform", ""))},
-		"locale": {"stringValue": str(payload.get("locale", ""))},
-		"properties": {"mapValue": {"fields": property_fields}},
-	}
-	if payload.has("run_id"):
-		fields["run_id"] = {"stringValue": str(payload.get("run_id", ""))}
-	return {"fields": fields}
-
-
-func _firestore_value(value: Variant) -> Dictionary:
-	match typeof(value):
-		TYPE_BOOL:
-			return {"booleanValue": bool(value)}
-		TYPE_INT:
-			return {"integerValue": str(int(value))}
-		_:
-			return {"stringValue": str(value)}
 
 
 func _sanitize_properties(event_name: String, properties: Dictionary) -> Dictionary:
@@ -1211,10 +1226,6 @@ func _is_safe_client_day(value: String) -> bool:
 	return unix_time >= 0 and _day_string(unix_time) == value
 
 
-func _timestamp_string(unix_time: int) -> String:
-	return Time.get_datetime_string_from_unix_time(unix_time) + "Z"
-
-
 func _app_version() -> String:
 	var version: String = str(ProjectSettings.get_setting(
 		"application/config/version", "0.0.0"))
@@ -1267,7 +1278,7 @@ func _test_configure(consent_granted: bool, config_enabled: bool = true,
 		"analytics_enabled": config_enabled,
 		"analytics_ingestion_hardened": config_enabled,
 		"analytics_allow_debug": true,
-		"web_api_key": "test-key" if config_enabled else "",
+		"analytics_ingest_url": "https://ingest.test/v1/events" if config_enabled else "",
 	}
 	_session_id = "1".repeat(32)
 	_queue_nonce = ""
@@ -1283,6 +1294,8 @@ func _test_configure(consent_granted: bool, config_enabled: bool = true,
 	_test_cohort_unix = 0
 	_test_cohort_version = ""
 	_test_retention_mask = 0
+	_test_last_open_day = 0
+	_test_fail_next_open_save = false
 
 
 func _test_set_now(unix_time: int) -> void:
@@ -1305,6 +1318,14 @@ func _test_set_cohort(unix_time: int, version: String, retention_mask: int) -> v
 
 func _test_cohort() -> Dictionary:
 	return _cohort_metadata().duplicate(true)
+
+
+func _test_set_last_open_day(day: int) -> void:
+	_test_last_open_day = day
+
+
+func _test_fail_next_open_day_save() -> void:
+	_test_fail_next_open_save = true
 
 
 func _test_fail_next_persist() -> void:

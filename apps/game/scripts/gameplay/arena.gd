@@ -479,7 +479,6 @@ enum ResultAction {
 @onready var _hit_flash: ColorRect = $Ui/HitFlash
 @onready var _gate: Node2D = $MoonGate
 @onready var _result: Control = $Ui/Result
-@onready var _analytics_consent: AnalyticsConsentPanel = $Ui/AnalyticsConsent
 @onready var _hud: Control = $Ui/Hud
 @onready var _bgm: AudioStreamPlayer = $Bgm
 @onready var _pause: Control = $Ui/Pause
@@ -799,6 +798,7 @@ var _analytics_overcharge_started_ms: int = 0
 var _analytics_total_beacons: int = 0
 var _analytics_guardians: int = 0
 var _analytics_continues: int = 0
+var _analytics_start_night: int = 0
 var _analytics_tutorial_steps: Dictionary = {}
 var _analytics_run_end_reason: String = ""
 var _analytics_run_end_tracked: bool = false
@@ -838,10 +838,6 @@ var _pending_run_settlement_score: int = 0
 var _record_submission_pending: bool = false
 var _pending_record_score: int = 0
 var _pending_record_rank: String = "D"
-var _analytics_consent_prompt_shown: bool = false
-## Regression tests alone replay the release first-result consent flow. Normal debug and store
-## capture have no caller that sets this, so the consent panel never opens.
-var _debug_allow_analytics_consent_prompt: bool = false
 ## Ignore input for the one frame Android back opens the title.
 var _leaving_for_title: bool = false
 ## Run seed. Room layout comes from this. The forest changes every run.
@@ -1044,9 +1040,6 @@ func _ready() -> void:
 	_result.continue_requested.connect(_on_continue_requested)
 	_result.continue_purchase_requested.connect(_on_continue_purchase_requested)
 	_result.record_requested.connect(_on_result_record)
-	_result.reveal_finished.connect(_on_result_reveal_finished)
-	_analytics_consent.decided.connect(_on_analytics_consent_decided)
-	_analytics_consent.dismissed.connect(_on_analytics_consent_dismissed)
 	_bind_analytics_consent_lifecycle()
 	_ladder.closed.connect(_on_ladder_closed)
 	_pause.restart_requested.connect(_restart)
@@ -1502,10 +1495,20 @@ func _analytics_begin_run() -> void:
 	# Collect follow-up events only for runs whose start actually landed in the atomic queue.
 	# Keeping a failed start produces orphan events with no run_started — gone from the funnel while
 	# still occupying the queue.
-	_analytics_run_eligible = Analytics.track("run_started", {
+	var started: Dictionary = {
 		"hero": _analytics_resource_id(_hero_path_for_run()),
 		"boon_tier": mini(boon_tier, 100),
-	}, _analytics_run_id)
+	}
+	# The story opens later in `_ready()`, so read which night it will tell.
+	_analytics_start_night = Chronicle.tonight() if Journey.armed else 0
+	_analytics_add_night(started, _analytics_start_night)
+	_analytics_run_eligible = Analytics.track("run_started", started, _analytics_run_id)
+
+
+## Nights past the story's end count as one, 31.
+func _analytics_add_night(properties: Dictionary, night: int) -> void:
+	if night > 0:
+		properties["night"] = mini(night, StoryNights.MAIN_NIGHTS + 1)
 
 
 func _bind_analytics_consent_lifecycle() -> void:
@@ -1521,63 +1524,6 @@ func _on_analytics_settings_changed() -> void:
 	# re-consent cannot revive follow-up events under the old run_id.
 	_analytics_run_eligible = false
 	_analytics_run_id = ""
-
-
-## Ask for consent only after the first result's numbers and rank are all revealed.
-##
-## Consenting early on a build missing the config key makes later updates look like collection
-## started without notice. So only release builds that also have real transport config qualify.
-func _on_result_reveal_finished() -> void:
-	if not _should_prompt_analytics_consent():
-		return
-	_analytics_consent_prompt_shown = true
-	_result.set_overlay_blocked(true)
-	_analytics_consent.open()
-
-
-func _should_prompt_analytics_consent() -> bool:
-	if not _over or not _result.visible or _analytics_consent_prompt_shown:
-		return false
-	if Settings.analytics_consent != Settings.AnalyticsConsent.UNKNOWN:
-		return false
-	if not Analytics.configured():
-		return false
-	if OS.is_debug_build():
-		if not _debug_allow_analytics_consent_prompt:
-			return false
-		# Even with the regression-test override on, a real store-capture request and locked framing win.
-		if not STORE_CAPTURE_BOOT.read_request().is_empty() \
-				or _debug_guardian_capture_active \
-				or _debug_hero_direction_capture_active \
-				or _debug_missile_capture_active:
-			return false
-	return true
-
-
-func _on_analytics_consent_decided(granted: bool) -> void:
-	Settings.set_analytics_consent(
-		Settings.AnalyticsConsent.GRANTED if granted \
-		else Settings.AnalyticsConsent.DENIED)
-	_result.set_overlay_blocked(false)
-	# Do not backfill the run that just ended. After consent, only mark app activation and record
-	# game events from the next run under a new run_id.
-	if granted:
-		Analytics.activate()
-
-
-func _on_analytics_consent_dismissed() -> void:
-	_result.set_overlay_blocked(false)
-
-
-func _close_analytics_consent_without_choice() -> void:
-	if _analytics_consent.visible:
-		_analytics_consent.close_without_choice()
-
-
-## Test-only door that verifies the release branch offline. Weaker than store capture.
-func debug_allow_analytics_consent_prompt_for_test() -> void:
-	if OS.is_debug_build():
-		_debug_allow_analytics_consent_prompt = true
 
 
 func _analytics_resource_id(path: String) -> String:
@@ -1659,7 +1605,7 @@ func _analytics_track_run_end(reason: String, score_total: int = -1) -> bool:
 		score.level = _level
 		score.kills = _kill_score
 		total = score.total()
-	if not Analytics.track("run_ended", {
+	var ended: Dictionary = {
 		"reason": reason,
 		"cycle": maxi(_cycle - 1, 0),
 		"duration_ms": _analytics_elapsed_ms(),
@@ -1669,7 +1615,9 @@ func _analytics_track_run_end(reason: String, score_total: int = -1) -> bool:
 		"guardians": _analytics_guardians,
 		"relics": _taken.size(),
 		"continues": _analytics_continues,
-	}, _analytics_run_id):
+	}
+	_analytics_add_night(ended, maxi(_story_night, _analytics_start_night))
+	if not Analytics.track("run_ended", ended, _analytics_run_id):
 		return false
 	# Close only after the atomic queue save succeeds. On failure, `_exit_tree()` after restart/title
 	# can retry with the same run_id and deterministic queue id.
@@ -3626,10 +3574,7 @@ func _notification(what: int) -> void:
 		return
 	if _leaving_for_title:
 		return
-	if _analytics_consent.visible:
-		# Leave the result as-is and close consent without a choice. UNKNOWN stays UNKNOWN.
-		_close_analytics_consent_without_choice()
-	elif _ladder.visible:
+	if _ladder.visible:
 		# Result record entry is also one modal above. Ignoring it because "we are on results" leaves
 		# Android hardware Back unable to close it and traps the touch Close.
 		_ladder.close()
@@ -4608,7 +4553,7 @@ func _recenter() -> void:
 	for anchored: Control in [_stick, _dash_button, _hud]:
 		Screen.apply_safe_area(anchored, safe_rect, viewport_rect)
 	for modal: Control in [
-		_result, _analytics_consent, _pause, _settings, _credits, _ladder,
+		_result, _pause, _settings, _credits, _ladder,
 		_relic, _run_choice,
 	]:
 		Screen.apply_safe_content(modal, safe_rect, viewport_rect)

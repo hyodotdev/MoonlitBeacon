@@ -195,6 +195,8 @@ The items below are not completed by source and automatic tests alone. 2.1.0
 submits disabled with no analytics config, and a later build that turns on
 protected analytics is not submitted if any item below is empty. Store
 answers and public copy are matched to each final binary's real state.
+The order of work, the policy text in five languages and the store answers
+are in [`analytics-launch.md`](./analytics-launch.md).
 
 - [ ] When protected analytics collection is enabled, 5-language privacy-
       policy URLs actually open and describe optional game-usage analytics
@@ -207,18 +209,18 @@ answers and public copy are matched to each final binary's real state.
       collection; add Product Interaction/App interactions as optional
       Analytics collection only on a later build that turns protected
       analytics on
-- [ ] `firestore.rules` and `firestore.indexes.json` were deployed to the
-      target Firebase project, and `analytics_events_v1.expires_at` TTL 90
-      days plus unused-index exclusion are applied remotely
-- [ ] Schema rules on public REST create alone cannot stop spam/cost attacks.
-      Real App Check enforcement and valid-token send were attached, or the
-      collection path was replaced with an authenticated, quota-limited
-      protected proxy and load/deny tests passed
+- [ ] `services/analytics` is deployed to a Convex team of its own on the
+      Free plan, its daily delete is listed under the deployment's cron jobs,
+      and the live address passed the checks of `analytics-launch.md` (503
+      while shut, 200 once, 400 for an extra field)
+- [ ] The daily and per-minute limits are the ones in `convex/events.ts`.
+      They bound cost, not truth: the address is public, so a stranger can
+      still send events that look real
 - [ ] Release `firebase.cfg` has the correct `[firebase] web_api_key` and
-      `[analytics] enabled=true`, `ingestion_hardened=true`. The last value
-      is set only after the protection above is confirmed remotely; do not
-      leave the config original in the repo, logs, or the direct-distribution
-      APK
+      `[analytics] enabled=true`, `ingestion_hardened=true`, `ingest_url`.
+      `ingestion_hardened` is set only after the protection above is
+      confirmed remotely; do not leave the config original in the repo,
+      logs, or the direct-distribution APK
 - [ ] Debug builds are `allow_debug=true` only during separate verification
       and do not send by default
 - [ ] Consent `unset/denied` has local queue and requests both 0; events
@@ -226,15 +228,15 @@ answers and public copy are matched to each final binary's real state.
 - [ ] Withdrawing consent immediately clears the max 200-item · 14-day queue
       and local cohort metadata
 - [ ] Names, ladder nicknames, IAP product/transaction IDs, device/ad/
-      permanent-install IDs, and free text are absent from Firestore
-      documents and network captures
+      permanent-install IDs, and free text are absent from stored events and
+      network captures
 - [ ] Offline play does not stop, and reconnect retries without duplicates
-      using deterministic document IDs
+      using deterministic event IDs
 - [ ] On-device, confirm allow/deny/withdraw send separately on the later
       Android and iOS builds that first turn protected analytics on
-- [ ] Run
-      `pnpm analytics:report -- --file <path> --version <active-version> --to YYYY-MM-DD`
-      on an admin Firestore export JSON/JSONL and a report is created.
+- [ ] `pnpm analytics:dashboard` shows the test phones' events, and
+      `pnpm analytics:report -- --file builds/analytics/events.jsonl --version <active-version> --to YYYY-MM-DD`
+      creates a report.
       Play events split by app version, retention by first-consent version,
       and a return after an update stays in the original consent cohort.
       `--to` matches the last UTC observation day actually included in the

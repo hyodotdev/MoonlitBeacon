@@ -112,6 +112,7 @@ MoonlitBeacon/
     docs/            # Docusaurus (GitHub Pages)
       docs/          # reference
       course/        # Lesson 1 … Lesson 16
+  services/analytics/ # opt-in play-event server (not deployed)
   notes/             # maintainer plans, scripts, capture pipeline
   vendor/godot-iap*  # official zip provenance + Moonlit patch
   stores/            # store listing images

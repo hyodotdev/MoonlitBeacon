@@ -6,6 +6,7 @@ const CONSENT_SCENE: PackedScene = preload(
 	"res://scenes/ui/analytics_consent_panel.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/ui/settings_panel.tscn")
 const ARENA_SCENE: PackedScene = preload("res://scenes/gameplay/arena.tscn")
+const ENTRY_SCENE: PackedScene = preload("res://scenes/menus/production_entry.tscn")
 const EXTERNAL_LINKS: Script = preload("res://scripts/ui/external_links.gd")
 const LOCALES: Array[String] = ["ko", "en", "ja", "zh_CN", "zh_TW"]
 const CONSENT_BODY_BOUNDARY_TERMS: Dictionary = {
@@ -32,6 +33,28 @@ var _original_locale: String
 var _original_settings: Dictionary = {}
 
 
+## Nobody signed in, so the way in is the login card.
+class StubHost extends Node:
+	signal production_changed(state: Dictionary)
+	signal production_conflict(local: Dictionary, cloud: Dictionary)
+	signal production_error(error: Dictionary)
+
+	func startup() -> void:
+		pass
+
+	func note_first_paint() -> void:
+		pass
+
+	func providers_for_entry() -> Array:
+		return []
+
+	func identity_for_entry() -> Dictionary:
+		return {"stable_id": ""}
+
+	func account_state() -> Dictionary:
+		return {"offline": false}
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
@@ -50,12 +73,13 @@ func _ready() -> void:
 	_test_consent_and_cohort_persistence()
 	_test_arena_run_start_persist_failure_is_fail_closed()
 	_test_arena_run_end_persist_retry()
+	_test_arena_nights()
 	_test_arena_consent_revocation_closes_active_run()
 	await _test_denial_save_failure_is_fail_closed()
 	await _test_unconfigured_release_gate()
 	await _test_consent_modal()
 	await _test_settings_integration()
-	await _test_arena_result_prompt()
+	await _test_first_start_prompt()
 	_restore_state()
 
 	get_tree().paused = false
@@ -183,6 +207,7 @@ func _test_consent_and_cohort_persistence() -> void:
 	Settings.mark_analytics_retention(8)
 	Settings.mark_analytics_retention(1)
 	_expect_equal(Settings.analytics_retention_mask, 5, "saves only D1 and D30 completion bits")
+	_expect_true(Settings.mark_analytics_open_day(19676), "saves the last open day")
 	_expect_equal(_settings_changes, 1, "internal cohort save does not emit UI changed")
 
 	var granted: ConfigFile = ConfigFile.new()
@@ -195,12 +220,17 @@ func _test_consent_and_cohort_persistence() -> void:
 		"2.1.0", "baseline version saved locally")
 	_expect_equal(int(granted.get_value(Settings.SECTION, "analytics_retention_mask", 0)),
 		5, "retention bits saved locally")
+	Settings.analytics_last_open_day = 0
+	Settings.load_settings()
+	_expect_equal(Settings.analytics_last_open_day, 19676, "last open day survives a relaunch")
 
 	Settings.set_analytics_consent(Settings.AnalyticsConsent.DENIED)
 	_expect_equal(_settings_changes, 2, "deny changed once")
 	_expect_equal(Settings.analytics_cohort_unix, 0, "baseline date deleted immediately on revoke")
 	_expect_equal(Settings.analytics_cohort_version, "", "baseline version deleted immediately on revoke")
 	_expect_equal(Settings.analytics_retention_mask, 0, "retention bits deleted immediately on revoke")
+	_expect_equal(Settings.analytics_last_open_day, 0, "last open day deleted immediately on revoke")
+	_expect_false(Settings.mark_analytics_open_day(19677), "denied state does not save an open day")
 	Settings.set_analytics_cohort(1900000000, "2.1.0")
 	_expect_equal(Settings.analytics_cohort_unix, 0, "denied state does not create a baseline date")
 
@@ -214,6 +244,9 @@ func _test_consent_and_cohort_persistence() -> void:
 	_expect_false(
 		denied.has_section_key(Settings.SECTION, "analytics_retention_mask"),
 		"retention bits removed from the revoke file")
+	_expect_false(
+		denied.has_section_key(Settings.SECTION, "analytics_last_open_day"),
+		"last open day removed from the revoke file")
 	Settings.changed.disconnect(_on_settings_changed)
 
 
@@ -359,6 +392,37 @@ func _test_arena_run_end_persist_retry() -> void:
 	_expect_equal(_analytics_pending_event_count("run_ended"), 1,
 		"duplicate run-end calls do not grow the queue")
 	arena.free()
+	Analytics.call("_test_configure", false, true, false)
+
+
+## Where people stop: the night a run began on and the night it ended on.
+func _test_arena_nights() -> void:
+	# The night the run began on, the night the story has reached, and what is sent.
+	for row in [[4, 6, 6], [4, 0, 4], [31, 40, 31], [0, 0, null]]:
+		Analytics.call("_test_configure", true, true, false)
+		var arena: Node2D = ARENA_SCENE.instantiate() as Node2D
+		arena.set("_analytics_run_eligible", true)
+		arena.set("_analytics_run_id", Analytics.new_run_id())
+		arena.set("_analytics_start_night", row[0])
+		arena.set("_story_night", row[1])
+		_expect_true(bool(arena.call("_analytics_track_run_end", "defeat", 10)),
+			"a run end is taken whatever the night")
+		var item: Dictionary = (Analytics.call("_test_pending_items") as Array)[-1] as Dictionary
+		_expect_equal(((item["event"] as Dictionary)["properties"] as Dictionary).get("night"),
+			row[2], "night of a run that began on %d and reached %d" % [row[0], row[1]])
+		arena.free()
+	# Only a person's own run tells the story.
+	var was_armed: bool = Journey.armed
+	for armed in [true, false]:
+		Analytics.call("_test_configure", true, true, false)
+		Journey.armed = armed
+		var arena: Node2D = ARENA_SCENE.instantiate() as Node2D
+		arena.call("_analytics_begin_run")
+		var item: Dictionary = (Analytics.call("_test_pending_items") as Array)[-1] as Dictionary
+		_expect_equal(((item["event"] as Dictionary)["properties"] as Dictionary).get("night"),
+			mini(Chronicle.tonight(), 31) if armed else null, "night of a run start, armed %s" % armed)
+		arena.free()
+	Journey.armed = was_armed
 	Analytics.call("_test_configure", false, true, false)
 
 
@@ -792,153 +856,115 @@ func _test_settings_integration() -> void:
 	await get_tree().process_frame
 
 
-func _test_arena_result_prompt() -> void:
-	# Enable only ship Settings unrelated to consent. Test mode never creates a network.
+## The first start of the game asks once, before the way in, and never again after an answer.
+func _test_first_start_prompt() -> void:
 	Analytics.call("_test_configure", false, true, false)
+	_forget_consent()
+	# This panel names what happens to the game, not only to the metrics.
+	for locale in LOCALES:
+		TranslationServer.set_locale(locale)
+		var probe: AnalyticsConsentPanel = CONSENT_SCENE.instantiate() as AnalyticsConsentPanel
+		probe.asks_at_start = true
+		add_child(probe)
+		probe.open()
+		await _settle_layout()
+		_check_consent_layout(probe, locale + " first start")
+		for row: Array in [["Share", "ANALYTICS_CONSENT_SHARE_START"],
+				["NotNow", "ANALYTICS_CONSENT_PRIVATE_START"]]:
+			var button: Button = probe.get_node(
+				"Center/Frame/Content/Rows/Actions/" + str(row[0])) as Button
+			_expect_equal(button.text, tr(str(row[1])), locale + " first start " + str(row[0]))
+			_expect_true(button.text != str(row[1]), locale + " translated " + str(row[0]))
+			_expect_true(button.get_theme_font("font").get_string_size(button.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1.0, button.get_theme_font_size("font_size")).x
+				<= button.size.x - 20.0, locale + " first start fits " + str(row[0]))
+		_expect_false(get_tree().paused, locale + " the title is not paused under the question")
+		probe.close_without_choice()
+		probe.queue_free()
+		await get_tree().process_frame
+
+	# Back leaves it open, and the next start asks again.
+	var entry: ProductionEntry = await _open_entry()
+	var panel: AnalyticsConsentPanel = entry.get_node("Ui/AnalyticsConsent") as AnalyticsConsentPanel
+	var gate: GateEntry = entry.get_node("Gate") as GateEntry
+	_expect_false(panel.visible, "the title is seen before the question")
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	_expect_true(panel.visible, "the first start asks")
+	_expect_true(gate.is_title_rest(), "the way in waits for the answer")
+	entry.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _settle_layout()
+	_expect_false(panel.visible, "back closes only the question")
+	_expect_true((entry.get_node("Title/Ui/Screen") as Control).visible, "back shows the title again")
+	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.UNKNOWN, "back decides nothing")
+
+	# Yes goes on into the game.
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	_expect_true(panel.visible, "the next start asks again")
+	(panel.get_node("Center/Frame/Content/Rows/Actions/Share") as Button).pressed.emit()
+	await _settle_layout()
+	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.GRANTED, "yes is saved")
+	_expect_true(gate.is_selection_open(), "yes goes on into the game")
+	await _close_entry(entry)
+
+	# An answer is final until Settings changes it, whichever it was.
+	entry = await _open_entry()
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	_expect_false((entry.get_node("Ui/AnalyticsConsent") as Control).visible, "yes is not asked again")
+	_expect_true((entry.get_node("Gate") as GateEntry).is_selection_open(), "yes starts at once")
+	await _close_entry(entry)
+
+	_forget_consent()
+	entry = await _open_entry()
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	(entry.get_node("Ui/AnalyticsConsent/Center/Frame/Content/Rows/Actions/NotNow") as Button) \
+		.pressed.emit()
+	await _settle_layout()
+	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.DENIED, "no is saved")
+	_expect_true((entry.get_node("Gate") as GateEntry).is_selection_open(), "no goes on all the same")
+	await _close_entry(entry)
+	entry = await _open_entry()
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	_expect_false((entry.get_node("Ui/AnalyticsConsent") as Control).visible, "no is not asked again")
+	await _close_entry(entry)
+
+	# A build that sends nothing must not collect a yes for later.
+	Analytics.call("_test_configure", false, false, false)
+	_forget_consent()
+	entry = await _open_entry()
+	entry.get_node("Title").request_start()
+	await _settle_layout()
+	_expect_false((entry.get_node("Ui/AnalyticsConsent") as Control).visible,
+		"a build without a server does not ask")
+	_expect_true((entry.get_node("Gate") as GateEntry).is_selection_open(),
+		"a build without a server starts at once")
+	await _close_entry(entry)
+
+
+func _forget_consent() -> void:
 	Settings.analytics_consent = Settings.AnalyticsConsent.UNKNOWN
 	Settings.analytics_cohort_unix = 0
 	Settings.analytics_cohort_version = ""
 	Settings.analytics_retention_mask = 0
 	Settings.save_settings()
 
-	# Defeat result: a press that finished revealing must not become the consent button's release.
-	var defeat: Node2D = ARENA_SCENE.instantiate() as Node2D
-	add_child(defeat)
-	defeat.call("debug_allow_analytics_consent_prompt_for_test")
-	await _settle_layout()
-	defeat.call("_finish", false)
-	await get_tree().process_frame
-	var defeat_result: Control = defeat.get_node("Ui/Result") as Control
-	var defeat_consent: AnalyticsConsentPanel = defeat.get_node(
-		"Ui/AnalyticsConsent") as AnalyticsConsentPanel
-	var reveal_count: Array[int] = [0]
-	defeat_result.reveal_finished.connect(func() -> void: reveal_count[0] += 1)
-	var share: Button = defeat_consent.get_node(
-		"Center/Frame/Content/Rows/Actions/Share") as Button
-	var touch_at: Vector2 = share.get_global_rect().get_center()
-	_push_touch(9, touch_at, true)
-	await get_tree().process_frame
-	defeat_result.call("_skip_reveal")
-	await get_tree().process_frame
-	_expect_equal(reveal_count[0], 1, "defeat-result reveal signal once")
-	_expect_true(defeat_consent.visible, "UNKNOWN consent dialog after revealing a defeat result")
-	_expect_true(get_tree().paused, "result consent dialog pauses combat and result behind it")
-	_expect_true(share.disabled, "SHARE locked during held touch at result reveal")
-	_expect_true(
-		(defeat_result.get_node("Actions/Retry") as Button).disabled,
-		"result buttons locked under the consent dialog")
-	_push_touch(9, touch_at, false)
-	await _settle_layout()
-	_expect_false(share.disabled, "SHARE enables after touch release at result reveal")
-	_expect_true(
-		(defeat_result.get_node("Actions/Retry") as Button).disabled,
-		"result buttons stay locked before a consent choice")
 
-	# PC/pad cancel also tells Arena the panel closed so result unlock happens together.
-	var cancel: InputEventAction = InputEventAction.new()
-	cancel.action = &"ui_cancel"
-	cancel.pressed = true
-	get_viewport().push_input(cancel)
-	await get_tree().process_frame
-	_expect_false(defeat_consent.visible, "Esc/pad cancel closes only the consent dialog")
-	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.UNKNOWN,
-		"Esc/pad cancel keeps UNKNOWN")
-	_expect_false(get_tree().paused, "result scene pause restores after Esc/pad cancel")
-	_expect_false(
-		(defeat_result.get_node("Actions/Retry") as Button).disabled,
-		"result buttons restore after Esc/pad cancel")
+func _open_entry() -> ProductionEntry:
+	var entry: ProductionEntry = ENTRY_SCENE.instantiate() as ProductionEntry
+	var host: Node = StubHost.new()
+	entry.add_child(host)
+	entry.set_host_override(host)
+	add_child(entry)
+	await _settle_layout()
+	return entry
 
-	# On a new Arena too, Android back makes no decision and only restores the result.
-	defeat.queue_free()
-	await _settle_layout()
-	Settings.analytics_consent = Settings.AnalyticsConsent.UNKNOWN
-	Settings.save_settings()
-	defeat = ARENA_SCENE.instantiate() as Node2D
-	add_child(defeat)
-	defeat.call("debug_allow_analytics_consent_prompt_for_test")
-	await _settle_layout()
-	defeat.call("_finish", false)
-	await get_tree().process_frame
-	defeat_result = defeat.get_node("Ui/Result") as Control
-	defeat_consent = defeat.get_node("Ui/AnalyticsConsent") as AnalyticsConsentPanel
-	defeat_result.call("_skip_reveal")
-	await _settle_layout()
-	defeat.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	await get_tree().process_frame
-	_expect_false(defeat_consent.visible, "Android back closes only the consent dialog")
-	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.UNKNOWN,
-		"Android back keeps UNKNOWN")
-	_expect_false(get_tree().paused, "result scene pause restores after Android back")
-	_expect_false(
-		(defeat_result.get_node("Actions/Retry") as Button).disabled,
-		"result buttons restore after Android back")
-	var android_reveal_count: Array[int] = [0]
-	defeat_result.reveal_finished.connect(
-		func() -> void: android_reveal_count[0] += 1)
-	defeat_result.call("_finish_reveal")
-	_expect_equal(android_reveal_count[0], 0, "result-reveal signal is not duplicated")
-	_expect_false(defeat_consent.visible, "consent dialog is not shown again on the same result")
-	defeat.queue_free()
-	await _settle_layout()
 
-	# A normal-settlement victory also asks at the same result-reveal boundary, and NOT_NOW is explicitly rejected.
-	Settings.analytics_consent = Settings.AnalyticsConsent.UNKNOWN
-	Settings.save_settings()
-	var victory: Node2D = ARENA_SCENE.instantiate() as Node2D
-	add_child(victory)
-	victory.call("debug_allow_analytics_consent_prompt_for_test")
-	await _settle_layout()
-	victory.call("_finish", true)
-	await get_tree().process_frame
-	var victory_result: Control = victory.get_node("Ui/Result") as Control
-	var victory_consent: AnalyticsConsentPanel = victory.get_node(
-		"Ui/AnalyticsConsent") as AnalyticsConsentPanel
-	victory_result.call("_skip_reveal")
-	await _settle_layout()
-	_expect_true(victory_consent.visible, "UNKNOWN consent dialog after revealing a victory settlement")
-	_expect_false(
-		(victory_result.get_node("Actions/Continue") as Button).visible,
-		"no paid continue under the victory consent dialog")
-	(victory_consent.get_node(
-		"Center/Frame/Content/Rows/Actions/NotNow") as Button).pressed.emit()
-	_expect_equal(Settings.analytics_consent, Settings.AnalyticsConsent.DENIED,
-		"victory-result NOT_NOW saves sharing as rejected")
-	_expect_false(victory_consent.visible, "consent dialog closes after a victory-result decision")
-	_expect_false(
-		(victory_result.get_node("Actions/Retry") as Button).disabled,
-		"result buttons restore after a victory-result decision")
-	victory.queue_free()
-	await _settle_layout()
-
-	# Normal debug does not open even with send Settings, and capture outranks a test override.
-	Settings.analytics_consent = Settings.AnalyticsConsent.UNKNOWN
-	Settings.save_settings()
-	var debug_arena: Node2D = ARENA_SCENE.instantiate() as Node2D
-	add_child(debug_arena)
-	await _settle_layout()
-	debug_arena.call("_finish", false)
-	await get_tree().process_frame
-	(debug_arena.get_node("Ui/Result") as Control).call("_skip_reveal")
-	await _settle_layout()
-	_expect_false(
-		(debug_arena.get_node("Ui/AnalyticsConsent") as Control).visible,
-		"a normal debug result suppresses the consent dialog")
-	debug_arena.queue_free()
-	await _settle_layout()
-
-	var capture_arena: Node2D = ARENA_SCENE.instantiate() as Node2D
-	add_child(capture_arena)
-	capture_arena.call("debug_allow_analytics_consent_prompt_for_test")
-	capture_arena.set("_debug_guardian_capture_active", true)
-	await _settle_layout()
-	capture_arena.call("_finish", false)
-	await get_tree().process_frame
-	(capture_arena.get_node("Ui/Result") as Control).call("_skip_reveal")
-	await _settle_layout()
-	_expect_false(
-		(capture_arena.get_node("Ui/AnalyticsConsent") as Control).visible,
-		"store-capture result is suppressed ahead of a test override")
-	capture_arena.queue_free()
+func _close_entry(entry: ProductionEntry) -> void:
+	entry.queue_free()
 	await _settle_layout()
 
 

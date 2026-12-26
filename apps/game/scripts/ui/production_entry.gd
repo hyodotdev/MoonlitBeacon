@@ -38,6 +38,7 @@ const DRAIN_WAIT_MAX_FRAMES: int = 90
 @onready var _entry: GateEntry = $Gate
 @onready var _bgm: AudioStreamPlayer = $Bgm
 @onready var _sfx: AudioStreamPlayer = $Sfx
+@onready var _consent: AnalyticsConsentPanel = $Ui/AnalyticsConsent
 
 var _host_override: Node = null
 var _paint_noted: bool = false
@@ -84,6 +85,10 @@ func _ready() -> void:
 	_title.set_external_start(true)
 	_title.external_start_requested.connect(_on_title_start)
 	_title.external_hall_requested.connect(_on_hall)
+	_consent.decided.connect(_on_consent_decided)
+	_consent.dismissed.connect(_on_consent_dismissed)
+	get_viewport().size_changed.connect(_fit_consent)
+	_fit_consent()
 	_fires = FirstFires.before(_title.get_node("Stage") as Node3D, self)
 	var host: Node = _host()
 	if host == null:
@@ -118,6 +123,40 @@ func _on_title_start() -> void:
 	# A fresh chooser is newer than any Hall still loading behind the
 	# title: retire it so a late response cannot cover the card.
 	_retire_hall_intent()
+	if _asks_consent():
+		_consent.open()
+		return
+	_open_selection()
+
+
+## The first start asks once whether to share anonymous play metrics, so that a
+## first run can count too. Only a build that really sends them asks: consent to
+## nothing would let a later update start collecting without a word.
+func _asks_consent() -> bool:
+	return Analytics.configured() \
+		and Settings.analytics_consent == Settings.AnalyticsConsent.UNKNOWN
+
+
+## The panel saved the choice and Analytics heard it from Settings. Either
+## answer goes on into the game.
+func _on_consent_decided(_granted: bool) -> void:
+	# The answering tap ends first, so it cannot land on a door of the card.
+	await get_tree().process_frame
+	if is_inside_tree():
+		_open_selection()
+
+
+## Back without an answer: the title again, and the next start asks again.
+func _on_consent_dismissed() -> void:
+	_title.cancel_external_start()
+
+
+func _fit_consent() -> void:
+	Screen.apply_safe_content(_consent, Screen.viewport_safe_rect(get_viewport()),
+		get_viewport().get_visible_rect())
+
+
+func _open_selection() -> void:
 	var host: Node = _host()
 	if host == null:
 		_entry.set_providers([])
@@ -812,7 +851,8 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 		title_state["expected_version"] = "v" + str(ProjectSettings.get_setting(
 			"application/config/version", "0.0.0"))
 		if not _entry.is_title_rest() or loader_active \
-				or gate_panel_open or confirm_visible or is_instance_valid(_fires):
+				or gate_panel_open or confirm_visible or _consent.visible \
+				or is_instance_valid(_fires):
 			title_state["ready"] = false
 		return title_state
 	if kind in ["shrine", "hero_preview", "iap_review"]:
@@ -820,10 +860,13 @@ func debug_store_capture_state(request: Dictionary) -> Dictionary:
 	return {}
 
 
-## Android back unwinds one layer at a time: confirm, the loader, gate
+## Android back unwinds one layer at a time: consent, confirm, the loader, gate
 ## panels, the login selection, the title's panels, and only then the
 ## exit question.
 func _on_back() -> void:
+	if _consent.visible:
+		_consent.close_without_choice()
+		return
 	if _confirm_card != null and _confirm_card.visible:
 		_confirm_card.visible = false
 		return

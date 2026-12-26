@@ -76,6 +76,7 @@ apps/game/      Godot project (res:// root)
 apps/docs/      Docusaurus
   docs/           Reference — what students read
   course/         Lessons — Lesson 1, Lesson 2, …
+services/       Servers. analytics/ takes the opt-in play events; not deployed (see its README)
 notes/          Author-only. Not published on the docs site
   plans/          Per-lesson plans
   scripts/        Recording scripts
@@ -526,7 +527,7 @@ x = 3840.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | PR and push to main | Docs build · game/IAP regressions · headless game · 10 `project.godot` values · repo rules |
+| `ci.yml` | PR and push to main | Docs build · analytics server · game/IAP regressions · headless game · 10 `project.godot` values · repo rules |
 | `android.yml` | PRs that touch `apps/game/**` | Direct-distribution APK and Play debug AAB builds, channel isolation, then artifact upload |
 | `deploy-docs.yml` | Push to main touching `apps/docs/**`, or manual run | GitHub Pages deploy |
 

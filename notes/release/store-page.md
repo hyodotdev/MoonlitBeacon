@@ -116,11 +116,9 @@ analytics stays disabled in the submit configuration.
       anonymous play metrics excluding permanent IDs/names/purchase IDs, max
       200-item · 14-day offline queue, 90-day server TTL, and local deletion
       on withdraw.
-- [ ] Deploy `firestore.rules` · `firestore.indexes.json` · TTL remotely.
-      Schema checks on public create alone do not stop spam/cost attacks, so
-      inject a release `firebase.cfg` with `ingestion_hardened=true` only
-      after verifying App Check enforcement + valid tokens, or an
-      authenticated quota collection proxy. Do not submit an analytics-
+- [ ] Inject a release `firebase.cfg` with `ingestion_hardened=true` only
+      after the collection server passed the live checks of
+      [`analytics-launch.md`](./analytics-launch.md). Do not submit an analytics-
       enabled build until actual consent/deny/withdraw requests are
       confirmed on the later Android and iOS builds that first turn
       protected analytics on.

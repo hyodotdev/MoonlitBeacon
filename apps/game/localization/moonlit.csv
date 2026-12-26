@@ -57,6 +57,8 @@ ANALYTICS_CONSENT_BODY,익명 플레이 지표를 공유해 게임 개선을 돕
 ANALYTICS_CONSENT_PRIVACY,개인정보 처리방침,Privacy policy,プライバシーポリシー,隐私政策,隱私權政策
 ANALYTICS_CONSENT_SHARE,익명 지표 공유,Share anonymously,匿名で共有,匿名分享,匿名分享
 ANALYTICS_CONSENT_NOT_NOW,지금은 공유 안 함,Not now,今は共有しない,暂不分享,暫不分享
+ANALYTICS_CONSENT_SHARE_START,공유하고 시작,Share and start,共有して始める,分享并开始,分享並開始
+ANALYTICS_CONSENT_PRIVATE_START,공유 안 하고 시작,Start without sharing,共有せずに始める,不分享并开始,不分享並開始
 CREDITS_TITLE,크레딧,Credits,クレジット,制作名单,製作名單
 CREDITS_INTRO,그림은 직접 그리고 소리와 글꼴은 자유롭게 쓸 수 있는 것을 빌렸어요,We made the art ourselves and borrowed freely licensed sounds and fonts,絵は自分たちで描き、音とフォントは自由に使えるものを借りました,美术由我们自己制作，声音和字体借用了自由授权的作品,美術由我們自己製作，聲音和字型借用了自由授權的作品
 CREDITS_ART,그림과 화면,Art and UI,絵と画面,美术与界面,美術與介面

@@ -233,6 +233,9 @@ test('aggregates play funnel, overcharge, and difficulty on unique runs', () => 
       { terrain: 'forest', choices: 2, selected: 1, resolved: 1 },
       { terrain: 'field', choices: 0, selected: 0, resolved: 0 },
       { terrain: 'camp', choices: 1, selected: 1, resolved: 1 },
+      { terrain: 'frost', choices: 0, selected: 0, resolved: 0 },
+      { terrain: 'marsh', choices: 0, selected: 0, resolved: 0 },
+      { terrain: 'ruins', choices: 0, selected: 0, resolved: 0 },
     ],
   );
   assert.equal(report.cycleDecision.total, 2);

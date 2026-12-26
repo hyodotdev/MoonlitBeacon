@@ -20,6 +20,10 @@ const ACTION_FONT_MAX: int = 14
 const ACTION_FONT_MIN: int = 10
 const ACTION_AVAILABLE_WIDTH: float = 248.0
 
+## Asked on the way into the game: the buttons say that play starts either way,
+## and the title behind keeps its music.
+@export var asks_at_start: bool = false
+
 @onready var _title: Label = $Center/Frame/Content/Rows/Title
 @onready var _body: Label = $Center/Frame/Content/Rows/Body
 @onready var _privacy: Button = $Center/Frame/Content/Rows/Privacy
@@ -84,7 +88,8 @@ func open() -> void:
 	_set_actions_enabled(false)
 	visible = true
 	modulate.a = 0.0
-	get_tree().paused = true
+	if not asks_at_start:
+		get_tree().paused = true
 	if _open_tween != null and _open_tween.is_valid():
 		_open_tween.kill()
 	_open_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
@@ -159,8 +164,10 @@ func _refresh_copy() -> void:
 	_title.text = tr("ANALYTICS_CONSENT_TITLE")
 	_body.text = Words.kept(tr("ANALYTICS_CONSENT_BODY"))
 	_privacy.text = Words.kept(tr("ANALYTICS_CONSENT_PRIVACY"))
-	_share.text = tr("ANALYTICS_CONSENT_SHARE")
-	_not_now.text = tr("ANALYTICS_CONSENT_NOT_NOW")
+	_share.text = tr("ANALYTICS_CONSENT_SHARE_START" if asks_at_start \
+		else "ANALYTICS_CONSENT_SHARE")
+	_not_now.text = tr("ANALYTICS_CONSENT_PRIVATE_START" if asks_at_start \
+		else "ANALYTICS_CONSENT_NOT_NOW")
 	_fit_single_line(_title, TITLE_FONT_MAX, TITLE_FONT_MIN, TITLE_AVAILABLE_WIDTH)
 	_fit_button(_share)
 	_fit_button(_not_now)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/gameplay/arena.gd" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/relic_panel.tscn" id="relic"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_choice_panel.tscn" id="runchoice"]
-[ext_resource type="PackedScene" path="res://scenes/ui/analytics_consent_panel.tscn" id="analytics_consent"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dash_button.tscn" id="dashbtn"]
 [ext_resource type="Script" path="res://scripts/ui/beacon_compass.gd" id="compass"]
 [ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="player"]
@@ -200,8 +199,6 @@ script = ExtResource("framemeter")
 [node name="Hud" parent="Ui" instance=ExtResource("hud")]
 
 [node name="Result" parent="Ui" instance=ExtResource("result")]
-
-[node name="AnalyticsConsent" parent="Ui" instance=ExtResource("analytics_consent")]
 
 [node name="Pause" parent="Ui" instance=ExtResource("pause")]
 

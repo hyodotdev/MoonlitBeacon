@@ -51,6 +51,9 @@ var analytics_consent: int = AnalyticsConsent.UNKNOWN
 var analytics_cohort_unix: int = 0
 var analytics_cohort_version: String = ""
 var analytics_retention_mask: int = 0
+## UTC day number of the last open, so a day's players can be counted without
+## an ID. Never sent.
+var analytics_last_open_day: int = 0
 var _analytics_consent_persist_pending: bool = false
 ## Whether the player wants a local reminder when the next attendance
 ## reward is ready. Default off: enabling requests OS permission, and a
@@ -142,6 +145,8 @@ func load_settings() -> void:
 			SECTION, "analytics_cohort_version", "")).strip_edges()
 		analytics_retention_mask = int(cfg.get_value(
 			SECTION, "analytics_retention_mask", 0)) & ANALYTICS_RETENTION_ALLOWED_MASK
+		analytics_last_open_day = maxi(int(cfg.get_value(
+			SECTION, "analytics_last_open_day", 0)), 0)
 		reminders_enabled = bool(cfg.get_value(
 			SECTION, "reminders_enabled", false))
 		reminder_receipt_offered = bool(cfg.get_value(
@@ -215,6 +220,7 @@ func save_settings() -> Error:
 		cfg.set_value(SECTION, "analytics_cohort_unix", analytics_cohort_unix)
 		cfg.set_value(SECTION, "analytics_cohort_version", analytics_cohort_version)
 		cfg.set_value(SECTION, "analytics_retention_mask", analytics_retention_mask)
+		cfg.set_value(SECTION, "analytics_last_open_day", analytics_last_open_day)
 	# Write a temp file fully first so a half-written file never overwrites
 	# existing settings. Only a same-directory rename runs last, so a mid-quit
 	# leaves either the old file or the new one.
@@ -343,6 +349,7 @@ func set_analytics_consent(value: int) -> bool:
 	var previous_cohort_unix: int = analytics_cohort_unix
 	var previous_cohort_version: String = analytics_cohort_version
 	var previous_retention_mask: int = analytics_retention_mask
+	var previous_last_open_day: int = analytics_last_open_day
 	analytics_consent = value
 	var revocation_persisted: bool = true
 	if value == AnalyticsConsent.DENIED:
@@ -369,6 +376,7 @@ func set_analytics_consent(value: int) -> bool:
 			analytics_cohort_unix = previous_cohort_unix
 			analytics_cohort_version = previous_cohort_version
 			analytics_retention_mask = previous_retention_mask
+			analytics_last_open_day = previous_last_open_day
 		return false
 	if not _clear_analytics_revocation():
 		# Even after writing a GRANTED file, a leftover revocation mark makes
@@ -505,6 +513,7 @@ func set_analytics_cohort(unix_time: int, version: String) -> bool:
 	analytics_cohort_unix = unix_time
 	analytics_cohort_version = normalized_version
 	analytics_retention_mask = 0
+	analytics_last_open_day = 0
 	if save_settings() == OK:
 		return true
 	_clear_analytics_cohort_memory()
@@ -525,6 +534,18 @@ func mark_analytics_retention(bit: int) -> bool:
 	return false
 
 
+func mark_analytics_open_day(day: int) -> bool:
+	if analytics_consent != AnalyticsConsent.GRANTED \
+			or analytics_cohort_unix <= 0 or day <= 0:
+		return false
+	var previous: int = analytics_last_open_day
+	analytics_last_open_day = day
+	if save_settings() == OK:
+		return true
+	analytics_last_open_day = previous
+	return false
+
+
 ## On consent revoke, wipe the local epoch too.
 func clear_analytics_cohort() -> void:
 	if analytics_cohort_unix == 0 \
@@ -536,6 +557,7 @@ func clear_analytics_cohort() -> void:
 
 
 func _clear_analytics_cohort_memory() -> void:
+	analytics_last_open_day = 0
 	analytics_cohort_unix = 0
 	analytics_cohort_version = ""
 	analytics_retention_mask = 0

@@ -58,7 +58,7 @@ account passwords.
   prevention/security/compliance, and encryption in transit is `Yes`.
 - The 2.1.0 submit has no protected collection path, so anonymous game
   analytics is disabled. Only a later release with a protection path and
-  public notice sends explicitly allowed game events to Firestore, and does
+  public notice sends explicitly allowed game events to its own server, and does
   not put product ID, JWS, purchase token, transaction/order ID, ladder
   name, or device/permanent-install ID in analytics events. Only that later
   build compares App Store `Usage Data > Product Interaction` and Google
@@ -72,8 +72,8 @@ account passwords.
 - Do not guess answers from whether `firebase.cfg` is included. Inspect
   actual release config and transmitted data for the global ladder and
   anonymous analytics separately, and update the privacy policy, App
-  Privacy, and Data safety together. Turning analytics on also requires
-  remote deploy of Firestore rules, indexes, and 90-day TTL.
+  Privacy, and Data safety together. How to turn analytics on:
+  [`analytics-launch.md`](./analytics-launch.md).
 
 ## Localization for console input
 
@@ -264,15 +264,14 @@ Launch the app and open Store > Lantern Colors. This non-consumable unlocks Moon
       settings screen does not show an analytics-consent choice, and store
       privacy answers match this disabled state.
 - [ ] Before a later release that turns protected analytics on, updated the
-      5-language privacy policy and both stores' privacy answers, and
-      remotely deployed Firestore rules/indexes/90-day TTL.
-- [ ] First verified App Check enforcement + valid tokens or an
-      authenticated quota collection proxy, then injected the later-release
-      `firebase.cfg` `[analytics] enabled=true`, `ingestion_hardened=true`,
-      and web API key from outside the repo, and confirmed
+      5-language privacy policy and both stores' privacy answers.
+- [ ] First checked the quota-limited collection server live, then injected
+      the later-release `firebase.cfg` `[analytics] enabled=true`,
+      `ingestion_hardened=true` and `ingest_url` from outside the repo, and
+      confirmed
       consent/deny/withdraw on those Android and iOS builds on device.
-- [ ] Purchase product/transaction IDs are not in game-analytics Firestore
-      export, and analytics consent does not change product lookup,
+- [ ] Purchase product/transaction IDs are not in the game-analytics
+      events, and analytics consent does not change product lookup,
       purchase, restore, or continue grants.
 - [ ] Product names, descriptions, store screenshots, and review notes
       accurately explain "heroes are balanced sidegrades", "price

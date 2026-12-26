@@ -12,7 +12,8 @@ var _checked: int = 0
 func _init() -> void:
 	_test_consent_and_configuration()
 	_test_activation_and_retention()
-	_test_allowlists_and_firestore_body()
+	_test_first_opens()
+	_test_allowlists_and_request_body()
 	_test_deterministic_retry_id()
 	_test_bounded_queue()
 	_test_priority_queue()
@@ -40,15 +41,20 @@ func _test_consent_and_configuration() -> void:
 	var public_ingestion: Dictionary = {
 		"analytics_enabled": true,
 		"analytics_ingestion_hardened": false,
-		"web_api_key": "public-mobile-key",
+		"analytics_ingest_url": "https://ingest.test/v1/events",
 	}
 	_expect_false(
 		FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
-		"publishable key plus enabled alone does not turn on unprotected collection")
+		"an address plus enabled alone does not turn on unprotected collection")
 	public_ingestion["analytics_ingestion_hardened"] = true
 	_expect_true(
 		FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
 		"only settings that also declare remote-collection protection are valid")
+	for address in ["", "http://ingest.test/v1/events", "https://", "https://ingest.test",
+			"https://ingest.test/v1/events?key=1", "https://a b.test/v1", "ftp://ingest.test/v1"]:
+		public_ingestion["analytics_ingest_url"] = address
+		_expect_false(FIREBASE_CONFIG_SCRIPT.configured_for_analytics(public_ingestion),
+			"no collection without a plain encrypted address: '%s'" % address)
 
 	var denied: Node = _new_analytics(false, true)
 	_expect_true(denied.call("configured"), "confirms valid ship settings regardless of consent")
@@ -263,14 +269,61 @@ func _test_activation_and_retention() -> void:
 	recovered_retention_failure.free()
 
 
-func _test_allowlists_and_firestore_body() -> void:
+## The sums of these marks are the players of a day, a week and a month.
+func _test_first_opens() -> void:
+	var analytics: Node = _new_analytics()
+	var monday: int = 1787529600 # 2026-08-24T00:00:00Z
+	var day: int = 24 * 60 * 60
+	var expected: Array = [
+		# Seconds after that Monday, then the day, week and month marks.
+		[8 * 60 * 60, 1, 1, 1],
+		[23 * 60 * 60, 0, 0, 0],
+		[day, 1, 0, 0],
+		[6 * day, 1, 0, 0],
+		[7 * day, 1, 1, 0],
+		[8 * day, 1, 0, 1], # Tuesday 1 September
+		[8 * day + 60, 0, 0, 0],
+	]
+	for row in expected:
+		analytics.call("_test_set_now", monday + int(row[0]))
+		_expect_true(analytics.call("_record_foreground"), "every return is recorded")
+		var properties: Dictionary = _last_event_properties(analytics, "app_opened")
+		_expect_equal([properties.get("new_day"), properties.get("new_week"),
+			properties.get("new_month")], row.slice(1), "first open at +%d s" % int(row[0]))
+	analytics.free()
+
+	var unsaved: Node = _new_analytics()
+	unsaved.call("_test_fail_next_open_day_save")
+	_expect_true(unsaved.call("activate"), "an unsaved open day does not hold the event back")
+	_expect_equal(_last_event_properties(unsaved, "app_opened").get("new_day"), 0,
+		"a player whose open day was not saved is not counted, or would be twice")
+	unsaved.call("_test_set_consent", false)
+	unsaved.call("refresh_consent")
+	_expect_equal(int((unsaved.call("_test_cohort") as Dictionary).get("last_open_day", -1)), 0,
+		"the last open day is deleted on consent revoke")
+	unsaved.free()
+
+
+func _last_event_properties(analytics: Node, event_name: String) -> Dictionary:
+	var items: Array = analytics.call("_test_pending_items") as Array
+	for index in range(items.size() - 1, -1, -1):
+		var payload: Dictionary = (items[index] as Dictionary).get("event", {}) as Dictionary
+		if str(payload.get("event", "")) == event_name:
+			return payload.get("properties", {}) as Dictionary
+	return {}
+
+
+func _test_allowlists_and_request_body() -> void:
 	var analytics: Node = _new_analytics()
 	var run_id: String = str(analytics.call("new_run_id"))
 	_expect_equal(run_id.length(), 32, "a run ID is a 128-bit temp token")
 	_expect_true(analytics.call("track", "run_started", {
 		"hero": "warden",
 		"boon_tier": 2,
+		"night": 4,
 	}, run_id), "allowed start events collected")
+	_expect_false(analytics.call("track", "run_started", {"night": 32}, run_id),
+		"rejects a night past the one that stands for all after the story")
 	_expect_false(analytics.call("track", "made_up_event"), "rejects an arbitrary event name")
 	_expect_false(analytics.call("track", "run_started", {
 		"hero": "warden",
@@ -329,17 +382,18 @@ func _test_allowlists_and_firestore_body() -> void:
 		"accepts cycle-reward settlement as the end reason")
 
 	var request: Dictionary = analytics.call("_test_request") as Dictionary
-	var fields: Dictionary = (request.get("body", {}) as Dictionary).get(
-		"fields", {}) as Dictionary
-	_expect_true(str(request.get("id", "")).begins_with("e_"),
-		"Firestore documents use a deterministic non-identifying ID")
-	_expect_true(fields.has("session_id") and fields.has("run_id"),
-		"includes session- and run-scoped temp IDs")
-	for forbidden in ["nonce", "sequence", "player_name", "device_id", "iap_product_id"]:
-		_expect_false(fields.has(forbidden), "no forbidden fields in the send body: " + forbidden)
-	var property_fields: Dictionary = fields.get(
-		"properties", {}).get("mapValue", {}).get("fields", {})
-	_expect_equal(property_fields.keys().size(), 2, "only allowed properties are included in the Firestore body")
+	_expect_equal(request.get("url"), "https://ingest.test/v1/events",
+		"sends to the address in the build settings")
+	var body: Dictionary = request.get("body", {}) as Dictionary
+	_expect_true(str(body.get("id", "")).begins_with("e_"),
+		"an event has a deterministic non-identifying ID")
+	var keys: Array = body.keys()
+	keys.sort()
+	_expect_equal(keys, ["app_version", "client_at_unix", "client_day", "event", "id", "locale",
+		"platform", "properties", "run_id", "schema", "session_id"],
+		"the body holds these fields and no other")
+	_expect_equal(body.get("properties"), {"hero": "warden", "boon_tier": 2, "night": 4},
+		"only allowed properties are in the body")
 	analytics.free()
 
 

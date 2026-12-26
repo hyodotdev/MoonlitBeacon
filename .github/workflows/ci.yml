@@ -45,6 +45,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The collection server, and that it takes exactly what the game sends.
+      - name: Game analytics regression
+        run: pnpm test:analytics && pnpm test:analytics-server
+
       # onBrokenLinks: 'throw', so a dead link stops the build here.
       # The dev server returns 200 for missing paths because of SPA fallback,
       # so link checking is build-only.

@@ -13,8 +13,6 @@ signal continue_requested
 signal continue_purchase_requested
 ## Want to leave a name on the board. The button shows only for a ranking score.
 signal record_requested
-## Score total and rank stamp are both revealed. Follow-up copy opens only after this.
-signal reveal_finished
 
 const WIN_COLOR: Color = Paper.INK
 const LOSE_COLOR: Color = Color(0.71, 0.16, 0.11)
@@ -73,7 +71,6 @@ var _score: Score = null
 var _is_best: bool = false
 var _reveal: Tween = null
 var _reveal_finished: bool = false
-var _overlay_blocked: bool = false
 
 
 func _ready() -> void:
@@ -90,7 +87,6 @@ func show_result(
 ) -> void:
 	_accepting = false
 	_reveal_finished = false
-	_overlay_blocked = false
 	# Decor hangs on first result, never in `_ready`: the arena holds this
 	# panel closed and hidden decor would spend the node budget for nothing.
 	if _seal == null:
@@ -361,8 +357,7 @@ func _finish_reveal() -> void:
 	_reveal_finished = true
 	_reveal = null
 	_stamp_in()
-	_set_actions_enabled(not _overlay_blocked)
-	reveal_finished.emit()
+	_set_actions_enabled(true)
 
 
 ## Wind the reveal to the end. From the second run they have already seen it.
@@ -373,18 +368,6 @@ func _skip_reveal() -> void:
 	_sum_shown = _score.total()
 	_redraw()
 	_finish_reveal()
-
-
-## While a higher modal is over the result, lock every result choice behind it.
-##
-## `_accepting` is owned by the reveal timer. Close the modal without a choice
-## and restore the original result immediately; held-touch release is filtered
-## separately by the modal above.
-func set_overlay_blocked(value: bool) -> void:
-	_overlay_blocked = value
-	if not visible:
-		return
-	_set_actions_enabled(_reveal_finished and not _overlay_blocked)
 
 
 func _set_actions_enabled(value: bool) -> void:
@@ -416,7 +399,7 @@ func _refresh_continue() -> void:
 
 
 func _request_continue() -> void:
-	if not _accepting or _overlay_blocked or _continue.disabled:
+	if not _accepting or _continue.disabled:
 		return
 	_accepting = false
 	if Vault.continue_coins > 0 \
@@ -431,26 +414,26 @@ func _request_continue() -> void:
 func reopen_after_failed_continue() -> void:
 	visible = true
 	_refresh_continue()
-	_set_actions_enabled(not _overlay_blocked)
+	_set_actions_enabled(true)
 	_accepting = true
 
 
 func _request_restart() -> void:
-	if not _accepting or _overlay_blocked or _retry.disabled:
+	if not _accepting or _retry.disabled:
 		return
 	_accepting = false
 	restart_requested.emit()
 
 
 func _request_shrine() -> void:
-	if not _accepting or _overlay_blocked or _shrine.disabled:
+	if not _accepting or _shrine.disabled:
 		return
 	_accepting = false
 	shrine_requested.emit()
 
 
 func _request_record() -> void:
-	if not _accepting or _overlay_blocked or _record.disabled:
+	if not _accepting or _record.disabled:
 		return
 	_accepting = false
 	record_requested.emit()
@@ -477,7 +460,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _try_accept(event: InputEvent) -> void:
-	if not _accepting or not visible or _overlay_blocked:
+	if not _accepting or not visible:
 		return
 	var pressed: bool = false
 	if event is InputEventScreenTouch:

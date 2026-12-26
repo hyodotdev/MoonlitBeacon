@@ -1,17 +1,16 @@
 extends RefCounted
 
-## Reads Firebase REST settings from one place.
+## Reads the build's network settings from one place.
 ##
-## `firebase.cfg` is a local secret file injected at build time. A web API key
-## cannot be fully hidden in a mobile binary. Firestore schema rules alone do
-## not stop automated requests or cost attacks, so this also requires a separate
-## lock that remote App Check or a protected ingestion path has been verified.
+## `firebase.cfg` is a local file injected at build time. It holds the Firebase
+## web API key, which cannot be fully hidden in a mobile binary, and where game
+## analytics go. Analytics need their own server with a daily limit
+## (`services/analytics`), never Firestore directly: its rules check a shape but
+## cannot stop a flood. `ingestion_hardened` says that server was checked live.
 ## This class never puts the key in logs or analytics events.
 
 const PROJECT_ID: String = "moonlitbeacon-778ee"
-const DATABASE_ID: String = "(default)"
 const KEY_PATH: String = "res://firebase.cfg"
-const API_ROOT: String = "https://firestore.googleapis.com/v1"
 
 
 static func read() -> Dictionary:
@@ -20,6 +19,7 @@ static func read() -> Dictionary:
 		"analytics_enabled": false,
 		"analytics_ingestion_hardened": false,
 		"analytics_allow_debug": false,
+		"analytics_ingest_url": "",
 	}
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(KEY_PATH) != OK:
@@ -40,6 +40,9 @@ static func read() -> Dictionary:
 		"analytics", "allow_debug", false)
 	if typeof(allow_debug) == TYPE_BOOL:
 		result["analytics_allow_debug"] = bool(allow_debug)
+	var ingest_url: Variant = config.get_value("analytics", "ingest_url", "")
+	if typeof(ingest_url) == TYPE_STRING:
+		result["analytics_ingest_url"] = str(ingest_url).strip_edges()
 	return result
 
 
@@ -47,16 +50,15 @@ static func configured_for_analytics(config: Dictionary = {}) -> bool:
 	var resolved: Dictionary = read() if config.is_empty() else config
 	return bool(resolved.get("analytics_enabled", false)) \
 		and bool(resolved.get("analytics_ingestion_hardened", false)) \
-		and not str(resolved.get("web_api_key", "")).is_empty()
+		and is_ingest_url(str(resolved.get("analytics_ingest_url", "")))
 
 
-static func document_create_url(collection: String, document_id: String,
-		web_api_key: String) -> String:
-	return "%s/projects/%s/databases/%s/documents/%s?documentId=%s&key=%s" % [
-		API_ROOT,
-		PROJECT_ID,
-		DATABASE_ID,
-		collection.uri_encode(),
-		document_id.uri_encode(),
-		web_api_key.uri_encode(),
-	]
+## Only an encrypted address. A debug build may also talk to a server running on
+## the same machine, which is how the two sides are tried together.
+static func is_ingest_url(url: String) -> bool:
+	var pattern: RegEx = RegEx.create_from_string(
+		"^https://[a-z0-9][a-z0-9.-]*(/[A-Za-z0-9._-]+)+$")
+	if pattern.search(url) != null:
+		return true
+	return OS.is_debug_build() and RegEx.create_from_string(
+		"^http://127\\.0\\.0\\.1:[0-9]+(/[A-Za-z0-9._-]+)+$").search(url) != null

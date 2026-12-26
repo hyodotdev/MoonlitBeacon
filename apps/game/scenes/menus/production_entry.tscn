@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/production_entry.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/menus/title_menu.tscn" id="title"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/title_start.wav" id="sfx_confirm"]
 [ext_resource type="Script" path="res://scripts/dev/test_launcher.gd" id="testlauncher"]
+[ext_resource type="PackedScene" path="res://scenes/ui/analytics_consent_panel.tscn" id="analytics_consent"]
 
 [node name="ProductionEntry" type="Control"]
 layout_mode = 3
@@ -52,6 +53,9 @@ grow_horizontal = 0
 grow_vertical = 0
 script = ExtResource("testlauncher")
 show_developer_controls = false
+
+[node name="AnalyticsConsent" parent="Ui" instance=ExtResource("analytics_consent")]
+asks_at_start = true
 
 [node name="Bgm" type="AudioStreamPlayer" parent="."]
 script = ExtResource("music")

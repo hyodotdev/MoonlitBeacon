@@ -17,6 +17,9 @@ const TERRAIN_SEGMENTS = [
   ['forest', 'Forest'],
   ['field', 'Field'],
   ['camp', 'Camp'],
+  ['frost', 'Frost'],
+  ['marsh', 'Marsh'],
+  ['ruins', 'Ruins'],
 ];
 
 function isValidDate(day) {
@@ -693,7 +696,7 @@ export function main(argv = process.argv.slice(2)) {
     process.stdout.write(`${usage()}\n`);
     return 0;
   }
-  if (!options.file) throw new Error('Specify a Firestore JSON or JSONL file.');
+  if (!options.file) throw new Error('Specify a JSON or JSONL file of events.');
   const events = readEvents(options.file);
   const report = buildReport(events, options);
   process.stdout.write(`${renderMarkdown(report)}\n`);
