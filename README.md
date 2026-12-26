@@ -109,23 +109,11 @@ stores/              pictures of the store pages
 
 ## Made with AI
 
-Most of this game was made with AI tools, and the source is open so that others can see how and borrow what helps.
+Code with Claude Code and Codex, paintings with image models, 3D models with [Meshy](https://www.meshy.ai/). Music and
+sounds are computed by [a script](apps/game/tools/folk_band.py).
 
-| | |
-| --- | --- |
-| Code | written with coding agents such as Claude Code and Codex |
-| Paintings and faces | generated with image models for this game |
-| Heroes, spirits, guardians, buildings | turned into 3D with [Meshy](https://www.meshy.ai/) from those paintings, then reduced for phones |
-| Music and sounds | no recordings and no music model: [a script](apps/game/tools/folk_band.py) computes every instrument |
-
-If you want to make something like it, start here:
-
-- [AGENTS.md](AGENTS.md): the rules the agents follow in this repository.
-- [The rebuild](docs/rebuild.md): why the first version was not fun, what changed, and how 2D became 3D.
-- [Prompts](docs/generation_prompts.md): the prompts behind the first hero drawings.
-- [`loop-enhance`](.claude/skills/loop-enhance/SKILL.md): how an agent plays a round, looks at the pictures and fixes
-  what looks wrong.
-- [`play_bot.gd`](apps/game/tools/play_bot.gd): the bot that plays the game for those rounds.
+To see how: [rules for the agents](AGENTS.md) · [from 2D to 3D](docs/rebuild.md) ·
+[prompts](docs/generation_prompts.md)
 
 ## Purchases, as an example to read
 
