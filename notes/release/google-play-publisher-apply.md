@@ -67,11 +67,11 @@ on-device purchase e2e.
 | Product | `convertRegionPrices` pre-tax baseline | Baseline-region check |
 | --- | ---: | --- |
 | `supporter` | KRW 3,300 | KR final KRW 3,300, API tax KRW 0 |
-| `hero_dancer` | USD 4.99 | US final USD 4.99 |
-| `hero_keeper` | USD 9.99 | US final USD 9.99 |
-| `hero_knight` | USD 14.99 | US final USD 14.99 |
-| `hero_eclipse` | USD 19.99 | US final USD 19.99 |
-| `hero_sage` | USD 24.99 | US final USD 24.99 |
+| `hero_dancer` | USD 0.99 | US final USD 0.99 |
+| `hero_keeper` | USD 1.99 | US final USD 1.99 |
+| `hero_knight` | USD 2.99 | US final USD 2.99 |
+| `hero_eclipse` | USD 3.99 | US final USD 3.99 |
+| `hero_sage` | USD 4.99 | US final USD 4.99 |
 | `lantern_colors` | KRW 1,100 | KR final KRW 1,100, API tax KRW 0 |
 
 Product-inclusive apply first finishes lookups, price conversion, and

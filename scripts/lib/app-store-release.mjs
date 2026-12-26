@@ -167,27 +167,27 @@ export const IAP_BASE_PRICES = Object.freeze({
   'com.crossplatformkorea.moonlitbeacon.hero_dancer': Object.freeze({
     territory: 'USA',
     currency: 'USD',
-    customerPrice: '4.99',
+    customerPrice: '0.99',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_keeper': Object.freeze({
     territory: 'USA',
     currency: 'USD',
-    customerPrice: '9.99',
+    customerPrice: '1.99',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_knight': Object.freeze({
     territory: 'USA',
     currency: 'USD',
-    customerPrice: '14.99',
+    customerPrice: '2.99',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_eclipse': Object.freeze({
     territory: 'USA',
     currency: 'USD',
-    customerPrice: '19.99',
+    customerPrice: '3.99',
   }),
   'com.crossplatformkorea.moonlitbeacon.hero_sage': Object.freeze({
     territory: 'USA',
     currency: 'USD',
-    customerPrice: '24.99',
+    customerPrice: '4.99',
   }),
   'com.crossplatformkorea.moonlitbeacon.lantern_colors': Object.freeze({
     territory: 'KOR',

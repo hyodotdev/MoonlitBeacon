@@ -283,11 +283,11 @@ and tax.
 | Product | SKU | List price | What it gives | Is a non-buyer at a loss? |
 | --- | --- | --- | --- | --- |
 | Moonlit Supporter | `com.crossplatformkorea.moonlitbeacon.supporter` | ₩3,300 | ladder name and a supporter mark in credits | no |
-| Shadow Dancer | `com.crossplatformkorea.moonlitbeacon.hero_dancer` | US $4.99 | violet twin-crescent and spiral moonlight style | no. balanced sidegrade |
-| Beacon Keeper | `com.crossplatformkorea.moonlitbeacon.hero_keeper` | US $9.99 | jade lantern ripple and gold shock style | no. balanced sidegrade |
-| Silver Moon Knight | `com.crossplatformkorea.moonlitbeacon.hero_knight` | US $14.99 | silver crescent fan and white star-shard style | no. balanced sidegrade |
-| Eclipse Mage | `com.crossplatformkorea.moonlitbeacon.hero_eclipse` | US $19.99 | crimson eclipse ring and dark-red ember style | no. balanced sidegrade |
-| Constellation Sage | `com.crossplatformkorea.moonlitbeacon.hero_sage` | US $24.99 | teal constellation chain and gold star-map style | no. balanced sidegrade |
+| Shadow Dancer | `com.crossplatformkorea.moonlitbeacon.hero_dancer` | US $0.99 | violet twin-crescent and spiral moonlight style | no. balanced sidegrade |
+| Beacon Keeper | `com.crossplatformkorea.moonlitbeacon.hero_keeper` | US $1.99 | jade lantern ripple and gold shock style | no. balanced sidegrade |
+| Silver Moon Knight | `com.crossplatformkorea.moonlitbeacon.hero_knight` | US $2.99 | silver crescent fan and white star-shard style | no. balanced sidegrade |
+| Eclipse Mage | `com.crossplatformkorea.moonlitbeacon.hero_eclipse` | US $3.99 | crimson eclipse ring and dark-red ember style | no. balanced sidegrade |
+| Constellation Sage | `com.crossplatformkorea.moonlitbeacon.hero_sage` | US $4.99 | teal constellation chain and gold star-map style | no. balanced sidegrade |
 | Lantern Colors | `com.crossplatformkorea.moonlitbeacon.lantern_colors` | ₩1,100 | ember, moonlight, violet, jade — 4 colors | no. detect range and combat power do not change |
 | Continue Coin | `com.crossplatformkorea.moonlitbeacon.continue_coin` | US $0.49 | continue once from where you fell | optional convenience. you can start a new run without it |
 | Continue Coins ×5 | `com.crossplatformkorea.moonlitbeacon.continue_coin_5` | US $1.99 | 5 continues | optional convenience. you can start a new run without it |

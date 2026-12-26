@@ -2568,7 +2568,7 @@ func _test_individual_hero_purchase_restore_refund_and_cache() -> void:
 		STORE_SCRIPT.APP_ID + ".hero_sage",
 	]
 	var expected_prices: Array[String] = [
-		"$4.99", "$9.99", "$14.99", "$19.99", "$24.99",
+		"$0.99", "$1.99", "$2.99", "$3.99", "$4.99",
 	]
 	_expect_equal(STORE_SCRIPT.HERO_PRODUCT_IDS, expected_ids, "exactly five individual hero SKUs")
 	_expect_false(
@@ -4093,27 +4093,27 @@ func _seed_products(backend: Node, store: Node) -> void:
 	backend.fetched_products.append({
 		"id": store.HERO_DANCER,
 		"displayName": "Shadow Dancer",
-		"displayPrice": "$4.99",
+		"displayPrice": "$0.99",
 	})
 	backend.fetched_products.append({
 		"id": store.HERO_KEEPER,
 		"displayName": "Beacon Keeper",
-		"displayPrice": "$9.99",
+		"displayPrice": "$1.99",
 	})
 	backend.fetched_products.append({
 		"id": store.HERO_KNIGHT,
 		"displayName": "Moon Knight",
-		"displayPrice": "$14.99",
+		"displayPrice": "$2.99",
 	})
 	backend.fetched_products.append({
 		"id": store.HERO_ECLIPSE,
 		"displayName": "Eclipse Weaver",
-		"displayPrice": "$19.99",
+		"displayPrice": "$3.99",
 	})
 	backend.fetched_products.append({
 		"id": store.HERO_SAGE,
 		"displayName": "Starlight Sage",
-		"displayPrice": "$24.99",
+		"displayPrice": "$4.99",
 	})
 	backend.fetched_products.append({
 		"id": store.LANTERN_COLORS,

@@ -1003,11 +1003,11 @@ start holding sets the run's direction.
 | Character | Grain | Unlock |
 | --- | --- | --- |
 | Moonlit Warden | even performance. slash and arrows | from the start |
-| Shadow Dancer | fast move and dash · violet twin-crescent · `Moon Ring` | non-consumable $4.99 |
-| Beacon Keeper | sturdy health · jade lantern ripple · `Moonlit Ripple` | non-consumable $9.99 |
-| Silver Moon Knight | heavy defense · silver crescent fan · long slash | non-consumable $14.99 |
-| Eclipse Mage | agile combos · crimson eclipse ring · Swift Hand | non-consumable $19.99 |
-| Constellation Sage | long-range pierce · teal constellation chain · twin arrows | non-consumable $24.99 |
+| Shadow Dancer | fast move and dash · violet twin-crescent · `Moon Ring` | non-consumable $0.99 |
+| Beacon Keeper | sturdy health · jade lantern ripple · `Moonlit Ripple` | non-consumable $1.99 |
+| Silver Moon Knight | heavy defense · silver crescent fan · long slash | non-consumable $2.99 |
+| Eclipse Mage | agile combos · crimson eclipse ring · Swift Hand | non-consumable $3.99 |
+| Constellation Sage | long-range pierce · teal constellation chain · twin arrows | non-consumable $4.99 |
 
 Same pattern as `SpiritKind` · `Relic` · `Boon` — one `.tres` is one
 character, and a new one does not grow code. This repo uses the same

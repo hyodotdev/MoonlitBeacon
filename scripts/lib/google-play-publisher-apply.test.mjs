@@ -118,11 +118,11 @@ function money(currencyCode, units, nanos = 0) {
 function productPolicyFixture() {
   const products = [
     [`${PLAY_PACKAGE_NAME}.supporter`, money('KRW', 3300), 'KR', money('KRW', 3300), money('KRW', 0)],
-    [`${PLAY_PACKAGE_NAME}.hero_dancer`, money('USD', 4, 990_000_000), 'US', money('USD', 4, 990_000_000), null],
-    [`${PLAY_PACKAGE_NAME}.hero_keeper`, money('USD', 9, 990_000_000), 'US', money('USD', 9, 990_000_000), null],
-    [`${PLAY_PACKAGE_NAME}.hero_knight`, money('USD', 14, 990_000_000), 'US', money('USD', 14, 990_000_000), null],
-    [`${PLAY_PACKAGE_NAME}.hero_eclipse`, money('USD', 19, 990_000_000), 'US', money('USD', 19, 990_000_000), null],
-    [`${PLAY_PACKAGE_NAME}.hero_sage`, money('USD', 24, 990_000_000), 'US', money('USD', 24, 990_000_000), null],
+    [`${PLAY_PACKAGE_NAME}.hero_dancer`, money('USD', 0, 990_000_000), 'US', money('USD', 0, 990_000_000), null],
+    [`${PLAY_PACKAGE_NAME}.hero_keeper`, money('USD', 1, 990_000_000), 'US', money('USD', 1, 990_000_000), null],
+    [`${PLAY_PACKAGE_NAME}.hero_knight`, money('USD', 2, 990_000_000), 'US', money('USD', 2, 990_000_000), null],
+    [`${PLAY_PACKAGE_NAME}.hero_eclipse`, money('USD', 3, 990_000_000), 'US', money('USD', 3, 990_000_000), null],
+    [`${PLAY_PACKAGE_NAME}.hero_sage`, money('USD', 4, 990_000_000), 'US', money('USD', 4, 990_000_000), null],
     [`${PLAY_PACKAGE_NAME}.lantern_colors`, money('KRW', 1100), 'KR', money('KRW', 1100), money('KRW', 0)],
   ].map(([productId, basePrice, regionCode, price, taxAmount]) => ({
     basePrice,

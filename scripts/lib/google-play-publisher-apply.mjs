@@ -304,45 +304,45 @@ const EXPECTED_PRODUCT_POLICY = deepFreeze({
       productId: `${PLAY_PACKAGE_NAME}.supporter`,
     },
     {
-      basePrice: money('USD', 4, 990_000_000),
+      basePrice: money('USD', 0, 990_000_000),
       expectedAnchor: {
-        price: money('USD', 4, 990_000_000),
+        price: money('USD', 0, 990_000_000),
         regionCode: 'US',
         taxAmount: null,
       },
       productId: `${PLAY_PACKAGE_NAME}.hero_dancer`,
     },
     {
-      basePrice: money('USD', 9, 990_000_000),
+      basePrice: money('USD', 1, 990_000_000),
       expectedAnchor: {
-        price: money('USD', 9, 990_000_000),
+        price: money('USD', 1, 990_000_000),
         regionCode: 'US',
         taxAmount: null,
       },
       productId: `${PLAY_PACKAGE_NAME}.hero_keeper`,
     },
     {
-      basePrice: money('USD', 14, 990_000_000),
+      basePrice: money('USD', 2, 990_000_000),
       expectedAnchor: {
-        price: money('USD', 14, 990_000_000),
+        price: money('USD', 2, 990_000_000),
         regionCode: 'US',
         taxAmount: null,
       },
       productId: `${PLAY_PACKAGE_NAME}.hero_knight`,
     },
     {
-      basePrice: money('USD', 19, 990_000_000),
+      basePrice: money('USD', 3, 990_000_000),
       expectedAnchor: {
-        price: money('USD', 19, 990_000_000),
+        price: money('USD', 3, 990_000_000),
         regionCode: 'US',
         taxAmount: null,
       },
       productId: `${PLAY_PACKAGE_NAME}.hero_eclipse`,
     },
     {
-      basePrice: money('USD', 24, 990_000_000),
+      basePrice: money('USD', 4, 990_000_000),
       expectedAnchor: {
-        price: money('USD', 24, 990_000_000),
+        price: money('USD', 4, 990_000_000),
         regionCode: 'US',
         taxAmount: null,
       },

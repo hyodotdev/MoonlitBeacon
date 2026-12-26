@@ -322,4 +322,10 @@ are not authoritative over the current user instructions or newer observations.
 - The page changes all at once with 5.1.0, so a later change in reach or conversion cannot be put down to one of them.
 - The course site was taken down on the same day at the user's request: repository and public address. Old links lead
   to the start page of the player pages. No owned channel for new readers is left; do not plan with the course.
+- Dec 27 KST, at the user's word: the five paid heroes went from USD 4.99 / 9.99 / 14.99 / 19.99 / 24.99 to 0.99 / 1.99 /
+  2.99 / 3.99 / 4.99 (dancer, keeper, knight, eclipse, sage) in both stores and read back the same day. App Store prices
+  follow the US price; Play has the converted price in the same 173 regions. Power did not change. The next change in
+  buying cannot be told apart from the new store page.
+- Android 5.1.0 was seen live on Dec 26. The user will post in communities; nothing was posted, and no Apple featuring
+  nomination was sent.
 - Next: Dec 28 weekly review, then G18. No experiment is running. Budget 0 KRW, no message or post sent.

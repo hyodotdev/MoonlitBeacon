@@ -37,13 +37,13 @@
         "basePrice": {
           "currencyCode": "USD",
           "nanos": 990000000,
-          "units": "4"
+          "units": "0"
         },
         "expectedAnchor": {
           "price": {
             "currencyCode": "USD",
             "nanos": 990000000,
-            "units": "4"
+            "units": "0"
           },
           "regionCode": "US",
           "taxAmount": null
@@ -54,13 +54,13 @@
         "basePrice": {
           "currencyCode": "USD",
           "nanos": 990000000,
-          "units": "9"
+          "units": "1"
         },
         "expectedAnchor": {
           "price": {
             "currencyCode": "USD",
             "nanos": 990000000,
-            "units": "9"
+            "units": "1"
           },
           "regionCode": "US",
           "taxAmount": null
@@ -71,13 +71,13 @@
         "basePrice": {
           "currencyCode": "USD",
           "nanos": 990000000,
-          "units": "14"
+          "units": "2"
         },
         "expectedAnchor": {
           "price": {
             "currencyCode": "USD",
             "nanos": 990000000,
-            "units": "14"
+            "units": "2"
           },
           "regionCode": "US",
           "taxAmount": null
@@ -88,13 +88,13 @@
         "basePrice": {
           "currencyCode": "USD",
           "nanos": 990000000,
-          "units": "19"
+          "units": "3"
         },
         "expectedAnchor": {
           "price": {
             "currencyCode": "USD",
             "nanos": 990000000,
-            "units": "19"
+            "units": "3"
           },
           "regionCode": "US",
           "taxAmount": null
@@ -105,13 +105,13 @@
         "basePrice": {
           "currencyCode": "USD",
           "nanos": 990000000,
-          "units": "24"
+          "units": "4"
         },
         "expectedAnchor": {
           "price": {
             "currencyCode": "USD",
             "nanos": 990000000,
-            "units": "24"
+            "units": "4"
           },
           "regionCode": "US",
           "taxAmount": null

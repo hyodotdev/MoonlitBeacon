@@ -19,11 +19,11 @@ power. The free Moonlit Warden can play every region, Guardian, and cycle.
 | Shop display name | Product ID | Type | Baseline price | Grant |
 | --- | --- | --- | --- | --- |
 | Moonlit Supporter | `com.crossplatformkorea.moonlitbeacon.supporter` | non-consumable / one-time | ₩3,300 | Credits: current local ladder name plus supporter mark |
-| Shadow Dancer | `com.crossplatformkorea.moonlitbeacon.hero_dancer` | non-consumable / one-time | US $4.99 | Balanced hero with violet twin-moon arcs and spiral moonlight |
-| Beacon Keeper | `com.crossplatformkorea.moonlitbeacon.hero_keeper` | non-consumable / one-time | US $9.99 | Balanced hero with jade-lantern ripples and gold impact |
-| Silver Moon Knight | `com.crossplatformkorea.moonlitbeacon.hero_knight` | non-consumable / one-time | US $14.99 | Balanced hero with silver crescent fans and white star shards |
-| Eclipse Mage | `com.crossplatformkorea.moonlitbeacon.hero_eclipse` | non-consumable / one-time | US $19.99 | Balanced hero with crimson eclipse rings and dark-red embers |
-| Constellation Sage | `com.crossplatformkorea.moonlitbeacon.hero_sage` | non-consumable / one-time | US $24.99 | Balanced hero with teal constellation chains and gold stars |
+| Shadow Dancer | `com.crossplatformkorea.moonlitbeacon.hero_dancer` | non-consumable / one-time | US $0.99 | Balanced hero with violet twin-moon arcs and spiral moonlight |
+| Beacon Keeper | `com.crossplatformkorea.moonlitbeacon.hero_keeper` | non-consumable / one-time | US $1.99 | Balanced hero with jade-lantern ripples and gold impact |
+| Silver Moon Knight | `com.crossplatformkorea.moonlitbeacon.hero_knight` | non-consumable / one-time | US $2.99 | Balanced hero with silver crescent fans and white star shards |
+| Eclipse Mage | `com.crossplatformkorea.moonlitbeacon.hero_eclipse` | non-consumable / one-time | US $3.99 | Balanced hero with crimson eclipse rings and dark-red embers |
+| Constellation Sage | `com.crossplatformkorea.moonlitbeacon.hero_sage` | non-consumable / one-time | US $4.99 | Balanced hero with teal constellation chains and gold stars |
 | Lantern Colors | `com.crossplatformkorea.moonlitbeacon.lantern_colors` | non-consumable / one-time | ₩1,100 | Four beacon-flame colors. No detection-range or combat change |
 | Continue Coin | `com.crossplatformkorea.moonlitbeacon.continue_coin` | **consumable** | $0.49 | Resume the run where you fell. Can be bought ahead; one coin per purchase |
 | Continue Coins ×5 | `com.crossplatformkorea.moonlitbeacon.continue_coin_5` | **consumable** | $1.99 | Five coins per purchase. $0.398 each |
