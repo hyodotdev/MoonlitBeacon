@@ -14,6 +14,7 @@ export const CONTENT = {
   navSupport: 'サポート',
   navDocs: '講座・ドキュメント',
   mainNavLabel: '頁',
+  contentsLabel: 'この頁の内容',
   navLanguageLabel: '言語',
   languageNames: {
     en: 'English',
@@ -24,14 +25,20 @@ export const CONTENT = {
   },
 
   homeTitle: '月明かりの烽火 — プレイヤー案内',
-  homeLede: 'Hyo Devの月明かりの烽火の個人情報とサポートと利用規約の頁を五つの言語で置きます。',
-  homePrivacyHeading: 'プライバシーポリシー',
-  homeSupportHeading: 'サポート',
+  homeTag: '烽火を灯すエンドレスサバイバル',
+  homeLede:
+    'ナリが消え、烽火を消した者はこの村にいる。烽火を灯し、守護者を眠らせ、三十夜の謎を解こう。その先の道に終わりはない。',
+  homeFeatures: [
+    { h: '三つの烽火を灯す', p: '夜道を歩いて三つの烽火をすべて灯し、道の果てで待つ守護者を眠らせよう。' },
+    { h: '遺物で武器を育てる', p: '遺物を選ぶたびに戦い方が変わる。夜ごとに新しい武器を作ろう。' },
+    { h: '三十夜の物語', p: '村の人々と話し、ナリが消えたわけを探そう。' },
+  ],
+  homeHelp: 'お困りですか？',
   homeContact:
     `問合せ: <a href="${mailto}">${SUPPORT_EMAIL}</a>. 記録と照らせるようプレイヤーIDを添えてください。`,
 
   privacyTitle: 'プライバシーポリシー — 月明かりの烽火',
-  privacyLede: 'この方針は、Hyo Devの月明かりの烽火が集める情報とその取扱いを説明します。',
+  privacyLede: '月明かりの烽火が集める情報と、その取扱いを説明します。',
   updated: 'バージョン4.0.0時点の内容です。',
   privacySections: [
     {
@@ -245,9 +252,6 @@ export const CONTENT = {
   termsNote: 'ゲーム内の利用規約と同じ文章です。',
 
   tableCaption: 'ストアで売る10品の全部です。',
-  thItem: '商品',
-  thType: '種類',
-  thGrant: '得られるもの',
   typePermanent: '永続',
   typeConsumable: '消耗型',
   grantSupporter: '設定 › クレジットの名前の横に支援者印を永久表示します。',
@@ -256,5 +260,5 @@ export const CONTENT = {
   grantCoins: (count) => `コイン${count}枚を残高に足します。`,
 
   footerContact: '問合せ',
-  footerRights: '\u00a9 2026 Hyo Jang. Hyo Devの月明かりの烽火。',
+  footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',
 };

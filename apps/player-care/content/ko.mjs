@@ -14,6 +14,7 @@ export const CONTENT = {
   navSupport: '고객지원',
   navDocs: '강좌·문서',
   mainNavLabel: '페이지',
+  contentsLabel: '이 페이지에서',
   navLanguageLabel: '언어',
   languageNames: {
     en: 'English',
@@ -24,14 +25,20 @@ export const CONTENT = {
   },
 
   homeTitle: '달빛 봉화 — 플레이어 안내',
-  homeLede: 'Hyo Dev의 달빛 봉화 개인정보와 고객지원과 이용약관 페이지를 다섯 언어로 둡니다.',
-  homePrivacyHeading: '개인정보처리방침',
-  homeSupportHeading: '고객지원',
+  homeTag: '봉화를 밝히는 무한 생존 액션',
+  homeLede:
+    '나리가 사라졌고, 봉화를 끈 이는 우리 마을에 있습니다. 봉화를 밝히고 수호자를 잠재우며 서른 밤의 비밀을 풀어 보세요. 그다음 길은 끝이 없습니다.',
+  homeFeatures: [
+    { h: '봉화 셋을 밝혀요', p: '밤길을 걸으며 봉화 셋을 모두 밝히고, 길 끝에서 기다리는 수호자를 잠재우세요.' },
+    { h: '유물로 무기를 키워요', p: '유물을 고를 때마다 싸우는 방법이 달라집니다. 밤마다 새로운 무기를 만들어 보세요.' },
+    { h: '서른 밤의 이야기', p: '마을 사람들과 이야기를 나누며 나리가 사라진 까닭을 찾아보세요.' },
+  ],
+  homeHelp: '도움이 필요하세요?',
   homeContact:
     `문의: <a href="${mailto}">${SUPPORT_EMAIL}</a>. 기록과 대조할 수 있게 플레이어 ID를 함께 보내 주세요.`,
 
   privacyTitle: '개인정보처리방침 — 달빛 봉화',
-  privacyLede: '이 방침은 Hyo Dev의 달빛 봉화가 수집하는 정보와 처리 방식을 설명합니다.',
+  privacyLede: '달빛 봉화가 어떤 정보를 모으고 어떻게 다루는지 알려드립니다.',
   updated: '버전 4.0.0 기준입니다.',
   privacySections: [
     {
@@ -245,9 +252,6 @@ export const CONTENT = {
   termsNote: '게임 안의 이용약관과 같은 글입니다.',
 
   tableCaption: '상점에서 파는 10종 전부입니다.',
-  thItem: '상품',
-  thType: '종류',
-  thGrant: '획득 내용',
   typePermanent: '영구 소장',
   typeConsumable: '소모성',
   grantSupporter: '설정 › 크레딧의 이름 옆에 후원자 표식을 영구히 남깁니다.',
@@ -256,5 +260,5 @@ export const CONTENT = {
   grantCoins: (count) => `코인 ${count}개를 잔액에 더합니다.`,
 
   footerContact: '문의',
-  footerRights: '\u00a9 2026 Hyo Jang. Hyo Dev의 달빛 봉화.',
+  footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',
 };

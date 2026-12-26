@@ -6,8 +6,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { GATE_CSV_PATH, build, checkBuilt, expectedOutputs, loadProducts, loadTerms, renderPages } from './build.mjs';
+import { GATE_CSV_PATH, build, checkBuilt, compareTrees, expectedOutputs, loadProducts, loadTerms, renderPages } from './build.mjs';
 import { COIN_GRANTS, LINKS, LOCALES, PRODUCT_ORDER, SITE_BASE } from './content/shared.mjs';
+import { FONT_PATH, subsetBody, unpackBody } from './tools/build-font.mjs';
 
 const RETENTION_TOKENS = {
   en: 'no configured automatic expiry',
@@ -116,12 +117,13 @@ function freshBuild() {
   return build(dir).then((pages) => ({ dir, pages }));
 }
 
-test('renders every route plus the stylesheet', async () => {
+test('renders every route plus the stylesheet and the pictures', async () => {
   const { dir, pages } = await freshBuild();
   try {
     const outputs = expectedOutputs(pages);
     // 1 root + 3 x-default x2 + 5 locale indexes x2 + 15 localized x2 + 404 + css
-    assert.equal(outputs.length, 1 + 6 + 10 + 30 + 1 + 1);
+    assert.equal(outputs.filter((output) => !output.startsWith('art/')).length, 1 + 6 + 10 + 30 + 1 + 1);
+    assert.ok(outputs.includes('art/hand.woff2'));
     assert.ok(outputs.includes('en/privacy.html'));
     assert.ok(outputs.includes('zh-Hant/support/index.html'));
     assert.ok(outputs.includes('terms.html'));
@@ -129,6 +131,41 @@ test('renders every route plus the stylesheet', async () => {
     await checkBuilt(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the handwriting holds exactly the letters the pages use', async () => {
+  const { body } = await subsetBody();
+  assert.ok(
+    unpackBody(readFileSync(FONT_PATH)).equals(body),
+    'art/hand.woff2 is old: run node apps/player-care/tools/build-font.mjs, then pnpm player-care:build',
+  );
+});
+
+test('every picture named in the pages and the stylesheet ships, and none is left over', async () => {
+  const { dir, pages } = await freshBuild();
+  try {
+    const text = expectedOutputs(pages)
+      .filter((output) => !output.startsWith('art/'))
+      .map((output) => readFileSync(join(dir, output), 'utf8'))
+      .join('\n');
+    const named = new Set([...text.matchAll(/\/(art\/[\w.-]+)/gu)].map((match) => match[1]));
+    const shipped = expectedOutputs(pages).filter((output) => output.startsWith('art/'));
+    assert.deepEqual([...named].sort(), shipped);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a changed picture is reported as stale', async () => {
+  const { dir, pages } = await freshBuild();
+  const { dir: other } = await freshBuild();
+  try {
+    writeFileSync(join(other, 'art', 'letter.webp'), 'changed');
+    assert.deepEqual(compareTrees(dir, other, expectedOutputs(pages)), ['bytes differ: art/letter.webp']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(other, { recursive: true, force: true });
   }
 });
 

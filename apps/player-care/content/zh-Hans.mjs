@@ -14,6 +14,7 @@ export const CONTENT = {
   navSupport: '支持',
   navDocs: '课程与文档',
   mainNavLabel: '页面',
+  contentsLabel: '本页内容',
   navLanguageLabel: '语言',
   languageNames: {
     en: 'English',
@@ -24,14 +25,20 @@ export const CONTENT = {
   },
 
   homeTitle: '月光烽火 — 玩家服务',
-  homeLede: 'Hyo Dev 出品的月光烽火的隐私、支持与条款页面，共五种语言。',
-  homePrivacyHeading: '隐私政策',
-  homeSupportHeading: '支持',
+  homeTag: '点燃烽火的无尽生存动作',
+  homeLede:
+    '娜莉不见了，熄灭烽火的人就在村里。点亮烽火，让守护者安睡，解开三十夜的谜。之后的路没有尽头。',
+  homeFeatures: [
+    { h: '点亮三座烽火', p: '走过夜路，点亮全部三座烽火，让等在路尽头的守护者安睡。' },
+    { h: '用遗物培养武器', p: '每选一件遗物，战斗方式都会改变。每一夜都能打造新的武器。' },
+    { h: '三十夜的故事', p: '和村里的人聊一聊，找出娜莉消失的原因。' },
+  ],
+  homeHelp: '需要帮助吗？',
   homeContact:
     `联系：<a href="${mailto}">${SUPPORT_EMAIL}</a>。请附上玩家 ID，以便与记录核对。`,
 
   privacyTitle: '隐私政策 — 月光烽火',
-  privacyLede: '本政策说明 Hyo Dev 出品的月光烽火收集哪些信息，以及如何处理。',
+  privacyLede: '说明月光烽火收集哪些信息，以及如何处理。',
   updated: '内容对应 4.0.0 版本。',
   privacySections: [
     {
@@ -245,9 +252,6 @@ export const CONTENT = {
   termsNote: '正文与游戏内条款相同。',
 
   tableCaption: '商店在售的全部 10 项。',
-  thItem: '商品',
-  thType: '类型',
-  thGrant: '获得内容',
   typePermanent: '永久',
   typeConsumable: '消耗型',
   grantSupporter: '在“设置”›“制作名单”的名字旁永久显示支持者标记。',
@@ -256,5 +260,5 @@ export const CONTENT = {
   grantCoins: (count) => `余额增加 ${count} 枚金币。`,
 
   footerContact: '联系',
-  footerRights: '\u00a9 2026 Hyo Jang。Hyo Dev 出品的月光烽火。',
+  footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',
 };

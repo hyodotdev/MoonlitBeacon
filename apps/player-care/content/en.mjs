@@ -15,6 +15,7 @@ export const CONTENT = {
   navSupport: 'Support',
   navDocs: 'Course & Docs',
   mainNavLabel: 'Pages',
+  contentsLabel: 'On this page',
   navLanguageLabel: 'Language',
   languageNames: {
     en: 'English',
@@ -25,16 +26,20 @@ export const CONTENT = {
   },
 
   homeTitle: 'Moonlit Beacon — Player Care',
+  homeTag: 'Relic-powered survival',
   homeLede:
-    'Privacy, support, and terms pages for Moonlit Beacon by Hyo Dev, in five languages.',
-  homePrivacyHeading: 'Privacy Policy',
-  homeSupportHeading: 'Support',
+    'Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end.',
+  homeFeatures: [
+    { h: 'Light three beacons', p: 'Walk the night road, light all three beacons, and lull the Guardian who waits at the end.' },
+    { h: 'Relics shape your weapon', p: 'Every relic you pick changes how you fight. No two nights build the same weapon.' },
+    { h: 'Thirty nights of story', p: 'Talk with the people of the village and find out why Nari disappeared.' },
+  ],
+  homeHelp: 'Need a hand?',
   homeContact:
     `Questions: <a href="${mailto}">${SUPPORT_EMAIL}</a>. Include your player ID so the request can be matched to your records.`,
 
   privacyTitle: 'Privacy Policy — Moonlit Beacon',
-  privacyLede:
-    'This policy explains what Moonlit Beacon by Hyo Dev collects and how it is handled.',
+  privacyLede: 'What Moonlit Beacon collects, and how it is handled.',
   updated: 'Updated for version 4.0.0.',
   privacySections: [
     {
@@ -249,9 +254,6 @@ export const CONTENT = {
   termsNote: 'Same text as the in-game Terms.',
 
   tableCaption: 'All 10 items sold in the store.',
-  thItem: 'Item',
-  thType: 'Type',
-  thGrant: 'What it grants',
   typePermanent: 'Permanent',
   typeConsumable: 'Consumable',
   grantSupporter:
@@ -266,5 +268,5 @@ export const CONTENT = {
       : `Adds ${count} coins to your balance.`,
 
   footerContact: 'Questions',
-  footerRights: '\u00a9 2026 Hyo Jang. Moonlit Beacon by Hyo Dev.',
+  footerRights: '\u00a9 2026 Hyo Jang, Hyo Dev',
 };

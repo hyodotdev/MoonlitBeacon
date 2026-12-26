@@ -1,8 +1,8 @@
 # Moonlit Beacon player-care site
 
 Small static privacy/support/terms site for Moonlit Beacon 4.0.0. No
-framework, no dependencies, no JavaScript in the pages, no external fonts,
-no forms, no tracking. A dependency-free Node generator renders every route
+framework, no dependencies, no JavaScript in the pages, no fonts or pictures
+from elsewhere, no forms, no tracking. A dependency-free Node generator renders every route
 from locale content modules plus the live product catalog and the in-game
 Terms CSV.
 
@@ -28,6 +28,25 @@ English privacy and support pages at the custom origin. The care-only checker
 below resolves every local link except this one docs mount prefix;
 `hosting:check` resolves those targets against the real docs build, so no
 link goes unverified.
+
+## Look
+
+The page is a sheet of hanji under the night of the title screen. The menu is
+the row of beacons on the ridge, and the one of the open page burns. Everything
+is HTML and `styles.css`; the lit posts beside the privacy policy and the fuse
+along the top edge are scroll-driven CSS that older browsers simply leave out.
+Light and dark follow the device.
+
+`art/` holds what the pages show, cut from the game's own files:
+
+- `node scripts/python.mjs apps/player-care/tools/build_art.py` — faces, beacons
+  and things (needs Pillow)
+- `node apps/player-care/tools/build-font.mjs` — the handwriting with only the
+  letters of the English and Korean pages; Japanese and Chinese headings use a
+  font of the device. Run it after changing English or Korean copy: a test fails
+  while a letter is missing.
+
+`art/hills.svg` is drawn for this site. Run `pnpm player-care:build` afterwards.
 
 ## Commands (run from the repo root)
 
@@ -61,8 +80,8 @@ pnpm test:hosting    # node --test composition/checker regressions (temp dirs on
 `apps/player-care/hosting-dist/` is generated and gitignored via the
 app-local `.gitignore` (alongside `.firebase/`); composition copies bytes
 only, with no rewriting and no timestamps. `hosting:build` refuses a stale
-care `dist/` and a missing docs build. `hosting:check` verifies all 49 care
-files and all 28 docs pages plus assets, resolves every local href/src
+care `dist/` and a missing docs build. `hosting:check` verifies every care
+file and all 28 docs pages plus assets, resolves every local href/src
 (extensionless docs routes included), requires the real care `404.html`
 with no catch-all rewrite, and pins the hosting config to site
 `moonlitbeacon-778ee` and the generated directory while the root

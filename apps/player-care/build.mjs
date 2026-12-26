@@ -5,8 +5,8 @@
 //   node apps/player-care/build.mjs --out DIR    # render to DIR (tests use this)
 //
 // Product names/descriptions always come from notes/release/store-localizations.csv,
-// so the support tables match the current catalog on every build.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+// so the support page matches the current catalog on every build.
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,6 +30,9 @@ const REPO_ROOT = dirname(APP_DIR);
 const CSV_PATH = join(REPO_ROOT, '..', 'notes', 'release', 'store-localizations.csv');
 export const GATE_CSV_PATH = join(APP_DIR, '..', 'game', 'localization', 'gate_entry.csv');
 const DIST_DIR = join(APP_DIR, 'dist');
+// Pictures and the handwriting, made by the two programs in tools/ and copied as they are.
+const ART_DIR = join(APP_DIR, 'art');
+const ART_FILES = readdirSync(ART_DIR).filter((name) => !name.startsWith('.')).sort();
 
 const CONTENT_MODULES = Object.fromEntries(
   LOCALES.map((locale) => [locale, `./content/${locale}.mjs`]),
@@ -195,20 +198,33 @@ function grantText(content, product) {
   return content.grantCoins(COIN_GRANTS[product.id]);
 }
 
-export function productTable(content, products) {
-  const rows = products.map((product) => {
-    const type = PERMANENT_IDS.has(product.id)
-      ? content.typePermanent
-      : content.typeConsumable;
-    return `    <tr><td><strong>${escapeHtml(product.name)}</strong><span class="desc">${escapeHtml(product.desc)}</span></td><td>${escapeHtml(type)}</td><td>${escapeHtml(grantText(content, product))}</td></tr>`;
+// Decoration only: the words beside a picture always say the same, so alt stays empty.
+function art(name, size, extra = '') {
+  return `<img src="/art/${name}.webp" alt="" width="${size}" height="${size}"${extra}>`;
+}
+
+const PRODUCT_ART = {
+  supporter: 'second_light',
+  hero_dancer: 'hero_dancer',
+  hero_keeper: 'hero_keeper',
+  hero_knight: 'hero_knight',
+  hero_eclipse: 'hero_eclipse',
+  hero_sage: 'hero_sage',
+  lantern_colors: 'lantern_familiar',
+  continue_coin: 'sharp_moon',
+  continue_coin_5: 'pouch',
+  continue_coin_10: 'chest',
+};
+
+export function productList(content, products) {
+  const items = products.map((product) => {
+    const permanent = PERMANENT_IDS.has(product.id);
+    const type = permanent ? content.typePermanent : content.typeConsumable;
+    return `<li>${art(PRODUCT_ART[product.id.split('.').pop()], 72, ' loading="lazy"')}<div><strong>${escapeHtml(product.name)}</strong> <span class="tag${permanent ? '' : ' tag-used'}">${escapeHtml(type)}</span><p>${escapeHtml(product.desc)}</p><p class="grant">${escapeHtml(grantText(content, product))}</p></div></li>`;
   }).join('\n');
-  return `<div class="table-scroll"><table>
-<caption>${escapeHtml(content.tableCaption)}</caption>
-<thead><tr><th scope="col">${escapeHtml(content.thItem)}</th><th scope="col">${escapeHtml(content.thType)}</th><th scope="col">${escapeHtml(content.thGrant)}</th></tr></thead>
-<tbody>
-${rows}
-</tbody>
-</table></div>`;
+  return `<ul class="goods" aria-label="${escapeHtml(content.tableCaption)}">
+${items}
+</ul>`;
 }
 
 function alternates(kind) {
@@ -222,22 +238,28 @@ function alternates(kind) {
   return links.join('\n');
 }
 
+// Some Japanese words are too long for one line under a beacon or on a phone: say where they may break.
+function breakable(label) {
+  return escapeHtml(label).replace(/プライバシー|講座・|烽火を灯す(?=エ)/u, '$&<wbr>');
+}
+
+// The menu is the row of beacons on the ridge. The one of the open page burns.
 function navBlock(content, locale, current) {
-  // current: 'home' | 'privacy' | 'terms' | 'support'
+  // current: 'home' | 'privacy' | 'terms' | 'support' | null
   const base = locale === null ? '' : `/${locale}`;
-  const item = (key, label, path) => {
+  const beacon = `<span class="beacon" aria-hidden="true">${art('beacon_off', 64)}${art('beacon_on', 64, ' class="lit"')}</span>`;
+  const item = (key, label, href) => {
     const currentAttr = key === current ? ' aria-current="page"' : '';
-    return `<li><a href="${base}${path}"${currentAttr}>${escapeHtml(label)}</a></li>`;
+    return `<li><a href="${href}"${currentAttr}>${beacon}<span class="name">${breakable(label)}</span></a></li>`;
   };
   // The course/reference link stays origin-absolute: the docs mount lives at
   // the combined site root, outside every locale subtree.
-  const docsItem = `<li><a href="${DOCS_MOUNT}">${escapeHtml(content.navDocs)}</a></li>`;
-  return `<nav aria-label="${escapeHtml(content.mainNavLabel)}"><ul>
-${item('home', content.navHome, '/')}
-${item('privacy', content.navPrivacy, '/privacy')}
-${item('terms', content.navTerms, '/terms')}
-${item('support', content.navSupport, '/support')}
-${docsItem}
+  return `<nav class="ridge" aria-label="${escapeHtml(content.mainNavLabel)}"><ul>
+${item('home', content.navHome, `${base}/`)}
+${item('privacy', content.navPrivacy, `${base}/privacy`)}
+${item('terms', content.navTerms, `${base}/terms`)}
+${item('support', content.navSupport, `${base}/support`)}
+${item('docs', content.navDocs, DOCS_MOUNT)}
 </ul></nav>`;
 }
 
@@ -246,41 +268,64 @@ function languageNav(content, locale, pagePath) {
   const items = LOCALES.map((target) => {
     const href = pagePath === '' ? `/${target}/` : `/${target}/${pagePath}`;
     const currentAttr = target === locale ? ' aria-current="page"' : '';
-    return `<li><a href="${href}"${currentAttr} hreflang="${HREFLANG[target]}">${escapeHtml(content.languageNames[target])}</a></li>`;
+    return `<li><a href="${href}"${currentAttr} hreflang="${HREFLANG[target]}" lang="${HREFLANG[target]}">${escapeHtml(content.languageNames[target])}</a></li>`;
   }).join('\n');
-  return `<nav class="lang-nav" aria-label="${escapeHtml(content.navLanguageLabel)}"><p>${escapeHtml(content.navLanguageLabel)}</p><ul>
+  return `<nav class="lang-nav" aria-label="${escapeHtml(content.navLanguageLabel)}"><details><summary><span class="lang-label">${escapeHtml(content.navLanguageLabel)}</span> ${escapeHtml(content.languageNames[locale])}</summary><ul>
 ${items}
-</ul></nav>`;
+</ul></details></nav>`;
 }
 
 function footerBlock(content) {
   return `<footer><p>${escapeHtml(content.footerContact)}: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p><p>${escapeHtml(content.footerRights)}</p></footer>`;
 }
 
-function sectionsHtml(sections, tableHtml) {
+function sectionsHtml(sections, productsHtml) {
   return sections.map((section) => {
-    const body = tableHtml === null
+    const body = productsHtml === null
       ? section.html
-      : section.html.replace('%%PRODUCT_TABLE%%', tableHtml);
+      : section.html.replace('%%PRODUCT_TABLE%%', productsHtml);
     if (body.includes('%%PRODUCT_TABLE%%')) {
-      throw new Error(`unresolved product table in section ${section.id}`);
+      throw new Error(`unresolved product list in section ${section.id}`);
     }
-    return `<section aria-labelledby="${section.id}"><h2 id="${section.id}"><span class="num" aria-hidden="true">${escapeHtml(section.num)}</span>${escapeHtml(section.h)}</h2>
+    return `<section aria-labelledby="${section.id}"><h2 id="${section.id}"><span class="num" aria-hidden="true">${escapeHtml(section.num)}</span><span>${escapeHtml(section.h)}</span></h2>
 ${body}</section>`;
   }).join('\n');
 }
 
-function termsSection(localeTerms) {
+function termsSectionHtml(localeTerms) {
   // One section whose heading is the in-game modal title and whose eight
-  // paragraphs are the CSV cells, escaped, in modal order.
+  // paragraphs are the CSV cells, escaped, in modal order. The page heading
+  // already shows the title, so this one is only read aloud.
   const body = localeTerms.paragraphs
     .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
     .join('\n');
-  return [{ id: 'terms', num: '', h: localeTerms.title, html: body }];
+  return `<section aria-labelledby="terms"><h2 id="terms" class="heard">${escapeHtml(localeTerms.title)}</h2>
+${body}</section>`;
+}
+
+const SUPPORT_ART = {
+  contact: 'letter',
+  products: 'pouch',
+  restore: 'chest',
+  guests: 'ghost',
+  conflicts: 'swords',
+  refunds: 'trophy',
+  offline: 'shrine',
+  privacy: 'book',
+};
+
+// Links to the sections of the page: a path beside the policy, or picture tiles for support.
+function contentsNav(content, sections, tiles) {
+  const items = sections.map((section) => (
+    `<li><a href="#${section.id}">${tiles ? art(SUPPORT_ART[section.id], 56) : ''}<span>${escapeHtml(section.h)}</span></a></li>`
+  )).join('\n');
+  return `<nav class="${tiles ? 'tiles' : 'path'}" aria-label="${escapeHtml(content.contentsLabel)}"><p>${escapeHtml(content.contentsLabel)}</p><ul>
+${items}
+</ul></nav>`;
 }
 
 function pageShell({
-  lang, title, description, canonical, alternatesHtml, skipText,
+  lang, kind, title, description, canonical, alternatesHtml, skipText,
   brandHref, brandName, brandSub, navHtml, langNavHtml, mainHtml, footerHtml,
 }) {
   return `<!doctype html>
@@ -290,45 +335,89 @@ function pageShell({
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
+<meta name="theme-color" content="#191733">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:image" content="${SITE_BASE}/art/icon.png">
 <link rel="canonical" href="${canonical}">
 ${alternatesHtml}
+<link rel="icon" href="/art/icon.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="page-${kind}">
 <a class="skip" href="#main">${escapeHtml(skipText)}</a>
-<div class="wrap">
 <header class="site-head">
-<a class="brand" href="${brandHref}"><span class="brand-mark" aria-hidden="true"></span><span><span class="brand-name">${escapeHtml(brandName)}</span><span class="brand-sub">${escapeHtml(brandSub)}</span></span></a>
-${navHtml}
+<div class="top">
+<a class="brand" href="${brandHref}"><img src="/art/icon.png" alt="" width="44" height="44"><span><span class="brand-name">${escapeHtml(brandName)}</span><span class="brand-sub">${escapeHtml(brandSub)}</span></span></a>
 ${langNavHtml}
+</div>
+${navHtml}
 </header>
 <main id="main">
 ${mainHtml}
 </main>
 ${footerHtml}
-</div>
 </body>
 </html>
 `;
 }
 
-function articleMain(content, title, lede, updated, sectionsHtmlText) {
-  return `<h1>${escapeHtml(title)}</h1>
-<p class="lede">${escapeHtml(lede)}</p>
-<p class="updated">${escapeHtml(updated)}</p>
-${sectionsHtmlText}`;
+// The page heading leaves out the name of the game, which stands right above it.
+function shortTitle(title) {
+  return title.split(' \u2014 ')[0];
 }
 
-function chooserMain(content, heading, links) {
-  const items = links.map(([href, label]) => (
-    `<li><a href="${href}">${escapeHtml(label)}<span class="go" aria-hidden="true">&rarr;</span></a></li>`
+const CARD_ART = { privacy: 'shrine', terms: 'book', support: 'letter' };
+
+function cardList(content, base, kinds) {
+  const labels = { privacy: content.navPrivacy, terms: content.navTerms, support: content.navSupport };
+  const ledes = { privacy: content.privacyLede, terms: content.termsLede, support: content.supportLede };
+  const items = kinds.map((kind) => (
+    `<li><a href="${base}/${kind}">${art(CARD_ART[kind], 88)}<strong>${breakable(labels[kind])}</strong><span>${escapeHtml(ledes[kind])}</span></a></li>`
   )).join('\n');
-  return `<h1>${escapeHtml(heading)}</h1>
-<p class="lede">${escapeHtml(content.homeLede)}</p>
-<ul class="link-list">
+  return `<ul class="cards">
 ${items}
+</ul>`;
+}
+
+function articleMain(content, { kind, base, sections, terms, productsHtml }) {
+  const title = content[`${kind}Title`];
+  const note = kind === 'terms' ? content.termsNote : content.updated;
+  const contents = kind === 'terms' ? '' : `${contentsNav(content, sections, kind === 'support')}\n`;
+  const body = kind === 'terms' ? termsSectionHtml(terms) : sectionsHtml(sections, productsHtml);
+  const others = ['privacy', 'terms', 'support'].filter((other) => other !== kind);
+  return `<article class="paper paper-${kind}">
+<div class="peek" aria-hidden="true">${art(`face_${kind}`, 200)}</div>
+<div class="intro"><h1>${breakable(shortTitle(title))}</h1>
+<p class="lede">${escapeHtml(content[`${kind}Lede`])}</p>
+<p class="updated">${escapeHtml(note)}</p></div>
+${contents}<div class="body">
+${body}
+<div class="seal" aria-hidden="true"><img src="/art/seal.svg" alt="" width="104" height="104" loading="lazy"></div>
+</div>
+</article>
+${cardList(content, base, others)}`;
+}
+
+const FEATURE_ART = ['beacon_on', 'chest', 'sharp_moon'];
+const HEROES = ['warden', 'dancer', 'keeper', 'knight', 'eclipse', 'sage'];
+
+function homeMain(content, heading, linksHtml) {
+  const features = content.homeFeatures.map((feature, index) => (
+    `<li>${art(FEATURE_ART[index], 88)}<h2>${escapeHtml(feature.h)}</h2><p>${escapeHtml(feature.p)}</p></li>`
+  )).join('\n');
+  return `<div class="paper paper-home">
+<div class="peek peek-row" aria-hidden="true">${HEROES.map((hero) => art(`hero_${hero}`, 132)).join('')}</div>
+<div class="intro"><h1>${escapeHtml(heading)}</h1>
+<p class="tagline">${breakable(content.homeTag)}</p>
+<p class="lede">${escapeHtml(content.homeLede)}</p></div>
+<ul class="features">
+${features}
 </ul>
-<p>${content.homeContact}</p>`;
+<h2 class="help">${escapeHtml(content.homeHelp)}</h2>
+${linksHtml}
+<p class="contact">${content.homeContact}</p>
+</div>`;
 }
 
 export async function renderPages() {
@@ -345,21 +434,19 @@ export async function renderPages() {
   // Root chooser (English, x-default).
   {
     const en = content.en;
-    const links = [];
-    for (const locale of LOCALES) {
-      links.push([`/${locale}/privacy`, `${content[locale].navPrivacy} (${content[locale].languageNames[locale]})`]);
-    }
-    for (const locale of LOCALES) {
-      links.push([`/${locale}/terms`, `${content[locale].navTerms} (${content[locale].languageNames[locale]})`]);
-    }
-    for (const locale of LOCALES) {
-      links.push([`/${locale}/support`, `${content[locale].navSupport} (${content[locale].languageNames[locale]})`]);
-    }
-    const main = chooserMain(en, en.homeTitle, links);
+    const languages = LOCALES.map((locale) => {
+      const strings = content[locale];
+      return `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(strings.languageNames[locale])}</a><span class="title">${escapeHtml(strings.gameName)}</span>
+<a href="/${locale}/privacy">${escapeHtml(strings.navPrivacy)}</a>
+<a href="/${locale}/terms">${escapeHtml(strings.navTerms)}</a>
+<a href="/${locale}/support">${escapeHtml(strings.navSupport)}</a></li>`;
+    }).join('\n');
+    const main = homeMain(en, en.gameName, `<ul class="languages">\n${languages}\n</ul>`);
     const nav = navBlock(en, null, 'home');
     const lang = languageNav(en, 'en', '');
     emit('/', ['index.html'], pageShell({
       lang: 'en',
+      kind: 'home',
       title: en.homeTitle,
       description: en.homeLede,
       canonical: `${SITE_BASE}/`,
@@ -378,16 +465,20 @@ export async function renderPages() {
   // x-default privacy/support/terms: full English bodies.
   for (const kind of ['privacy', 'support', 'terms']) {
     const en = content.en;
-    const title = kind === 'privacy' ? en.privacyTitle : kind === 'support' ? en.supportTitle : en.termsTitle;
-    const lede = kind === 'privacy' ? en.privacyLede : kind === 'support' ? en.supportLede : en.termsLede;
-    const sections = kind === 'privacy' ? en.privacySections : kind === 'support' ? en.supportSections : termsSection(terms.en);
-    const table = kind === 'support' ? productTable(en, products.en) : null;
-    const updated = kind === 'terms' ? en.termsNote : en.updated;
-    const main = articleMain(en, title, lede, updated, sectionsHtml(sections, table));
+    const title = en[`${kind}Title`];
+    const lede = en[`${kind}Lede`];
+    const main = articleMain(en, {
+      kind,
+      base: '',
+      sections: en[`${kind}Sections`],
+      terms: terms.en,
+      productsHtml: kind === 'support' ? productList(en, products.en) : null,
+    });
     const nav = navBlock(en, null, kind);
     const lang = languageNav(en, 'en', kind);
     emit(`/${kind}`, [`${kind}.html`, `${kind}/index.html`], pageShell({
       lang: 'en',
+      kind,
       title,
       description: lede,
       canonical: `${SITE_BASE}/${kind}`,
@@ -406,15 +497,12 @@ export async function renderPages() {
   // Locale indexes and the 15 localized pages.
   for (const locale of LOCALES) {
     const strings = content[locale];
-    const indexMain = chooserMain(strings, `${strings.gameName} — ${strings.homeName}`, [
-      [`/${locale}/privacy`, strings.navPrivacy],
-      [`/${locale}/terms`, strings.navTerms],
-      [`/${locale}/support`, strings.navSupport],
-    ]);
+    const indexMain = homeMain(strings, strings.gameName, cardList(strings, `/${locale}`, ['privacy', 'terms', 'support']));
     const indexNav = navBlock(strings, locale, 'home');
     const indexLang = languageNav(strings, locale, '');
     emit(`/${locale}/`, [`${locale}.html`, `${locale}/index.html`], pageShell({
       lang: strings.lang,
+      kind: 'home',
       title: strings.homeTitle,
       description: strings.homeLede,
       canonical: `${SITE_BASE}/${locale}/`,
@@ -430,16 +518,20 @@ export async function renderPages() {
     }));
 
     for (const kind of ['privacy', 'support', 'terms']) {
-      const title = kind === 'privacy' ? strings.privacyTitle : kind === 'support' ? strings.supportTitle : strings.termsTitle;
-      const lede = kind === 'privacy' ? strings.privacyLede : kind === 'support' ? strings.supportLede : strings.termsLede;
-      const sections = kind === 'privacy' ? strings.privacySections : kind === 'support' ? strings.supportSections : termsSection(terms[locale]);
-      const table = kind === 'support' ? productTable(strings, products[locale]) : null;
-      const updated = kind === 'terms' ? strings.termsNote : strings.updated;
-      const main = articleMain(strings, title, lede, updated, sectionsHtml(sections, table));
+      const title = strings[`${kind}Title`];
+      const lede = strings[`${kind}Lede`];
+      const main = articleMain(strings, {
+        kind,
+        base: `/${locale}`,
+        sections: strings[`${kind}Sections`],
+        terms: terms[locale],
+        productsHtml: kind === 'support' ? productList(strings, products[locale]) : null,
+      });
       const nav = navBlock(strings, locale, kind);
       const langNav = languageNav(strings, locale, kind);
       emit(`/${locale}/${kind}`, [`${locale}/${kind}.html`, `${locale}/${kind}/index.html`], pageShell({
         lang: strings.lang,
+        kind,
         title,
         description: lede,
         canonical: `${SITE_BASE}/${locale}/${kind}`,
@@ -459,15 +551,20 @@ export async function renderPages() {
   // Not-found page (English, links every locale index).
   {
     const en = content.en;
-    const links = LOCALES.map((locale) => [`/${locale}/`, `${content[locale].gameName} (${content[locale].languageNames[locale]})`]);
-    links.unshift(['/', 'Home']);
-    const main = `<h1>Page not found</h1>
-<p class="lede">This address has no privacy, support, or terms page. Start from a language below.</p>
-<ul class="link-list">
-${links.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}<span class="go" aria-hidden="true">&rarr;</span></a></li>`).join('\n')}
-</ul>`;
+    const links = LOCALES.map((locale) => (
+      `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(content[locale].languageNames[locale])}</a><span class="title">${escapeHtml(content[locale].gameName)}</span></li>`
+    )).join('\n');
+    const main = `<div class="paper paper-home">
+<div class="peek" aria-hidden="true">${art('face_lost', 200)}</div>
+<div class="intro"><h1>Page not found</h1>
+<p class="lede">This address has no privacy, support, or terms page. Start from a language below.</p></div>
+<ul class="languages">
+${links}
+</ul>
+</div>`;
     emit('/404.html', ['404.html'], pageShell({
       lang: 'en',
+      kind: 'home',
       title: 'Page not found — Moonlit Beacon',
       description: 'This address has no privacy, support, or terms page.',
       canonical: `${SITE_BASE}/404.html`,
@@ -476,7 +573,7 @@ ${links.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}<span 
       brandHref: '/',
       brandName: en.gameName,
       brandSub: en.homeName,
-      navHtml: navBlock(en, null, 'home'),
+      navHtml: navBlock(en, null, null),
       langNavHtml: languageNav(en, 'en', ''),
       mainHtml: main,
       footerHtml: footerBlock(en),
@@ -487,7 +584,7 @@ ${links.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}<span 
 }
 
 export function expectedOutputs(pages) {
-  const outputs = ['styles.css'];
+  const outputs = ['styles.css', ...ART_FILES.map((name) => `art/${name}`)];
   for (const { outputs: pageOutputs } of pages.values()) {
     outputs.push(...pageOutputs);
   }
@@ -507,6 +604,8 @@ export async function build(outDir) {
   }
   const css = readFileSync(join(APP_DIR, 'styles.css'), 'utf8');
   writeFileSync(join(outDir, 'styles.css'), css, 'utf8');
+  mkdirSync(join(outDir, 'art'), { recursive: true });
+  for (const name of ART_FILES) copyFileSync(join(ART_DIR, name), join(outDir, 'art', name));
   return pages;
 }
 
@@ -863,11 +962,11 @@ export async function checkBuilt(outDir) {
 export function compareTrees(freshDir, distDir, expected) {
   const mismatches = [];
   for (const file of expected) {
-    const fresh = readFileSync(join(freshDir, file), 'utf8');
+    const fresh = readFileSync(join(freshDir, file));
     const distPath = join(distDir, file);
     if (!existsSync(distPath)) {
       mismatches.push(`missing in dist: ${file}`);
-    } else if (readFileSync(distPath, 'utf8') !== fresh) {
+    } else if (!readFileSync(distPath).equals(fresh)) {
       mismatches.push(`bytes differ: ${file}`);
     }
   }
