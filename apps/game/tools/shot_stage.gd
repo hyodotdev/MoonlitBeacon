@@ -9,7 +9,8 @@ extends Node
 ## `walk=1` lets the hero stroll, `near=<piece>` starts beside a piece of the room, `beacon=1` or
 ## `gate=1` beside a lit beacon or an open gate. `hits=1` draws what a shot can hit over the picture,
 ## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
-## sends the bullets back at that frame. `finish=60` fills the finisher at that frame, `toss=1` has things thrown. Lives in `tools/`, so it is never exported.
+## sends the bullets back at that frame. `finish=60` fills the finisher at that frame, `toss=1` has things thrown. `high=1212` makes
+## the window taller, as on a tablet, and `png=1` saves without loss. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -20,7 +21,7 @@ var _args: Dictionary = {
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
 	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
-	"finish": "0", "toss": "0",
+	"finish": "0", "toss": "0", "high": "0", "png": "0",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -37,7 +38,10 @@ func _ready() -> void:
 			_args[parts[0]] = parts[1]
 	seed(int(_args["seed"]))
 	var wide: int = int(_args["wide"])
-	get_window().size = Vector2i(wide, wide * 360 / 808)
+	var high: int = int(_args["high"])
+	# A window with a title bar is kept inside the screen; a tall picture is often higher than that.
+	get_window().borderless = high > 0
+	get_window().size = Vector2i(wide, high if high > 0 else wide * 360 / 808)
 	get_window().content_scale_size = Vector2i(808, 360)
 	DirAccess.make_dir_recursive_absolute(_args["out"])
 	var request: FileAccess = FileAccess.open("user://test_hero.request", FileAccess.WRITE)
@@ -121,8 +125,12 @@ func _run() -> void:
 		if frame >= at and (frame - at) % every == 0:
 			# A window nobody can see is not drawn by itself.
 			RenderingServer.force_draw(false)
-			get_viewport().get_texture().get_image().save_jpg(
-				"%s/%s_%03d.jpg" % [_args["out"], _args["tag"], (frame - at) / every], 0.92)
+			var path: String = "%s/%s_%03d" % [_args["out"], _args["tag"], (frame - at) / every]
+			var picture: Image = get_viewport().get_texture().get_image()
+			if _args["png"] == "1":
+				picture.save_png(path + ".png")
+			else:
+				picture.save_jpg(path + ".jpg", 0.92)
 	get_tree().quit(0)
 
 

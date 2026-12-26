@@ -313,6 +313,12 @@ are not authoritative over the current user instructions or newer observations.
   art went live only on Dec 26, so this window says nothing about them.
 - The conversion rate the console prints for the listing rests on a few visitors. It is no verdict.
 - The two App Store promotional pictures are still waiting for review.
+- Dec 26, 23:07 KST: at the user's word 5.1.0 was taken out of the App Store review queue, because Apple locks the
+  page while it waits. Filled in five languages: header and search results pictures (placed, themselves still in review),
+  ten screenshots per device instead of six, a 29 s app preview for iPhone and iPad, keywords 93-100 of 100 bytes
+  instead of 50-75, longer promotional texts (English unchanged), marketing URL. The same build 21 goes back to review
+  as soon as Apple has converted the previews; until that is noted here, it is not resubmitted.
+- The page changes all at once with 5.1.0, so a later change in reach or conversion cannot be put down to one of them.
 - The course site was taken down on the same day at the user's request: repository and public address. Old links lead
   to the start page of the player pages. No owned channel for new readers is left; do not plan with the course.
 - Next: Dec 28 weekly review, then G18. No experiment is running. Budget 0 KRW, no message or post sent.

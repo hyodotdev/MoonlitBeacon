@@ -42,16 +42,16 @@ and
 | App name | 달빛 봉화 | Moonlit Beacon |
 | Google Play short description | 유물을 모아 무기를 키우고 봉화 셋을 밝혀 변화하는 수호자에 맞서세요 | Power up with relics, light three beacons, and face a changing Guardian |
 | App Store subtitle | 봉화를 밝히는 무한 생존 액션 | Relic-powered survival |
-| App Store promotional text | 나리가 사라졌고, 봉화를 끈 이는 우리 마을에 있습니다. 봉화를 밝히고 수호자를 잠재우며 서른 밤의 비밀을 풀어 보세요. 그다음 길은 끝이 없습니다. | Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end. |
-| App Store keywords | 서바이벌,로그라이트,동화풍,액션,봉화,수호자,클라우드 | survival,roguelite,3d,action,beacon,guardian,cloud |
+| App Store promotional text | 나리가 사라졌고, 봉화를 끈 이는 우리 마을에 있습니다. 봉화를 밝히고 수호자를 잠재우며 서른 밤의 비밀을 풀어 보세요. 그다음 길은 끝이 없습니다. 한 손가락으로 움직이면 공격은 저절로 나갑니다. 여섯 곳의 밤이 작은 3D 세계로 펼쳐집니다. 광고가 없고, 인터넷 없이도 즐길 수 있어요. | Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end. |
+| App Store keywords | 로그라이크,서바이벌,탄막,슈팅,회피,보스,영웅,동화,인디,오프라인,3D | roguelite,roguelike,survivor,bullet,hell,horde,dodge,boss,hero,arcade,cute,indie,offline,action,3d |
 
 | Item | Japanese (`ja`) | Simplified Chinese (`zh-Hans`) | Traditional Chinese (`zh-Hant`) |
 | --- | --- | --- | --- |
 | App name | 月明かりの烽火 | 月光烽火 | 月光烽火 |
 | Google Play short description | 遺物で武器を育て、三つの烽火を灯し、変化する守護者に挑もう | 收集遗物强化武器，点燃三座烽火，迎战不断变化的守护者 | 收集遺物強化武器，點燃三座烽火，迎戰不斷變化的守護者 |
 | App Store subtitle | 烽火を灯すエンドレスサバイバル | 点燃烽火的无尽生存动作 | 點燃烽火的無盡生存動作 |
-| App Store promotional text | ナリが消え、烽火を消した者はこの村にいる。烽火を灯し、守護者を眠らせ、三十夜の謎を解こう。その先の道に終わりはない。 | 娜莉不见了，熄灭烽火的人就在村里。点亮烽火，让守护者安睡，解开三十夜的谜。之后的路没有尽头。 | 娜莉不見了，熄滅烽火的人就在村裡。點亮烽火，讓守護者安睡，解開三十夜的謎。之後的路沒有盡頭。 |
-| App Store keywords | サバイバル,ローグライト,3D,アクション,烽火,クラウド | 生存,类幸存者,3D,动作,烽火,守护者,云存档 | 生存,類倖存者,3D,動作,烽火,守護者,雲存檔 |
+| App Store promotional text | ナリが消え、烽火を消した者はこの村にいる。烽火を灯し、守護者を眠らせ、三十夜の謎を解こう。その先の道に終わりはない。指一本で動けば攻撃は自動。六つの地の夜が、小さな3Dの世界に広がります。広告なし、オフラインでも遊べます。 | 娜莉不见了，熄灭烽火的人就在村里。点亮烽火，让守护者安睡，解开三十夜的谜。之后的路没有尽头。一根手指移动，攻击自动进行。六个地方的夜晚，化作小小的3D世界。没有广告，离线也能玩。 | 娜莉不見了，熄滅烽火的人就在村裡。點亮烽火，讓守護者安睡，解開三十夜的謎。之後的路沒有盡頭。一根手指移動，攻擊自動進行。六個地方的夜晚，化作小小的3D世界。沒有廣告，離線也能玩。 |
+| App Store keywords | ローグライク,弾幕,アクション,ヒーロー,ボス,かわいい,絵本,オフライン,3D | 幸存者,肉鸽,弹幕,割草,守护者,英雄,单机,离线,童话,冒险,闯关,可爱,躲避,3D | 倖存者,肉鴿,彈幕,割草,守護者,英雄,單機,離線,童話,冒險,闖關,可愛,躲避,3D |
 
 | Shared item | Value |
 | --- | --- |
@@ -566,6 +566,22 @@ Do not reuse finished shots that show an old free hero or debug UI.
 | `04-title.png` | Title with a lit beacon |
 | `05-moonlit-shrine.png` | Shrine showing six heroes and permanent boons together |
 | `06-hero-preview.png` | Paid-hero full body and dedicated presentation before select/purchase |
+
+Since 5.1.0 the App Store page carries four more pictures per language and device,
+shown in the order 01 02 07 08 03 09 10 04 05 06:
+
+| File | What |
+| --- | --- |
+| `07-light-the-way.png` | A lit beacon in the forest |
+| `08-frost-guardian.png` | The Hoarfrost Owl on the frost pass |
+| `09-dash-through.png` | The Mirewood Toad and its bullets |
+| `10-star-downpour.png` | A paid hero's finisher; the caption says five heroes are sold separately |
+
+They are the real 5.1.0 game, staged with `tools/shot_stage.gd` and rendered on a Mac at
+iPhone and iPad size, not device captures. Pictures, the app previews and the scripts that made and
+uploaded them are in `builds/store-5.1.0` (ignored by git). `scripts/lib/app-store-release.mjs` still
+knows only 01-06: **the apply step (`app-store-connect-apply.mjs`) removes screenshots it does not know**, so teach it the four
+new names before using it for the next version.
 
 App Store IAP review screenshots for the 10 sale products use 10 shots under
 `builds/release/app-store/iap-review/` that 1:1 match product IDs.
