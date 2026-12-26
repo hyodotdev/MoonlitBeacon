@@ -107,6 +107,26 @@ stores/              pictures of the store pages
 | [Assets](docs/assets/manifest.md) | every file in the game and where it comes from |
 | [Monetize](docs/monetize.md) | what is sold, and what never should be |
 
+## Made with AI
+
+Most of this game was made with AI tools, and the source is open so that others can see how and borrow what helps.
+
+| | |
+| --- | --- |
+| Code | written with coding agents such as Claude Code and Codex |
+| Paintings and faces | generated with image models for this game |
+| Heroes, spirits, guardians, buildings | turned into 3D with [Meshy](https://www.meshy.ai/) from those paintings, then reduced for phones |
+| Music and sounds | no recordings and no music model: [a script](apps/game/tools/folk_band.py) computes every instrument |
+
+If you want to make something like it, start here:
+
+- [AGENTS.md](AGENTS.md): the rules the agents follow in this repository.
+- [The rebuild](docs/rebuild.md): why the first version was not fun, what changed, and how 2D became 3D.
+- [Prompts](docs/generation_prompts.md): the prompts behind the first hero drawings.
+- [`loop-enhance`](.claude/skills/loop-enhance/SKILL.md): how an agent plays a round, looks at the pictures and fixes
+  what looks wrong.
+- [`play_bot.gd`](apps/game/tools/play_bot.gd): the bot that plays the game for those rounds.
+
 ## Purchases, as an example to read
 
 The game is a shipping example of [godot-iap](https://openiap.dev/docs/setup/godot) with purchase verification.
@@ -172,8 +192,10 @@ The code is [MIT](LICENSE). Art, music, sounds and fonts keep their own licenses
 ```text
 Engine      Godot Engine 4.7.1 — MIT License
 Art         Moonlit Beacon — original
-Music       Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
-Sound       Kenney UI Audio — Kenney — CC0
+Music       Moonlit Beacon — original
+Sound       Moonlit Beacon — original
+Archive     Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
+            Kenney UI Audio — Kenney — CC0
 Fonts       Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1
             Noto Sans CJK SC — Google — SIL Open Font License 1.1
 Store SDK   godot-iap 3.6.1 — OpenIAP contributors — MIT License
