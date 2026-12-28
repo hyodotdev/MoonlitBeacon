@@ -1,0 +1,35 @@
+{
+  "note": "Proposed store names and short texts, Dec 28, 2026. Google Play part sent Dec 29, 2026; App Store part not live. `before` is what both stores showed that day and is also the way back.",
+  "google": {
+    "packageName": "com.crossplatformkorea.moonlitbeacon",
+    "listings": {
+      "en-US": {
+        "before": { "title": "Moonlit Beacon", "shortDescription": "Power up with relics, light three beacons, and face a changing Guardian" },
+        "after": { "title": "Moonlit Beacon: Roguelite", "shortDescription": "3D bullet-hell survivor with auto attacks. Light beacons, dodge, play offline." }
+      },
+      "ko-KR": {
+        "before": { "title": "달빛 봉화", "shortDescription": "유물을 모아 무기를 키우고 봉화 셋을 밝혀 변화하는 수호자에 맞서세요" },
+        "after": { "title": "달빛 봉화: 서바이벌 로그라이크", "shortDescription": "공격은 자동, 피하는 건 당신. 봉화를 밝히며 버티는 3D 탄막 서바이벌. 오프라인 플레이 가능." }
+      },
+      "ja-JP": {
+        "before": { "title": "月明かりの烽火", "shortDescription": "遺物で武器を育て、三つの烽火を灯し、変化する守護者に挑もう" },
+        "after": { "title": "月明かりの烽火：サバイバーローグライク", "shortDescription": "攻撃は自動、あなたは避けるだけ。烽火を灯して生き残る3D弾幕サバイバー。オフライン対応。" }
+      },
+      "zh-CN": {
+        "before": { "title": "月光烽火", "shortDescription": "收集遗物强化武器，点燃三座烽火，迎战不断变化的守护者" },
+        "after": { "title": "月光烽火：幸存者肉鸽", "shortDescription": "自动攻击，专心躲避。点亮烽火、迎战守护者的3D弹幕割草游戏。离线也能玩。" }
+      },
+      "zh-TW": {
+        "before": { "title": "月光烽火", "shortDescription": "收集遺物強化武器，點燃三座烽火，迎戰不斷變化的守護者" },
+        "after": { "title": "月光烽火：倖存者肉鴿", "shortDescription": "自動攻擊，專心躲避。點亮烽火、迎戰守護者的3D彈幕割草遊戲。離線也能玩。" }
+      }
+    }
+  },
+  "apple": {
+    "en-US": { "display_name": "Moonlit Beacon: Roguelite", "subtitle": "Offline bullet hell survivor", "keywords": "roguelike,horde,dodge,boss,hero,arcade,cute,indie,action,3d,wave,swarm,magic,fantasy,story,auto" },
+    "ko": { "display_name": "달빛 봉화: 서바이벌 로그라이크", "subtitle": "봉화를 밝히는 탄막 생존 액션", "keywords": "슈팅,회피,보스,영웅,동화,인디,오프라인,3D,판타지,귀여운,웨이브,스토리" },
+    "ja": { "display_name": "月明かりの烽火：サバイバーローグライク", "subtitle": "烽火を灯す弾幕アクション", "keywords": "ヒーロー,ボス,かわいい,絵本,オフライン,3D,無限,ウェーブ,物語" },
+    "zh-Hans": { "display_name": "月光烽火：幸存者肉鸽", "subtitle": "点燃烽火的弹幕割草生存动作", "keywords": "守护者,英雄,单机,离线,童话,冒险,闯关,可爱,躲避,3D,无尽,自动,剧情,魔法" },
+    "zh-Hant": { "display_name": "月光烽火：倖存者肉鴿", "subtitle": "點燃烽火的彈幕割草生存動作", "keywords": "守護者,英雄,單機,離線,童話,冒險,闖關,可愛,躲避,3D,無盡,自動,劇情,魔法" }
+  }
+}

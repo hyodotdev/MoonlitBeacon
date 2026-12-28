@@ -19,6 +19,7 @@ abort the merge and report it.
    and deadlines. When both pictures are approved and unused, publish them on the live version's page
    (Header and Search Results). The user approved exactly this on Dec 26, 2026; it covers no other
    picture.
+   Run `pnpm growth:rank --save` for the search positions.
 3. **Judge** overdue tasks and experiments. One experiment at a time. Say when numbers are too small
    to read.
 4. **Finish one improvement** for the narrowest step of the funnel. On Dec 26 that was reach: people

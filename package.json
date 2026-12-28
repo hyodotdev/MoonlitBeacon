@@ -63,7 +63,7 @@
     "test:ios-build": "node --test scripts/lib/ios-build.test.mjs scripts/lib/ios-distribution.test.mjs scripts/lib/reminder-planner.test.mjs",
     "test:app-store-release": "node --test scripts/lib/app-store-release.test.mjs scripts/lib/app-store-connect-apply.test.mjs",
     "test:store-contact": "node --test scripts/lib/store-contact-config.test.mjs",
-    "test:store-metadata": "node --test scripts/lib/store-metadata.test.mjs",
+    "test:store-metadata": "node --test scripts/lib/store-metadata.test.mjs scripts/lib/play-listing-texts.test.mjs",
     "test:analytics": "node --test scripts/lib/game-analytics.test.mjs scripts/lib/analytics-dashboard.test.mjs scripts/lib/analytics-config.test.mjs",
     "test:analytics-server": "pnpm --dir services/analytics install --frozen-lockfile --prefer-offline && pnpm --dir services/analytics typecheck && pnpm --dir services/analytics test",
     "test:firestore-index": "node --test scripts/lib/firestore-index.test.mjs",
@@ -84,6 +84,7 @@
     "check:scripts": "node scripts/godot.mjs --headless --path apps/game res://tools/check_scripts.tscn",
     "growth:report": "node scripts/growth-report.mjs",
     "growth:check": "node scripts/growth-report.mjs --check",
+    "growth:rank": "node scripts/search-rank.mjs",
     "test:growth": "node --test scripts/lib/growth-report.test.mjs",
     "test:godot-run": "node --test scripts/lib/godot-run.test.mjs",
     "godot:isolated": "node scripts/godot-run.mjs"
