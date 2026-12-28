@@ -55,5 +55,8 @@ try {
     console.log('Sent to Google Play. Read the listing back before reporting it as live.');
   }
 } finally {
-  if (!committed) await client.discardEdit(google.packageName, editId);
+  if (!committed) {
+    // What went wrong before matters more; an edit that is left behind expires by itself.
+    await client.discardEdit(google.packageName, editId).catch(() => {});
+  }
 }

@@ -301,7 +301,7 @@ test('Android phone and tablet capture must run the exported direct runtime prob
   }
 });
 
-test('Android home-screen name baseline matches the five Google Play CSV languages', () => {
+test('Android home-screen names are the five Google Play CSV names without the genre', () => {
   const [header, ...body] = parseCsv(readFileSync(
     join(REPO_ROOT, 'notes/release/store-localizations.csv'),
     'utf8',
@@ -313,7 +313,8 @@ test('Android home-screen name baseline matches the five Google Play CSV languag
     .filter((row) => row.record_type === 'app' && row.platform === 'google')
     .map((row) => ({
       storeLocale: row.locale,
-      displayName: row.display_name,
+      // The store adds the genre after a colon; the name under the icon stays short.
+      displayName: row.display_name.split(/: |：/u)[0],
     }));
   const canonicalNames = ANDROID_LOCALIZED_APP_NAMES.map(
     ({ storeLocale, displayName }) => ({ storeLocale, displayName }),

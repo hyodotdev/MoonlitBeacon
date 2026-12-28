@@ -1171,7 +1171,8 @@
         "E01 not_run at Sep 21 decision; no invented start date",
         "Oct 13: the live owned course invitation (/first-play page) is a passive owned channel, not a direct message; it grants no send permission and this task stays blocked on scoped send approval. Zero sessions/enquiries observed.",
         "Dec 25: no volunteer mail since Oct 13 under the invitation subject; sessions stay 0 of 5",
-        "Dec 28: the course is gone; the community posts agreed on Dec 27 are run by their own daily task and start after 5.1.0 is on the App Store"
+        "Dec 28: the course is gone; the community posts agreed on Dec 27 are run by their own daily task and start after 5.1.0 is on the App Store",
+        "Dec 29: 5.2.0 takes the place of 5.1.0 in App Review, so the first post waits for 5.2.0 to be public in both stores"
       ]
     },
     {
@@ -1322,7 +1323,8 @@
       "evidence": [
         "Window fixed in advance: Dec 28 - Jan 3, same listing filter as play-listing-week-20261225",
         "Dec 26: 5.1.0 handed to both stores. If it goes live during Dec 28 - Jan 3, the week mixes two versions: note the dates and read the next complete week as well",
-        "Dec 28: 5.1.0 (25) is in production on Google Play, so on Android the week runs on one version. The console lags about four days: read this week on Jan 7 or later"
+        "Dec 28: 5.1.0 (25) is in production on Google Play, so on Android the week runs on one version. The console lags about four days: read this week on Jan 7 or later",
+        "Dec 29: new names on Google Play and then 5.2.0 fall into this week. It mixes two versions and two listings: read it, but compare the next complete week as well"
       ]
     },
     {
@@ -1335,7 +1337,8 @@
       "evidence": [
         "Dec 28: search-rank.json, 23 searches in four countries: first for its own name everywhere, position 65 for one Korean phrase, absent from the results of the other 18 genre searches",
         "Dec 28: names, short descriptions, subtitles and keywords for five languages in notes/release/store-texts-next.json; Play part checked against the live listing without sending, waits for the user's yes; the App Store part goes with the version after 5.1.0",
-        "Dec 29 05:08 KST: the user said yes; the five Google Play titles and short descriptions were sent and read back from the Play API as sent; the public page still showed the old names minutes later"
+        "Dec 29 05:08 KST: the user said yes; the five Google Play titles and short descriptions were sent and read back from the Play API as sent; the public page still showed the old names minutes later",
+        "Dec 29: the App Store names, subtitles and keywords go with 5.2.0; notes/release/store-localizations.csv, the source of both release tools, carries the new texts"
       ]
     }
   ],

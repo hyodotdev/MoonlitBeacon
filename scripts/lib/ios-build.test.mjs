@@ -314,7 +314,7 @@ function localizedInfoPlistTool({ names = {}, privacyKey } = {}) {
   };
 }
 
-test('iOS home-screen name baseline matches the five App Store CSV languages exactly', () => {
+test('iOS home-screen names are the five App Store CSV names without the genre', () => {
   const [header, ...body] = parseCsv(
     readFileSync(STORE_LOCALIZATIONS_CSV, 'utf8'),
   );
@@ -325,7 +325,8 @@ test('iOS home-screen name baseline matches the five App Store CSV languages exa
     .filter((row) => row.record_type === 'app' && row.platform === 'apple')
     .map((row) => ({
       storeLocale: row.locale,
-      displayName: row.display_name,
+      // The store adds the genre after a colon; the name under the icon stays short.
+      displayName: row.display_name.split(/: |：/u)[0],
     }));
   const canonicalNames = IOS_LOCALIZED_DISPLAY_NAMES.map(
     ({ storeLocale, displayName }) => ({ storeLocale, displayName }),

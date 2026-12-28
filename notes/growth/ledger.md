@@ -360,3 +360,16 @@ are not authoritative over the current user instructions or newer observations.
 - Way back: `scripts/apply-play-listing-texts.mjs --check --undo`, then `--apply --undo` with the token it prints.
 - The App Store names wait for the version after 5.1.0, which still waits for review.
 - Changed in the middle of the G18 week (Dec 28 - Jan 3): a move in Play visitors that week cannot be given to one cause.
+
+## 2026-12-29 — One larger release, and a clean start for the repository
+
+- The user wants fewer and more thorough releases. 5.2.0 therefore gathers everything: circling pieces that fight, the finisher on a
+  button of its own, six different finishers, no empty wait in a new place. Bot runs with the same seeds on 5.1.0 and 5.2.0 say the
+  night is as hard and as long as before ([upgrade log](../workflow/upgrade-log.md)).
+- 5.1.0 has waited for App Review since Dec 26. 5.2.0 takes its place in the same version record, with the new names (G19). That
+  starts the wait again; the public App Store version stays 5.0.1 until then.
+- The licence is AGPL-3.0 from 5.2.0 on. Copies published before keep the MIT licence they came with.
+- The history of `main` was folded into one first commit and the GitHub releases were removed, at the user's word. The full history
+  is kept outside the repository. Commit ids in older entries point there. `main` is not rewritten again.
+- E04 stays closed, no experiment is running. Community posts begin when 5.2.0 is public in both stores.
+- Budget 0 KRW, no message or post sent.

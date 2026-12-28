@@ -38,18 +38,18 @@ const ROW: int = 7
 
 ## `each`: how many fall for every piece. `step`: seconds between two. `flight`: seconds in the air.
 ## `apex`: how high the way there bends; `sky`: falls from this high over the mark instead.
-## `reach`: how near somebody must be for it to hit them at all, `REACH` where it is not said.
+## `reach`: how near somebody must be for it to hit them, straight above and below too; `REACH` where it is not said.
 ## `radius`, `damage`: of one landing, sweep or push, the damage in the measure of a skill.
 ## `show`: how grand it looks, in the order of what the heroes cost (`StageShots.follow_storm`,
 ## `FinisherCut`). It is for the eye alone: nobody hits harder for being dearer.
 const STYLES: Dictionary = {
 	Hero.AttackProfile.WARDEN: {"way": Way.FALL, "each": 2, "step": 0.075, "flight": 0.3, "apex": 0.0,
 		"sky": 190.0, "radius": 34.0, "damage": 4.5, "show": 0, "name": "FINISHER_WARDEN"},
-	Hero.AttackProfile.DANCER: {"way": Way.SWEEP, "span": 1.7, "far": 142.0, "reach": 140.0, "turns": 2.6,
+	Hero.AttackProfile.DANCER: {"way": Way.SWEEP, "span": 1.7, "far": 142.0, "reach": 118.0, "turns": 2.6,
 		"radius": 17.0, "damage": 2.4, "show": 1, "name": "FINISHER_DANCER"},
 	Hero.AttackProfile.KEEPER: {"way": Way.FALL, "each": 1, "step": 0.13, "flight": 0.62, "apex": 96.0,
 		"sky": 0.0, "radius": 52.0, "damage": 6.5, "show": 2, "name": "FINISHER_KEEPER"},
-	Hero.AttackProfile.KNIGHT: {"way": Way.PUSH, "span": 0.62, "far": 172.0, "reach": 150.0,
+	Hero.AttackProfile.KNIGHT: {"way": Way.PUSH, "span": 0.62, "far": 172.0, "reach": 132.0,
 		"radius": 16.0, "damage": 9.0, "show": 3, "name": "FINISHER_KNIGHT"},
 	Hero.AttackProfile.ECLIPSE: {"way": Way.WELL, "span": 1.15, "far": 128.0, "reach": 248.0,
 		"radius": 112.0, "damage": 11.0, "show": 4, "name": "FINISHER_ECLIPSE"},

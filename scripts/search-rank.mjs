@@ -42,7 +42,11 @@ for (const [country, words] of Object.entries(store.words)) {
     console.log(`${country}  ${failed ? '?' : (rank ?? '-')} of ${of ?? '?'}  ${word}`);
   }
 }
-if (process.argv.includes('--save')) {
+const failures = Object.values(ranks).flatMap((words) => Object.values(words)).filter((read) => read.failed).length;
+if (process.argv.includes('--save') && failures > 0) {
+  console.error(`Not saved: ${failures} searches failed. Try again.`);
+  process.exitCode = 1;
+} else if (process.argv.includes('--save')) {
   const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
   store.reads = [...store.reads.filter((entry) => entry.date !== date), { date, ranks }];
   writeFileSync(file, `${JSON.stringify(store, null, 1)}\n`);

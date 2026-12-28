@@ -1,23 +1,16 @@
 # Growth strategy
 
-Revised 2026-12-28. `state.json` holds sourced observations, attempts, work and
+Revised 2026-12-29. `state.json` holds sourced observations, attempts, work and
 verdicts; `ledger.md` explains decisions. The current tracker is GitHub **#1**.
 The preserved `archive-20260918.md` is historical evidence, not current
 instructions or permission.
 
-## Operating source after the repository move
+## Where the work happens
 
-Main is `da0e0db`. The remote API reports **PUBLIC** (verified Sep 26);
-the Sep 22 "still private" note is superseded. Do not publish internal
-analytics numbers anywhere public without a separate decision. The Sep 21 growth branch and the CI fix are
-merged; the managed growth worktree is removed. The `private/pre-public-full`
-snapshot branch was deleted at the user's request on Sep 22 — its three
-campaign drafts (cowork-handoff, trailer-distribution, youtube-aeo) survive
-only as described inside `archive-20260918.md`. Do not reference them as live
-files.
-
-This round works on `feat/first-play-and-growth`, pushed as PR #2, unmerged.
-No visibility changes are part of growth monitoring.
+`main` of the public repository, AGPL-3.0 since 5.2.0. On Dec 29 the user had the history folded into one first commit
+and the GitHub releases removed; commit ids and pull request numbers in older notes no longer resolve. From then on
+`main` only grows: no force push, no GitHub release. Do not publish store or play numbers anywhere public without a
+separate decision.
 
 ## Diagnosis: the constraint is the top of the funnel
 
@@ -39,10 +32,18 @@ geo-agnostic — English-first creative, no KR-only spend — until data says
 otherwise.
 
 Dec 28: the game is found by its own name and almost never by its genre (`pnpm growth:rank`). The names in
-both stores carry no genre word. G19 holds the new texts; the Play part waits for the user's yes, the App Store part for the
-version after 5.1.0. Judge it by the search positions and by impressions, not by installs: those are too few.
+both stores carried no genre word. G19: Google Play has the new names since Dec 29, the App Store gets them with 5.2.0. Judge it by the search positions and by impressions, not by installs: those are too few.
 
-## Active program: none (E04 closed inconclusive Dec 25)
+## Active program: be found, then be told about
+
+1. Findable names (G19). Read the search positions and impressions again on Jan 7.
+2. One community at a time, two days apart, once the new version is public in both stores. The posts say it is a free
+   open-source game made with AI and ask how it feels. Every post needs the user's yes.
+3. First reading of the play statistics as soon as there are players to read.
+
+No experiment is running.
+
+## Closed: E04 (inconclusive Dec 25)
 
 E04 missed its Nov 13 decision and was closed late on Dec 25: too few listing
 visitors from any source, 0 of 5 sessions. Trailers of the
