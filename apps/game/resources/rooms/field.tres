@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RoomKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/rooms/kits/field.tres" id="kit"]
+
+[resource]
+script = ExtResource("script")
+display_name = "달빛 들판"
+kit = ExtResource("kit")
+obstacle_count = 26
+landmark_count = 2
+tree_share = 0.4
+plaza = 58.0
+border_step = 72.0
+lamp_spacing = 300.0
+drift_count = 46
+litter_share = 0.15
+foam_color = Color(0.75, 0.95, 0.98, 1)
+encounter = 1
+tint = Color(1, 1, 1.06, 1)
+tone_count = 44
+tone_colors = PackedColorArray(0.18, 0.42, 0.26, 0.17, 0.05, 0.07, 0.2, 0.18, 0.4, 0.6, 0.9, 0.07, 0.18, 0.42, 0.26, 0.17)
+dapple_count = 24
+dapple_color = Color(0.18, 0.3, 0.5, 0.22)
+mist_color = Color(0.6, 0.82, 1, 0.13)
+beam_count = 6
+beam_color = Color(0.85, 0.92, 1, 0.26)
+mote_count = 56
+mote_color = Color(0.85, 1, 0.55, 1)

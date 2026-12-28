@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "GUARDIAN_FROST_RIME_NAME"
+behavior = 4
+guardian_style = 3
+boss_accent = Color(0.66, 0.78, 1, 1)
+guardian_rule = "GUARDIAN_FROST_RIME_RULE"
+guardian_burst_fraction = 0.1
+guardian_sustain_fraction = 0.12
+orbit_radius = 146.0
+charge_speed = 350.0
+guardian_volley_extra = 1
+guardian_combo = 2
+model = "frost_rime"
+cell = 384
+lift = -61.0
+visual_scale = 0.3333333333333333
+speed = 92.0
+turn_rate = 5.6
+health = 780
+score_value = 1200
+stagger_seconds = 0.05
+body_scale = 1.08
+tint = Color(1, 1, 1, 1)

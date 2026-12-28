@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "GUARDIAN_RUINS_HALO_NAME"
+behavior = 4
+guardian_style = 5
+boss_accent = Color(1, 0.92, 0.55, 1)
+guardian_rule = "GUARDIAN_RUINS_HALO_RULE"
+guardian_burst_fraction = 0.14
+guardian_sustain_fraction = 0.12
+keep_distance = 160.0
+guardian_volley_extra = 1
+model = "ruins_halo"
+cell = 384
+lift = -61.0
+visual_scale = 0.3333333333333333
+speed = 50.0
+turn_rate = 2.8
+health = 840
+score_value = 1200
+stagger_seconds = 0.05
+body_scale = 1.18
+tint = Color(1, 1, 1, 1)

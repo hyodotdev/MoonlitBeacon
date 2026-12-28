@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>달빛 봉화 통계</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10); --wash: rgba(11,11,11,.05);
+  --series-1: #257de0; --series-2: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --wash: rgba(255,255,255,.07);
+    --series-1: #338ced; --series-2: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 16px; margin: 0; }
+p { margin: 0; }
+.quiet { color: var(--ink-2); font-size: 13px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0; }
+.filters div { display: flex; gap: 4px; }
+button {
+  font: inherit; font-size: 14px; color: var(--ink); background: none; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px;
+}
+button:hover { background: var(--wash); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+button:focus-visible, .hit:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--series-1); outline-offset: 2px;
+}
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile b { display: block; font-size: 30px; font-weight: 600; line-height: 1.25; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.wide { grid-column: 1 / -1; }
+.card > .quiet { margin: 2px 0 14px; }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.plot { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+.ticks { position: relative; height: 180px; text-align: right; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ticks span { display: block; position: absolute; right: 0; transform: translateY(50%); line-height: 1; }
+.ticks em { visibility: hidden; font-style: normal; }
+.field { position: relative; height: 180px; border-bottom: 1px solid var(--axis); display: flex; }
+.field hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; border-top: 1px solid var(--grid); }
+.hit { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; border-radius: 4px; }
+.hit:hover, .hit:focus-visible { background: var(--wash); }
+.hit i { width: min(24px, 74%); min-height: 2px; }
+.hit i:first-child { border-radius: 4px 4px 0 0; }
+.names { grid-column: 2; display: flex; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.names span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.rows { display: grid; grid-template-columns: max-content 1fr; gap: 10px 12px; align-items: center; font-size: 14px; }
+.rows .hit { flex-direction: row; justify-content: flex-start; gap: 8px; height: 24px; }
+.rows .hit i { height: 18px; width: auto; min-width: 2px; border-radius: 0 4px 4px 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { color: var(--ink-2); font-weight: 500; }
+th:first-child, td:first-child { text-align: left; }
+td.text { text-align: left; }
+details { margin-top: 14px; }
+summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+.empty { color: var(--ink-2); padding: 28px 0; text-align: center; }
+#tip {
+  position: fixed; z-index: 2; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18); max-width: 240px;
+}
+#tip div { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+#tip div i { width: 12px; height: 2px; }
+#tip div b { color: var(--ink); }
+@media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>달빛 봉화 통계</h1>
+  <p class="quiet" id="read"></p>
+  <div class="filters">
+    <div id="days" role="group" aria-label="기간"></div>
+    <div id="platform" role="group" aria-label="기기"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="cards" id="cards"></div>
+</main>
+<div id="tip" hidden></div>
+<script>
+const DATA = /*DATA*/null;
+const choice = { days: 30, platform: 'all' };
+const count = (value) => value.toLocaleString('ko-KR');
+const minutes = (value) => (value === null ? '—' : `${value.toFixed(1)}분`);
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(options)) {
+    if (key === 'style') Object.assign(node.style, value);
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+const tip = document.getElementById('tip');
+/** A mark that tells its numbers on hover and on keyboard focus. */
+function hit(title, rows, ...marks) {
+  const node = el('div', {
+    className: 'hit', tabIndex: 0, role: 'img',
+    'aria-label': `${title}: ${rows.map(([name, value]) => `${name} ${value}`).join(', ')}`,
+  }, ...marks);
+  const show = (x, y) => {
+    tip.replaceChildren(el('span', {}, title), ...rows.map(([name, value, color]) => el('div', {},
+      color ? el('i', { style: { background: color } }) : null, el('b', {}, value), name)));
+    tip.hidden = false;
+    const box = tip.getBoundingClientRect();
+    tip.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - box.width - 8))}px`;
+    tip.style.top = `${Math.max(8, y - box.height - 12)}px`;
+  };
+  node.addEventListener('pointermove', (event) => show(event.clientX, event.clientY));
+  node.addEventListener('focus', () => {
+    const box = node.getBoundingClientRect();
+    show(box.left + box.width / 2, box.top);
+  });
+  for (const name of ['pointerleave', 'blur']) node.addEventListener(name, () => { tip.hidden = true; });
+  return node;
+}
+
+function table(head, rows) {
+  return el('div', { className: 'scroll' }, el('table', {},
+    el('thead', {}, el('tr', {}, ...head.map((name) => el('th', { scope: 'col' }, name)))),
+    el('tbody', {}, ...rows.map((row) => el('tr', {}, ...row.map((cell) => el('td', {}, cell)))))));
+}
+
+function card(title, note, body, asTable, wide) {
+  return el('section', { className: wide ? 'card wide' : 'card' },
+    el('h2', {}, title), el('p', { className: 'quiet' }, note), body,
+    asTable ? el('details', {}, el('summary', {}, '표로 보기'), asTable) : null);
+}
+
+const nothing = () => el('p', { className: 'empty' }, '이 기간에는 아직 기록이 없어요.');
+
+/** Whole-number steps: a count of people has no halves. */
+function scale(most) {
+  const rough = Math.max(1, most / 4);
+  const unit = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 5, 10].map((times) => times * unit).find((value) => value >= rough);
+  return Array.from({ length: Math.ceil(Math.max(most, 1) / step) + 1 }, (_, index) => index * step);
+}
+
+/** Stacked columns; `series` runs from the baseline up. */
+function columns(items, series, nameOf, titleOf) {
+  const ticks = scale(Math.max(...items.map((item) => series.reduce((sum, one) => sum + item[one.key], 0))));
+  const top = ticks.at(-1);
+  const at = (value) => `${(value / top) * 100}%`;
+  return el('div', { className: 'plot' },
+    el('div', { className: 'ticks', 'aria-hidden': 'true' }, el('em', {}, count(top)),
+      ...ticks.map((tick) => el('span', { style: { bottom: at(tick) } }, count(tick)))),
+    el('div', { className: 'field' },
+      ...ticks.slice(1).map((tick) => el('hr', { style: { bottom: at(tick) } })),
+      ...items.map((item) => hit(titleOf(item),
+        series.map((one) => [one.name, count(item[one.key]), series.length > 1 ? one.color : null]),
+        ...series.filter((one) => item[one.key] > 0).reverse()
+          .map((one) => el('i', { style: { background: one.color, height: at(item[one.key]) } }))))),
+    el('div', { className: 'names', 'aria-hidden': 'true' },
+      ...items.map((item, index) => el('span', {}, nameOf(item, index)))));
+}
+
+function bars(items, unit, more = () => []) {
+  const most = Math.max(...items.map((item) => item.value), 1);
+  return el('div', { className: 'rows' }, ...items.flatMap((item) => [
+    el('span', {}, item.name),
+    hit(item.name, [[unit, count(item.value)], ...more(item)],
+      el('i', { style: { background: 'var(--series-1)', flex: `0 0 ${(item.value / most) * 82}%` } }),
+      el('span', {}, count(item.value))),
+  ]));
+}
+
+const share = ([came, could]) => {
+  if (could === 0) return '—';
+  return could < DATA.minSample ? `${could}명 중 ${came}명`
+    : `${((came / could) * 100).toFixed(0)}% (${could}명 중 ${came}명)`;
+};
+const shortDay = (day) => `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`;
+const nightName = (night) => `${night}번째 밤`;
+
+function draw() {
+  for (const key of ['days', 'platform']) {
+    for (const button of document.getElementById(key).children) {
+      button.setAttribute('aria-pressed', String(button.value === String(choice[key])));
+    }
+  }
+  const view = DATA.views[`${choice.platform}-${choice.days}`];
+  const tile = (label, value, note) => el('div', { className: 'card tile' },
+    label, el('b', {}, value), el('span', { className: 'quiet' }, note));
+  document.getElementById('tiles').replaceChildren(
+    tile('어제 한 사람', count(view.yesterday), `오늘은 지금까지 ${count(view.todaySoFar)}명`),
+    tile('이번 주 한 사람', count(view.thisWeek), '월요일부터'),
+    tile('이번 달 한 사람', count(view.thisMonth), '1일부터'),
+    tile('새로 동의한 사람', count(view.consented), `최근 ${view.days}일`),
+    tile('시작한 판', count(view.runs), `가운데 길이 ${minutes(view.minutes)}`),
+  );
+
+  const lastNight = Math.max(5, ...view.nights.filter((row) => row.cleared + row.stopped > 0)
+    .map((row) => row.night));
+  const nights = view.nights.slice(0, lastNight);
+  const nightSeries = [
+    { key: 'cleared', name: '깨고 다음 밤으로', color: 'var(--series-1)' },
+    { key: 'stopped', name: '이 밤에서 끝남', color: 'var(--series-2)' },
+  ];
+  const everyDay = Math.ceil(view.daily.length / 7);
+  const versions = view.versions.slice(0, 6).map((row) => ({ name: row.version, value: row.people }));
+  const others = view.versions.slice(6).reduce((sum, row) => sum + row.people, 0);
+  if (others > 0) versions.push({ name: '그 밖', value: others });
+
+  document.getElementById('cards').replaceChildren(
+    card('하루에 몇 명이 했나', `${view.from} ~ ${view.until}. 같은 사람은 하루에 한 번만 셉니다.`,
+      view.daily.some((row) => row.people > 0)
+        ? columns(view.daily, [{ key: 'people', name: '명', color: 'var(--series-1)' }],
+          (row, index) => ((view.daily.length - 1 - index) % everyDay === 0 ? shortDay(row.day) : ''),
+          (row) => row.day)
+        : nothing(),
+      table(['날짜', '사람'], view.daily.toReversed().map((row) => [row.day, count(row.people)])), true),
+    card('어느 밤에서 멈추나', '끝까지 기록된 판이 거쳐 간 밤입니다. 주황이 유난히 큰 밤이 사람들이 막히는 곳입니다.'
+      + (view.afterStory > 0 ? ` 이야기를 다 끝낸 뒤에 끝난 판은 따로 ${count(view.afterStory)}판입니다.` : ''),
+      view.nights.some((row) => row.cleared + row.stopped > 0)
+        ? el('div', {}, el('div', { className: 'legend' }, ...nightSeries.map((one) => el('span', {},
+          el('i', { style: { background: one.color } }), one.name))),
+        columns(nights, nightSeries,
+          (row) => (lastNight <= 10 || row.night === 1 || row.night % 5 === 0 ? String(row.night) : ''),
+          (row) => nightName(row.night)))
+        : nothing(),
+      table(['밤', '깨고 다음 밤으로', '이 밤에서 끝남'],
+        nights.map((row) => [nightName(row.night), count(row.cleared), count(row.stopped)])), true),
+    card('버전별 사람', '날마다 센 사람을 더한 값입니다. 한 사람이 사흘 하면 3입니다.',
+      versions.length > 0 ? bars(versions, '명·일') : nothing(),
+      table(['버전', '명·일'], view.versions.map((row) => [row.version, count(row.people)]))),
+    card('영웅별 판 수', '막대에 손을 올리면 한 판의 가운데 길이도 보입니다.',
+      view.runs > 0
+        ? bars(view.heroes.map((row) => ({ ...row, value: row.runs })), '판',
+          (row) => [['가운데 길이', minutes(row.minutes)]])
+        : nothing(),
+      table(['영웅', '판', '가운데 길이'],
+        view.heroes.map((row) => [row.name, count(row.runs), minutes(row.minutes)]))),
+    card('다시 온 사람', `동의한 날에서 딱 그만큼 지난 날에 다시 켠 사람입니다. 남아 있는 90일 기록 전체로 셉니다. ${DATA.minSample}명이 안 되면 비율은 적지 않습니다.`,
+      view.retention.length > 0
+        ? table(['처음 동의한 버전', '다음 날', '7일 뒤', '30일 뒤'], view.retention.map((row) => [
+          row.version, share(row.d1), share(row.d7), share(row.d30)]))
+        : nothing(), null, true),
+    card('스토어 숫자', '스토어가 모든 사람을 두고 세는 값이라 위 숫자와 다릅니다. 매주 월요일에 적어 둔 가장 최근 값입니다.',
+      table(['스토어', '무엇', '값', '기간'], DATA.stores.map((row) => [
+        row.store, row.label, row.value === null ? '집계 안 됨' : count(row.value), row.period])), null, true),
+  );
+}
+
+document.getElementById('read').textContent = `${new Date(DATA.readAt).toLocaleString('ko-KR')}에 읽음. `
+  + '통계 공유에 동의한 사람만 세고, 날짜는 한국 시각 오전 9시에 바뀝니다.';
+for (const [key, options] of [
+  ['days', [[7, '최근 7일'], [30, '최근 30일'], [90, '최근 90일']]],
+  ['platform', [['all', '전체'], ['android', 'Android'], ['ios', 'iPhone·iPad']]],
+]) {
+  document.getElementById(key).append(...options.map(([value, name]) => el('button', {
+    type: 'button', value: String(value), onclick: () => { choice[key] = value; draw(); },
+  }, name)));
+}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/menu/beacon_off.png" id="beacon_off"]
+[ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
+[ext_resource type="Script" path="res://scripts/ui/world_frame.gd" id="world_frame"]
+[ext_resource type="Script" path="res://scripts/ui/world_panel.gd" id="world_panel"]
+
+[node name="Hud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="LeftPanel" type="PanelContainer" parent="."]
+script = ExtResource("world_frame")
+kind = "bare"
+layout_mode = 1
+anchors_preset = 0
+offset_left = 55.0
+offset_top = 35.0
+offset_right = 136.0
+offset_bottom = 61.0
+mouse_filter = 2
+
+[node name="Stack" type="VBoxContainer" parent="LeftPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Relics" type="HBoxContainer" parent="LeftPanel/Stack"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Evolution" type="Label" parent="LeftPanel/Stack"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.86, 1, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 11
+text = ""
+
+[node name="MissilePower" type="Label" parent="LeftPanel/Stack"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.86, 1, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 11
+text = "HUD_MISSILE_POWER_INIT"
+
+[node name="MissileRecovery" type="Label" parent="LeftPanel/Stack"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.22, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "HUD_MISSILE_RECOVERY_INIT"
+
+[node name="MoonfireRow" type="HBoxContainer" parent="LeftPanel/Stack"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="LeftPanel/Stack/MoonfireRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66, 0.88, 1, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "HUD_MOONFIRE"
+
+[node name="RightPanel" type="PanelContainer" parent="."]
+script = ExtResource("world_frame")
+kind = "bare"
+custom_minimum_size = Vector2(134, 18)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -144.0
+offset_top = 100.0
+offset_right = -10.0
+offset_bottom = 118.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="RightPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="BeaconIcons" type="HBoxContainer" parent="RightPanel/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="B0" type="TextureRect" parent="RightPanel/Row/BeaconIcons"]
+texture_filter = 2
+custom_minimum_size = Vector2(15, 17)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("beacon_off")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Beacons" type="Label" parent="RightPanel/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = ""
+vertical_alignment = 1
+
+[node name="Level" type="Label" parent="RightPanel/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "HUD_LEVEL_INIT"
+
+[node name="Kills" type="Label" parent="RightPanel/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "    0"
+auto_translate_mode = 2
+
+[node name="Time" type="Label" parent="RightPanel/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "1:30"
+vertical_alignment = 1
+
+[node name="Rank" type="Label" parent="RightPanel/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = ""
+vertical_alignment = 1
+
+[node name="World" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -128.0
+offset_top = 7.0
+offset_right = -28.0
+offset_bottom = 23.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 13
+text = "HUD_WORLD_INIT"
+horizontal_alignment = 1
+
+[node name="Banner" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 56.0
+offset_right = 220.0
+offset_bottom = 86.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+pivot_offset = Vector2(220, 15)
+theme_override_colors/font_color = Color(1, 0.55, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Boss" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 94.0
+offset_right = 150.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Back" type="Panel" parent="Boss"]
+script = ExtResource("world_panel")
+kind = "bar_back"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fill" type="Panel" parent="Boss"]
+script = ExtResource("world_panel")
+kind = "bar_fill"
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Boss"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -17.0
+offset_bottom = -3.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.76, 1, 1)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="Combo" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 58.0
+offset_right = 110.0
+offset_bottom = 82.0
+grow_horizontal = 2
+mouse_filter = 2
+pivot_offset = Vector2(110, 12)
+theme_override_colors/font_outline_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+rotation = -0.05

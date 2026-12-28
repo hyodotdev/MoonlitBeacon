@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Hero" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/portraits/sage.png" id="4_portrait"]
+
+[resource]
+script = ExtResource("1")
+id = "sage"
+display_name = "HERO_SAGE_NAME"
+description = "HERO_SAGE_DESC"
+unlock_cost = 300
+health = 4
+speed_scale = 0.92
+damage_scale = 0.84
+dash_scale = 1.15
+opening = Array[String](["res://resources/relics/twin_arrow.tres", "res://resources/relics/pierce_arrow.tres"])
+accent = Color(0.18, 0.92, 0.82, 1)
+attack_profile = 5
+vfx_tier = 5
+projectile_primary = Color(0.12, 0.9, 0.82, 1)
+projectile_secondary = Color(1, 0.78, 0.28, 1)
+portrait = ExtResource("4_portrait")

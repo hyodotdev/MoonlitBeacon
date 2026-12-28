@@ -1,0 +1,58 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "game: run",
+      "detail": "Run the game in Godot.",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "game"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "game: open editor",
+      "detail": "Open the project in the Godot editor.",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "game:editor"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "game: check for errors",
+      "detail": "Open and quit headless to see if anything errors. Exit code must be 0.",
+      "type": "shell",
+      "command": "pnpm",
+      "args": [
+        "game:check"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "android: build APK + install + run",
+      "detail": "Build the APK, install it on a connected device, and launch it.",
+      "type": "shell",
+      "command": "pnpm android:build && pnpm android:run",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

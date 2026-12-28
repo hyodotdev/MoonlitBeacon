@@ -1,0 +1,3 @@
+# Local backend state and the name of the deployment this checkout talks to.
+.convex/
+.env.local

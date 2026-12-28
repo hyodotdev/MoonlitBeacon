@@ -1,0 +1,136 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/analytics_consent_panel.gd" id="script"]
+[ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
+[ext_resource type="Script" path="res://scripts/ui/world_button.gd" id="world_button"]
+[ext_resource type="Script" path="res://scripts/ui/world_frame.gd" id="world_frame"]
+
+[node name="AnalyticsConsentPanel" type="Control"]
+process_mode = 3
+visible = false
+z_index = 50
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("script")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.012, 0.045, 0.9)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="Center"]
+script = ExtResource("world_frame")
+kind = "panel"
+custom_minimum_size = Vector2(620, 250)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Content" type="MarginContainer" parent="Center/Frame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="Rows" type="VBoxContainer" parent="Center/Frame/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Title" type="Label" parent="Center/Frame/Content/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.56, 0.27, 0.05, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+auto_translate_mode = 2
+text = "ANALYTICS_CONSENT_TITLE"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="Center/Frame/Content/Rows"]
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.118, 0.149, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+auto_translate_mode = 2
+text = "ANALYTICS_CONSENT_BODY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Privacy" type="Button" parent="Center/Frame/Content/Rows"]
+script = ExtResource("world_button")
+kind = "steel"
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+disabled = true
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+auto_translate_mode = 2
+text = "ANALYTICS_CONSENT_PRIVACY"
+
+[node name="LinkStatus" type="Label" parent="Center/Frame/Content/Rows"]
+visible = false
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.71, 0.16, 0.11, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 12
+text = "SETTINGS_LINK_FAILED"
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Center/Frame/Content/Rows"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Share" type="Button" parent="Center/Frame/Content/Rows/Actions"]
+script = ExtResource("world_button")
+kind = "ember"
+custom_minimum_size = Vector2(274, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+auto_translate_mode = 2
+text = "ANALYTICS_CONSENT_SHARE"
+
+[node name="NotNow" type="Button" parent="Center/Frame/Content/Rows/Actions"]
+script = ExtResource("world_button")
+kind = "steel"
+custom_minimum_size = Vector2(274, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 14
+auto_translate_mode = 2
+text = "ANALYTICS_CONSENT_NOT_NOW"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "GUARDIAN_FROST_NAME"
+behavior = 4
+guardian_style = 3
+boss_accent = Color(0.62, 0.86, 1, 1)
+guardian_rule = "GUARDIAN_FROST_RULE"
+guardian_burst_fraction = 0.1
+guardian_sustain_fraction = 0.12
+orbit_radius = 138.0
+charge_speed = 330.0
+model = "frost"
+cell = 384
+lift = -61.0
+visual_scale = 0.3333333333333333
+speed = 84.0
+turn_rate = 5.2
+health = 640
+score_value = 900
+stagger_seconds = 0.05
+body_scale = 1.0
+tint = Color(1, 1, 1, 1)

@@ -1,0 +1,257 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
+[ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
+[ext_resource type="Script" path="res://scripts/gameplay/arena.gd" id="arena"]
+[ext_resource type="PackedScene" path="res://scenes/ui/relic_panel.tscn" id="relic"]
+[ext_resource type="PackedScene" path="res://scenes/ui/run_choice_panel.tscn" id="runchoice"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dash_button.tscn" id="dashbtn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/finisher_button.tscn" id="finishbtn"]
+[ext_resource type="Script" path="res://scripts/ui/beacon_compass.gd" id="compass"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/virtual_stick.tscn" id="stick"]
+[ext_resource type="PackedScene" path="res://scenes/actors/spirit.tscn" id="spirit"]
+[ext_resource type="PackedScene" path="res://scenes/objectives/moon_gate.tscn" id="gate"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="result"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_panel.tscn" id="pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="credits"]
+[ext_resource type="Script" path="res://scripts/dev/frame_meter.gd" id="framemeter"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ladder_panel.tscn" id="ladderpanel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_scene.tscn" id="dialogue"]
+[ext_resource type="Script" path="res://scripts/dev/arena_tools.gd" id="arenatools"]
+[ext_resource type="PackedScene" path="res://scenes/ui/night_vignette.tscn" id="vignette"]
+[ext_resource type="PackedScene" path="res://scenes/ui/night_grade.tscn" id="grade"]
+[ext_resource type="Script" path="res://scripts/gameplay/kill_sparks.gd" id="sparks"]
+[ext_resource type="Script" path="res://scripts/gameplay/defeat_field.gd" id="defeats"]
+[ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_confirm.wav" id="confirm"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/ui_focus.wav" id="focus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/act_card.tscn" id="actcard"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ripple.tscn" id="ripple"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_missile.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://scenes/items/missile_core.tscn" id="missilecore"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://scenes/items/moon_dew.tscn" id="dew"]
+[ext_resource type="PackedScene" path="res://scenes/gameplay/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/actors/moon_arrow.tscn" id="arrow"]
+[ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font"]
+
+[node name="Arena" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("arena")
+act_card_scene = ExtResource("actcard")
+ripple_scene = ExtResource("ripple")
+missile_scene = ExtResource("missile")
+missile_core_scene = ExtResource("missilecore")
+ember_scene = ExtResource("ember")
+spirit_scene = ExtResource("spirit")
+dew_scene = ExtResource("dew")
+room_scene = ExtResource("room")
+moon_gate_scene = ExtResource("gate")
+arrow_scene = ExtResource("arrow")
+
+[node name="Rooms" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="BeaconWest" parent="." instance=ExtResource("beacon")]
+position = Vector2(258, 286)
+scale = Vector2(0.78, 0.78)
+lit = false
+
+[node name="BeaconNorth" parent="." instance=ExtResource("beacon")]
+position = Vector2(414, 196)
+scale = Vector2(0.62, 0.62)
+lit = false
+
+[node name="BeaconEast" parent="." instance=ExtResource("beacon")]
+position = Vector2(566, 272)
+scale = Vector2(0.86, 0.86)
+lit = false
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector2(330, 300)
+
+[node name="MoonGate" parent="." instance=ExtResource("gate")]
+position = Vector2(404, 336)
+
+[node name="Spirit" parent="." instance=ExtResource("spirit")]
+position = Vector2(640, 190)
+
+[node name="Sparks" type="Node2D" parent="."]
+script = ExtResource("sparks")
+
+[node name="Defeats" type="Node2D" parent="."]
+script = ExtResource("defeats")
+
+[node name="Numbers" type="Node2D" parent="."]
+script = ExtResource("numbers")
+
+[node name="Bgm" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("bgm")
+volume_db = -11.0
+autoplay = true
+bus = &"Music"
+
+[node name="EventSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("confirm")
+volume_db = -6.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="PickupSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("focus")
+volume_db = -14.0
+max_polyphony = 4
+bus = &"Sfx"
+
+[node name="WeaponSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -9.0
+max_polyphony = 3
+bus = &"Sfx"
+
+[node name="SidearmSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -15.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="ImpactSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -12.0
+max_polyphony = 4
+bus = &"Sfx"
+
+[node name="RewardSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="GrowthSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="HeroSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 2
+bus = &"Sfx"
+
+[node name="WorldSfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+volume_db = -8.0
+max_polyphony = 3
+bus = &"Sfx"
+
+[node name="Ui" type="CanvasLayer" parent="."]
+
+[node name="Grade" parent="Ui" instance=ExtResource("grade")]
+
+[node name="Vignette" parent="Ui" instance=ExtResource("vignette")]
+
+[node name="MoveStick" parent="Ui" instance=ExtResource("stick")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+grow_horizontal = 2
+
+[node name="Dash" parent="Ui" instance=ExtResource("dashbtn")]
+
+[node name="Finisher" parent="Ui" instance=ExtResource("finishbtn")]
+
+[node name="Compass" type="Control" parent="Ui"]
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+script = ExtResource("compass")
+
+[node name="HitFlash" type="ColorRect" parent="Ui"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.72, 0.09, 0.12, 0.42)
+
+[node name="FrameMeter" type="Label" parent="Ui"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -46.0
+offset_right = -4.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("framemeter")
+
+[node name="Hud" parent="Ui" instance=ExtResource("hud")]
+
+[node name="Result" parent="Ui" instance=ExtResource("result")]
+
+[node name="Pause" parent="Ui" instance=ExtResource("pause")]
+
+[node name="Settings" parent="Ui" instance=ExtResource("settings")]
+
+[node name="Credits" parent="Ui" instance=ExtResource("credits")]
+
+[node name="Ladder" parent="Ui" instance=ExtResource("ladderpanel")]
+
+[node name="Relic" parent="Ui" instance=ExtResource("relic")]
+
+[node name="RunChoice" parent="Ui" instance=ExtResource("runchoice")]
+
+[node name="Dialogue" parent="Ui" instance=ExtResource("dialogue")]
+
+
+[node name="ZoneWipe" type="ColorRect" parent="Ui"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+z_index = 100
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.025, 0.035, 0.08, 0.96)
+
+[node name="Label" type="Label" parent="Ui/ZoneWipe"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.92, 1, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ArenaTools" type="HBoxContainer" parent="Ui"]
+process_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -20.0
+offset_right = 140.0
+offset_bottom = -4.0
+grow_vertical = 0
+script = ExtResource("arenatools")

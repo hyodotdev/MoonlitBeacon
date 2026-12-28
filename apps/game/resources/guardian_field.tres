@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "GUARDIAN_FIELD_NAME"
+behavior = 4
+guardian_style = 1
+boss_accent = Color(0.38, 0.88, 1, 1)
+guardian_rule = "GUARDIAN_FIELD_RULE"
+guardian_burst_fraction = 0.1
+guardian_sustain_fraction = 0.12
+orbit_radius = 124.0
+model = "field"
+cell = 384
+lift = -61.0
+visual_scale = 0.3333333333333333
+speed = 78.0
+turn_rate = 5.0
+health = 620
+score_value = 900
+stagger_seconds = 0.055
+body_scale = 0.94
+tint = Color(1, 1, 1, 1)

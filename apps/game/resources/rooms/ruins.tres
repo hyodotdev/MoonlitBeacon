@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RoomKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/rooms/kits/ruins.tres" id="kit"]
+
+[resource]
+script = ExtResource("script")
+display_name = "달빛 폐허"
+kit = ExtResource("kit")
+obstacle_count = 26
+landmark_count = 4
+tree_share = 0.3
+plaza = 92.0
+border_step = 70.0
+lamp_spacing = 230.0
+drift_count = 46
+litter_share = 0.15
+water_flow = 0.5
+foam_color = Color(0.7, 0.9, 0.95, 1)
+road_flats = PackedStringArray("chips")
+home_flats = PackedStringArray("moon_tile", "star_tile")
+shore_pieces = PackedStringArray("block", "column_stump", "fern", "white_bush")
+encounter = 5
+tint = Color(1.02, 1.02, 1.12, 1)
+light_color = Color(0.6, 0.5, 0.28, 1)
+tone_count = 44
+tone_colors = PackedColorArray(0.34, 0.26, 0.6, 0.16, 0.18, 0.2, 0.5, 0.16, 0.7, 0.62, 0.9, 0.06, 0.34, 0.26, 0.6, 0.16)
+dapple_count = 24
+dapple_color = Color(0.4, 0.34, 0.68, 0.2)
+mist_color = Color(0.75, 0.7, 1, 0.14)
+beam_count = 8
+beam_color = Color(1, 0.95, 0.8, 0.22)
+mote_count = 56
+mote_color = Color(1, 0.96, 0.75, 1)
