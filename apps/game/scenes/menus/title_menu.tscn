@@ -1,0 +1,349 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage/title_stage.gd" id="stage"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/music/title_theme.wav" id="bgm"]
+[ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Multilingual.tres" id="font"]
+[ext_resource type="FontVariation" path="res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres" id="font_bold"]
+[ext_resource type="Script" path="res://scripts/ui/title_menu.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/title_start.wav" id="sfx_confirm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="credits"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quit_panel.tscn" id="quit"]
+[ext_resource type="Script" path="res://scripts/dev/test_launcher.gd" id="testlauncher"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shrine_panel.tscn" id="shrine"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ladder_panel.tscn" id="ladderpanel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/iap_shop_panel.tscn" id="iapshop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/chronicle_panel.tscn" id="chronicle"]
+[ext_resource type="Script" path="res://scripts/ui/menu_charm.gd" id="menu_charm"]
+[ext_resource type="Script" path="res://scripts/ui/menu_cord.gd" id="menu_cord"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_settings.svg" id="charm_settings"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_shrine.svg" id="charm_shrine"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_ladder.svg" id="charm_ladder"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_chronicle.svg" id="charm_chronicle"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/paper/charm_store.svg" id="charm_store"]
+
+[ext_resource type="AudioStream" path="res://assets/custom/audio/sfx/frog_croak.wav" id="sfx_frog"]
+
+[sub_resource type="Animation" id="Animation_blink"]
+resource_name = "blink"
+length = 2.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("TapPrompt:modulate")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.1, 2.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.65), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_prompt"]
+_data = {
+&"blink": SubResource("Animation_blink")
+}
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.98, 0.58, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.16, 0.12, 0.16, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="TitleMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Stage" type="Node3D" parent="."]
+script = ExtResource("stage")
+
+[node name="Ui" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="Screen" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Ui/Screen"]
+layout_mode = 1
+anchors_preset = 14
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = -146.0
+offset_right = 0.0
+offset_bottom = -78.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.957, 0.878, 1)
+theme_override_colors/font_outline_color = Color(0.027, 0.035, 0.071, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 55
+text = "TITLE_NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Ui/Screen"]
+layout_mode = 1
+anchors_preset = 14
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = -72.0
+offset_right = 0.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.976, 0.749, 0.408, 1)
+theme_override_colors/font_outline_color = Color(0.027, 0.035, 0.071, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+text = "TITLE_SUBTITLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TapPrompt" type="Label" parent="Ui/Screen"]
+layout_mode = 1
+anchors_preset = 12
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -33.0
+offset_right = 0.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.957, 0.878, 1)
+theme_override_colors/font_outline_color = Color(0.027, 0.035, 0.071, 0.9)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 22
+text = "TAP_TO_START"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Version" type="Label" parent="Ui/Screen"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -110.0
+offset_top = -24.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.549, 0.588, 0.686, 0.7)
+theme_override_colors/font_outline_color = Color(0.027, 0.035, 0.071, 0.75)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 11
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MenuCord" type="Control" parent="Ui/Screen"]
+script = ExtResource("menu_cord")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_right = -8.0
+offset_bottom = 240.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="SettingsButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 10.0
+offset_right = -8.0
+offset_bottom = 44.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 14
+text = "SETTINGS_TITLE"
+alignment = 0
+charm = ExtResource("charm_settings")
+dye = Color(0.985, 0.94, 0.838, 1)
+ending = 0
+
+[node name="TestLauncher" type="HBoxContainer" parent="Ui/Screen"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -30.0
+offset_right = 200.0
+offset_bottom = -8.0
+grow_vertical = 0
+script = ExtResource("testlauncher")
+
+[node name="ShrineButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 48.0
+offset_right = -8.0
+offset_bottom = 82.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 14
+text = "SHRINE_OPEN"
+alignment = 0
+charm = ExtResource("charm_shrine")
+dye = Color(0.231, 0.51, 0.427, 1)
+ending = 1
+
+[node name="PurchaseBadge" type="Label" parent="Ui/Screen/ShrineButton"]
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_left = -7.0
+offset_top = -3.0
+offset_right = 13.0
+offset_bottom = 17.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.12, 0.08, 0.12, 1)
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_badge")
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LadderButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 86.0
+offset_right = -8.0
+offset_bottom = 120.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 14
+text = "LADDER_OPEN"
+alignment = 0
+charm = ExtResource("charm_ladder")
+dye = Color(0.945, 0.694, 0.259, 1)
+ending = 2
+
+[node name="ChronicleButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 124.0
+offset_right = -8.0
+offset_bottom = 158.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 14
+text = "CHRONICLE_OPEN"
+alignment = 0
+charm = ExtResource("charm_chronicle")
+dye = Color(0.302, 0.4, 0.647, 1)
+ending = 3
+
+[node name="StoreButton" type="Button" parent="Ui/Screen"]
+script = ExtResource("menu_charm")
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_top = 162.0
+offset_right = -8.0
+offset_bottom = 196.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("font_bold")
+theme_override_font_sizes/font_size = 14
+text = "IAP_OPEN"
+alignment = 0
+charm = ExtResource("charm_store")
+dye = Color(0.835, 0.275, 0.18, 1)
+ending = 4
+
+[node name="PromptBlink" type="AnimationPlayer" parent="Ui/Screen"]
+libraries = {
+&"": SubResource("AnimationLibrary_prompt")
+}
+autoplay = "blink"
+
+[node name="Settings" parent="Ui" instance=ExtResource("settings")]
+
+[node name="Credits" parent="Ui" instance=ExtResource("credits")]
+
+[node name="Shrine" parent="Ui" instance=ExtResource("shrine")]
+
+[node name="Ladder" parent="Ui" instance=ExtResource("ladderpanel")]
+
+[node name="Chronicle" parent="Ui" instance=ExtResource("chronicle")]
+
+[node name="IapShop" parent="Ui" instance=ExtResource("iapshop")]
+
+[node name="Quit" parent="Ui" instance=ExtResource("quit")]
+
+[node name="Bgm" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("bgm")
+volume_db = -60.0
+bus = &"Music"
+
+[node name="Sfx" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("sfx_confirm")
+volume_db = -4.0
+bus = &"Sfx"
+
+[node name="FrogVoice" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+stream = ExtResource("sfx_frog")
+volume_db = -15.0
+bus = &"Sfx"

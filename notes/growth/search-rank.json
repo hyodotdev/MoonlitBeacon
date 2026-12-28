@@ -1,0 +1,143 @@
+{
+ "appId": 6796293839,
+ "words": {
+  "us": [
+   "moonlit beacon",
+   "survivor roguelite",
+   "roguelite offline",
+   "bullet hell survivor",
+   "horde survival",
+   "cute roguelite",
+   "survivor 3d",
+   "offline survivor"
+  ],
+  "kr": [
+   "달빛 봉화",
+   "로그라이크",
+   "서바이벌 로그라이크",
+   "탄막 슈팅",
+   "오프라인 게임",
+   "무한 생존"
+  ],
+  "jp": [
+   "月明かりの烽火",
+   "ローグライク",
+   "サバイバー",
+   "弾幕 ローグライク",
+   "オフライン ゲーム"
+  ],
+  "tw": [
+   "月光烽火",
+   "倖存者 肉鴿",
+   "割草",
+   "彈幕"
+  ]
+ },
+ "reads": [
+  {
+   "date": "2026-12-28",
+   "ranks": {
+    "us": {
+     "bullet hell survivor": {
+      "rank": null,
+      "of": 162
+     },
+     "survivor roguelite": {
+      "rank": null,
+      "of": 189
+     },
+     "roguelite offline": {
+      "rank": null,
+      "of": 194
+     },
+     "moonlit beacon": {
+      "rank": 1,
+      "of": 147
+     },
+     "horde survival": {
+      "rank": null,
+      "of": 188
+     },
+     "cute roguelite": {
+      "rank": null,
+      "of": 182
+     },
+     "offline survivor": {
+      "rank": null,
+      "of": 186
+     },
+     "survivor 3d": {
+      "rank": null,
+      "of": 177
+     }
+    },
+    "kr": {
+     "달빛 봉화": {
+      "rank": 1,
+      "of": 1
+     },
+     "로그라이크": {
+      "rank": null,
+      "of": 190
+     },
+     "탄막 슈팅": {
+      "rank": null,
+      "of": 160
+     },
+     "서바이벌 로그라이크": {
+      "rank": null,
+      "of": 176
+     },
+     "무한 생존": {
+      "rank": 65,
+      "of": 136
+     },
+     "오프라인 게임": {
+      "rank": null,
+      "of": 177
+     }
+    },
+    "jp": {
+     "月明かりの烽火": {
+      "rank": 1,
+      "of": 1
+     },
+     "サバイバー": {
+      "rank": null,
+      "of": 183
+     },
+     "弾幕 ローグライク": {
+      "rank": null,
+      "of": 193
+     },
+     "オフライン ゲーム": {
+      "rank": null,
+      "of": 185
+     },
+     "ローグライク": {
+      "rank": null,
+      "of": 195
+     }
+    },
+    "tw": {
+     "月光烽火": {
+      "rank": 1,
+      "of": 1
+     },
+     "倖存者 肉鴿": {
+      "rank": null,
+      "of": 179
+     },
+     "割草": {
+      "rank": null,
+      "of": 167
+     },
+     "彈幕": {
+      "rank": null,
+      "of": 178
+     }
+    }
+   }
+  }
+ ]
+}

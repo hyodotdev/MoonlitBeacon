@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Hero" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hero.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/custom/ui/portraits/dancer.png" id="4_portrait"]
+
+[resource]
+script = ExtResource("1")
+id = "dancer"
+display_name = "HERO_DANCER_NAME"
+description = "HERO_DANCER_DESC"
+unlock_cost = 90
+health = 4
+speed_scale = 1.25
+damage_scale = 0.9
+dash_scale = 0.6
+opening = Array[String](["res://resources/relics/moon_ring.tres", "res://resources/relics/light_step.tres"])
+accent = Color(0.95, 0.6, 0.73, 1)
+attack_profile = 1
+vfx_tier = 1
+projectile_primary = Color(0.5, 0.42, 1, 1)
+projectile_secondary = Color(0.76, 0.86, 1, 1)
+portrait = ExtResource("4_portrait")

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- A charm on the cord of the title's menu. -->
+  <path d="M 55 112 Q 68 122 84 112 Q 98 104 108 116" fill="none" stroke="#3b2630" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 27 21 L 90 8 L 106 92 L 43 106 Z" fill="#fef9eb" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 27 21 L 90 8 L 95 34 L 32 47 Z" fill="#3d5a96" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 37 73 L 100 60 L 106 92 L 43 106 Z" fill="#d5462e" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 84.1 56.0 L 83.5 61.1 L 81.4 65.9 L 77.9 69.7 L 73.3 72.0 L 68.6 73.8 L 63.4 73.9 L 58.4 72.7 L 54.2 69.6 L 51.0 65.6 L 48.7 61.1 L 48.4 56.0 L 48.9 51.0 L 50.6 46.1 L 54.4 42.6 L 58.4 39.4 L 63.4 38.1 L 68.5 38.5 L 73.6 39.4 L 77.6 42.6 L 81.5 46.1 L 83.6 50.8 Z" fill="#2f2d46" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 77.1 56.0 L 76.7 59.1 L 75.2 61.9 L 73.0 64.1 L 70.6 66.0 L 67.6 67.0 L 64.4 67.0 L 61.5 65.9 L 58.7 64.4 L 56.8 61.9 L 55.4 59.1 L 55.1 56.0 L 55.3 52.9 L 56.8 50.1 L 58.7 47.6 L 61.4 45.8 L 64.5 45.3 L 67.6 45.0 L 70.6 46.0 L 73.1 47.8 L 75.3 50.0 L 76.5 52.9 Z" fill="#ffedb3" stroke="#3b2630" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M 28 23 L 105 91 M 90 9 L 44 104" fill="none" stroke="#3b2630" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,160 @@
+{
+  "iap_review": [
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.hero_dancer",
+      "output": "hero-dancer.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.hero_keeper",
+      "output": "hero-keeper.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.hero_knight",
+      "output": "hero-knight.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.hero_eclipse",
+      "output": "hero-eclipse.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.hero_sage",
+      "output": "hero-sage.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.supporter",
+      "output": "supporter.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.lantern_colors",
+      "output": "lantern-colors.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.continue_coin",
+      "output": "continue-coin.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.continue_coin_5",
+      "output": "continue-coin-5.png"
+    },
+    {
+      "product_id": "com.crossplatformkorea.moonlitbeacon.continue_coin_10",
+      "output": "continue-coin-10.png"
+    }
+  ],
+  "screenshots": [
+    {
+      "output": "01-moonlight-barrage.png",
+      "scene": "combat",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/01-moonlight-barrage.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/01-moonlight-barrage.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/01-moonlight-barrage.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/01-moonlight-barrage.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/01-moonlight-barrage.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "Let the moonlit fireworks fly",
+        "ko-KR": "달빛 폭죽을 우르르 쏟아 내요",
+        "ja-JP": "月あかりの花火をどんどん放とう",
+        "zh-Hans": "把月光烟花统统放出去",
+        "zh-Hant": "把月光煙花統統放出去"
+      }
+    },
+    {
+      "output": "02-field-guardian.png",
+      "scene": "combat",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/02-field-guardian.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/02-field-guardian.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/02-field-guardian.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/02-field-guardian.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/02-field-guardian.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "Light three beacons and a guardian wakes",
+        "ko-KR": "봉화 셋을 켜면 수호자가 나와요",
+        "ja-JP": "烽火を三つ灯すと守護者が現れる",
+        "zh-Hans": "点亮三座烽火，守护者就会现身",
+        "zh-Hant": "點亮三座烽火，守護者就會現身"
+      }
+    },
+    {
+      "output": "03-missile-core-drop.png",
+      "scene": "combat",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/03-missile-core-drop.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/03-missile-core-drop.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/03-missile-core-drop.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/03-missile-core-drop.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/03-missile-core-drop.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "Got hit? Go grab your fireworks",
+        "ko-KR": "맞으면 폭죽을 떨어뜨려요. 얼른 주워요",
+        "ja-JP": "当たると花火を落とす。すぐ拾おう",
+        "zh-Hans": "被打中会掉烟花，快去捡回来",
+        "zh-Hant": "被打中會掉煙花，快去撿回來"
+      }
+    },
+    {
+      "output": "04-title.png",
+      "scene": "title",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/04-title.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/04-title.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/04-title.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/04-title.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/04-title.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "Keep the beacon burning till dawn",
+        "ko-KR": "오늘 밤도 봉화를 지켜요",
+        "ja-JP": "今夜も烽火を守ろう",
+        "zh-Hans": "今晚也要守住烽火",
+        "zh-Hant": "今晚也要守住烽火"
+      }
+    },
+    {
+      "output": "05-moonlit-shrine.png",
+      "scene": "shrine",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/05-moonlit-shrine.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/05-moonlit-shrine.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/05-moonlit-shrine.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/05-moonlit-shrine.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/05-moonlit-shrine.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "Who will you take into the night?",
+        "ko-KR": "오늘 밤은 누구와 나설까요?",
+        "ja-JP": "今夜は誰と出かけよう？",
+        "zh-Hans": "今晚带谁上路？",
+        "zh-Hant": "今晚帶誰上路？"
+      }
+    },
+    {
+      "output": "06-hero-preview.png",
+      "scene": "hero-preview",
+      "localized_sources": {
+        "en-US": "builds/shots/store-localized/en-US/06-hero-preview.png",
+        "ko-KR": "builds/shots/store-localized/ko-KR/06-hero-preview.png",
+        "ja-JP": "builds/shots/store-localized/ja-JP/06-hero-preview.png",
+        "zh-Hans": "builds/shots/store-localized/zh-Hans/06-hero-preview.png",
+        "zh-Hant": "builds/shots/store-localized/zh-Hant/06-hero-preview.png"
+      },
+      "crop_bottom": 0,
+      "labels": {
+        "en-US": "The Beacon Keeper fires a lantern shotgun",
+        "ko-KR": "덩치 큰 봉화지기는 랜턴 산탄을 쏴요",
+        "ja-JP": "烽火の守り人はランタンの散弾を撃つ",
+        "zh-Hans": "烽火守护者用灯笼打散弹",
+        "zh-Hant": "烽火守護者用燈籠打散彈"
+      }
+    }
+  ]
+}

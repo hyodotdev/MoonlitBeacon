@@ -1,0 +1,216 @@
+[gd_resource type="Resource" script_class="RoomKit" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kit.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/field.png" id="atlas"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/field_ground.png" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/field_road.png" id="road"]
+[ext_resource type="Texture2D" path="res://assets/custom/world/storybook/field_water.png" id="water"]
+
+[resource]
+script = ExtResource("script")
+atlas = ExtResource("atlas")
+ground = ExtResource("ground")
+road = ExtResource("road")
+water = ExtResource("water")
+pieces = {
+"windmill": {
+"foot": Vector2(44.5, 139),
+"light": Vector3(0, 46, 70),
+"grow": 1.5,
+"radius": 54.0,
+"region": Rect2(4, 4, 352, 474),
+"role": "landmark"
+},
+"blossom": {
+"foot": Vector2(57.5, 105.3),
+"light": Vector3(0, 0, 0),
+"grow": 1.5,
+"radius": 20.0,
+"region": Rect2(360, 4, 341, 336),
+"role": "tree"
+},
+"meadow_tree": {
+"foot": Vector2(55.2, 105.3),
+"light": Vector3(0, 0, 0),
+"grow": 1.5,
+"radius": 20.0,
+"region": Rect2(4, 482, 329, 336),
+"role": "tree"
+},
+"haystack": {
+"foot": Vector2(37.7, 56.2),
+"light": Vector3(0, 0, 0),
+"grow": 1.2,
+"radius": 32.0,
+"region": Rect2(337, 482, 221, 222),
+"role": "block"
+},
+"wall": {
+"foot": Vector2(13.8, 30.4),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 26.0,
+"region": Rect2(160, 822, 166, 120),
+"role": "block"
+},
+"scarecrow": {
+"foot": Vector2(26.5, 57),
+"light": Vector3(16, 26, 66),
+"grow": 1.3,
+"radius": 0.0,
+"region": Rect2(717, 482, 154, 186),
+"role": "lamp"
+},
+"sheaves": {
+"foot": Vector2(25.7, 38),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 22.0,
+"region": Rect2(4, 822, 152, 150),
+"role": "block"
+},
+"well": {
+"foot": Vector2(24.6, 50.2),
+"light": Vector3(0, 0, 0),
+"grow": 1.2,
+"radius": 28.0,
+"region": Rect2(562, 482, 151, 198),
+"role": "block"
+},
+"bush": {
+"foot": Vector2(15.2, 23.9),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(810, 822, 91, 78),
+"role": "bush"
+},
+"white_bush": {
+"foot": Vector2(14.7, 23.9),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(905, 822, 91, 78),
+"role": "bush"
+},
+"wheat": {
+"foot": Vector2(13.2, 27.6),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(633, 822, 81, 90),
+"role": "bush"
+},
+"small_wheat": {
+"foot": Vector2(7, 18.4),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(71, 976, 43, 60),
+"role": "plant"
+},
+"grass": {
+"foot": Vector2(10.2, 15.6),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(243, 976, 60, 51),
+"role": "plant"
+},
+"sunflowers": {
+"foot": Vector2(11.8, 29.4),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(547, 822, 82, 96),
+"role": "bush"
+},
+"flowers": {
+"foot": Vector2(7.6, 13.8),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(374, 976, 46, 45),
+"role": "plant"
+},
+"blue_flowers": {
+"foot": Vector2(7.3, 13.8),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(424, 976, 46, 45),
+"role": "plant"
+},
+"pumpkins": {
+"foot": Vector2(15.5, 18.4),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(118, 976, 70, 60),
+"role": "thing"
+},
+"rock": {
+"foot": Vector2(11.6, 14.7),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(307, 976, 63, 48),
+"role": "stone"
+},
+"pebbles": {
+"foot": Vector2(7.5, 4.5),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(548, 976, 45, 27),
+"role": "flat"
+},
+"sign": {
+"foot": Vector2(14.2, 36.8),
+"light": Vector3(0, 0, 0),
+"grow": 1.25,
+"radius": 0.0,
+"region": Rect2(330, 822, 84, 120),
+"role": "sign"
+},
+"fence": {
+"foot": Vector2(5.4, 25.8),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(718, 822, 88, 84),
+"role": "stone"
+},
+"cart_wheel": {
+"foot": Vector2(10.8, 22.1),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(4, 976, 63, 72),
+"role": "thing"
+},
+"bucket": {
+"foot": Vector2(8, 16.6),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(192, 976, 47, 54),
+"role": "thing"
+},
+"lilies": {
+"foot": Vector2(11.7, 7.5),
+"light": Vector3(0, 0, 0),
+"grow": 1.0,
+"radius": 0.0,
+"region": Rect2(474, 976, 70, 45),
+"role": "float"
+},
+"lanterns": {
+"foot": Vector2(6.9, 31.3),
+"light": Vector3(0, 20, 60),
+"grow": 1.9,
+"radius": 0.0,
+"region": Rect2(418, 822, 125, 102),
+"role": "lamp"
+}
+}

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RoomKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/room_kind.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/rooms/kits/forest.tres" id="kit"]
+
+[resource]
+script = ExtResource("script")
+display_name = "밤 숲"
+kit = ExtResource("kit")
+obstacle_count = 26
+landmark_count = 2
+tree_share = 0.7
+plaza = 52.0
+border_step = 62.0
+lamp_spacing = 260.0
+drift_count = 52
+foam_color = Color(0.7, 0.95, 0.95, 1)
+road_flats = PackedStringArray("steps", "pebbles")
+encounter = 0
+tint = Color(1.02, 1.04, 1.1, 1)
+tone_count = 46
+tone_colors = PackedColorArray(0.12, 0.36, 0.3, 0.18, 0.04, 0.05, 0.22, 0.22, 0.3, 0.5, 0.85, 0.08, 0.12, 0.36, 0.3, 0.18)
+dapple_count = 28
+dapple_color = Color(0.16, 0.3, 0.52, 0.24)
+mist_color = Color(0.5, 0.78, 0.95, 0.15)
+beam_count = 7
+beam_color = Color(0.72, 0.86, 1, 0.3)
+mote_count = 60
+mote_color = Color(0.62, 0.9, 1, 1)

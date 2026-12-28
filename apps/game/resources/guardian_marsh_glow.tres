@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SpiritKind" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spirit_kind.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+display_name = "GUARDIAN_MARSH_GLOW_NAME"
+behavior = 4
+guardian_style = 4
+boss_accent = Color(0.9, 1, 0.45, 1)
+guardian_rule = "GUARDIAN_MARSH_GLOW_RULE"
+guardian_burst_fraction = 0.15
+guardian_sustain_fraction = 0.13
+guardian_volley_extra = 1
+model = "marsh_glow"
+cell = 384
+lift = -61.0
+visual_scale = 0.3333333333333333
+speed = 58.0
+turn_rate = 3.4
+health = 860
+score_value = 1200
+stagger_seconds = 0.05
+body_scale = 1.14
+tint = Color(1, 1, 1, 1)
