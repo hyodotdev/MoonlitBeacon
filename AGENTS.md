@@ -39,6 +39,7 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 - **Do not write "Phase."** Say step, part or version. CI checks it.
 - **Build it yourself, then prove it.** Measure before, change, test, look at what a player would see.
 - **Do not push without user confirmation.**
+- **Never force-push `main`, never rewrite it, no tags, no GitHub releases.** It started over once, on Dec 29, 2026, and only grows since.
 - **Ask before an unrequested pull request.** A finished feature or workflow checklist is not permission. If the user has already requested the PR, proceed within that scope without asking again or requiring an approval file.
 - **Do not commit `.godot/`.** It holds the signing keystore password.
 

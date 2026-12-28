@@ -1082,5 +1082,5 @@ dialogue, hero lines, and choices, and the title and story stay calm.
 | Purchases | `scripts/iap/` |
 | Tests, and the bot that plays | `tests/`, `tools/` |
 
-`release-2.1.0` is the last tag of the first 2D version, and `release-4.0.1`
-the last one before the 3D night.
+The public history starts with 5.2.0. The 2D game that came before the 3D night
+is not in it; [from 2D to 3D](rebuild.md) tells how the one became the other.

@@ -289,14 +289,10 @@ After confirmation the user uploads themselves. Do not run iOS automatic
 upload either until you have shown the dry-run and Validate results and the
 target IPA, and received a final confirmation.
 
-## 9. Tag and record
+## 9. Record
 
-```bash
-git tag release-<version>
-# Push after user confirmation
-```
-
-Leave the release result in `notes/release/checklist.md`.
+Leave the release result in `notes/release/checklist.md`. No tag and no
+GitHub release: the user wants the versions in the stores only.
 
 ---
 
