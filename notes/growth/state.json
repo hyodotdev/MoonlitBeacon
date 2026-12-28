@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "tracker": {
     "url": "https://github.com/hyodotdev/MoonlitBeacon/issues/1",
     "previousUrl": "https://github.com/hyodotdev/MoonlitBeacon/issues/44",
@@ -1334,7 +1334,8 @@
       "nextReview": "2027-01-04",
       "evidence": [
         "Dec 28: search-rank.json, 23 searches in four countries: first for its own name everywhere, position 65 for one Korean phrase, absent from the results of the other 18 genre searches",
-        "Dec 28: names, short descriptions, subtitles and keywords for five languages in notes/release/store-texts-next.json; Play part checked against the live listing without sending, waits for the user's yes; the App Store part goes with the version after 5.1.0"
+        "Dec 28: names, short descriptions, subtitles and keywords for five languages in notes/release/store-texts-next.json; Play part checked against the live listing without sending, waits for the user's yes; the App Store part goes with the version after 5.1.0",
+        "Dec 29 05:08 KST: the user said yes; the five Google Play titles and short descriptions were sent and read back from the Play API as sent; the public page still showed the old names minutes later"
       ]
     }
   ],

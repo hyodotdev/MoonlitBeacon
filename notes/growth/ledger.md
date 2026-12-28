@@ -352,3 +352,11 @@ are not authoritative over the current user instructions or newer observations.
 - G09 closed: the user wants no featuring nomination. G10 closed: play statistics are open since 5.1.0.
 - Next: Jan 4. Read G18 (Dec 28 - Jan 3) on Jan 7 or later, because the Play console lags about four days. No experiment is
   running. Budget 0 KRW, no message or post sent.
+
+## 2026-12-29 — Google Play names say what the game is
+
+- The user approved G19 for Google Play. Titles and short descriptions in five languages were sent at 05:08 KST and read back
+  from the Play API as sent. Minutes later the public page still showed the old names; Google shows such changes with a delay.
+- Way back: `scripts/apply-play-listing-texts.mjs --check --undo`, then `--apply --undo` with the token it prints.
+- The App Store names wait for the version after 5.1.0, which still waits for review.
+- Changed in the middle of the G18 week (Dec 28 - Jan 3): a move in Play visitors that week cannot be given to one cause.
