@@ -443,3 +443,18 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Not checked | a real phone, sign-in, purchases, the iOS build running |
 | Store answers | App Store, 2026-12-26: Product Interaction also for Analytics; age rating, shared location and dating: No (stays 13+, Korea 12+); China mainland, security assessment and AI content services: No. The game is not sold in China mainland and has no chat, location or AI generation. Look at these again if one of them changes |
 | Statistics server | Open since 2026-12-26 (`notes/release/analytics-launch.md`) |
+
+## 5.2.0 release record (2026-12-29)
+
+| | |
+| --- | --- |
+| Why | the user wanted fewer, larger releases, pieces around the hero that fight instead of only circling, and a finisher thrown by hand |
+| What changed | circling pieces strike and are spent on enemies nearby; a finisher button that needs six pieces; six finishers, grander for a dearer hero; no empty wait in a new place; the corner boxes thin out when the hero walks under them |
+| Versions | Android versionCode 26, iOS build 22, both built from the tree of the first commit of `main` |
+| Balance | bot runs with the same seeds on 5.1.0 and 5.2.0, first and third night, six heroes, 12 runs each: levels 6.6 and 6.8 a minute, kills 108.5 and 113.1, hits 0.7 and 0.5, finishers 2.9 and 2.0. One run of 12 ended in a fall, none before |
+| Checks | 27 played rounds; `verify-fast` 126 checks, none failed; Apple's validation without errors |
+| Play check | the APK cut from the submitted bundle, on the Android 35 emulator without network: title, guest entry, first night, dash, gift cards, continuing after a restart, and the finisher (grey at five pieces, lit at six, empty after the throw) |
+| Not checked | a real phone, touch, sound, sign-in, purchases, the iOS build running |
+| Google Play | uploaded to internal, then promoted to production at 100% in all targeted countries on the web page; handed to Google review on Dec 29 together with the five descriptions that name the second button. Two warnings without effect, as before |
+| App Store | build 22 `VALID`. 5.1.0 was still waiting for review and was withdrawn; the same version record became 5.2.0 with new names, subtitles, keywords, descriptions and notes in 5 languages. Submitted 2026-12-28T22:45:12Z, submission `1f43b457-211f-4be2-be3a-d18e75995786`, one item, released by itself after approval. 5.1.0 was never public there |
+| Store pictures | not taken again: 100 pictures and 10 previews carried over and read back as complete. The descriptions name the finisher button, the pictures do not show it |
