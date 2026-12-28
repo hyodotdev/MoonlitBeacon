@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.1.0 |
+| Version | 5.2.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.1.0.apk` |
+| File | `MoonlitBeacon-5.2.0.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -156,9 +156,10 @@ Power up with relics, light three beacons, and face a changing Guardian
 밤 전체가 작은 3D 세계입니다. 길과 강, 등불 사이에서 영웅·정령·수호자를 만나세요.
 
 ■ 조작
-우하단 대시 버튼을 제외한 화면 어디든 누르면 이동 스틱이 그 자리에 생깁니다.
-공격은 가까운 정령을 향해 자동으로 나갑니다. 위험할 때 우하단 버튼을 눌러
-걷던 방향으로 대시하세요.
+우하단의 두 버튼을 제외한 화면 어디든 누르면 이동 스틱이 그 자리에 생깁니다.
+공격은 가까운 정령을 향해 자동으로 나갑니다. 위험할 때 대시 버튼을 눌러
+걷던 방향으로 대시하세요. 싸우다 보면 칼이 주위에 모입니다. 여섯 개부터
+필살기 버튼으로 한꺼번에 날리세요.
 
 ■ 전투와 성장
 정령이 남긴 불씨 열 개를 모으면 6.5초 동안 월광이 각성해 모든 무기가 강해집니다.
@@ -235,8 +236,9 @@ Nari, signal keeper of Lantern Hollow, has been gone for three days. Light the r
 Light three beacons a Wave to take back her trail across six places. Each beacon restores its place's memory — ribbons, chimes, kettle, bell, boat, lens — with one line. Grow weapons with embers and relics, wake that Guardian, then cash out or face a fiercer Wave. From Wave 2 each gate is a fork: two gates name their destinations.
 
 ■ Controls
-Touch anywhere except the bottom-right dash button and a movement stick appears there.
-Attacks target nearby spirits automatically. Press Dash to burst where you move.
+Touch anywhere but the two buttons and a movement stick appears there.
+Attacks target nearby spirits automatically. Dash bursts where you move.
+Blades gather as you fight. Throw six or more!
 
 ■ Combat and growth
 Collect ten spirit embers to awaken Moonfire for 6.5 seconds and empower every weapon.
@@ -311,9 +313,10 @@ appears only where configured. There are no ads.
 夜がまるごと小さな3Dの世界に。道と川と灯りのあいだで、英雄・精霊・守護者が待っています。
 
 ■ 操作
-右下のダッシュボタン以外なら、画面のどこに触れてもその場所に移動スティックが
-現れます。攻撃は近くの精霊へ自動で放たれます。危険な時は右下のボタンを押し、
-移動方向へダッシュしてください。
+右下の二つのボタン以外なら、画面のどこに触れてもその場所に移動スティックが
+現れます。攻撃は近くの精霊へ自動で放たれます。危険な時はダッシュボタンを押し、
+移動方向へダッシュしてください。戦うほど刃がまわりに集まります。六つから
+必殺技ボタンでまとめて飛ばせます。
 
 ■ 戦闘と成長
 月の火種を10個集めると、6.5秒間「月光覚醒」が発動し、すべての武器が強化されます。
@@ -393,8 +396,9 @@ appears only where configured. There are no ads.
 整个夜晚是一个小小的3D世界：在道路、河流与灯火之间，与英雄、精灵、守护者相遇。
 
 ■ 操作
-触摸右下角冲刺按钮以外的任意位置，移动摇杆就会出现在那里。
-攻击会自动瞄准附近的精灵。遇到危险时点击右下角按钮，向移动方向冲刺。
+触摸右下角两个按钮以外的任意位置，移动摇杆就会出现在那里。
+攻击会自动瞄准附近的精灵。遇到危险时点击冲刺按钮，向移动方向冲刺。
+战斗会让飞刃聚到身边。集齐六个后，按必杀技按钮一口气扔出去。
 
 ■ 战斗与成长
 收集10个月火种，可让“月光觉醒”持续6.5秒并强化所有武器。
@@ -463,8 +467,9 @@ appears only where configured. There are no ads.
 整個夜晚是一個小小的3D世界：在道路、河流與燈火之間，與英雄、精靈、守護者相遇。
 
 ■ 操作
-觸碰右下角衝刺按鈕以外的任意位置，移動搖桿就會出現在那裡。
-攻擊會自動瞄準附近的精靈。遇到危險時點擊右下角按鈕，向移動方向衝刺。
+觸碰右下角兩個按鈕以外的任意位置，移動搖桿就會出現在那裡。
+攻擊會自動瞄準附近的精靈。遇到危險時點擊衝刺按鈕，向移動方向衝刺。
+戰鬥會讓飛刃聚到身邊。集齊六個後，按必殺技按鈕一口氣丟出去。
 
 ■ 戰鬥與成長
 收集10個月火種，可讓「月光覺醒」持續6.5秒並強化所有武器。
@@ -609,8 +614,7 @@ are used.
 Engine         Godot Engine 4.7.1 — MIT License
 Art and UI     Moonlit Beacon — Original assets
 3D models      Created with Meshy (https://www.meshy.ai/) from our own paintings
-Music, sound   Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
-                Kenney UI Audio — Kenney — CC0
+Music, sound   Moonlit Beacon — Original music and sounds
 Font           Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1; Noto Sans CJK SC — Google — SIL Open Font License 1.1
 Store SDK      godot-iap 3.6.1 — OpenIAP contributors — MIT License
 Made by        Hyo Dev
@@ -621,111 +625,123 @@ Source: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.1.0
+Moonlit Beacon 5.2.0
 
-- Beacons and detours no longer hide behind trees and tents.
-- The arrow points at a Guardian even when it is off the screen or behind the small map.
-- Arriving somewhere new, you are told what to expect there.
-- New: the game asks once whether it may collect anonymous play statistics to improve the hard parts. Say no and nothing is sent. You can change your answer in Settings.
+- Swords, fans and stars that circle you now strike whoever comes near
+- Gather six and throw them all with the new finisher button
+- Six heroes, six new finishers
+- No more empty waiting in a new place
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.1.0
+달빛 봉화 5.2.0
 
-- 봉화와 샛길이 나무나 천막 뒤에 숨지 않습니다.
-- 수호자가 화면 밖이나 작은 지도 뒤에 있어도 화살표가 알려 줍니다.
-- 새로운 곳에 들어서면 무엇이 기다리는지 알려 줍니다.
-- 새로 추가: 어려운 곳을 고치기 위해 익명 플레이 통계를 모아도 되는지 한 번 묻습니다. 거절하면 아무것도 보내지 않으며, 설정에서 언제든 바꿀 수 있습니다.
+- 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
+- 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
+- 영웅 여섯 명의 필살기가 모두 새로워졌어요
+- 새로운 곳에 가면 기다림 없이 바로 싸워요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.1.0
+月明かりの烽火 5.2.0
 
-- 烽火や寄り道が木や天幕の後ろに隠れなくなりました。
-- 守護者が画面の外や小さな地図の後ろにいても、矢印が場所を示します。
-- 新しい場所に入ると、何が待っているかをお知らせします。
-- 新機能：難しい箇所を直すため、匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます。
+- まわりを回る剣や扇、星が、近づいた敵を攻撃します
+- 六つ集めたら、必殺技ボタンでまとめて飛ばせます
+- 六人のヒーローの必殺技がすべて新しくなりました
+- 新しい場所でも待たずにすぐ戦えます
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.1.0
+月光烽火 5.2.0
 
-- 烽火和岔路不再被树木或帐篷挡住。
-- 守护者在画面外或小地图后面时，箭头也会指出它的位置。
-- 进入新地点时，会告诉你那里有什么在等着。
-- 新增：为了改进过难的地方，游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改。
+- 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
+- 集齐六个后，按必杀技按钮一口气扔出去
+- 六位英雄的必杀技全部焕然一新
+- 到了新地点，不用等待就能开打
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.1.0
+月光烽火 5.2.0
 
-- 烽火和岔路不再被樹木或帳篷擋住。
-- 守護者在畫面外或小地圖後面時，箭頭也會指出牠的位置。
-- 進入新地點時，會告訴你那裡有什麼在等著。
-- 新增：為了改善過難的地方，遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改。
+- 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
+- 集齊六個後，按必殺技按鈕一口氣丟出去
+- 六位英雄的必殺技全部煥然一新
+- 到了新地點，不用等待就能開打
 ```
+
+The App Store goes from 5.0.1 to 5.2.0, so its text also names what came with 5.1.0.
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.1.0
+Moonlit Beacon 5.2.0
 
-- Beacons and detours no longer hide behind trees and tents.
-- The arrow points at a Guardian even when it is off the screen or behind the small map.
-- Arriving somewhere new, you are told what to expect there.
-- New: the game asks once whether it may collect anonymous play statistics to improve the hard parts. Say no and nothing is sent. You can change your answer in Settings.
+- Swords, fans and stars that circle you now strike whoever comes near
+- Gather six and throw them all with the new finisher button
+- Six heroes, six new finishers
+- No more empty waiting in a new place
+- An arrow points at a Guardian you cannot see
+- The game asks once whether it may collect anonymous play statistics. Say no and nothing is sent; change it any time in Settings
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.1.0
+달빛 봉화 5.2.0
 
-- 봉화와 샛길이 나무나 천막 뒤에 숨지 않습니다.
-- 수호자가 화면 밖이나 작은 지도 뒤에 있어도 화살표가 알려 줍니다.
-- 새로운 곳에 들어서면 무엇이 기다리는지 알려 줍니다.
-- 새로 추가: 어려운 곳을 고치기 위해 익명 플레이 통계를 모아도 되는지 한 번 묻습니다. 거절하면 아무것도 보내지 않으며, 설정에서 언제든 바꿀 수 있습니다.
+- 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
+- 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
+- 영웅 여섯 명의 필살기가 모두 새로워졌어요
+- 새로운 곳에 가면 기다림 없이 바로 싸워요
+- 보이지 않는 수호자는 화살표가 알려 줘요
+- 익명 플레이 통계를 모아도 되는지 한 번 물어요. 거절하면 아무것도 보내지 않고, 설정에서 언제든 바꿀 수 있어요
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.1.0
+月明かりの烽火 5.2.0
 
-- 烽火や寄り道が木や天幕の後ろに隠れなくなりました。
-- 守護者が画面の外や小さな地図の後ろにいても、矢印が場所を示します。
-- 新しい場所に入ると、何が待っているかをお知らせします。
-- 新機能：難しい箇所を直すため、匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます。
+- まわりを回る剣や扇、星が、近づいた敵を攻撃します
+- 六つ集めたら、必殺技ボタンでまとめて飛ばせます
+- 六人のヒーローの必殺技がすべて新しくなりました
+- 新しい場所でも待たずにすぐ戦えます
+- 見えない守護者は矢印が教えてくれます
+- 匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.1.0
+月光烽火 5.2.0
 
-- 烽火和岔路不再被树木或帐篷挡住。
-- 守护者在画面外或小地图后面时，箭头也会指出它的位置。
-- 进入新地点时，会告诉你那里有什么在等着。
-- 新增：为了改进过难的地方，游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改。
+- 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
+- 集齐六个后，按必杀技按钮一口气扔出去
+- 六位英雄的必杀技全部焕然一新
+- 到了新地点，不用等待就能开打
+- 看不见守护者时，箭头会指出它的位置
+- 游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.1.0
+月光烽火 5.2.0
 
-- 烽火和岔路不再被樹木或帳篷擋住。
-- 守護者在畫面外或小地圖後面時，箭頭也會指出牠的位置。
-- 進入新地點時，會告訴你那裡有什麼在等著。
-- 新增：為了改善過難的地方，遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改。
+- 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
+- 集齊六個後，按必殺技按鈕一口氣丟出去
+- 六位英雄的必殺技全部煥然一新
+- 到了新地點，不用等待就能開打
+- 看不見守護者時，箭頭會指出牠的位置
+- 遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改
 ```
 
 ## Bug reports

@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 	if _pop > 0.0:
 		_pop = maxf(_pop - delta * 3.4, 0.0)
 		queue_redraw()
-	if pieces >= Finisher.PIECES:
+	if pieces >= Finisher.READY:
 		_beat += delta
 		if _beat > 0.12:
 			_beat = 0.0
@@ -153,21 +153,21 @@ func _draw_face(to: RID) -> void:
 		(atlas.atlas if atlas != null else face).get_rid())
 
 
-## Six notches round the face, one for every piece that circles the hero.
+## Notches round the face, one for every piece that circles the hero.
 func _draw_notches(to: RID) -> void:
 	var turn: float = TAU / float(Finisher.PIECES)
-	var full: bool = pieces >= Finisher.PIECES
+	var full: bool = pieces >= Finisher.READY
 	Paper.piece(to, Cutout.round_piece(MIDDLE, NOTCH + 3.4, 8), Paper.INK, 2.2)
 	for index in Finisher.PIECES:
-		var from: float = -PI * 0.5 + turn * float(index) + 0.09
+		var from: float = -PI * 0.5 + turn * float(index) + 0.05
 		var share: float = 1.0 if index < pieces else (part if index == pieces else 0.0)
-		_wedge(to, from, turn - 0.18, 0.0, Color(0.36, 0.31, 0.4))
+		_wedge(to, from, turn - 0.1, 0.0, Color(0.36, 0.31, 0.4))
 		if share > 0.02:
 			var grow: float = _pop * 2.4 if index == pieces - 1 else 0.0
 			var tone: Color = Paper.OCHRE if index < pieces else Paper.OCHRE.darkened(0.3)
-			if full:
+			if full and index < pieces:
 				tone = Paper.OCHRE.lerp(Paper.PULP, 0.45 + 0.35 * sin(float(index) * 1.9 + float(_ticks)))
-			_wedge(to, from, (turn - 0.18) * share, grow, tone)
+			_wedge(to, from, (turn - 0.1) * share, grow, tone)
 
 
 func _wedge(to: RID, from: float, span: float, grow: float, tone: Color) -> void:

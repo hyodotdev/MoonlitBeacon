@@ -2,10 +2,9 @@ extends Control
 
 ## Credits.
 ##
-## **This screen is not here because we wanted extra UI.** Galmuri and Noto's
-## OFL and Godot's MIT require attribution. Ninja Adventure and Kenney are CC0
-## so there is no duty, but they are listed anyway. The 3D models were made with Meshy, whose
-## free plan asks for the name.
+## **This screen is not here because we wanted extra UI.** The OFL of the two fonts and Godot's
+## MIT require attribution. The 3D models were made with Meshy, whose free plan asks for the
+## name. The sound packs of the first versions are no longer played, so they are not listed.
 ##
 ## Copy here must match the "credit-screen wording" in
 ## `docs/assets/third-party.md`. When assets grow, change both places.
@@ -17,13 +16,9 @@ signal closed
 ## Person names and pack names stay as-is in every language. Translate
 ## `Pixel-Boy` and the author can no longer be found.
 const ROWS: Array = [
-	["CREDITS_ENGINE", "Godot Engine 4.7.1\nMIT License"],
+	["CREDITS_ENGINE", "Godot Engine 4.7\nMIT License"],
 	["CREDITS_ART", "Moonlit Beacon · Original assets\n3D models created with Meshy"],
-	[
-		"CREDITS_SOUND",
-		"Ninja Adventure Asset Pack\nPixel-Boy and AAA · CC0\n"
-		+ "Kenney UI Audio\nKenney · CC0",
-	],
+	["CREDITS_SOUND", "Moonlit Beacon · Original music and sounds"],
 	[
 		"CREDITS_FONT",
 		# The makers of the letters, and the licence both of them carry.

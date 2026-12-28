@@ -19,13 +19,29 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_ranks()
 	_test_gauge()
 	_test_bow()
 	await _test_night()
 	# A script error ends a part without failing anything, so each one says when it got through.
-	_expect(_through == 2 + HEROES.size(), "every part ran to its end (%d)" % _through)
+	_expect(_through == 3 + HEROES.size(), "every part ran to its end (%d)" % _through)
 	print("finisher: %d checks, %d failed" % [_checked, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## The dearer the hero, the grander it looks.
+func _test_ranks() -> void:
+	var before: float = -1.0
+	for index in HEROES.size():
+		var hero := load("res://resources/heroes/%s.tres" % HEROES[index]) as Hero
+		var price: float = 0.0
+		for product: String in Shop.CATALOG:
+			if product.ends_with("hero_" + HEROES[index]):
+				price = str(Shop.CATALOG[product]["usd_price"]).trim_prefix("$").to_float()
+		_expect(int(BladeStorm.STYLES[hero.attack_profile]["show"]) == index, "%s: as grand as it is dear" % HEROES[index])
+		_expect(price > before, "%s costs more than the one before (%.2f)" % [HEROES[index], price])
+		before = price
+	_through += 1
 
 
 func _test_gauge() -> void:
@@ -34,15 +50,23 @@ func _test_gauge() -> void:
 	var forged: int = 0
 	for kill in int(Finisher.full_at(1)):
 		forged += int(gauge.gain(Finisher.KILL, 1))
-	_expect(forged == Finisher.PIECES and gauge.is_full(), "a night's first pack forges all six (%d)" % forged)
+	_expect(forged == Finisher.PIECES and gauge.is_full(), "a night's first packs forge all twelve (%d)" % forged)
 	gauge.gain(50.0, 1)
-	_expect(gauge.pieces() == Finisher.PIECES, "and never a seventh")
+	_expect(gauge.pieces() == Finisher.PIECES, "and never one more")
 	gauge.spend()
 	_expect(gauge.pieces() == 0 and gauge.spent == 1, "thrown is spent")
+	gauge.gain(Finisher.full_at(1) * 0.49, 1)
+	_expect(not gauge.is_ready() and gauge.pieces() == Finisher.READY - 1, "five are too few")
+	gauge.gain(Finisher.full_at(1) * 0.02, 1)
+	_expect(gauge.is_ready() and not gauge.is_full(), "six can be thrown, and there is room for more")
+	for profile: int in BladeStorm.STYLES:
+		_expect(is_equal_approx(BladeStorm.force_of(profile, Finisher.READY), 1.0), "six are the plain blow")
+		var rains: bool = int(BladeStorm.STYLES[profile]["way"]) == BladeStorm.Way.FALL
+		_expect(rains or BladeStorm.force_of(profile, Finisher.PIECES) >= 1.5, "twelve strike harder")
 	for cycle in range(2, 120):
 		_expect(Finisher.full_at(cycle) >= Finisher.full_at(cycle - 1), "a later night asks for more")
 	_expect(Finisher.full_at(1000) == Finisher.FULL_MOST, "but not for ever")
-	_expect(Finisher.GUARDIAN / Finisher.full_at(5) > 1.0, "a guardian fight fills it at least once")
+	_expect(Finisher.GUARDIAN / Finisher.full_at(5) >= 1.0, "a guardian fight fills it once, or makes it ready twice")
 	_through += 1
 
 
@@ -116,11 +140,18 @@ func _test_night() -> void:
 func _test_hero(arena: Node2D, name_of: String, first: bool) -> void:
 	var player := arena.get("_player") as Player
 	var gauge := arena.get("_finisher") as Finisher
-	arena.call("_charge_finisher", Finisher.full_at(1) * 0.5)
+	var button := arena.get("_finisher_button") as FinisherButton
+	_expect(button.guard == StageShots.GUARDS[(arena.call("_hero_for_run") as Hero).attack_profile],
+		"%s: the button shows what this hero saves up" % name_of)
+	arena.call("_charge_finisher", Finisher.full_at(1) * 0.25)
+	button.pressed.emit()
+	_expect(gauge.pieces() == 3 and gauge.spent == 0, "%s: three are not enough to throw" % name_of)
 	var ring := arena.get("_ring") as MoonRing
-	_expect(ring != null and ring.forged == 3, "%s: half a gauge is three pieces" % name_of)
+	_expect(ring != null and ring.forged == 3, "%s: a quarter of the gauge is three pieces" % name_of)
 	if ring == null:
 		return
+	# Nobody gets one of them before this is looked at by itself (`_test_darts`).
+	ring.set("_rest", 9999.0)
 	var owned: int = ring.count
 	_expect(ring.visible_count() == owned + 3, "%s: and they all circle" % name_of)
 	arena.call("_recompute")
@@ -128,26 +159,43 @@ func _test_hero(arena: Node2D, name_of: String, first: bool) -> void:
 	_expect(ring != null and ring.forged == 3, "%s: losing a relic does not lose them" % name_of)
 	if ring == null:
 		return
+	await _test_darts(arena, ring, name_of)
+	ring.set("_rest", 9999.0)
 	arena.call("_charge_finisher", 999.0)
+	_expect(ring.visible_count() == mini(owned + 12, MoonRing.INNER + MoonRing.OUTER), "%s: twelve circle" % name_of)
+	_expect(button.is_ready() and button.pieces == 12, "%s: the button says so" % name_of)
+	for _i in 40:
+		ring._physics_process(0.05)
+	for index in ring.visible_count():
+		for other in index:
+			_expect(ring.spot(index).distance_to(ring.spot(other)) > MoonRing.ORB_SIZE * 1.5,
+				"%s: no two in one spot" % name_of)
 	for spirit in (arena.get("_spirits") as Array).duplicate():
 		if is_instance_valid(spirit):
 			spirit.queue_free()
 	(arena.get("_spirits") as Array).clear()
-	arena.call("_tick_finisher", 0.01)
-	_expect(gauge.is_full(), "%s: it waits for company" % name_of)
+	button.pressed.emit()
+	_expect(gauge.is_full() and gauge.spent == 0, "%s: with nobody there nothing is wasted" % name_of)
+	await _test_reach(arena, button, name_of)
 	var crowd: Array[Node2D] = []
 	for way in 6:
 		var spirit: Node2D = arena.call("_summon", player.position + Vector2.from_angle(float(way) * 1.05) * 74.0,
 			"res://resources/stalker.tres", 5000.0) as Node2D
 		crowd.append(spirit)
-	for _i in 200:
-		if gauge.spent > 0:
+	for _i in 600:
+		if arena.call("_nearest_in", BladeStorm.REACH) != null:
 			break
 		await get_tree().process_frame
-	_expect(gauge.spent == 1 and gauge.pieces() == 0, "%s: it goes off by itself and is spent" % name_of)
+	for _i in 6:
+		await get_tree().physics_frame
+	_expect(gauge.is_full() and gauge.spent == 0, "%s: it never goes off by itself" % name_of)
+	var held: int = ring.visible_count()
+	button.pressed.emit()
+	_expect(gauge.spent == 1 and gauge.pieces() == 0, "%s: a press throws it and it is spent" % name_of)
+	_expect(button.pieces == 0, "%s: the button is empty again" % name_of)
 	_expect(ring.visible_count() == 0, "%s: nothing circles while it is thrown" % name_of)
 	var storm := arena.get("_storm") as BladeStorm
-	_expect(storm != null and storm.pieces.size() == mini(owned + 6, MoonRing.MAX_VISIBLE_ORBS),
+	_expect(storm != null and storm.pieces.size() == held,
 		"%s: all that circled is thrown" % name_of)
 	if first:
 		var field := arena.get("_bullets") as BulletField
@@ -165,7 +213,98 @@ func _test_hero(arena: Node2D, name_of: String, first: bool) -> void:
 			break
 		await get_tree().process_frame
 	_expect(not ring.away and ring.visible_count() == owned + ring.forged, "%s: what a relic gave comes back" % name_of)
+	gauge.filled = 1.0
+	arena.call("_sync_finisher")
+	ring.away = true
+	button.pressed.emit()
+	_expect(gauge.is_full() and gauge.spent == 1, "%s: no press while the last ones are still away" % name_of)
+	ring.away = false
+	# What a run that goes on after a fall does.
+	ring.free()
+	arena.set("_ring", null)
+	arena.call("_rebuild_aux_weapons")
+	ring = arena.get("_ring") as MoonRing
+	_expect(ring != null and ring.forged == Finisher.PIECES, "%s: after a fall what was saved circles again" % name_of)
 	_through += 1
+
+
+## A finisher that could not hit the only one there is not spent on them.
+func _test_reach(arena: Node2D, button: FinisherButton, name_of: String) -> void:
+	var gauge := arena.get("_finisher") as Finisher
+	var player := arena.get("_player") as Player
+	var reach: float = BladeStorm.reach_of((arena.call("_hero_for_run") as Hero).attack_profile)
+	var far: Node2D = arena.call("_summon", player.position + Vector2(reach + 25.0, 0.0),
+		"res://resources/stalker.tres", 5000.0) as Node2D
+	for _i in 600:
+		if far.is_attackable():
+			break
+		await get_tree().process_frame
+	far.set_physics_process(false)
+	far.global_position = player.global_position + Vector2(reach + 25.0, 0.0)
+	button.pressed.emit()
+	_expect(gauge.is_full() and gauge.spent == 0, "%s: nothing is thrown at who is out of reach" % name_of)
+	(arena.get("_spirits") as Array).erase(far)
+	far.queue_free()
+	await get_tree().process_frame
+
+
+## What goes round is not an ornament: whoever comes near gets one, it is spent, and what the finisher
+## needs stays.
+func _test_darts(arena: Node2D, ring: MoonRing, name_of: String) -> void:
+	var gauge := arena.get("_finisher") as Finisher
+	var player := arena.get("_player") as Player
+	var spirits := arena.get("_spirits") as Array
+	for spirit in spirits.duplicate():
+		if is_instance_valid(spirit):
+			spirit.queue_free()
+	spirits.clear()
+	gauge.filled = 3.5 / float(Finisher.PIECES)
+	arena.call("_sync_finisher")
+	ring.set("_rest", 0.0)
+	ring._physics_process(0.02)
+	_expect(gauge.pieces() == 3 and ring.darts.is_empty(), "%s: with nobody near none goes out" % name_of)
+	var near: Node2D = arena.call("_summon", player.position + Vector2(84, 0), "res://resources/stalker.tres", 5000.0) as Node2D
+	for _i in 600:
+		if near.is_attackable():
+			break
+		await get_tree().process_frame
+	near.set_physics_process(false)
+	near.global_position = player.global_position + Vector2(84, 0)
+	ring.set_physics_process(false)
+	ring.darts.clear()
+	gauge.filled = 3.5 / float(Finisher.PIECES)
+	arena.call("_sync_finisher")
+	ring.set("_rest", 0.0)
+	var before: float = near.get("_health")
+	ring._physics_process(0.02)
+	_expect(ring.darts.size() == 1 and gauge.pieces() == 2 and ring.forged == 2, "%s: one goes for who is near and is spent" % name_of)
+	ring._physics_process(0.02)
+	_expect(ring.darts.size() <= 1 and gauge.pieces() == 2, "%s: and not all of them at once" % name_of)
+	for _i in 60:
+		ring._physics_process(0.02)
+	_expect(ring.darts.is_empty() and float(near.get("_health")) < before, "%s: it strikes" % name_of)
+	gauge.filled = 6.5 / float(Finisher.PIECES)
+	arena.call("_sync_finisher")
+	ring.set("_rest", 0.0)
+	ring._physics_process(0.02)
+	_expect(ring.darts.is_empty() and gauge.is_ready(), "%s: the six for the finisher are kept" % name_of)
+	gauge.filled = 8.5 / float(Finisher.PIECES)
+	arena.call("_sync_finisher")
+	ring._physics_process(0.02)
+	_expect(ring.darts.size() == 1 and gauge.pieces() == 7, "%s: what is over goes out" % name_of)
+	spirits.erase(near)
+	near.queue_free()
+	await get_tree().process_frame
+	ring._physics_process(0.02)
+	_expect(ring.darts.is_empty() and gauge.pieces() == 8, "%s: with nobody left to strike it is back" % name_of)
+	gauge.filled = 5.5 / float(Finisher.PIECES)
+	arena.call("_sync_finisher")
+	arena.call("_on_piece_back")
+	_expect(gauge.is_ready(), "%s: one that comes back can be the sixth" % name_of)
+	var said: Array = (arena.get("_numbers") as DamageNumbers).get("_numbers") as Array
+	_expect(said.any(func(line: Dictionary) -> bool: return str(line["text"]) == tr("FINISHER_READY")),
+		"%s: and that is said" % name_of)
+	ring.set_physics_process(true)
 
 
 func _expect(passed: bool, what: String) -> void:

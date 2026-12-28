@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/relic_panel.tscn" id="relic"]
 [ext_resource type="PackedScene" path="res://scenes/ui/run_choice_panel.tscn" id="runchoice"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dash_button.tscn" id="dashbtn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/finisher_button.tscn" id="finishbtn"]
 [ext_resource type="Script" path="res://scripts/ui/beacon_compass.gd" id="compass"]
 [ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/virtual_stick.tscn" id="stick"]
@@ -165,6 +166,8 @@ offset_right = 0.0
 grow_horizontal = 2
 
 [node name="Dash" parent="Ui" instance=ExtResource("dashbtn")]
+
+[node name="Finisher" parent="Ui" instance=ExtResource("finishbtn")]
 
 [node name="Compass" type="Control" parent="Ui"]
 modulate = Color(1, 1, 1, 0)

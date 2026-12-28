@@ -105,6 +105,9 @@ const QUIET_FADE_SPEED: float = 2.6
 
 ## `Label -> seconds of full brightness left`.
 var _quiet_hold: Dictionary = {}
+## How much is left of a corner while the hero stands behind it, and how near is near.
+const THIN: float = 0.25
+const WAY_ROOM: float = 14.0
 ## `Label -> the text it last showed`, so a setter called every frame with the
 ## same value does not read as a change.
 var _quiet_text: Dictionary = {}
@@ -158,6 +161,23 @@ func _lay_out_map(lines: int) -> void:
 ## Where the small map lies on the screen, for the pointers that must not count on what is behind it.
 func map_paper() -> Rect2:
 	return _sheet.get_global_rect()
+
+
+## The camera stops at the edge of the map and the hero walks on, right under the paper in a corner.
+## Whoever stands there has to be seen, and what comes at them too. `body` is the hero on the screen.
+func make_way(body: Rect2, delta: float, buttons: Array[Control] = []) -> void:
+	var map: bool = _sheet.get_global_rect().grow(WAY_ROOM).intersects(body)
+	for part: CanvasItem in [_sheet, minimap, $RightPanel]:
+		_thin(part, map, delta)
+	for part: Control in [hero_tag, $LeftPanel, _moonfire_gauge]:
+		_thin(part, part.is_visible_in_tree() and part.get_global_rect().grow(WAY_ROOM).intersects(body), delta)
+	for button: Control in buttons:
+		button.self_modulate.a = move_toward(button.self_modulate.a,
+			THIN if button.get_global_rect().intersects(body) else 1.0, delta * 5.0)
+
+
+func _thin(part: CanvasItem, covers: bool, delta: float) -> void:
+	part.modulate.a = move_toward(part.modulate.a, THIN if covers else 1.0, delta * 5.0)
 
 
 ## The hero whose face looks out of the corner.
@@ -537,10 +557,10 @@ func set_finisher(pieces: int, part: float) -> void:
 
 
 ## The hero's face and the name of the finisher shoot across the left of the screen.
-func play_finisher(face: Texture2D, text: String, tone: Color) -> void:
+func play_finisher(face: Texture2D, text: String, tone: Color, rank: int = 0) -> void:
 	hero_tag.feel("angry", 1.4)
 	_cut.position = Vector2(0.0, size.y * 0.5 - 2.0)
-	_cut.play(face, text, tone, _banner.get_theme_font("font"))
+	_cut.play(face, text, tone, _banner.get_theme_font("font"), rank)
 
 
 ## Lifetime and direction of a core dropped by a hit.

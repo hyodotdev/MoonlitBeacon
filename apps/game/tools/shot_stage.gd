@@ -9,8 +9,8 @@ extends Node
 ## `walk=1` lets the hero stroll, `near=<piece>` starts beside a piece of the room, `beacon=1` or
 ## `gate=1` beside a lit beacon or an open gate. `hits=1` draws what a shot can hit over the picture,
 ## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
-## sends the bullets back at that frame. `finish=60` fills the finisher at that frame, `toss=1` has things thrown. `high=1212` makes
-## the window taller, as on a tablet, and `png=1` saves without loss. Lives in `tools/`, so it is never exported.
+## sends the bullets back at that frame. `finish=60` throws a full finisher at that frame, `toss=1` has things thrown. `high=1212` makes
+## the window taller, as on a tablet, `save=9` saves up nine pieces and lets them go out quickly, and `png=1` saves without loss. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -21,7 +21,7 @@ var _args: Dictionary = {
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
 	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
-	"finish": "0", "toss": "0", "high": "0", "png": "0",
+	"finish": "0", "toss": "0", "high": "0", "png": "0", "save": "0",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -108,8 +108,14 @@ func _run() -> void:
 					break
 		if frame == int(_args["answer"]) and frame > 0:
 			_arena.call("_moonlit_return")
+		if frame == maxi(int(_args["finish"]) - 40, 1) and int(_args["finish"]) > 0:
+			_arena.call("_charge_finisher", 999.0)
+		if int(_args["save"]) > 0 and frame % 24 == 10:
+			(_arena.get("_finisher") as Finisher).filled = (float(_args["save"]) + 0.5) / float(Finisher.PIECES)
+			_arena.call("_sync_finisher")
+			(_arena.get("_ring") as MoonRing).set("_rest", 0.0)
 		if frame == int(_args["finish"]) and frame > 0:
-			(_arena.get("_finisher") as Finisher).gain(999.0, 1)
+			_arena.call("_on_finisher_pressed")
 		var boss: Node2D = _arena.get("_guardian") as Node2D
 		if _args["toss"] == "1" and frame % 70 == 10 and is_instance_valid(boss):
 			# As it throws on the sixth night, with what flies on from the landing.

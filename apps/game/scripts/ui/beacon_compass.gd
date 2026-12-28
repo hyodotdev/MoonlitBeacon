@@ -36,10 +36,10 @@ const TOP_HUD_SAFE_Y: float = 126.0
 const GUARDIAN_HUD_SAFE_Y: float = 156.0
 ## Down the left side the chips, the build lines and the ember gauge reach lower than that.
 const LEFT_HUD_SAFE := Vector2(230.0, 172.0)
-## The voice strip lies along the bottom, and the dash button fills the lower right corner.
+## The voice strip lies along the bottom, and the finisher and the dash fill the lower right corner.
 ## A pointer needs room below it for its word as well.
 const BOTTOM_HUD_SAFE_Y: float = 80.0
-const DASH_SAFE := Vector2(112.0, 102.0)
+const BUTTONS_SAFE := Vector2(124.0, 176.0)
 ## The small map hangs under the panel on the right.
 const MAP_SAFE := Vector2(156.0, 170.0)
 ## One step of the hero, in map pixels: the word below counts them down.
@@ -260,7 +260,7 @@ func _edge_point(direction: Vector2, safe_rect: Rect2) -> Vector2:
 
 ## How low a pointer may stand at `x`.
 func _lowest(x: float, safe_rect: Rect2) -> float:
-	return safe_rect.end.y - (DASH_SAFE.y if x > safe_rect.end.x - DASH_SAFE.x
+	return safe_rect.end.y - (BUTTONS_SAFE.y if x > safe_rect.end.x - BUTTONS_SAFE.x
 		else BOTTOM_HUD_SAFE_Y)
 
 

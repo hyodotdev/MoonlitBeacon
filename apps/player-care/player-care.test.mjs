@@ -53,7 +53,7 @@ const TERMS_TOKENS = {
     'adds no extra fees or refund windows',
     'do not submit false records',
     'handled as described in the Privacy Policy',
-    'shared under the MIT License',
+    'shared under the AGPL-3.0 license',
   ],
   ko: [
     '게임을 시작하면 이 약관과',
@@ -63,7 +63,7 @@ const TERMS_TOKENS = {
     '별도 수수료나 환불 기한',
     '거짓 기록을 올리거나',
     '개인정보처리방침대로',
-    'MIT 라이선스',
+    'AGPL-3.0 라이선스',
   ],
   ja: [
     'ゲームを始めるとこの規約と',
@@ -73,7 +73,7 @@ const TERMS_TOKENS = {
     '手数料や返金期限はありません',
     '偽りの記録を送ったり',
     'プライバシーポリシーのとおり',
-    'MITライセンスで共有',
+    'AGPL-3.0ライセンスで共有',
   ],
   'zh-Hans': [
     '开始游戏即表示您接受本条款',
@@ -83,7 +83,7 @@ const TERMS_TOKENS = {
     '不另设费用或退款期限',
     '不要提交虚假记录',
     '按隐私政策处理',
-    '按 MIT 许可证共享',
+    '按 AGPL-3.0 许可证共享',
   ],
   'zh-Hant': [
     '開始遊戲即表示您接受本條款',
@@ -93,7 +93,7 @@ const TERMS_TOKENS = {
     '不另設費用或退款期限',
     '不要提交虛假紀錄',
     '按隱私權政策處理',
-    '按 MIT 授權共享',
+    '按 AGPL-3.0 授權共享',
   ],
 };
 

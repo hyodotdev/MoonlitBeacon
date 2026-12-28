@@ -158,5 +158,52 @@ static func rabbit_moon(to: RID, at: Vector2, radius: float, full: float) -> voi
 		maxf(radius * 0.045, 0.7), moon, true)
 
 
+## What a hero saves up for the finisher, about 30 across. The names are those of `StageShots.GUARDS`.
+static func charm(to: RID, what: String, at: Vector2, big: float, colour: Color, lit: bool) -> void:
+	var lean := Transform2D(0.7, Vector2.ONE * big, 0.0, at)
+	var grip: Color = Paper.OCHRE if lit else Paper.ASH.darkened(0.35)
+	match what:
+		"lantern":
+			lantern(to, at + Vector2(0.0, -16.0) * big, lit, 0.0, 1.0, big * 1.7)
+		"fan":
+			var leaf := PackedVector2Array([Vector2(0.0, 13.0)])
+			for step in 9:
+				leaf.append(Vector2(0.0, 13.0) + Vector2.from_angle(-PI * 0.5 + (float(step) / 8.0 - 0.5) * 2.1)
+					* (25.0 if step % 2 == 0 else 23.4))
+			var fan := Transform2D(0.16, Vector2.ONE * big, 0.0, at)
+			Paper.piece(to, fan * leaf, colour, 1.2)
+			for step in 5:
+				var rib: Vector2 = Vector2.from_angle(-PI * 0.5 + (float(step) / 4.0 - 0.5) * 1.8) * 22.0
+				RenderingServer.canvas_item_add_line(to, fan * Vector2(0.0, 13.0), fan * (Vector2(0.0, 13.0) + rib),
+					Color(Paper.INK, 0.55), 1.0, true)
+			RenderingServer.canvas_item_add_circle(to, fan * Vector2(0.0, 12.0), 2.6 * big, grip, true)
+		"shield":
+			var upright := Transform2D(0.0, Vector2.ONE * big, 0.0, at)
+			Paper.piece(to, upright * worn([Vector2(-13.0, -12.0), Vector2(0.0, -15.5), Vector2(13.0, -12.0),
+				Vector2(11.5, 4.0), Vector2(0.0, 16.0), Vector2(-11.5, 4.0)], 1), colour, 1.2)
+			_flat(to, upright * PackedVector2Array([Vector2(-1.8, -12.6), Vector2(1.8, -12.6), Vector2(1.6, 11.6),
+				Vector2(-1.6, 11.6)]), grip)
+			_flat(to, upright * PackedVector2Array([Vector2(-11.0, -5.4), Vector2(11.0, -5.4), Vector2(10.8, -2.0),
+				Vector2(-10.8, -2.0)]), grip)
+		"dark_moon":
+			Paper.piece(to, round_piece(at, 14.0 * big, 7), colour, 1.2)
+			_flat(to, round_piece(at + Vector2(3.4, -2.2) * big, 11.4 * big, 8), Paper.INK)
+		"star":
+			var points := PackedVector2Array()
+			for step in 10:
+				points.append(Vector2.from_angle(-PI * 0.5 + TAU * float(step) / 10.0) * (16.5 if step % 2 == 0 else 7.6))
+			Paper.piece(to, Transform2D(0.12, Vector2.ONE * big, 0.0, at) * points, colour, 1.2)
+		_:
+			# A sword on its way up.
+			Paper.piece(to, lean * PackedVector2Array([Vector2(0.0, -20.0), Vector2(3.9, -14.0), Vector2(3.5, 6.0),
+				Vector2(-3.5, 6.0), Vector2(-3.9, -14.0)]), colour, 1.2)
+			RenderingServer.canvas_item_add_line(to, lean * Vector2(0.0, -15.0), lean * Vector2(0.0, 4.0),
+				Color(Paper.INK, 0.35), 1.0, true)
+			_flat(to, lean * PackedVector2Array([Vector2(-8.0, 5.4), Vector2(8.0, 5.4), Vector2(7.2, 9.0),
+				Vector2(-7.2, 9.0)]), grip)
+			_flat(to, lean * PackedVector2Array([Vector2(-2.0, 9.0), Vector2(2.0, 9.0), Vector2(2.4, 17.0),
+				Vector2(-2.4, 17.0)]), Paper.INK)
+
+
 static func _flat(to: RID, shape: PackedVector2Array, color: Color) -> void:
 	RenderingServer.canvas_item_add_polygon(to, shape, PackedColorArray([color]))

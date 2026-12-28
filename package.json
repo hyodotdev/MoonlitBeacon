@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "description": "Moonlit Beacon — a Godot 4 action game",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "repository": "github:hyodotdev/MoonlitBeacon",
   "engines": {
     "node": ">=20"

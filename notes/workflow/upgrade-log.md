@@ -5,6 +5,36 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-29 — `/loop-enhance 10`, the finisher in the player's hand
+
+Twenty-seven rounds, then 48 whole runs and 12 guardian fights of the bot, half of them on 5.1.0, with the same seeds. All six heroes on
+the first, third and sixth night.
+
+**Changed.**
+
+- Every new place was empty for some fifteen seconds. With nobody near, the next pack now comes from the nearest entrance outside the picture.
+- The finisher went off by itself. Now up to twelve pieces circle, and a button throws them from the sixth on.
+- The user: "it only goes round and hits nobody". A saved piece now leaves the circle for whoever comes near and is spent. Once six are
+  there they are kept, or "ready" would come and go.
+- Each finisher has a look of its own, grander with the price of the hero. The strength does not follow the price.
+- At the edge of the map the hero stood under the small map. Corners turn thin while somebody is behind them.
+- The credits named sound packs that are long gone.
+- From the review: three heroes could throw everything at somebody they cannot reach (`BladeStorm.reach_of`), the black sun and the star
+  map jumped to the crowd in one frame, and after a fall the saved pieces did not circle until the next kill.
+
+**5.1.0 and this version.** Level and kills a minute within ten per cent on every night, guardian fights as long as before, hits 0.57 -> 0.42 a
+minute, empty stretches 0.37 -> 0.30 a minute, a finisher about every 30 seconds.
+
+**Thrown away.** One piece every 2.4 seconds: on the first night nothing was ever left for the finisher. Going for the nearest spirit first:
+it stood inside the circle and nobody saw the piece fly.
+
+**A trap of the tools.** A window nobody can see is not drawn, and a whole film showed one frame. The bot now draws before every picture.
+Compare versions with `--fixed-fps 60`, or the load of the machine decides who is hit.
+
+**Left for the next model.** Guardians fall in 19 to 30 seconds to a bot. In one of 24 runs it stood for seven seconds before a pickup in the
+camp it could not reach. A bot that dodges out of the keeper's range
+can make one fight last 80 seconds; compare medians of a dozen. Touch, sound and the speed of a real phone were not checked.
+
 ## 2026-12-26 — `/loop-enhance 10`
 
 Twenty-eight rounds in the end: ten, eight replays of a fix, and two more batches of five because the fixes went on. All six heroes, all

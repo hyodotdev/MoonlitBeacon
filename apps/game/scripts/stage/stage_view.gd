@@ -76,6 +76,8 @@ func open(player: Player, hero_id: String, hero: Hero, field: DefeatField, tone_
 	_shots.guard = StageShots.GUARDS[hero.attack_profile]
 	_shots.guard_tone = StageShots.GUARD_TONES.get(_shots.guard, hero.projectile_primary)
 	_shots.prepare(_shots.guard)
+	if _shots.guard == "fan":
+		_shots.prepare("petals")          # What streams behind the fans of the finisher
 	Flight.staged = true
 	get_viewport().canvas_cull_mask &= ~StageFloor.LAYER
 	get_viewport().size_changed.connect(_reshape, CONNECT_DEFERRED)
@@ -172,7 +174,9 @@ func _process(delta: float) -> void:
 	# The night goes dark round a finisher while it gathers.
 	var gathers: bool = false
 	for storm: Node in get_tree().get_nodes_in_group(BladeStorm.GROUP):
-		gathers = gathers or (storm as BladeStorm).is_rising()
+		# The two dearest keep it dark until their last blow.
+		gathers = gathers or (storm as BladeStorm).is_rising() \
+			or ((storm as BladeStorm).show_rank() >= 4 and (storm as BladeStorm).still_dark())
 	_dim = move_toward(_dim, 0.42 if gathers else 1.0, delta * (6.0 if gathers else 2.4))
 	var tone: Color = _tone_of.modulate * _light * Color(_dim, _dim, lerpf(1.0, _dim, 0.8))
 	_shine(tone)

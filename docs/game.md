@@ -12,11 +12,11 @@
 | Orientation | landscape locked (Sensor Landscape) |
 | Internal resolution | 808 × 360 — exactly 1/3 of Pixel 10 landscape, integer 3× scale |
 | Stretch | mode `canvas_items` / aspect `expand` |
-| Controls | full-screen floating move stick / bottom-right dash button / auto-attack |
+| Controls | full-screen floating move stick / dash and finisher buttons at the bottom right / auto-attack |
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.1.0 (iOS build 21 / Android versionCode 25) |
+| Project version | 5.2.0 (iOS build 22 / Android versionCode 26) |
 
 ### One-line pitch
 
@@ -99,16 +99,17 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
 
 ## 3. Exact shipping-version scope
 
-### Controls — one move stick and a dash button
+### Controls — one move stick and two buttons
 
 The move stick is not a fixed pad. It is a **floating stick that appears
-where you press.** Only dash is a separate bottom-right button. Attack
-fires automatically at the nearest spirit.
+where you press.** Dash and the finisher are buttons at the bottom right.
+Attack fires automatically at the nearest spirit.
 
 | Input | Role |
 | --- | --- |
-| Anywhere except the dash button | a move stick appears where you press |
-| Bottom-right button | dash in the direction you are walking. Standing still, dash the way you face |
+| Anywhere except the two buttons | a move stick appears where you press |
+| Dash button (the hare) | dash in the direction you are walking. Standing still, dash the way you face |
+| Finisher button (above it) | from six saved pieces on, throw all that circle the hero ([Finishers](#finishers)) |
 | Attack | aims and fires automatically, no extra button |
 
 - The stick is **invisible until you press.** It appears around the press
@@ -248,8 +249,8 @@ one each at 13 and 16.
   swords, the Dancer's fans, the Keeper's lanterns, the Knight's
   shields, the Eclipse Mage's black moons, the Sage's stars. They hit
   what they touch, at the height they are drawn. Fighting forges them
-  too, one by one, and then throws them all at once: see
-  [Finishers](#finishers).
+  too, one by one. Those go out at whoever comes near, or are thrown
+  all at once: see [Finishers](#finishers).
 - Every spirit leaves moonlight embers. A normal ember fills one Moonfire
   pip, an elite ember four. You have to walk onto them to pick them up.
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
@@ -479,24 +480,44 @@ next nova is, and the streak blinks in its last second.
 ### Finishers
 
 What circles the hero is a blow that is being saved up. Every defeat, every graze and
-every wound of a guardian fills the finisher's gauge, and each sixth of it forges one more
-sword, fan, lantern, shield, moon or star round the hero. The sixth completes the
-circle. The finisher then goes off by itself as soon as somebody is near: the night slows down and
-goes dark, the whole circle rises over the hero's head, and it is thrown.
+every wound of a guardian fills the finisher's gauge, and each twelfth of it forges one more
+sword, fan, lantern, shield, moon or star round the hero. **From the sixth on the player may throw
+them all with the finisher's button**, which sits over the dash, or go on gathering up to twelve:
+the first six go round close by, the others on a wider circle the other way. More pieces are a
+harder blow. A press throws everything: the night slows down and goes dark, the whole circle rises
+over the hero's head, and it comes down. With fewer than six, or with nobody in reach, the button
+shakes its head and nothing is lost. The finisher never goes off by itself.
+
+**What circles also fights.** Every 4.2 seconds at most, one of the saved pieces leaves the circle for
+somebody within 150 pixels, first for those still on the way here, strikes like a good slash and is
+spent. If its target falls before it arrives and nobody else is near, it comes back. The six the
+finisher needs are kept as soon as there are six, so "ready" never goes away again; only what is
+gathered on top goes out (`MoonRing.Dart`). The Sage kills from far away, so the stars fly 250 pixels.
+Played by the bot that is six to eight blows a minute and a finisher about every half minute, the first
+after some 45 seconds.
 
 | Hero | Finisher | What it does |
 | --- | --- | --- |
-| Moonlit Warden | Raining swords! | twelve swords fall point down, one spirit after another |
+| Moonlit Warden | Raining swords! | two swords for each one saved fall point down, one spirit after another |
 | Shadow Dancer | Fan whirlwind! | the fans sweep out, round and back, and cut every bullet they meet |
-| Beacon Keeper | Lanterns away! | six lanterns are lobbed in high bows and burst wide |
+| Beacon Keeper | Lanterns away! | every lantern is lobbed in a high bow and bursts wide |
 | Silver Moon Knight | Shields out! | a wall of shields runs outwards and throws the crowd back |
 | Eclipse Mage | Moon gulp! | the moons gather where the crowd is thickest, drag it together and shut |
-| Constellation Sage | Star downpour! | eighteen stars fall out of the sky |
+| Constellation Sage | Star downpour! | three stars for each one saved fall out of the sky, and a great one after them |
+
+**The dearer the hero, the grander the show** (`show` in `BladeStorm.STYLES`, drawn by
+`StageShots.follow_storm`), and only the show: nobody is meant to hit harder for being dearer. The
+Warden, who is free, has the plain rain of swords. Petals stream behind the Dancer's fans. Pillars of
+fire stand where the Keeper's lanterns burst. A shield as large as a house comes down before the
+Knight's wall runs out. A black sun hangs over the Eclipse Mage, drinks the light and shuts. The Sage's
+stars are joined into a figure over a turning map of the sky, and the greatest falls last. The strip
+with the face grows with it.
 
 Everything thrown is spent and the gauge starts again from nothing; what the Moon Ring
 relic gave comes back after a moment, and each piece of it makes the finisher hit a tenth harder. Where a piece lands, bullets turn
-to sparks and what was falling goes out. The first night asks for 32 defeats' worth, each
-later one for six more, up to 74.
+to sparks and what was falling goes out. Fans, shields and moons strike once however many there are,
+so twelve of them hit half as hard again as six. All twelve ask for 32 defeats' worth on the first
+night, not counting what goes out by itself, and for six more on each later one, up to 80.
 
 **Breaking a guardian.** Blows fill a gauge under the guardian's health bar, fully
 while it rests after an attack and at a quarter of that otherwise. When it is full
@@ -780,9 +801,11 @@ icons (`assets/custom/ui/menu/`).
 
 **A fight without words on the screen.** The things themselves show how they stand.
 
+- The camera stops at the edge of the map and the hero walks on. Whatever lies in a corner of the screen
+  turns thin while they stand behind it (`HUD.make_way`).
 - In the corner on the left the hero looks out of a round piece of paper (`HeroTag`). The face laughs on
   a streak, is startled by a hit and gets nervous when one life is left. The lives are paper lanterns
-  on a string, and the one that is lost drops off. The six notches round the face are the pieces of the
+  on a string, and the one that is lost drops off. The twelve notches round the face are the pieces of the
   finisher, and the red seal is the level, which inks itself on the way to the next one.
 - Under it a rocket hangs on a fuse with a knot for every firework (`FuseRow`), and the embers burn in
   a pot whose fire grows (`MoonfireGauge`).

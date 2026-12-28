@@ -40,6 +40,8 @@ const checks = [
   ['Fork travel: one gate on cycle 1, two from cycle 2', ['res://tests/test_fork_travel.tscn'], true, false],
   ['Fork-gate captions readable at every rim', ['res://tests/test_gate_captions.tscn'], true, false],
   ['Omens: the endless stretch changes one rule at a time', ['res://tests/test_omens.tscn'], true, false],
+  ['The next pack: from close by when nobody is near', ['res://tests/test_pack_spawn.tscn'], true, false],
+  ['Corners of the screen that let the hero through', ['res://tests/test_corner_way.tscn'], true, false],
   ['Raid formations: a wall, three pods, two beats', ['res://tests/test_raid_formations.tscn'], true, false],
   ['Guardian mutations: echo, spiral, summoner, frenzy, aegis, meteors', ['--script', 'res://tests/test_guardian_mutations.gd'], true, false],
   ['Guardian staging: numeral, mutation banner, called pack, trial', ['res://tests/test_guardian_staging.tscn'], true, false],

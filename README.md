@@ -21,6 +21,8 @@ English, 한국어, 日本語, 简体中文, 繁體中文
 - **Light three beacons, then meet the guardian.** Light a beacon gently and walk on, or make it roar: hold off a raid
   for more loot. After the guardian, go home with what you have or take one more, harder round.
 - **Dash at the last moment.** Slip out of a blow just before it lands and the night slows down around you.
+- **Gather blades, or throw them all.** Fighting forges swords, fans or stars that circle you and strike whoever
+  comes near. Save up six and one press sends them all down; each of the six heroes does it in a way of their own.
 - **Grow three ways.** Sixteen relics and nine skills feed the volley, the blade or the ring that circles you, and
   each way ends in an evolution of its own.
 - **Leave the road.** A chest, a chest with teeth, a potion cart, a rabbit that will not be caught.
@@ -82,7 +84,7 @@ picture anything, so a night can be played by a bot without a window, and that i
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Screen | 808 × 360 landscape, a third of a Pixel 10, `canvas_items` + `expand` |
 | Purchases | [godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap) 3.6.1 with [IAPKit](https://kit.openiap.dev); one-time products, no subscription |
-| Version | 5.1.0 |
+| Version | 5.2.0 |
 
 ```text
 apps/game/           the Godot project
@@ -174,7 +176,7 @@ Reports and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits and license
 
-The code is [MIT](LICENSE). Art, music, sounds and fonts keep their own licenses: see
+The code is [AGPL-3.0](LICENSE), © 2026 Hyo Dev: use it, change it, share it, and share your changes too. Art, music, sounds and fonts keep their own licenses: see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [third-party assets](docs/assets/third-party.md).
 
 ```text

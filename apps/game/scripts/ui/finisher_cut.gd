@@ -14,6 +14,8 @@ var _tone: Color = Color.WHITE
 var _font: Font = null
 var _slide: float = 0.0
 var _tween: Tween = null
+## How grand it is: the `show` of `BladeStorm.STYLES`.
+var _rank: int = 0
 
 
 func _init() -> void:
@@ -22,7 +24,9 @@ func _init() -> void:
 	size = Vector2(WIDE, TALL)
 
 
-func play(face: Texture2D, text: String, tone: Color, font: Font) -> void:
+func play(face: Texture2D, text: String, tone: Color, font: Font, rank: int = 0) -> void:
+	_rank = rank
+	scale = Vector2.ONE * (1.0 + 0.05 * float(rank))
 	_face = face
 	_text = text
 	_tone = tone
@@ -52,12 +56,22 @@ func _move(share: float) -> void:
 func _draw() -> void:
 	var left: float = -(1.0 - _slide) * (WIDE + 24.0)
 	var to: RID = get_canvas_item()
+	if _rank >= 3:
+		_strip(to, left, 1.0, WIDE + 18.0, Paper.OCHRE, 3.0)
 	_strip(to, left, 5.0, WIDE + 9.0, Paper.PULP, 3.0)
 	_strip(to, left, 9.0, WIDE, Color.from_hsv(_tone.h, clampf(_tone.s * 1.1, 0.0, 0.72), minf(_tone.v, 0.66)), 0.0)
 	Paper.stroke(to, Vector2(left + 52.0, TALL * 0.55), Vector2(left + WIDE - 30.0, TALL * 0.5), TALL * 0.5,
 		Color(Paper.INK, 0.8), 3)
 	if _face != null:
 		draw_texture_rect(_face, Rect2(left + 4.0, -14.0, TALL + 14.0, TALL + 14.0), false)
+	# Cut stars for the dearest, one for each step beyond the shield.
+	for star in maxi(_rank - 3, 0) * 3:
+		var points := PackedVector2Array()
+		var at_star := Vector2(left + 96.0 + 24.0 * float(star), 7.0 if star % 2 == 0 else TALL - 5.0)
+		for step in 10:
+			points.append(at_star + Vector2.from_angle(TAU * float(step) / 10.0 + 0.3 * float(star))
+				* ((5.4 if star % 3 == 0 else 4.0) if step % 2 == 0 else 2.0))
+		Paper.piece(to, points, Paper.OCHRE, 1.0)
 	if _font == null:
 		return
 	var room: float = WIDE - TALL - 42.0

@@ -45,8 +45,8 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 | License | CC0 1.0 Universal (Public Domain Dedication) |
 | Credit required | no (recommended) |
 | Source | https://pixel-boy.itch.io/ninja-adventure-asset-pack |
-| Scope | BGM and SFX only at runtime. Tilesets, UI, and VFX are left from the 2D version and have no active visual references |
-| Status | ✅ selected audio in use / visual files archived (71 files / about 11.3MB, excluding `.import`) |
+| Scope | Left from the first 2D versions. Nothing in the game refers to them any more |
+| Status | ⬜ archived, not in use (71 files / about 11.3MB, excluding `.import`) |
 
 ## 3D models
 
@@ -81,7 +81,7 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 | License | CC0 1.0 Universal |
 | Source | https://kenney.nl/assets/ui-audio |
 | Scope | One title confirm sound (`ui_confirm.ogg`) |
-| Status | ✅ in use (title-screen confirm sound of the first 2D version) |
+| Status | ⬜ archived, not in use (title-screen confirm sound of the first 2D version) |
 
 ## Collision · hit SFX
 
@@ -92,7 +92,7 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 | License | CC0 1.0 Universal |
 | Source | https://kenney.nl/assets/impact-sounds |
 | Scope | Player hit, collision, guardian appear, beacon impact |
-| Status | ⬜ not in use (beacons and hits use Ninja Adventure sounds) |
+| Status | ⬜ not in use (beacons and hits use original sounds) |
 
 ## Fonts
 
@@ -110,7 +110,7 @@ Provenance, hashes, and the small GDScript integration patch are recorded in
 
 ```text
 Engine
-  Godot Engine 4.7.1
+  Godot Engine 4.7
   MIT License
 
 Art and UI
@@ -118,12 +118,7 @@ Art and UI
   3D models created with Meshy
 
 Music and sound
-  Ninja Adventure Asset Pack
-  Pixel-Boy and AAA
-  CC0
-  Kenney UI Audio
-  Kenney
-  CC0
+  Moonlit Beacon · Original music and sounds
 
 Font
   학교안심 칠판지우개 · KERIS

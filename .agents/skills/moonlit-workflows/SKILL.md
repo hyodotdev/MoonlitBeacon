@@ -20,6 +20,7 @@ request, read the matching file and follow it.
 | Review / anything off | `.claude/commands/review.md` |
 | Go over the whole game and improve it / a new model is out | `.claude/skills/upgrade-game-model/SKILL.md` |
 | Play N rounds and fix what looks off / loop enhance / polish pass | `.claude/skills/loop-enhance/SKILL.md` |
+| Review until clean and merge / loop review | `.claude/skills/loop-review/SKILL.md` |
 
 Whole-repo rules are in [`AGENTS.md`](../../../AGENTS.md). Below is the
 summary.

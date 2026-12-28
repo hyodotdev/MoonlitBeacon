@@ -403,6 +403,7 @@ func _end_run(reason: String) -> void:
 		"silenced": int(_run.get("silenced", 0)),
 		"novas": int(_run.get("novas", 0)),
 		"finishers": int(_run.get("finishers", 0)),
+		"darts": int(_run.get("darts", 0)),
 		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
 	_run["stats"] = stats
@@ -498,6 +499,7 @@ func _watch_pace() -> void:
 	_run["returns"] = weave.returns
 	_run["silenced"] = int(_arena.get("_solos_silenced"))
 	_run["finishers"] = (_arena.get("_finisher") as Finisher).spent
+	_run["darts"] = (_arena.get("_finisher") as Finisher).sent
 	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
 		var value: Variant = _arena.get(key)
 		if value != null:
@@ -854,7 +856,13 @@ func _snap(name: String) -> void:
 	var index: int = _shots_taken
 	var dir: String = "%s/%s/run%02d" % [ProjectSettings.globalize_path(OUT), _tag, _run_index]
 	DirAccess.make_dir_recursive_absolute(dir)
-	get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [dir, index, name])
+	_picture().save_png("%s/%02d_%s.png" % [dir, index, name])
+
+
+## A window nobody can see is not drawn by itself: without this, a whole film shows one frame.
+func _picture() -> Image:
+	RenderingServer.force_draw(false)
+	return get_viewport().get_texture().get_image()
 
 
 func _process(_delta: float) -> void:
@@ -864,7 +872,7 @@ func _process(_delta: float) -> void:
 	if _film_frame % _film[1] != 0:
 		return
 	var index: int = _film_frame / _film[1] - 1
-	get_viewport().get_texture().get_image().save_jpg("%s/%s_%03d.jpg" % [_film_dir, _tag, index], 0.9)
+	_picture().save_jpg("%s/%s_%03d.jpg" % [_film_dir, _tag, index], 0.9)
 	if index + 1 >= _film[2]:
 		get_tree().quit()
 
@@ -957,6 +965,7 @@ func _decide() -> void:
 		_move = Vector2.ZERO
 	_last_dir = _move
 	_watch_stuck(goal)
+	_throw_what_is_saved()
 	if bool(steer["dash"]):
 		_dash(_move if _move.length() > 0.1 else (_me - (steer["threat"] as Vector2)).normalized())
 
@@ -985,6 +994,24 @@ func _trace_decision(goal: Dictionary, steer: Dictionary) -> void:
 		String(goal["name"]), (steer["dir"] as Vector2).x, (steer["dir"] as Vector2).y,
 		roundi(float(steer["cost"])), str(bool(steer["dash"])), str(_player.get_dash_ratio() >= 1.0),
 		int(_arena.get("_health"))])
+
+
+## Throw what was saved up, as a player would: with a crowd or a guardian there, or when no more
+## fits round the hero.
+func _throw_what_is_saved() -> void:
+	var gauge := _arena.get("_finisher") as Finisher
+	if not gauge.is_ready() or not bool(_arena.call("_can_unleash")):
+		return
+	var close: int = 0
+	for spirit in _arena.get("_spirits") as Array:
+		if is_instance_valid(spirit) and spirit.is_attackable() \
+				and spirit.global_position.distance_to(_me) < 210.0:
+			close += 3 if spirit == _arena.get("_guardian") else 1
+	if close >= (3 if gauge.is_full() else 8):
+		var pieces: int = gauge.pieces()
+		_arena.call("_on_finisher_pressed")
+		if gauge.pieces() < pieces:
+			_record_event("finisher", {"pieces": pieces, "close": close})
 
 
 func _dash(direction: Vector2) -> void:

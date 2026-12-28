@@ -26,6 +26,11 @@ Fork pull requests build the debug APK only. GitHub withholds secrets from
 forks, so the store AAB step (it needs `IAPKIT_API_KEY`) and its checks are
 skipped there — that skip is expected, not a failure.
 
+## License
+
+The code is [AGPL-3.0](LICENSE). By opening a pull request you agree that your change is published under it, and
+that Hyo Dev may also ship it in the App Store and Google Play versions of the game.
+
 ## Rules that CI enforces
 
 - Do not use the standalone word `phase` in `apps/`, `notes/`, or `README.md`.

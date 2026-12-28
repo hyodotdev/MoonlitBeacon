@@ -166,6 +166,8 @@ const ARROW_BASE_HIT: int = 5
 const AUX_BASE_HIT: int = 5
 ## What circles a hero without the relic for it is lighter.
 const FORGED_SHARE: float = 0.6
+## A saved piece that goes out for somebody, in the measure of a skill: about one good slash.
+const DART_DAMAGE: float = 5.0
 
 ## Every place a run can visit. The table lives in `Expedition`; the index is the terrain id.
 ##
@@ -188,6 +190,9 @@ const FIELD_GUARDIAN_CAPTURE_MODELS: Array[String] = ["field", "field_storm"]
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
 ## guardian nor fails a valid boss proof.
 const GUARDIAN_NEAREST: float = 420.0
+## A living spirit within this distance is company. It is a little more than the way to the side
+## edge of the picture, so a pack that is just walking in counts.
+const COMPANY_REACH: float = 440.0
 const GUARDIAN_KIND_SOURCE_PATH_META: StringName = \
 	&"moonlit_guardian_kind_source_path"
 ## Do not accept a guardian with only a 1px edge on screen as a "visible boss" for an ad shot.
@@ -475,6 +480,7 @@ enum ResultAction {
 ## no mark at all.
 @onready var _stick: Control = $Ui/MoveStick
 @onready var _dash_button: Control = $Ui/Dash
+@onready var _finisher_button: FinisherButton = $Ui/Finisher
 @onready var _spirit: Node2D = $Spirit
 @onready var _hit_flash: ColorRect = $Ui/HitFlash
 @onready var _gate: Node2D = $MoonGate
@@ -737,7 +743,6 @@ var _weave: Weave = Weave.new()
 var _graze_sfx_left: float = 0.0
 var _lob_sfx_left: float = 0.0
 var _land_sfx_left: float = 0.0
-var _finisher_called: bool = false
 ## Seconds until the next spirit plays its solo.
 var _solo_left: float = SpiritSolo.FIRST_AT
 var _solos_silenced: int = 0
@@ -866,7 +871,7 @@ const ONBOARD_JOURNEY_KEYS: Dictionary = {
 	"TUTORIAL_BREAK": "break",
 	"TUTORIAL_GRAZE": "graze",
 	"TUTORIAL_SOLO": "solo",
-	"TUTORIAL_FINISHER": "finisher",
+	"TUTORIAL_FINISHER": "unleash",
 	"TUTORIAL_TOSS": "toss",
 }
 var _onboarding: bool = false
@@ -1051,6 +1056,7 @@ func _ready() -> void:
 	_settings.closed.connect(_on_settings_closed)
 	_credits.closed.connect(_settings.open)
 	_dash_button.pressed.connect(_on_dash_pressed)
+	_finisher_button.pressed.connect(_on_finisher_pressed)
 	_relic.picked.connect(_on_relic_picked)
 	_relic.banner_cleared.connect(_hud.clear_banner)
 	_run_choice.chosen.connect(_on_run_choice_made)
@@ -1092,6 +1098,8 @@ func _open_stage() -> void:
 	var hero: Hero = _hero_for_run()
 	_stage.open(_player, hero.id, hero, get_node_or_null("Defeats") as DefeatField, _rooms_root)
 	_hud.set_hero(hero.id)
+	var charm: String = StageShots.GUARDS[hero.attack_profile]
+	_finisher_button.show_hero(charm, StageShots.GUARD_TONES.get(charm, hero.projectile_primary))
 	_stage.set_room(_room)
 	_hud.minimap.show_room(_room)
 	for beacon in _beacons:
@@ -2737,7 +2745,7 @@ func _debug_safe_ui_state() -> Dictionary:
 	var banner: Control = _hud.get_node_or_null("Banner") as Control
 	var pause_button: Control = _pause.get_node_or_null("Button") as Control
 	var required: Array[Control] = [
-		left_panel, right_panel, pause_button, _dash_button, _stick,
+		left_panel, right_panel, pause_button, _dash_button, _finisher_button, _stick,
 	]
 	var required_inside: bool = true
 	for control in required:
@@ -3506,6 +3514,8 @@ func _rebuild_aux_weapons() -> void:
 			Relic.Effect.MOON_RIPPLE:
 				_grant_ripple()
 	_refresh_aux_weapons()
+	# What was saved up for the finisher circles again as well.
+	_sync_finisher()
 
 
 ## Hide the pause screen when opening settings. Stacked, the one behind shows through and looks messy.
@@ -3641,6 +3651,7 @@ func _process(delta: float) -> void:
 	_tick_moment(delta)
 	_tick_weave(delta)
 	_tick_finisher(delta)
+	_hud.make_way(_hero_seen(), delta, [_finisher_button, _dash_button] as Array[Control])
 	_tick_combat_sfx(delta)
 	_tick_music_rotation()
 	_tick_overcharge(delta)
@@ -4550,7 +4561,7 @@ func _recenter() -> void:
 	position = Vector2.ZERO
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
-	for anchored: Control in [_stick, _dash_button, _hud]:
+	for anchored: Control in [_stick, _dash_button, _finisher_button, _hud]:
 		Screen.apply_safe_area(anchored, safe_rect, viewport_rect)
 	for modal: Control in [
 		_result, _pause, _settings, _credits, _ladder,
@@ -5529,6 +5540,10 @@ func _mount_ring(many: int) -> void:
 	_ring.set_candidates(_spirits)
 	_ring.position = Vector2.ZERO
 	_ring.away = _storm_blows()
+	if _hero_for_run().attack_profile == Hero.AttackProfile.SAGE:
+		_ring.dart_reach = MoonRing.DART_FAR
+	_ring.sent.connect(_on_piece_sent)
+	_ring.came_back.connect(_on_piece_back)
 	_player.add_child(_ring)
 
 
@@ -6263,9 +6278,18 @@ func _charge_finisher(worth: float) -> void:
 	if _over or _capture_progress_frozen or _storm_blows() \
 			or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
+	var ready_before: bool = _finisher.is_ready()
 	if _finisher.gain(worth, _cycle):
-		_play_world_sfx(SFX_CORE, 11.0, 0.9 + 0.1 * float(_finisher.pieces()))
+		_play_world_sfx(SFX_CORE, 11.0, 0.9 + 0.06 * float(_finisher.pieces()))
 	_sync_finisher()
+	_say_when_ready(ready_before)
+
+
+func _say_when_ready(ready_before: bool) -> void:
+	if _finisher.is_ready() and not ready_before:
+		_numbers.shout(tr("FINISHER_READY"), _player.global_position, Color(1.0, 0.84, 0.36), _player)
+		_play_reward_sfx(SFX_READY)
+		_onboard("TUTORIAL_FINISHER")
 
 
 func _sync_finisher() -> void:
@@ -6276,6 +6300,29 @@ func _sync_finisher() -> void:
 		_ring.forged = pieces
 		_refresh_aux_weapons()
 	_hud.set_finisher(pieces, _finisher.part())
+	_finisher_button.show_gauge(pieces, _finisher.part())
+
+
+## Where the hero stands in the picture, from the feet to the top of the head.
+func _hero_seen() -> Rect2:
+	var feet: Vector2 = get_viewport().get_canvas_transform() * _player.global_position
+	return Rect2(feet + Vector2(-20.0, -60.0), Vector2(40.0, 66.0))
+
+
+## A saved piece goes for somebody who came too near.
+func _on_piece_sent(dart: MoonRing.Dart) -> void:
+	dart.damage = skill_damage(DART_DAMAGE)
+	_finisher.send_one()
+	_sync_finisher()
+	_play_world_sfx(SFX_IMPACT, 8.0, randf_range(1.25, 1.4))
+
+
+func _on_piece_back() -> void:
+	if not _storm_blows():
+		var ready_before: bool = _finisher.is_ready()
+		_finisher.take_back()
+		_sync_finisher()
+		_say_when_ready(ready_before)
 
 
 func _storm_blows() -> bool:
@@ -6287,21 +6334,25 @@ func _tick_finisher(delta: float) -> void:
 		_ring_back -= delta
 		if _ring_back <= 0.0:
 			_ring.away = false
-	if not _finisher.is_full() or _over or _transitioning or _capture_progress_frozen \
-			or _storm_blows() or _fall_left > 0.0 or get_tree().paused:
-		_finisher_called = false
+
+
+## Whether what was saved up can be thrown now.
+func _can_unleash() -> bool:
+	return _finisher.is_ready() and not (_over or _transitioning or _capture_progress_frozen \
+		or _storm_blows() or _fall_left > 0.0 or get_tree().paused \
+		or (_ring != null and is_instance_valid(_ring) and _ring.away))
+
+
+## The finisher's button. Nothing is wasted: too early, or with nobody in reach, everything goes on
+## circling and the button only shakes its head.
+func _on_finisher_pressed() -> void:
+	if not _can_unleash() or _nearest_in(BladeStorm.reach_of(_hero_for_run().attack_profile)) == null:
+		_finisher_button.refuse()
 		return
-	# It waits for somebody to be there. A guardian counts from further away than a stray.
-	if _nearest_in(BladeStorm.REACH * 0.7) == null:
-		if not _finisher_called:
-			_finisher_called = true
-			_play_reward_sfx(SFX_READY)
-		return
-	_finisher_called = false
 	_unleash()
 
 
-## The gauge is full: everything that circles the hero goes up and comes down on the night.
+## Everything that circles the hero goes up and comes down on the night.
 func _unleash() -> void:
 	_sync_finisher()
 	if _ring == null or not is_instance_valid(_ring):
@@ -6312,7 +6363,8 @@ func _unleash() -> void:
 	var hero: Hero = _hero_for_run()
 	# Each piece a relic gave makes all of them bite a little harder.
 	var damage: int = skill_damage(float(BladeStorm.STYLES[hero.attack_profile]["damage"])
-		* (1.0 + 0.1 * float(_ring.count)))
+		* (1.0 + 0.1 * float(_ring.count))
+		* BladeStorm.force_of(hero.attack_profile, _finisher.pieces()))
 	_storm = BladeStorm.throw(self, _player, hero.attack_profile, places, damage, _spirits, _bullets,
 		StageShots.GUARD_TONES.get(StageShots.GUARDS[hero.attack_profile], hero.projectile_primary))
 	_storm.struck.connect(_on_storm_struck)
@@ -6321,8 +6373,9 @@ func _unleash() -> void:
 	_ring.forged = 0
 	_ring_back = 0.8
 	_hud.set_finisher(0, 0.0)
+	_finisher_button.show_gauge(0, 0.0)
 	_hud.play_finisher(StoryNights.speaker_face(_hero_id(), "smug"),
-		tr(BladeStorm.name_of(hero.attack_profile)), hero.projectile_primary)
+		tr(BladeStorm.name_of(hero.attack_profile)), hero.projectile_primary, _storm.show_rank())
 	# The night holds its breath while they rise.
 	_slow_left = maxf(_slow_left, BladeStorm.RISE + BladeStorm.HANG + 0.15)
 	HostilePace.value = MOONSTEP_PACE
@@ -6330,7 +6383,6 @@ func _unleash() -> void:
 	_shake(2.6)
 	_play_reward_sfx(SFX_FINISHER)
 	Haptics.play(Haptics.THUMP, 1.0)
-	_onboard("TUTORIAL_FINISHER")
 
 
 func _on_storm_struck(at: Vector2, heavy: bool) -> void:
@@ -7345,7 +7397,7 @@ func _spawn_spirit() -> void:
 
 	# A pack spawning on one point looks like one oversized spirit. Scatter them around the same
 	# entry so they push in as a fan.
-	var at: Vector2 = _opening_spawn() if _in_opening() else _farthest_spawn()
+	var at: Vector2 = _opening_spawn() if _in_opening() else _pack_spawn()
 	var many: int = mini(_spawn_burst(), room)
 	for i in many:
 		var spread: Vector2 = Vector2.ZERO if i == 0 else \
@@ -7826,9 +7878,25 @@ func _farthest_spawn() -> Vector2:
 	return best
 
 
+## With somebody already near, the next pack starts at the far end of the map as always. With
+## nobody near it comes from just outside the picture: the walk from the far end left every new
+## place empty for some fifteen seconds.
+func _pack_spawn() -> Vector2:
+	for spirit in _spirits:
+		if is_instance_valid(spirit) \
+				and spirit.position.distance_to(_player.position) < COMPANY_REACH:
+			return _farthest_spawn()
+	return _nearest_dark_entrance()
+
+
 ## A guardian comes from just outside the picture. From the far end of the map it would take
 ## half a minute to walk up, and the greatest fight of the night would begin with nobody there.
 func _guardian_spawn() -> Vector2:
+	return _nearest_dark_entrance()
+
+
+## The nearest entrance that is still outside the picture.
+func _nearest_dark_entrance() -> Vector2:
 	var best: Vector2 = _farthest_spawn()
 	for point in SPAWN_POINTS:
 		var candidate: Vector2 = _room.nearest_clear(point, 10.0)

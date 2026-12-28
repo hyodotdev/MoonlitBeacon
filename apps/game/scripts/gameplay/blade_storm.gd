@@ -25,23 +25,36 @@ const CROWN_UP: float = 78.0
 ## A thrown piece stands in the ground this long before it is gone.
 const STAND: float = 0.5
 const REACH: float = 310.0
+## The sky over a great blow glides from the hero to where it falls, in so many seconds.
+const GLIDE: float = 0.4
+## The one great piece that ends a rain with `last` takes this long to come down, and hits so many
+## times as hard as one of the others. The light of a great blow is seen this long after it.
+const LAST_FALL: float = 0.5
+const AFTERGLOW: float = 0.4
+## However many fall, the last of them starts no later than this after the first.
+const FALL_SPAN: float = 1.25
+## So many hang side by side over the head; the others make a second row above them.
+const ROW: int = 7
 
 ## `each`: how many fall for every piece. `step`: seconds between two. `flight`: seconds in the air.
 ## `apex`: how high the way there bends; `sky`: falls from this high over the mark instead.
+## `reach`: how near somebody must be for it to hit them at all, `REACH` where it is not said.
 ## `radius`, `damage`: of one landing, sweep or push, the damage in the measure of a skill.
+## `show`: how grand it looks, in the order of what the heroes cost (`StageShots.follow_storm`,
+## `FinisherCut`). It is for the eye alone: nobody hits harder for being dearer.
 const STYLES: Dictionary = {
 	Hero.AttackProfile.WARDEN: {"way": Way.FALL, "each": 2, "step": 0.075, "flight": 0.3, "apex": 0.0,
-		"sky": 190.0, "radius": 34.0, "damage": 4.5, "name": "FINISHER_WARDEN"},
-	Hero.AttackProfile.DANCER: {"way": Way.SWEEP, "span": 1.7, "far": 142.0, "turns": 2.6,
-		"radius": 17.0, "damage": 2.4, "name": "FINISHER_DANCER"},
+		"sky": 190.0, "radius": 34.0, "damage": 4.5, "show": 0, "name": "FINISHER_WARDEN"},
+	Hero.AttackProfile.DANCER: {"way": Way.SWEEP, "span": 1.7, "far": 142.0, "reach": 140.0, "turns": 2.6,
+		"radius": 17.0, "damage": 2.4, "show": 1, "name": "FINISHER_DANCER"},
 	Hero.AttackProfile.KEEPER: {"way": Way.FALL, "each": 1, "step": 0.13, "flight": 0.62, "apex": 96.0,
-		"sky": 0.0, "radius": 52.0, "damage": 6.5, "name": "FINISHER_KEEPER"},
-	Hero.AttackProfile.KNIGHT: {"way": Way.PUSH, "span": 0.62, "far": 172.0,
-		"radius": 16.0, "damage": 9.0, "name": "FINISHER_KNIGHT"},
-	Hero.AttackProfile.ECLIPSE: {"way": Way.WELL, "span": 1.15, "far": 128.0,
-		"radius": 112.0, "damage": 11.0, "name": "FINISHER_ECLIPSE"},
+		"sky": 0.0, "radius": 52.0, "damage": 6.5, "show": 2, "name": "FINISHER_KEEPER"},
+	Hero.AttackProfile.KNIGHT: {"way": Way.PUSH, "span": 0.62, "far": 172.0, "reach": 150.0,
+		"radius": 16.0, "damage": 9.0, "show": 3, "name": "FINISHER_KNIGHT"},
+	Hero.AttackProfile.ECLIPSE: {"way": Way.WELL, "span": 1.15, "far": 128.0, "reach": 248.0,
+		"radius": 112.0, "damage": 11.0, "show": 4, "name": "FINISHER_ECLIPSE"},
 	Hero.AttackProfile.SAGE: {"way": Way.FALL, "each": 3, "step": 0.055, "flight": 0.42, "apex": 0.0,
-		"sky": 260.0, "radius": 32.0, "damage": 3.2, "name": "FINISHER_SAGE"},
+		"sky": 260.0, "radius": 32.0, "damage": 2.7, "last": 3.0, "last_radius": 92.0, "show": 5, "name": "FINISHER_SAGE"},
 }
 
 class Piece:
@@ -72,10 +85,26 @@ var _spirits: Array[Node2D] = []
 var _field: BulletField = null
 var _damage: int = 1
 var _middle: Vector2 = Vector2.ZERO
+## Where the hero stood when the pieces were let go.
+var _crown: Vector2 = Vector2.ZERO
 var _ends: float = 0.0
 var _struck: Dictionary = {}
 var _reached: float = 0.0
 var _burst: bool = false
+## When the last great blow lands; never, for most.
+var _last: float = INF
+
+
+## How much harder one blow is for what was saved up. Where every piece comes down by itself, more
+## of them are the greater blow already.
+static func force_of(profile: int, saved: int) -> float:
+	if int(STYLES[profile]["way"]) == Way.FALL:
+		return 1.0
+	return 0.5 + 0.5 * float(saved) / float(Finisher.READY)
+
+
+static func reach_of(profile: int) -> float:
+	return float(STYLES[profile].get("reach", REACH))
 
 
 static func name_of(profile: int) -> String:
@@ -105,6 +134,42 @@ static func throw(parent: Node, hero: Node2D, profile: int, places: PackedVector
 
 func _ready() -> void:
 	add_to_group(GROUP)
+
+
+func show_rank() -> int:
+	return int(style["show"])
+
+
+## The great blow at the end is still to come.
+func still_dark() -> bool:
+	return not _burst
+
+
+## Over whom the sky of a great blow stands: the hero, then where it falls.
+func heart() -> Vector2:
+	if is_rising() and is_instance_valid(_hero):
+		return _hero.global_position
+	return _crown.lerp(_middle, smoothstep(0.0, 1.0, (age - RISE - HANG) / GLIDE))
+
+
+## The fans go where the hero goes.
+func heart_of_sweep() -> Vector2:
+	return _hero.global_position if is_instance_valid(_hero) else _middle
+
+
+## How far a sweep, a push or a well has come, 0 to 1.
+func course() -> float:
+	return clampf((age - RISE - HANG) / float(style.get("span", 1.0)), 0.0, 1.0)
+
+
+## How far the last great piece has come down: below 0 not yet, from 1 on it lies there.
+func last_fallen() -> float:
+	return (age - _last) / LAST_FALL + 1.0
+
+
+## Seconds since a gulp shut, or below 0.
+func shut_for() -> float:
+	return age - RISE - HANG - float(style["span"]) if _burst and style.has("span") else -1.0
 
 
 ## Rising and hanging; nothing has been thrown yet.
@@ -142,13 +207,14 @@ func _process(delta: float) -> void:
 func _rise() -> void:
 	var share: float = clampf(age / RISE, 0.0, 1.0)
 	var eased: float = 1.0 - pow(1.0 - share, 3.0)
-	var many: float = float(maxi(pieces.size() - 1, 1))
 	for index in pieces.size():
 		var piece: Piece = pieces[index]
-		var side: float = float(index) / many * 2.0 - 1.0
-		var crown := Vector2(side * 56.0, 0.0)
+		var row: int = index / ROW
+		var many: float = float(maxi(mini(pieces.size() - row * ROW, ROW) - 1, 1))
+		var side: float = float(index % ROW) / many * 2.0 - 1.0
+		var crown := Vector2(side * (56.0 + 16.0 * float(row)), 0.0)
 		piece.at = _hero.global_position + piece.from.lerp(crown, eased)
-		piece.up = lerpf(Flight.HEIGHT, CROWN_UP - 16.0 * side * side, eased)
+		piece.up = lerpf(Flight.HEIGHT, CROWN_UP + 24.0 * float(row) - 16.0 * side * side, eased)
 		piece.way = piece.from.normalized().lerp(Vector2.DOWN, eased)
 		piece.dive = -PI * 0.5 * eased
 		piece.roll = side * 0.5 * eased
@@ -157,6 +223,7 @@ func _rise() -> void:
 
 func _let_go() -> void:
 	_middle = _hero.global_position
+	_crown = _middle
 	var begins: float = RISE + HANG
 	match int(style["way"]):
 		Way.FALL:
@@ -165,7 +232,7 @@ func _let_go() -> void:
 			_ends = begins + float(style["span"])
 		Way.WELL:
 			_middle = _thickest()
-			_ends = begins + float(style["span"]) + 0.12
+			_ends = begins + float(style["span"]) + AFTERGLOW
 			for piece: Piece in pieces:
 				piece.from = piece.at
 				piece.from_up = piece.up
@@ -177,6 +244,7 @@ func _aim_falls(begins: float) -> void:
 	near.shuffle()
 	var crown: Array[Piece] = pieces
 	pieces = []
+	var step: float = minf(style["step"], FALL_SPAN / float(crown.size() * int(style["each"])))
 	for round_of in int(style["each"]):
 		for index in crown.size():
 			var piece := Piece.new()
@@ -190,7 +258,7 @@ func _aim_falls(begins: float) -> void:
 			piece.size = hung.size
 			piece.there = 1.0 if round_of == 0 else 0.0
 			var number: int = pieces.size()
-			piece.begins = begins + float(style["step"]) * float(number)
+			piece.begins = begins + step * float(number)
 			if near.is_empty():
 				piece.to = _middle + Vector2.from_angle(TAU * float(number) / 6.0) * 74.0
 			else:
@@ -199,12 +267,19 @@ func _aim_falls(begins: float) -> void:
 				piece.to = _on_floor(piece.target) + (Vector2.ZERO if number < near.size()
 					else Vector2.from_angle(randf() * TAU) * randf_range(8.0, 26.0))
 			pieces.append(piece)
-	_ends = begins + float(style["step"]) * float(pieces.size()) + float(style["flight"]) + STAND
+	_ends = begins + step * float(pieces.size()) + float(style["flight"]) + STAND
+	if style.has("last"):
+		_middle = _thickest()
+		_last = _ends - STAND + 0.12
+		_ends = _last + AFTERGLOW
 
 
 func _fall() -> void:
 	var flight: float = style["flight"]
 	var sky: float = style["sky"]
+	if age >= _last and not _burst:
+		_burst = true
+		_shut(float(style["last_radius"]), maxi(roundi(float(_damage) * float(style["last"])), 1))
 	for piece: Piece in pieces:
 		if piece.landed >= 0.0:
 			var gone: float = (age - piece.landed) / STAND
@@ -213,7 +288,7 @@ func _fall() -> void:
 		var share: float = (age - piece.begins) / flight
 		if share < 0.0:
 			# Still in the crown, which goes where the hero goes.
-			piece.at = _hero.global_position + piece.from - _middle
+			piece.at = _hero.global_position + piece.from - _crown
 			continue
 		piece.there = 1.0
 		if share < 0.6 and piece.target != null and is_instance_valid(piece.target) \
@@ -339,10 +414,15 @@ func _swallow(delta: float) -> void:
 	if _burst:
 		return
 	_burst = true
+	_shut(float(style["radius"]), _damage)
+
+
+## One great blow in the middle.
+func _shut(radius: float, damage: int) -> void:
 	struck.emit(_middle, true)
-	var radius: float = style["radius"]
 	for spirit: Node2D in _near(_middle, radius):
-		_blow(spirit, _middle, Impact.Weight.HEAVY)
+		hits += 1
+		Impact.strike(spirit, damage, _middle, Impact.Weight.HEAVY)
 	_clear_bullets(_middle, radius)
 	GroundBurst.call_off_near(get_tree(), _middle, radius)
 	get_tree().call_group(KillSparks.GROUP, "ring", _middle, radius, tone, 0.5, 10.0)
@@ -377,7 +457,7 @@ func _near(at: Vector2, reach: float) -> Array[Node2D]:
 func _thickest() -> Vector2:
 	var best: Vector2 = _hero.global_position
 	var most: int = 0
-	var near: Array[Node2D] = _near(_hero.global_position, REACH * 0.8)
+	var near: Array[Node2D] = _near(_hero.global_position, float(style.get("reach", REACH)))
 	for body: Node2D in near:
 		var many: int = 0
 		for other: Node2D in near:

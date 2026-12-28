@@ -60,7 +60,7 @@ ANALYTICS_CONSENT_NOT_NOW,지금은 공유 안 함,Not now,今は共有しない
 ANALYTICS_CONSENT_SHARE_START,공유하고 시작,Share and start,共有して始める,分享并开始,分享並開始
 ANALYTICS_CONSENT_PRIVATE_START,공유 안 하고 시작,Start without sharing,共有せずに始める,不分享并开始,不分享並開始
 CREDITS_TITLE,크레딧,Credits,クレジット,制作名单,製作名單
-CREDITS_INTRO,그림은 직접 그리고 소리와 글꼴은 자유롭게 쓸 수 있는 것을 빌렸어요,We made the art ourselves and borrowed freely licensed sounds and fonts,絵は自分たちで描き、音とフォントは自由に使えるものを借りました,美术由我们自己制作，声音和字体借用了自由授权的作品,美術由我們自己製作，聲音和字型借用了自由授權的作品
+CREDITS_INTRO,그림과 3D 모델은 AI와 함께 만들고 소리는 직접 만들었어요. 글꼴은 빌렸어요,We made the art and 3D models with AI and the sounds ourselves. The fonts are borrowed,絵と3DモデルはAIと一緒に、音は自分たちで作りました。フォントは借りました,美术和3D模型与AI一起制作，声音由我们自己制作，字体是借用的,美術和3D模型與AI一起製作，聲音由我們自己製作，字型是借用的
 CREDITS_ART,그림과 화면,Art and UI,絵と画面,美术与界面,美術與介面
 CREDITS_SOUND,음악과 효과음,Music and sound,音楽と効果音,音乐与音效,音樂與音效
 CREDITS_FONT,글꼴,Font,フォント,字体,字型
@@ -584,8 +584,9 @@ TUTORIAL_NOVA,쉬지 않고 쓰러뜨리면 달빛이 펑 터져요,Keep knockin
 TUTORIAL_BREAK,수호자가 숨을 고를 때 마구 때리면 쓰러져요,Hit a Guardian hard while it rests and it topples,守護者が休んでいるときにたたくとひっくり返るよ,趁守护者喘气时猛打，它就会倒下,趁守護者喘氣時猛打，它就會倒下
 TUTORIAL_GRAZE,탄을 아슬아슬하게 피할수록 발밑 고리가 차올라요,"The closer you dodge, the more the ring at your feet fills",ぎりぎりでよけるほど足もとの輪がたまるよ,躲得越惊险，脚下的光环涨得越快,躲得越驚險，腳下的光環漲得越快
 TUTORIAL_SOLO,혼자 멈춰 선 정령을 쓰러뜨리면 탄도 같이 사라져요,Knock down the spirit standing still and its bullets go too,立ち止まった精霊を倒すと弾も消えるよ,打倒站着不动的精灵，子弹也会一起消失,打倒站著不動的精靈，子彈也會一起消失
-TUTORIAL_FINISHER,곁을 도는 친구가 여섯이 되면 필살기가 터져요,Fill all six charms round you and your finisher goes off,まわりのお守りが六つそろうと必殺技が出るよ,身边的护符集齐六个就会放必杀技,身邊的護符集齊六個就會放必殺技
+TUTORIAL_FINISHER,여섯 개가 모이면 필살기 버튼을 눌러 한꺼번에 날려요. 열둘까지 모을수록 세져요,Six gathered! Press the finisher button to throw them all. Up to twelve make it stronger,六つ集まったら必殺技ボタンでまとめて飛ばそう。十二まで集めるほど強くなるよ,集齐六个就按必杀技按钮一口气扔出去。最多十二个，越多越强,集齊六個就按必殺技按鈕一口氣丟出去。最多十二個，越多越強
 TUTORIAL_TOSS,바닥에 그림자가 지면 얼른 비켜요. 위에서 떨어져요!,A shadow on the floor? Step out. Something is coming down!,地面に影が落ちたらすぐどいて。上から落ちてくるよ！,地上出现影子就快让开，上面有东西掉下来！,地上出現影子就快讓開，上面有東西掉下來！
+FINISHER_READY,필살기 준비!,Finisher ready!,必殺技いける！,必杀技准备好了！,必殺技準備好了！
 HUD_FINISHER,필살기,Finisher,必殺技,必杀技,必殺技
 FINISHER_WARDEN,칼비 내려라!,Raining swords!,剣の雨だ！,下剑雨啦！,下劍雨啦！
 FINISHER_DANCER,부채 돌개바람!,Fan whirlwind!,扇のつむじ風！,扇子旋风！,扇子旋風！
