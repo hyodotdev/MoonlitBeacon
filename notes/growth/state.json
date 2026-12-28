@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-28",
   "tracker": {
     "url": "https://github.com/hyodotdev/MoonlitBeacon/issues/1",
     "previousUrl": "https://github.com/hyodotdev/MoonlitBeacon/issues/44",
@@ -784,6 +784,202 @@
         }
       ],
       "caveat": "Moving 28-day window, one day after the previous read; do not subtract the two. Console shows impressions +78% against the 28 days before. First opens and 7-day retention: Data unavailable"
+    },
+    {
+      "id": "play-grow-20261228",
+      "stream": "play-grow",
+      "platform": "android",
+      "observedAt": "2026-12-28",
+      "period": {
+        "start": "2026-11-29",
+        "end": "2026-12-26",
+        "timezone": "Console timezone unconfirmed"
+      },
+      "scope": "All countries, device metrics, last 28 days, no version filter",
+      "source": "https://play.google.com/console/u/1/developers/8586579003908337832/app/4976137865588677574/grow-overview",
+      "metrics": [
+        {
+          "key": "impressions",
+          "label": "Device impressions",
+          "value": 386,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "acquisitions",
+          "label": "Device acquisitions",
+          "value": 1,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "first_opens",
+          "label": "Displayed first-open devices",
+          "value": null,
+          "unit": "count",
+          "status": "unavailable",
+          "reason": "UI shows a dash and \"no data\""
+        },
+        {
+          "key": "monthly_active",
+          "label": "Monthly active devices",
+          "value": 1,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "d7",
+          "label": "7-day device retention",
+          "value": null,
+          "unit": "percent",
+          "status": "unavailable",
+          "reason": "UI shows a dash and \"no data\""
+        }
+      ],
+      "caveat": "Moving 28-day window; do not subtract it from the Dec 26 read. Console shows impressions +77% against the 28 days before. The page ignores a date range in its address, so no weekly impressions were read."
+    },
+    {
+      "id": "play-listing-week-20261228",
+      "stream": "play-listing-week",
+      "platform": "android",
+      "observedAt": "2026-12-28",
+      "period": {
+        "start": "2026-12-21",
+        "end": "2026-12-24",
+        "timezone": "Console timezone unconfirmed"
+      },
+      "scope": "Top My performance on Play; Installs selected; no additional filter; all traffic sources",
+      "source": "https://play.google.com/console/u/1/developers/8586579003908337832/app/4976137865588677574/store-listings?metric=METRIC_ACQUISITION&dateRange=2026_12_21-2026_12_24",
+      "metrics": [
+        {
+          "key": "visitors",
+          "label": "Top listing visitors",
+          "value": 3,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "install_clicks",
+          "label": "Top unique install clicks",
+          "value": 0,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "click_rate",
+          "label": "Top click rate (rounded UI)",
+          "value": 0,
+          "unit": "percent",
+          "status": "observed"
+        }
+      ],
+      "caveat": "INCOMPLETE week: asked for Dec 21-27, the console offered data only to Dec 24. Same filter as Dec 14-20, which was read again today: 0 visitors, 0 clicks. Four days against seven and three visitors: no trend. The new icon and pictures went live Dec 26, after this window."
+    },
+    {
+      "id": "play-acquisitions-20261228",
+      "stream": "play-acquisitions-week",
+      "platform": "android",
+      "observedAt": "2026-12-28",
+      "period": {
+        "start": "2026-12-14",
+        "end": "2026-12-25",
+        "timezone": "Console timezone unconfirmed"
+      },
+      "scope": "All countries; device acquisition events, daily",
+      "source": "https://play.google.com/console/u/1/developers/8586579003908337832/app/4976137865588677574/statistics?metrics=DEVICE_ACQUISITION-ALL-EVENTS-PER_INTERVAL-DAY&dimension=COUNTRY&dimensionValues=OVERALL&dateRange=2026_12_14-2026_12_27",
+      "metrics": [
+        {
+          "key": "acquisitions",
+          "label": "All-country acquisition events displayed",
+          "value": 0,
+          "unit": "count",
+          "status": "observed"
+        }
+      ],
+      "caveat": "Asked for Dec 14-27; the chart ends on Dec 25 and stays on 0."
+    },
+    {
+      "id": "ios-reports-20261228",
+      "stream": "ios-reports",
+      "platform": "ios",
+      "observedAt": "2026-12-28",
+      "period": {
+        "start": "2026-12-23",
+        "end": "2026-12-26",
+        "timezone": "Report date; timezone not stated in the file"
+      },
+      "scope": "App Store Connect API, daily reports App Store Discovery and Engagement Standard and App Downloads Standard, instances of Dec 26 and 27; Counts column, all territories and versions",
+      "source": "https://api.appstoreconnect.apple.com/v1/analyticsReportRequests/b7cf6e44-f49a-4d58-9d38-c3497ad4d0b5/reports",
+      "metrics": [
+        {
+          "key": "impressions",
+          "label": "Impressions in the reports",
+          "value": 99,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "page_views",
+          "label": "Product page views in the reports",
+          "value": 1,
+          "unit": "count",
+          "status": "observed"
+        },
+        {
+          "key": "first_downloads",
+          "label": "First-time downloads",
+          "value": null,
+          "unit": "count",
+          "status": "unavailable",
+          "reason": "No first-time download row in the files, only automatic updates; Apple may leave out small counts"
+        }
+      ],
+      "rows": [
+        {
+          "date": "2026-12-23",
+          "impressions": 13,
+          "page_views": null
+        },
+        {
+          "date": "2026-12-24",
+          "impressions": 37,
+          "page_views": null
+        },
+        {
+          "date": "2026-12-25",
+          "impressions": 28,
+          "page_views": null
+        },
+        {
+          "date": "2026-12-26",
+          "impressions": 21,
+          "page_views": 1
+        }
+      ],
+      "caveat": "INCOMPLETE week: Dec 21, 22 and 27 are not in the reports and Dec 23 may be cut. 95 of the 99 impressions came from App Store search, 4 from browsing. Not the same measure as the web dashboard; do not compare with ios-analytics."
+    },
+    {
+      "id": "play-reviews-20261228",
+      "stream": "play-reviews",
+      "platform": "android",
+      "observedAt": "2026-12-28",
+      "period": {
+        "start": "2026-12-21",
+        "end": "2026-12-28",
+        "timezone": "Console timezone unconfirmed"
+      },
+      "scope": "Reviews with text of the last 7 days, all languages",
+      "source": "Google Play Developer API v3 reviews",
+      "metrics": [
+        {
+          "key": "reviews",
+          "label": "Reviews with text in the last week",
+          "value": 0,
+          "unit": "count",
+          "status": "observed"
+        }
+      ],
+      "caveat": "The API returns only written reviews of about the last week, not ratings. App Store customer reviews read the same day: 0 in all."
     }
   ],
   "collectionAttempts": [
@@ -906,6 +1102,48 @@
       "attemptedAt": "2026-12-25",
       "status": "partial",
       "detail": "Read after the user signed in; the console shows Not Enough Data"
+    },
+    {
+      "stream": "play-grow",
+      "attemptedAt": "2026-12-28",
+      "status": "partial",
+      "detail": "Read in Chrome; first opens and D7 show no data; no weekly impressions"
+    },
+    {
+      "stream": "play-listing-week",
+      "attemptedAt": "2026-12-28",
+      "status": "partial",
+      "detail": "Console data ends Dec 24; Dec 14-20 read again, unchanged"
+    },
+    {
+      "stream": "play-reviews",
+      "attemptedAt": "2026-12-28",
+      "status": "ok",
+      "detail": "API answered, no reviews"
+    },
+    {
+      "stream": "play-quality",
+      "attemptedAt": "2026-12-28",
+      "status": "partial",
+      "detail": "Reporting API answered with no crash, ANR or error rows; that is no measured 0% rate"
+    },
+    {
+      "stream": "ios-analytics",
+      "attemptedAt": "2026-12-28",
+      "status": "blocked",
+      "detail": "App Store Connect web asked for a sign-in; no complete week for the App Store"
+    },
+    {
+      "stream": "ios-retention",
+      "attemptedAt": "2026-12-28",
+      "status": "blocked",
+      "detail": "Same sign-in; the App Sessions report has no instance yet"
+    },
+    {
+      "stream": "ios-reports",
+      "attemptedAt": "2026-12-28",
+      "status": "partial",
+      "detail": "First instances of the analytics reports: Dec 23-26 only"
     }
   ],
   "tasks": [
@@ -915,7 +1153,7 @@
       "title": "Complete KR fixed-week and retention definitions",
       "status": "ready",
       "due": "2026-09-10",
-      "nextReview": "2026-12-28",
+      "nextReview": "2027-01-04",
       "evidence": [
         "Sep 21 completed Sep 7–13 country/source acquisitions and first-open detail; India 2 acquisitions, provider warning on first opens; KR values and D1 definition still missing",
         "Dec 25: KR series still not displayed; first opens and D7 show no data"
@@ -927,12 +1165,13 @@
       "title": "Select recruitment destination and obtain scoped send approval",
       "status": "blocked",
       "due": "2026-09-14",
-      "nextReview": "2026-12-28",
+      "nextReview": "2027-01-04",
       "blocker": "No authorized recipient/destination for external recruitment in this thread",
       "evidence": [
         "E01 not_run at Sep 21 decision; no invented start date",
         "Oct 13: the live owned course invitation (/first-play page) is a passive owned channel, not a direct message; it grants no send permission and this task stays blocked on scoped send approval. Zero sessions/enquiries observed.",
-        "Dec 25: no volunteer mail since Oct 13 under the invitation subject; sessions stay 0 of 5"
+        "Dec 25: no volunteer mail since Oct 13 under the invitation subject; sessions stay 0 of 5",
+        "Dec 28: the course is gone; the community posts agreed on Dec 27 are run by their own daily task and start after 5.1.0 is on the App Store"
       ]
     },
     {
@@ -952,24 +1191,26 @@
       "owner": "Codex",
       "id": "G09",
       "title": "Confirm featuring opportunity and future product date",
-      "status": "ready",
+      "status": "done",
       "due": "2026-09-21",
-      "nextReview": "2026-12-28",
+      "nextReview": "2027-01-04",
       "evidence": [
-        "Historical form progress is not submission proof; no new nomination submission inspected today"
+        "Historical form progress is not submission proof; no new nomination submission inspected today",
+        "Dec 27: the user wants no Apple featuring nomination; nothing to prepare"
       ]
     },
     {
       "owner": "Codex",
       "id": "G10",
       "title": "Implement protected ingestion/export locally after reconciling the lost design",
-      "status": "ready",
+      "status": "done",
       "due": "2026-09-21",
-      "nextReview": "2026-12-28",
+      "nextReview": "2027-01-04",
       "evidence": [
         "Prior G08 design reported Sep 14 in this conversation, but old commit 1380e68 is absent from new Git objects; implementation not recovered or done",
         "This round prioritizes broken operating memory and the already-published video measurement contract; original due date preserved",
-        "Sep 22 device playtest: 3 unassisted runs ended under 25s with 0 beacons; confounded by emulator lag, recorded as funnel-telemetry motivation, not a tuning trigger"
+        "Sep 22 device playtest: 3 unassisted runs ended under 25s with 0 beacons; confounded by emulator lag, recorded as funnel-telemetry motivation, not a tuning trigger",
+        "Dec 28: play statistics are open since 5.1.0 (notes/release/analytics-launch.md)"
       ]
     },
     {
@@ -1044,7 +1285,7 @@
       "title": "Make a 5.0.1 gameplay trailer and fill the empty store slots",
       "status": "ready",
       "due": "2027-01-07",
-      "nextReview": "2026-12-28",
+      "nextReview": "2027-01-04",
       "evidence": [
         "Dec 25: thumbnails of 2JeLS582sRA and LDsiyftf93c show the old pixel-art game; the public Play page shows no video of ours",
         "P2 (switch LDsiyftf93c public) is withdrawn: it would advertise a game that no longer exists",
@@ -1055,7 +1296,8 @@
         "Dec 26: Google Play icon and five feature graphics sent for review (10 listing changes, all five languages), labelled as made with AI at the user's decision, and so are the 60 phone and 10-inch screenshots Play lists (the 7-inch ones are the phone files). Play lists that submission (45) as released the same day",
         "Dec 26: five 5.0.1 trailers are on YouTube, unlisted, not made for kids: en SuPVpYm1tQc, ko 5MjxEzk0I3g, ja 5DfHzHMzFBg, zh-CN 7DJlrFBKVxI, zh-TW HjoSWPG82pc. They are 30 fps copies under 10 MB because the browser upload stops there; the 60 fps masters stay in builds/store-5.0.1/youtube. The five links are in the Play video field (submission 46, released Dec 26); the public page of each language carries its own video",
         "Dec 26: 5.1.0 taken out of App Review at the user's word to fill the page: 10 app previews and 40 more screenshots uploaded, keywords, promotional texts and marketing URL set; read back without a difference; build 21 submitted again at 23:26 KST with automatic release, now with the header and search results pictures, whose separate review was cancelled for it",
-        "Still open: App Review of 5.1.0 together with the header and search results pictures"
+        "Still open: App Review of 5.1.0 together with the header and search results pictures",
+        "Dec 28: 5.1.0 and both pictures still WAITING_FOR_REVIEW (API). Public counters of the five trailers show 0 views; YouTube Studio refused the signed-in account"
       ]
     },
     {
@@ -1079,7 +1321,20 @@
       "nextReview": "2027-01-07",
       "evidence": [
         "Window fixed in advance: Dec 28 - Jan 3, same listing filter as play-listing-week-20261225",
-        "Dec 26: 5.1.0 handed to both stores. If it goes live during Dec 28 - Jan 3, the week mixes two versions: note the dates and read the next complete week as well"
+        "Dec 26: 5.1.0 handed to both stores. If it goes live during Dec 28 - Jan 3, the week mixes two versions: note the dates and read the next complete week as well",
+        "Dec 28: 5.1.0 (25) is in production on Google Play, so on Android the week runs on one version. The console lags about four days: read this week on Jan 7 or later"
+      ]
+    },
+    {
+      "owner": "Director",
+      "id": "G19",
+      "title": "Make the game findable by genre words in both stores",
+      "status": "ready",
+      "due": "2027-01-11",
+      "nextReview": "2027-01-04",
+      "evidence": [
+        "Dec 28: search-rank.json, 23 searches in four countries: first for its own name everywhere, position 65 for one Korean phrase, absent from the results of the other 18 genre searches",
+        "Dec 28: names, short descriptions, subtitles and keywords for five languages in notes/release/store-texts-next.json; Play part checked against the live listing without sending, waits for the user's yes; the App Store part goes with the version after 5.1.0"
       ]
     }
   ],
@@ -1146,10 +1401,10 @@
   },
   "monitoring": {
     "cadence": "Monday 10:00 Asia/Seoul",
-    "nextReview": "2026-12-28",
+    "nextReview": "2027-01-04",
     "monthlyDecision": "2026-10-02",
     "automationId": "moonlit-weekly-growth",
-    "lastScheduledReview": "2026-09-21",
-    "verification": "Sep 21 direct Play/ASC collection completed. Heartbeat saved target, ACTIVE status, unchanged cadence and thread verified. Sep 19 completion remains unverified. Oct 13 verified course publication observed at 2026-10-13T09:10:47.475Z; no console read and no schedule verification in this round. Dec 25: manual review by the director at the user's request; Play read directly, App Store Connect blocked at sign-in. No review was recorded between Oct 13 and Dec 25; whether the scheduled automation still runs is unverified. Dec 26: the user asked for a weekly review that does the growth work by itself; the steps are in notes/growth/weekly-review.md. The scheduled task moonlit-weekly-growth was created that day in the Claude desktop app (Mondays about 10:00); its first run is due Dec 28 and has not been seen yet."
+    "lastScheduledReview": "2026-12-28",
+    "verification": "Sep 21 direct Play/ASC collection completed. Heartbeat saved target, ACTIVE status, unchanged cadence and thread verified. Sep 19 completion remains unverified. Oct 13 verified course publication observed at 2026-10-13T09:10:47.475Z; no console read and no schedule verification in this round. Dec 25: manual review by the director at the user's request; Play read directly, App Store Connect blocked at sign-in. No review was recorded between Oct 13 and Dec 25; whether the scheduled automation still runs is unverified. Dec 26: the user asked for a weekly review that does the growth work by itself; the steps are in notes/growth/weekly-review.md. The scheduled task moonlit-weekly-growth was created that day in the Claude desktop app (Mondays about 10:00); its first run is due Dec 28 and has not been seen yet. Dec 28: the first run of moonlit-weekly-growth happened."
   }
 }

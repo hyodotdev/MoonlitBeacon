@@ -329,3 +329,26 @@ are not authoritative over the current user instructions or newer observations.
 - Android 5.1.0 was seen live on Dec 26. The user will post in communities; nothing was posted, and no Apple featuring
   nomination was sent.
 - Next: Dec 28 weekly review, then G18. No experiment is running. Budget 0 KRW, no message or post sent.
+
+## 2026-12-28 — Nobody can find the game by what it is
+
+- First run of the scheduled weekly review. The week asked for is Dec 21-27; neither store had all of it.
+- Google Play, console: data ends Dec 24. Four days brought 3 listing visitors and no install click; Dec 14-20 was read
+  again and stays at 0. No acquisition on the chart from Dec 14 to 25. The numbers are too small for a trend.
+- App Store, first instances of the API reports: Dec 23-26 only, 99 impressions (95 from search), 1 page view, no row for a
+  first-time download. App Store Connect in Chrome asked for a sign-in, so there is no complete week for the App Store.
+- No reviews in either store. The Play Reporting API has no crash or ANR rows, which is not a measured 0%.
+- 5.1.0 is live on Google Play and still waits for App Review with the header and search results pictures. Nothing was
+  published. The five trailers show 0 views on their public pages; YouTube Studio refused the account Chrome is signed in to.
+- **Found:** in Apple's public search API the game comes first for its own name in four countries, but of 19 genre searches
+  only one Korean phrase returns it (position 65). The other 18 do not have it in their results. The name is the strongest search field
+  and says nothing about the genre in either store. That API is not the App Store app; it is a baseline to compare later reads with.
+- **Prepared (G19), not sent:** one genre word or phrase after the name, and a short description that says what kind of game it is,
+  in five languages: [store-texts-next.json](../release/store-texts-next.json). The Play part can go at once with
+  `scripts/apply-play-listing-texts.mjs`, which was run against the live listing without sending, and has `--undo`. The
+  App Store part needs a new version, so it waits for the one after 5.1.0. The store text checker passes on the proposal.
+- `pnpm growth:rank --save` repeats the search read. Today's is the last one before the 5.1.0 keywords go live on the App Store:
+  if genre words move on iOS after that, it is the keywords, not the names.
+- G09 closed: the user wants no featuring nomination. G10 closed: play statistics are open since 5.1.0.
+- Next: Jan 4. Read G18 (Dec 28 - Jan 3) on Jan 7 or later, because the Play console lags about four days. No experiment is
+  running. Budget 0 KRW, no message or post sent.

@@ -1,6 +1,6 @@
 # Growth strategy
 
-Revised 2026-12-25. `state.json` holds sourced observations, attempts, work and
+Revised 2026-12-28. `state.json` holds sourced observations, attempts, work and
 verdicts; `ledger.md` explains decisions. The current tracker is GitHub **#1**.
 The preserved `archive-20260918.md` is historical evidence, not current
 instructions or permission.
@@ -37,6 +37,10 @@ all wait on one thing: more first opens. The KR/Android focus stays provisional.
 Observed acquisitions are Browse/India; no Korean value exists anywhere. Stay
 geo-agnostic — English-first creative, no KR-only spend — until data says
 otherwise.
+
+Dec 28: the game is found by its own name and almost never by its genre (`pnpm growth:rank`). The names in
+both stores carry no genre word. G19 holds the new texts; the Play part waits for the user's yes, the App Store part for the
+version after 5.1.0. Judge it by the search positions and by impressions, not by installs: those are too few.
 
 ## Active program: none (E04 closed inconclusive Dec 25)
 
@@ -182,7 +186,7 @@ unverified at 1fps).
 
 ## Review cadence and boundaries
 
-Every Monday 10:00 Asia/Seoul since Dec 26, 2026 (Monday/Thursday before). Next planned review Dec 28, saved as the
+Every Monday 10:00 Asia/Seoul since Dec 26, 2026 (Monday/Thursday before). Next planned review Jan 4, 2027, saved as the
 scheduled task `moonlit-weekly-growth` in the Claude desktop app. The steps of a run are in [weekly-review.md](weekly-review.md). E03 decision Oct 2 missed, late Oct 13 verdict
 inconclusive; E02 decision Oct 9 passed with no verified launch (not_run);
 E04 launched Oct 13, decision Nov 13 missed, late Dec 25 verdict
@@ -213,7 +217,8 @@ numbers, so read them as a sample, not as everybody.
 ## Commands
 
 `pnpm growth:report` reads recorded data; it does not query consoles.
-`pnpm growth:check` validates structure. `pnpm test:growth` tests missing data,
+`pnpm growth:check` validates structure. `pnpm growth:rank` reads the search positions
+(`--save` keeps them). `pnpm test:growth` tests missing data,
 provenance dates, overdue work and experiment constraints. Date override:
 `pnpm growth:report -- --date 2026-10-02`.
 
