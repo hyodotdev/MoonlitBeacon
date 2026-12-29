@@ -5,6 +5,30 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-30 — what a night costs a phone, and what the game weighs
+
+**Changed.**
+
+- Players, again: the battery goes down fast. The cap of 5.3.0 only helps a screen faster than 60 pictures a second. On a phone with 60 the
+  graphics chip takes most of the power, and what counts there is how much is worked out for each pixel of the whole screen.
+- The floor asked seventeen pictures for each pixel. Where road, water and shadow lie never changes, so it is drawn once when a place opens
+  (`StagePlan`), and the floor asks three, with up to six more only where they show.
+- The colour grade copied the whole finished screen and painted it again. Every paint now grades its own colour (`grade.gdshaderinc`), and
+  the haze of the far edge lives in the vignette, which covers the screen anyway.
+- A place that opened just as the app was put away had no shadows for the whole night: they were waited for in steps of the game, and
+  nothing is drawn then. Drawn pictures are counted now.
+- The Android package goes from 112.5 to 85.4 MB: light WebP for the pictures that keep every pixel in memory, the two big fonts cut to what
+  the game can draw (`tools/cut_fonts.py`), launcher pictures out of the game data.
+
+**Measured** on an iPhone 13 mini with the Power Profiler of Xcode, the same fight for twelve seconds, old and new put on in turn.
+The chip goes from 3.7 to 3.0 on average, a fifth less (five stretches of 5.3.0 between 3.56 and 3.83, seven of 5.3.1 between 2.72 and
+3.12). The processor stays at 0.5; one stretch of 5.3.1 showed 1.08, and four more did not repeat it. Runs of one version differ by up to a
+tenth from one hour to the next, so compare only what was measured in turn.
+
+**Left out.** Drawing the world at 0.7 of the screen saves another sixth of the chip's work, but it changes the look, and the wish was to keep
+that. Thirty pictures a second halves the work; a game of weaving through bullets should not do that unasked, but it could be a choice in
+the settings.
+
 ## 2026-12-29 — pick-ups counted from the picture, the battery, a new icon
 
 **Changed.**
