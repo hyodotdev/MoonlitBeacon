@@ -554,6 +554,8 @@ func _test_coin_continue_zero_and_save_failures() -> void:
 	_expect_equal(int(blocked.get("_journey_checkpoint_id")), sealed_id,
 		"blocked seal: the checkpoint counter is restored")
 	_release_dir(TEST_PATH + ".tmp")
+	# Nobody taps again within the same second, and the save carries its time.
+	await get_tree().create_timer(1.1).timeout
 	_expect_true(bool(blocked.call("continue_run")),
 		"blocked seal: the retry after recovery revives")
 	_expect_equal(Vault.continue_coins, 1,

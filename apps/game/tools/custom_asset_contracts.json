@@ -194,7 +194,7 @@
       "width": 432,
       "height": 432,
       "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 4287,
+      "max_visible_rgb_colors": 9175,
       "max_alpha_levels": 1
     },
     {
@@ -205,7 +205,18 @@
       "width": 432,
       "height": 432,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 29844,
+      "max_visible_rgb_colors": 25056,
+      "max_alpha_levels": 256
+    },
+    {
+      "id": "ui.app_icon_monochrome",
+      "category": "ui",
+      "status": "final",
+      "path": "assets/custom/ui/app_icon_monochrome.png",
+      "width": 432,
+      "height": 432,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 1,
       "max_alpha_levels": 256
     },
     {
@@ -216,7 +227,7 @@
       "width": 1024,
       "height": 1024,
       "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 175213,
+      "max_visible_rgb_colors": 144492,
       "max_alpha_levels": 1
     },
     {
@@ -227,7 +238,7 @@
       "width": 192,
       "height": 192,
       "alpha_mode": "opaque",
-      "max_visible_rgb_colors": 16868,
+      "max_visible_rgb_colors": 20191,
       "max_alpha_levels": 1
     },
     {

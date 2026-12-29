@@ -196,6 +196,7 @@ export const DEFAULT_FRESHNESS_DEPENDENCIES = Object.freeze({
     'apps/game/assets/custom/ui/app_icon_background.png',
     'apps/game/assets/custom/ui/app_icon_foreground.png',
     'apps/game/assets/custom/ui/app_icon_main.png',
+    'apps/game/assets/custom/ui/app_icon_monochrome.png',
   ]),
   screenshots: Object.freeze([
     'apps/game/tools/build_store_graphics.py',

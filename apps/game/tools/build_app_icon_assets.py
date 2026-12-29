@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check Moonlit Beacon app-icon family and platform-wiring contracts.
 
-The icon is the painted Moonlit Warden holding the beacon flame. `pack_storybook_pictures.py`
+The icon is a crescent moon with the beacon's fire burning in it. `pack_storybook_pictures.py`
 bakes the iOS 1024 master and the Android legacy/adaptive set from the painting; this script
 inspects their size, alpha, safe circle, and platform paths.
 
@@ -12,13 +12,13 @@ marketing-graphic determinism. Keep them for that. These files are managed:
     assets/custom/ui/app_icon_main.png        192×192, opaque
     assets/custom/ui/app_icon_foreground.png  432×432, graded alpha
     assets/custom/ui/app_icon_background.png  432×432, opaque
+    assets/custom/ui/app_icon_monochrome.png  432×432, one white shape for themed icons
     icon.svg                                  legacy vector mark
     builds/art-review/a4-ui/app-icon-preview.png
 
-The hood and the face of the Android adaptive foreground must sit inside the official
-132px-radius (66dp diameter) safe circle. Center radius 144px is the real mask viewport.
-Only the shoulders, below `ADAPTIVE_SHOULDER_ROW`, run out of it, down past the mask's lower
-edge. Both are pixel-checked in create and in ``--check``.
+The whole Android adaptive foreground must sit inside the official 132px-radius (66dp diameter)
+safe circle, pixel-checked in create and in ``--check``. Center radius 144px is the real mask
+viewport.
 """
 
 from __future__ import annotations
@@ -52,7 +52,6 @@ ANDROID_SCALE = ANDROID_SIZE // LOGICAL_SIZE
 # 66dp safe zone that never clips, converted at 4px/dp.
 ADAPTIVE_VIEWPORT_RADIUS = 144.0
 ADAPTIVE_SAFE_RADIUS = 132.0
-ADAPTIVE_SHOULDER_ROW = 288
 FOREGROUND_SCALE_NUMERATOR = 9
 FOREGROUND_SCALE_DENOMINATOR = 10
 
@@ -887,7 +886,7 @@ def validate_outputs(
     center = ANDROID_SIZE / 2
     farthest = 0.0
     farthest_pixel = (0, 0)
-    for y in range(ADAPTIVE_SHOULDER_ROW):
+    for y in range(foreground.height):
         for x in range(foreground.width):
             if foreground.get(x, y)[3] == 0:
                 continue
@@ -905,8 +904,6 @@ def validate_outputs(
             f"pixel={farthest_pixel}, dist={farthest:.2f}px, "
             f"allowed={ADAPTIVE_SAFE_RADIUS:.0f}px"
         )
-    if foreground.get(int(center), int(center + ADAPTIVE_VIEWPORT_RADIUS))[3] != 255:
-        raise RuntimeError("Android adaptive foreground ends above the lower edge of the mask")
     return farthest
 
 
@@ -954,6 +951,11 @@ def _validate_repository_links() -> None:
         (
             'launcher_icons/adaptive_background_432x432='
             '"res://assets/custom/ui/app_icon_background.png"'
+        ): 2,
+        # Without it Godot puts its own robot on phones with themed icons.
+        (
+            'launcher_icons/adaptive_monochrome_432x432='
+            '"res://assets/custom/ui/app_icon_monochrome.png"'
         ): 2,
     }
     for setting, count in expected_paths.items():
@@ -1003,6 +1005,15 @@ def _validate_repository_links() -> None:
             "width": 432,
             "height": 432,
             "alpha_mode": "graded",
+            "max_alpha_levels": 256,
+        },
+        "ui.app_icon_monochrome": {
+            "status": "final",
+            "path": "assets/custom/ui/app_icon_monochrome.png",
+            "width": 432,
+            "height": 432,
+            "alpha_mode": "graded",
+            "max_visible_rgb_colors": 1,
             "max_alpha_levels": 256,
         },
         "ui.app_icon_background": {
@@ -1067,6 +1078,7 @@ def main() -> int:
         "app_icon_main.png",
         "app_icon_foreground.png",
         "app_icon_background.png",
+        "app_icon_monochrome.png",
     ):
         if not (CUSTOM_UI_DIR / name).is_file():
             raise RuntimeError(f"production launcher icon is missing: {name}")

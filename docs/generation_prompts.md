@@ -313,8 +313,8 @@ moonlight seed between both hands at Player-local
 
 ## App icon — Cute Moon-Seed Guardian close-up
 
-**Replaced in 5.3.0** by a render of the game's own Warden (`tools/shot_icon.tscn`). The brief below
-is kept for `icon.svg`.
+**Replaced in 5.3.0** by a crescent moon with the beacon's fire burning in it (next section). The brief
+below is kept for `icon.svg`.
 
 This item was not sent to an image-generation model. Only the review
 `builds/art-review/a0-player/moonlit-hero-family-concept.png` and the form
@@ -501,3 +501,38 @@ This board was used only as a color/density/silhouette reference. The real
 nine-patch panels were newly generated at 1x integer coordinates by
 `build_world_assets.py` and `build_custom_ui_panels.py` so each keeps existing
 consumer coordinates and frames. No generated image was cropped into runtime.
+
+## App icon — the crescent as a fire bowl (5.3.0)
+
+Painted with ChatGPT image generation on 2026-12-29, with a sheet of the game's own screenshots attached for the
+look. A first request drew four ideas for "moon and beacon fire"; this one finished the first of them, and the user
+chose it out of five.
+
+```text
+Now redraw only the top left idea, the crescent moon as a fire bowl, as one finished square app
+icon, 1024 by 1024, full bleed, no text, no frame, no rounded corners. Same painted look, same
+navy outlines, same torn-paper night sky. Improve it: the crescent is much larger and fills
+about 80 percent of the width, tilted a little for energy, truly three-dimensional and thick
+like carved stone, with a visible rounded rim, a wide hollow inside and the front wall
+overlapping the foot of the fire. The moon is paler and brighter than before, creamy moon white
+with cool lavender shadows and a few big simple craters, so it stands out clearly from the dark
+sky, with a soft pale glow on its outer lower edge. The beacon flame is big, bold and thick with
+real volume, one tall main tongue and two smaller curling ones, orange rim, golden body, cream-
+yellow core, leaning slightly as if in the wind, lighting the inside of the crescent bright
+orange. No rocks at the bottom: the moon floats, with the violet torn-paper hills lying lower
+and behind it, casting soft shadows, so there is clear depth. Everything important within the
+middle 80 percent of the square. The outline of moon plus flame must be recognisable at 40
+pixels. No sparkles, no embers.
+```
+
+The sky for Android's back layer was asked for in the same conversation:
+
+```text
+Perfect, this icon is final. For the background layer I also need the empty sky of exactly this
+picture: remove the moon and the fire and their glow completely and paint the torn-paper sky
+through where they were. Same dark indigo and violet paper layers, same torn pale edges running
+unbroken from the left side to the right side at the same heights, same paper texture, even
+light, no moon, no fire, no object, no glow. Square 1024 by 1024, full bleed, no text, no frame.
+```
+
+`apps/game/tools/cut_app_icon.py` makes the files.

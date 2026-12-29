@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.3.0 (iOS build 24 / Android versionCode 28) |
+| Project version | 5.3.0 (iOS build 25 / Android versionCode 29) |
 
 ### One-line pitch
 
