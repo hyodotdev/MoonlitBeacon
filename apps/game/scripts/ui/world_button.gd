@@ -49,6 +49,4 @@ func _summon_face() -> void:
 ## Release the paint layer while hidden. Reopening re-summons one node with
 ## shared cached textures, so combat peaks never carry closed panels' faces.
 func _dismiss_face() -> void:
-	var face := get_node_or_null("WorldFace")
-	if face != null:
-		face.queue_free()
+	WorldFace.let_go(self)

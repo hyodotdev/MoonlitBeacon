@@ -387,6 +387,22 @@ func _test_paper() -> void:
 	_expect_true(left.get_node_or_null("WorldFace") == null
 		and right.get_node_or_null("WorldFace") == null,
 		"closing dismisses the button faces")
+	# A second gift opens in the very frame the first one is taken. Its paper has to be there too.
+	var held := WorldButton.new()
+	var title := WorldLabel.new()
+	for part: Control in [held, title]:
+		add_child(part)
+	await get_tree().process_frame
+	for part: Control in [held, title]:
+		part.visible = false
+		part.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for part: Control in [held, title]:
+		_expect_true(part.get_node_or_null("WorldFace") is WorldFace,
+			"%s keeps its paper when it is closed and opened in one frame" % part.get_class())
+		_expect_equal(part.get_child_count(), 1, "and wears one paper only")
+		part.queue_free()
 
 
 func _expect_decor_ignores(node: Node) -> void:

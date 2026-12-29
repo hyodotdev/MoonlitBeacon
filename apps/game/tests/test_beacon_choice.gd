@@ -637,9 +637,54 @@ func _test_arena_choice_and_overcharge_flow() -> void:
 	_expect_false(bool(arena.get("_cycle_decision_queued")), "cycle decision consumed after keep exploring")
 	_expect_false(bool(arena.get("_over")), "keep exploring does not end on the result screen")
 
+	await _test_gifts_keep_apart(arena, relic_panel)
+
 	get_tree().paused = false
 	arena.queue_free()
 	await get_tree().process_frame
+
+
+## Two gifts earned at once in a fight: the second does not open on top of the first. A choice that
+## comes back the moment it is made looks as if it had not been taken.
+func _test_gifts_keep_apart(arena: Node2D, panel: Control) -> void:
+	_prepare_arena_choice(arena)
+	arena.set("_cycle_reward_queued", false)
+	arena.set("_cycle_reward_pending", false)
+	arena.set("_story_start_due", false)
+	arena.set("_owed", 2)
+	arena.set("_last_offer", -99.0)
+	arena.call("_offer_relic")
+	_expect_true(panel.visible, "the first of two gifts opens")
+	panel.set("_choice_armed", true)
+	panel.call("_on_card_pressed", 0)
+	for frame in 4:
+		await get_tree().process_frame
+	_expect_false(panel.visible, "the second waits")
+	_expect_false(get_tree().paused, "and the fight goes on")
+	_expect_equal(int(arena.get("_owed")), 1, "it is not lost")
+	arena.set("_survived", float(arena.get("_survived")) + 11.0)
+	arena.call("_offer_relic")
+	_expect_true(panel.visible, "it comes after a while")
+	await _test_beacon_under_a_gift(arena, panel)
+
+
+## A beacon that fills while a gift is up waits for it. Opened over the gift, the choice gave back the
+## pause it had found, and the night stood still for good.
+func _test_beacon_under_a_gift(arena: Node2D, gift: Control) -> void:
+	var choice: Control = arena.get("_run_choice") as Control
+	var beacon: Node2D = (arena.get("_beacons") as Array)[int(arena.get("_zone_index"))] as Node2D
+	beacon.visible = true
+	arena.call("_on_beacon_charge_completed", beacon)
+	_expect_false(choice.visible, "the beacon's choice does not open over a gift")
+	gift.set("_choice_armed", true)
+	gift.call("_on_card_pressed", 0)
+	await get_tree().process_frame
+	arena.call("_open_beacon_choice")            # The clock of this arena is off; `_process` does this.
+	_expect_true(choice.visible, "it opens once the gift is taken")
+	choice.set("_choice_armed", true)
+	_press_choice(choice, "Left")
+	await get_tree().process_frame
+	_expect_false(get_tree().paused, "and after it the night goes on")
 
 
 func _prepare_arena_choice(arena: Node2D) -> void:

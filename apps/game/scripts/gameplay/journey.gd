@@ -3,19 +3,19 @@ extends RefCounted
 
 ## The saved journey: where the run stands, kept across launches.
 ##
-## The game is endless, so quitting must not throw the run away. After every
-## safe moment — crossing a moon gate, or carrying the guardian's reward into
-## the next cycle — the arena writes a segment-entry checkpoint: cycle, zone,
+## The game is endless, so quitting must not throw the run away. Crossing a
+## moon gate or going into the next cycle writes a checkpoint: cycle, zone,
 ## deterministic route and seed, hero, held relic stacks, combat growth,
-## score counters and reward-settlement bookkeeping. Dying seals the journey
-## with a terminal `ended` marker instead; the title's Continue only resumes
-## a run that is still alive, and a fresh expedition starts a new journey.
+## score counters and reward-settlement bookkeeping. In between, the place
+## itself (`here`) is kept with every gift, beacon and guardian, on pause and
+## on leaving. Dying seals the journey with a terminal `ended` marker instead;
+## the title's Continue only resumes a run that is still alive, and a fresh
+## expedition starts a new journey.
 ##
-## Checkpoints are segment entries on purpose. Nothing mid-frame is
-## serialized: no projectiles, enemies or physics state. Restore rebuilds the
-## field through the same production methods a fresh segment uses, then feeds
-## the saved relic stacks through the real pick path. What is transient
-## (moonfire charge, combos, skill cooldowns, floor loot) starts empty; what
+## Nothing mid-frame is serialized: no projectiles, enemies or physics state.
+## Restore rebuilds the field through the same production methods a fresh
+## segment uses, then feeds the saved relic stacks through the real pick path.
+## What is transient (combos, skill cooldowns, floor loot) starts empty; what
 ## is growth (relics, level, missile power, score counters) comes back whole.
 ##
 ## Settlement rules, so retries can never farm:
@@ -66,8 +66,8 @@ extends RefCounted
 ##   cannot erase paid heroes, coins or boons.
 ## - Only a human run writes. The title arms writes when leaving for the
 ##   arena; tests, debug boards and capture harnesses never arm and their
-##   arena instances neither write nor restore. Backgrounding the app writes
-##   nothing: the file already holds the last known-valid checkpoint.
+##   arena instances neither write nor restore. Going out of sight writes the
+##   place (`Arena._journey_keep_place`), since the phone may close the game.
 
 ## A title entry that has not chosen yet, a fresh journey, or a resume.
 enum Pending { NONE, FRESH, RESUME }
@@ -294,7 +294,9 @@ static func move_account_slot(from_account: String, to_account: String) -> Dicti
 ## same atomic install, and only then does the staged file replace the main.
 ## Any failure — temp write, backup refresh, or replace — leaves a playable
 ## prior save behind and reports `last_error`.
-static func write_checkpoint(data: Dictionary) -> Error:
+##
+## `quietly` tells nobody: the cloud is not asked to take every place in between two gates.
+static func write_checkpoint(data: Dictionary, quietly: bool = false) -> Error:
 	if not validate(data):
 		last_error = "refused to write an invalid checkpoint"
 		return ERR_INVALID_DATA
@@ -310,7 +312,7 @@ static func write_checkpoint(data: Dictionary) -> Error:
 		last_error = "could not save the journey"
 		return ERR_CANT_OPEN
 	var installed: Error = _install_verified(path, text, backup_path)
-	if installed == OK:
+	if installed == OK and not quietly:
 		_notify_stable_checkpoint(text)
 	return installed
 
@@ -617,7 +619,116 @@ static func validate(data: Variant) -> bool:
 	# refuses the whole save like any other mistyped field.
 	if checkpoint.has("ended") and not checkpoint.get("ended") is bool:
 		return false
+	# Where in the place the run stands. Absent on every save from before 5.3.0.
+	if checkpoint.has("here") and not _is_here(checkpoint.get("here")):
+		return false
 	return true
+
+
+## Whether `text` is the same living run as `other`, and at least as far along in it. The seed names a
+## run: the journey id does not, because every device counts its own and renames what it takes over.
+## Time only ever runs on in a run, so the longer night is the later save.
+static func further_in_same_run(text: String, other: String) -> bool:
+	var ours: Dictionary = _parsed_alive(text)
+	var theirs: Dictionary = _parsed_alive(other)
+	return _same_run(ours, theirs) and _further(ours, theirs)
+
+
+## Whether `text` is the end of the living run `other`, reached at or after it. A run that was paid
+## back to life is alive at a newer checkpoint, and an old end never overtakes that.
+static func ends_same_run(text: String, other: String) -> bool:
+	var ours: Dictionary = _parsed(text)
+	var theirs: Dictionary = _parsed_alive(other)
+	return not ours.is_empty() and is_ended(ours) and _same_run(ours, theirs) \
+		and _further(ours, theirs) and int(ours["checkpoint_id"]) >= int(theirs["checkpoint_id"])
+
+
+## Somebody played as a guest and then signed in to an account that has a run of its own. The account
+## used to win without a word, and the run just played was never seen again. If the guest got further,
+## that run comes along and the other is kept beside it. Returns whether it came.
+static func bring_further_run(from_account: String, to_account: String) -> bool:
+	var from_main: String = account_main_path(from_account)
+	var to_main: String = account_main_path(to_account)
+	if from_account.is_empty() or to_account.is_empty() or from_account == to_account \
+			or not FileAccess.file_exists(from_main):
+		return false
+	var text: String = str(_read_bounded(from_main).get("text", ""))
+	var ours: Dictionary = _parsed_alive(text)
+	if ours.is_empty():
+		return false
+	if FileAccess.file_exists(to_main):
+		var there: String = str(_read_bounded(to_main).get("text", ""))
+		var theirs: Dictionary = _parsed(there)
+		if not theirs.is_empty():
+			if _same_run(ours, theirs) and is_ended(theirs):
+				return false
+			if not is_ended(theirs) and not _further(ours, theirs):
+				return false
+			if _install_verified(account_rejected_path(to_account, "local"), there) != OK:
+				return false
+	# The backup first: whatever is read after a crash in between is one of the two runs, whole.
+	if _install_verified(account_backup_path(to_account), text) != OK \
+			or _install_verified(to_main, text) != OK:
+		return false
+	for left: String in [from_main, account_backup_path(from_account), account_revision_path(from_account)]:
+		_remove_regular_file(left)
+	return true
+
+
+static func _same_run(ours: Dictionary, theirs: Dictionary) -> bool:
+	return not ours.is_empty() and not theirs.is_empty() \
+		and int(ours["run_seed"]) == int(theirs["run_seed"]) \
+		and str(ours["hero_path"]) == str(theirs["hero_path"])
+
+
+static func _further(ours: Dictionary, theirs: Dictionary) -> bool:
+	if int(ours["cycle"]) != int(theirs["cycle"]):
+		return int(ours["cycle"]) > int(theirs["cycle"])
+	return float(ours["survived"]) > float(theirs["survived"]) \
+		or (is_equal_approx(float(ours["survived"]), float(theirs["survived"])) \
+			and int(ours["checkpoint_id"]) >= int(theirs["checkpoint_id"]))
+
+
+static func _parsed_alive(text: String) -> Dictionary:
+	var data: Dictionary = _parsed(text)
+	return {} if is_ended(data) else data
+
+
+static func _parsed(text: String) -> Dictionary:
+	if text.is_empty() or text.to_utf8_buffer().size() > MAX_FILE_BYTES:
+		return {}
+	var parser: JSON = JSON.new()
+	if parser.parse(text) != OK or not validate(parser.data):
+		return {}
+	return parser.data
+
+
+## The place of a run (`Arena._journey_here`): strict like the rest, so a damaged one never loads.
+static func _is_here(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var here: Dictionary = value
+	if not _is_int_in(here.get("stage"), 0, 3) \
+			or not _is_int_in(here.get("health"), 1, MAX_STACKS) \
+			or not _is_int_in(here.get("owed"), 0, MAX_LEVEL) \
+			or not _is_number_in(here.get("moonfire"), 0, MAX_STACKS) \
+			or not _is_number_in(here.get("moonfire_left"), 0, MAX_STACKS):
+		return false
+	for key: String in ["at", "beacon"]:
+		if here.has(key) and not _is_point(here[key]):
+			return false
+	for key: String in ["find_taken", "reward_due"]:
+		if here.has(key) and not here[key] is bool:
+			return false
+	return _is_int_in(here.get("reward_grants", 1), 1, 9) \
+		and _is_int_in(here.get("done_cycle", 1), 1, MAX_CYCLE) \
+		and _is_int_in(here.get("done_overcharges", 0), 0, 3) \
+		and _is_int_in(here.get("story_end", 0), 0, MAX_SAFE_INT)
+
+
+static func _is_point(value: Variant) -> bool:
+	return value is Array and (value as Array).size() == 2 \
+		and _is_number_in(value[0], -99999, 99999) and _is_number_in(value[1], -99999, 99999)
 
 
 # --- internals ----------------------------------------------------------------

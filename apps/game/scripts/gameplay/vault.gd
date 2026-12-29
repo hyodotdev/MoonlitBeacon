@@ -129,6 +129,31 @@ const LEGACY_BUNDLE_HEROES: Array[String] = [
 ]
 
 var shards: int = 0
+
+## What every hero has learned in all their nights, in seconds of fighting: hero path → seconds. A
+## hero's level comes from it, so one that was just opened starts at level 1.
+##
+## Up to 5.2.0 every card counted as a level: seventy in an hour, and all of them gone with the run.
+## Now a card is a card, and the level is the hero's own. It stays when a run ends. The first hour
+## of play is worth three or four, whatever hero or place it is spent in, and every level takes
+## longer than the one before: by level 30 a single one is an hour's work.
+var experience: Dictionary = {}
+## Learned but not written down yet.
+var _unsaved_experience: bool = false
+## Seconds the first level takes, and how much longer each one takes than the one before it.
+const LEVEL_FIRST_SECONDS: int = 900
+const LEVEL_MORE_SECONDS: int = 150
+## Learned at once for a beacon lit and for a guardian brought down.
+const BEACON_LESSON: int = 30
+const GUARDIAN_LESSON: int = 60
+## A night of a save from before levels were kept, so nobody starts over.
+const OLD_NIGHT_LESSON: int = 400
+const LEVEL_SHARDS: int = 20
+## What a level is worth in a fight: that much more damage, up to `LEVEL_EDGE_MAX`.
+const LEVEL_EDGE: float = 0.01
+const LEVEL_EDGE_MAX: float = 0.3
+const MAX_EXPERIENCE: int = 1000000000
+
 ## Boon path → raised rank.
 var ranks: Dictionary = {}
 ## Opened character paths.
@@ -155,6 +180,62 @@ var _issued_fallback_ids: Dictionary = {}
 
 func _ready() -> void:
 	load_vault()
+
+
+## The level this much learning makes, and how far it is to the next (0 to 1).
+static func level_for(learned: int) -> Array:
+	var level: int = 1
+	var left: int = maxi(learned, 0)
+	var need: int = LEVEL_FIRST_SECONDS
+	while left >= need:
+		left -= need
+		need += LEVEL_MORE_SECONDS
+		level += 1
+	return [level, float(left) / float(need)]
+
+
+func level(path: String) -> int:
+	return level_for(int(experience.get(path, 0)))[0]
+
+
+func level_share(path: String) -> float:
+	return level_for(int(experience.get(path, 0)))[1]
+
+
+## How much harder a hero of this level hits.
+func level_edge(path: String) -> float:
+	return minf(float(level(path) - 1) * LEVEL_EDGE, LEVEL_EDGE_MAX)
+
+
+## A hero learns. Returns how many levels that made; each one brings moon shards and is written down
+## at once.
+func learn(path: String, amount: int) -> int:
+	if amount <= 0 or path not in HEROES:
+		return 0
+	var before: int = level(path)
+	experience[path] = mini(int(experience.get(path, 0)) + amount, MAX_EXPERIENCE)
+	_unsaved_experience = true
+	var gained: int = level(path) - before
+	if gained > 0:
+		shards += gained * LEVEL_SHARDS
+		keep_lessons()
+		changed.emit()
+	return gained
+
+
+## Write down what was learned. A write that fails is tried again with the next one.
+func keep_lessons() -> void:
+	if _unsaved_experience and save_vault() == OK:
+		_unsaved_experience = false
+
+
+## A save from before levels were kept knows how many nights were walked, not by whom. They count for
+## the hero chosen when the new version is first opened.
+func remember_nights(nights: int) -> void:
+	if experience.is_empty() and nights > 0:
+		experience[hero_path()] = mini(nights * OLD_NIGHT_LESSON, MAX_EXPERIENCE)
+		_unsaved_experience = true
+		keep_lessons()
 
 
 ## Total shards a cumulative score should grant.
@@ -1163,6 +1244,13 @@ func rekey_continue_txn_owner(from_owner: String, to_owner: String) -> bool:
 	return true
 
 
+## A paid continue of this account is still open, so its files stay where they are.
+func has_open_continue(owner: String) -> bool:
+	var parked: Variant = continue_txn_parked.get(owner)
+	return (not continue_txn.is_empty() and _txn_owner(continue_txn) == owner) \
+		or (parked is Dictionary and not (parked as Dictionary).is_empty())
+
+
 ## Rekey-first gate for a slot move: carry `from_owner`'s receipt onto
 ## `to_owner` BEFORE any file moves, so a crash between the two leaves the
 ## receipt ahead of its bytes — the retry completes the move instead of
@@ -1694,6 +1782,8 @@ func _validated_txn_entry(raw: Variant, allow_ownerless: bool) -> Dictionary:
 
 func load_vault() -> void:
 	shards = 0
+	experience = {}
+	_unsaved_experience = false
 	continue_coins = STARTING_COINS
 	continue_coin_grants.clear()
 	continue_txn = {}
@@ -1715,6 +1805,12 @@ func load_vault() -> void:
 	if file == null:
 		return                                   # First launch. An empty vault is normal
 	shards = maxi(int(file.get_value(SECTION, "shards", 0)), 0)
+	var learned: Variant = file.get_value(SECTION, "experience", {})
+	if learned is Dictionary:
+		for path: String in HEROES:
+			var seconds: Variant = (learned as Dictionary).get(path, 0)
+			if (seconds is int or seconds is float) and is_finite(float(seconds)) and float(seconds) >= 1.0:
+				experience[path] = int(minf(float(seconds), float(MAX_EXPERIENCE)))
 	continue_coins = maxi(
 		int(file.get_value(SECTION, "continue_coins", STARTING_COINS)), 0)
 	var saved_version: int = int(file.get_value(SECTION, "schema_version", 0))
@@ -1886,6 +1982,7 @@ func save_vault() -> Error:
 	var file: ConfigFile = ConfigFile.new()
 	file.set_value(SECTION, "schema_version", SCHEMA_VERSION)
 	file.set_value(SECTION, "shards", shards)
+	file.set_value(SECTION, "experience", experience)
 	file.set_value(SECTION, "continue_coins", continue_coins)
 	file.set_value(SECTION, "continue_coin_grants", continue_coin_grants)
 	file.set_value(SECTION, "continue_txn", continue_txn)

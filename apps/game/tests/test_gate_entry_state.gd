@@ -778,6 +778,10 @@ func _test_conflict() -> void:
 		== "TEST local 3", "conflict: local summary shown")
 	_expect_true((panel.get_node("Card/Stack/CloudTagTitle") as Label).text \
 		== "TEST cloud 5", "conflict: cloud summary shown")
+	for line in ["LocalTagTitle", "LocalDetail", "CloudTagTitle", "CloudDetail"]:
+		var label: Label = panel.get_node("Card/Stack/" + line) as Label
+		_expect_true(label.size.y >= label.get_theme_font_size("font_size"),
+			"conflict: %s is tall enough to be read (%s)" % [line, label.size.y])
 	(panel.get_node("Card/Stack/Choices/KeepLocal") as Button).pressed.emit()
 	_expect_true(_fired["resolved"] == [&"local"],
 		"conflict: keep-local resolves explicitly")

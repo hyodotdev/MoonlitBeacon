@@ -4,8 +4,8 @@ extends Node
 ##
 ## The endless game keeps its run across launches: segment-entry checkpoints
 ## seal the gate behind the player, death seals the journey terminal without
-## farming it, and the title offers Continue back through the last gate of a
-## run that is still alive. The opening plays over live combat instead of
+## farming it, and the title offers Continue for a run that is still alive
+## (the place between two gates: `test_journey_place.gd`). The opening plays over live combat instead of
 ## pausing it, and learned tips stay learned. These pin the parts a
 ## regression could quietly break: the round trip after a fork and a
 ## guardian reward, a late cycle past every authored episode, hostile saves,

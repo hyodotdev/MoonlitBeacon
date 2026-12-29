@@ -127,8 +127,14 @@ func _test_fork_travel() -> void:
 	_expect_true(label_b != null and label_b.text.begins_with(
 		TranslationServer.translate(str(Expedition.TERRAINS[options[1]]["name"]))),
 		"gate B names its terrain")
-	arena.call("_point_compass", 0.016)
-	_expect_true(arena.get("_compass_b") != null, "a second arrow points at the second gate")
+	arena.call("_draw_up_map")
+	var ways: Array = ((arena.get("_hud") as Control).get("minimap") as Minimap).marks.filter(
+		func(mark: Dictionary) -> bool: return mark.get("wanted", false))
+	_expect_equal(ways.size(), 2, "both gates blink on the map")
+	for index in mini(ways.size(), 2):
+		_expect_equal(ways[index].get("name", ""),
+			TranslationServer.translate(str(Expedition.TERRAINS[options[index]]["name"])),
+			"and each has the name of the place it leads to")
 
 	# --- Run for the second gate.
 	arena.call("_on_gate_entered", 1)

@@ -31,6 +31,16 @@ func watch(target: Control, face_kind: String, track_state: bool) -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
+## Free the face of a control that went out of sight. A node waiting to be freed still answers to its
+## name until the frame is over: a screen opened again within that frame would find it, make no new one
+## and lose this one a moment later, and stand there as bare letters. So it gives its name up first.
+static func let_go(from: Control) -> void:
+	var face := from.get_node_or_null("WorldFace")
+	if face != null:
+		face.name = &"LeavingFace"
+		face.queue_free()
+
+
 func _ready() -> void:
 	if is_instance_valid(_target):
 		_target.resized.connect(queue_redraw)

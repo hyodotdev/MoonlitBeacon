@@ -6,7 +6,7 @@
     items/fx/moon_light.png          1536x256, what the relics are made of: an orb, a ring, a
                                      curl, a burst, a streak and a glow, white but for the orb
     items/projectiles/moon_seeds.png 384x64, the head of each hero's seeking moonlight
-    ui/compass.png                   480x96, the pointer at the screen's edge and its four signs
+    ui/compass.png                   480x96, the signs of the small map (the first two cells are no longer shown)
 
     node scripts/python.mjs -B apps/game/tools/build_world_assets.py            # write
     node scripts/python.mjs -B apps/game/tools/build_world_assets.py --check    # is it what is here
@@ -211,7 +211,7 @@ def moon_seeds() -> Image.Image:
 
 
 def compass() -> Image.Image:
-    """The pointer turns and takes the colour; the sign on it stays upright and stays ink."""
+    """Signs in ink. The body they rode on along the edge of the screen until 5.2.0 comes first."""
     body = _shape(96, [_drop(0.88, -0.12, 0.58)], 0.09, rounds=[(-0.12, 0, 0.58)])
     flame = [(0.02, -0.92), (0.3, -0.36), (0.52, 0.12), (-0.52, 0.12), (-0.3, -0.22), (-0.16, -0.5)]
     crown = [(-0.78, 0.6), (-0.88, -0.45), (-0.4, -0.02), (0, -0.72), (0.4, -0.02), (0.88, -0.45),

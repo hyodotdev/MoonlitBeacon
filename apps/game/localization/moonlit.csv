@@ -174,7 +174,7 @@ MISSILE_DROPPED,"폭죽을 흘렸어! %d→%d, 9초 안에 주워!","You dropped
 MISSILE_RESTORED,폭죽을 주워 왔다! +%d,Got them back! +%d,花火を拾った！+%d,烟花捡回来了！+%d,煙花撿回來了！+%d
 MISSILE_LOST,폭죽이 꺼져 버렸다. 남은 건 %d발,They fizzled out. %d left,花火が消えちゃった。残り%d発,烟花熄灭了，还剩%d发,煙花熄滅了，還剩%d發
 MOONFIRE_AWAKENED,온몸이 활활 타오른다!,You are ablaze!,全身が燃え上がる！,全身燃起来了！,全身燃起來了！
-GUARDIAN_APPEARS,수호자가 온다! 붉은 화살표를 따라가,A Guardian is coming! Follow the red arrow,守護者が来る！赤い矢印を追って,守护者来了！跟着红色箭头走,守護者來了！跟著紅色箭頭走
+GUARDIAN_APPEARS,수호자가 온다! 지도에서 깜빡이는 왕관을 찾아가,A Guardian is coming! Find the blinking crown on the map,守護者が来る！地図で光る王冠を探して,守护者来了！去找地图上闪烁的王冠,守護者來了！去找地圖上閃爍的王冠
 GUARDIAN_INTRO,%s! %s,%s! %s,%s！%s,%s！%s,%s！%s
 GUARDIAN_FOREST_NAME,가시숲 추격자,Thornwood Pursuer,茨森の追跡者,荆棘林追猎者,荊棘林追獵者
 GUARDIAN_FOREST_RULE,돌진해 오면 옆으로 뛰어!,"When it charges, dash sideways!",突進してきたら横へ跳べ！,它冲过来就往旁边闪！,它衝過來就往旁邊閃！
@@ -242,20 +242,22 @@ RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
 RELIC_DROPPED,%s 떨어뜨렸어! 9초 안에 주워!,You dropped %s! Grab it in 9 seconds!,%sを落とした！9秒以内に拾って！,%s掉了！9秒内捡回来！,%s掉了！9秒內撿回來！
 RELIC_RECLAIMED,%s 되찾았다!,Got %s back!,%sを取り戻した！,%s找回来了！,%s找回來了！
 RELIC_LOST,%s 사라졌다…,%s is gone…,%sが消えてしまった…,%s消失了……,%s消失了……
-TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 봉화는 오른쪽 위 지도에 있어요,Touch anywhere and drag to walk. The map at the top right shows the beacons,どこでも押して動かすと歩けるよ。烽火は右上の地図にあるよ,按住任意处拖动就能走，烽火在右上角的地图上,按住任意處拖動就能走，烽火在右上角的地圖上
+TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 지도에서 깜빡이는 곳으로 가요,Touch anywhere and drag to walk. Go where the map blinks,どこでも押して動かすと歩けるよ。地図で光る場所へ行こう,按住任意处拖动就能走，去地图上闪烁的地方,按住任意處拖動就能走，去地圖上閃爍的地方
 TUTORIAL_DASH,오른쪽 달 버튼을 누르면 휙 피해요,Tap the moon on the right to dash,右の月のボタンでさっとよける,点右边的月亮按钮就能闪开,點右邊的月亮按鈕就能閃開
 TUTORIAL_BEACON,봉화 곁에 가만히 서면 불이 붙어요. 세 개를 켜면 수호자가 나와요,Stand by a beacon to light it. Light all three and a Guardian comes,烽火のそばに立つと火がつくよ。三つともすと守護者が出る,站在烽火旁就会点燃，点亮三座守护者就会出现,站在烽火旁就會點燃，點亮三座守護者就會出現
 TUTORIAL_AUTO_ATTACK,공격은 알아서 나가요. 분홍색 탄만 잘 피해요,You attack by yourself. Just dodge what is pink,攻撃は自動だよ。ピンクの弾だけよけよう,攻击会自动进行，只要躲开粉色的子弹,攻擊會自動進行，只要躲開粉色的子彈
 TUTORIAL_HEART,맞으면 하트가 줄어요. 다 떨어지면 밤이 끝나요,A hit costs a heart. Lose them all and the night is over,当たるとハートが減るよ。なくなると夜はおしまい,被打中会掉一颗心，掉光夜晚就结束了,被打中會掉一顆心，掉光夜晚就結束了
 TUTORIAL_CORE,떨어진 폭죽을 주우면 한 번에 더 많이 쏴요,Pick up fireworks to shoot more at once,落ちた花火を拾うと一度にたくさん撃てるよ,捡起掉落的烟花，一次能放更多,撿起掉落的煙花，一次能放更多
-COMPASS_BEACON,봉화,Beacon,烽火,烽火,烽火
-COMPASS_STEPS,%s %d걸음,%s %d steps,%s %d歩,%s %d步,%s %d步
-COMPASS_EXIT,다음 길,Next road,次の道,下一段路,下一段路
-COMPASS_GUARDIAN,수호자,Guardian,守護者,守护者,守護者
+MAP_BEACON,봉화,Beacon,烽火,烽火,烽火
+MAP_ME,나,Me,自分,我,我
+MAP_GUIDE_TITLE,깜빡이는 봉화까지 걸어가요,Walk to the beacon that blinks,ちかちか光る烽火まで歩こう,走到一闪一闪的烽火那里,走到一閃一閃的烽火那裡
+MAP_GUIDE_LINE,이 지도는 늘 오른쪽 위에 있어요,You will find this map at the top right,この地図はいつも右上にあるよ,这张地图一直在右上角,這張地圖一直在右上角
+MAP_GUIDE_TAP,화면을 누르면 출발!,Tap to set out!,タップして出発！,点一下就出发！,點一下就出發！
 ZONE_TRAVEL,뛰어! 다음 길로!,Run! On to the next road!,走れ！次の道へ！,快跑！去下一段路！,快跑！去下一段路！
 ZONE_ENTER,%s,%s,%s,%s,%s
 SCORE_CYCLES,%d바퀴,Waves %d,%d巡,%d轮,%d輪
-SCORE_LEVEL,레벨 %d,Level %d,レベル %d,等级 %d,等級 %d
+SCORE_LEVEL,받은 선물 %d,Gifts taken %d,もらった贈り物 %d,收下的礼物 %d,收下的禮物 %d
+LEVEL_UP,레벨 %d! 더 세졌어. 달조각도 %d개 받았어,Level %d! You hit harder now. %d moon shards too,レベル%d！もっと強くなった。月のかけらも%d個,升到%d级！力气更大了，还有%d枚月之碎片,升到%d級！力氣更大了，還有%d枚月之碎片
 SHRINE_TITLE,달빛 제단,Moonlit Shrine,月光の祭壇,月光祭坛,月光祭壇
 SHRINE_OPEN,제단,Shrine,祭壇,祭坛,祭壇
 SHRINE_HEROES,영웅,HEROES,英雄,英雄,英雄
@@ -571,12 +573,12 @@ RESULT_ROAD,"집으로 가는 길, %s. 여섯 곳 가운데 %d곳","The road hom
 JOURNEY_CONTINUE,계속하기,Continue,つづきから,继续,繼續
 JOURNEY_NEW,새로 시작,New Journey,はじめから,新的旅程,新的旅程
 JOURNEY_CONFIRM_TITLE,처음부터 시작할까요,Start over?,はじめから始める?,要重新开始吗,要重新開始嗎
-JOURNEY_CONFIRM_DESC,저장된 문이 지워지고 새 여정이 시작됩니다,The saved gate is erased and a new journey begins,保存された門は消えて 新しい旅が始まる,已保存的门将被删除并开始新的旅程,已儲存的門將被刪除並開始新的旅程
+JOURNEY_CONFIRM_DESC,저장된 여정이 지워지고 새 여정이 시작됩니다,The saved journey is erased and a new one begins,保存された旅は消えて 新しい旅が始まる,已保存的旅程将被删除并开始新的旅程,已儲存的旅程將被刪除並開始新的旅程
 JOURNEY_CONFIRM_ERASE,지우고 시작,Erase and start,消して始める,删除并开始,刪除並開始
 JOURNEY_CONFIRM_KEEP,여정 유지,Keep journey,旅をつづける,保留旅程,保留旅程
-JOURNEY_SAVE_FAILED,여정을 저장하지 못했어요. 지금 끄면 마지막 문부터 다시 걸어야 해요,Could not save the journey. If you quit now you start again from the last gate,旅を保存できませんでした。今やめると最後の門からやり直しです,旅程没有保存成功，现在退出就要从上一道门重新走,旅程沒有儲存成功，現在退出就要從上一道門重新走
+JOURNEY_SAVE_FAILED,여정을 저장하지 못했어요. 지금 끄면 마지막으로 저장된 곳부터 이어져요,Could not save the journey. If you quit now you go on from the last save,旅を保存できませんでした。今やめると最後に保存した所からになります,旅程没有保存成功，现在退出就要从上次保存的地方继续,旅程沒有儲存成功，現在退出就要從上次儲存的地方繼續
 JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못해서 처음부터 시작해요,"The saved journey could not be read, so we start over",保存した旅を読めなかったので、最初から始めます,无法读取保存的旅程，从头开始,無法讀取儲存的旅程，從頭開始
-JOURNEY_RESUMED,마지막 문 앞이다. %d바퀴째!,Back at the last gate. Wave %d!,最後の門の前だ。%d巡目！,回到上一道门前，第%d轮！,回到上一道門前，第%d輪！
+JOURNEY_RESUMED,멈춘 곳이다. %d바퀴째!,Right where you left off. Wave %d!,立ち止まった所だ。%d巡目！,回到停下的地方，第%d轮！,回到停下的地方，第%d輪！
 MOONSTEP,달걸음!,Moonstep!,月渡り!,踏月!,踏月!
 GUARDIAN_BROKEN,무너졌다!,Broken!,崩れた!,破防!,破防!
 TUTORIAL_MOONSTEP,맞기 바로 전에 달 버튼! 밤이 느려져요,Dash just before a hit and the night slows down,当たる寸前に月のボタン！夜がゆっくりになるよ,快被打中时按月亮按钮！夜晚会变慢,快被打中時按月亮按鈕！夜晚會變慢
