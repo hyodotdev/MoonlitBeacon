@@ -27,8 +27,8 @@ boot_splash/bg_color=Color(0.027451, 0.062745, 0.121569, 1)
 boot_splash/stretch_mode=4
 boot_splash/image="res://assets/custom/ui/boot_splash.png"
 config/icon="res://assets/custom/ui/app_icon_master.png"
-config/icon.android="res://assets/custom/ui/app_icon_main.png"
 boot_splash/minimum_display_time=550
+config/icon.android="res://assets/custom/ui/app_icon_main.png"
 config/privacy_policy_url="https://moonlitbeacon.hyo.dev/{locale}/privacy"
 config/support_contact="https://moonlitbeacon.hyo.dev/{locale}/support"
 
