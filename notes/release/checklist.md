@@ -489,4 +489,4 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Google Play | uploaded to internal, then promoted to production at 100% with `gplay` on 2026-12-30 |
 | App Store | build 26 `VALID`. 5.3.0 was still waiting for review and was withdrawn; the same version record became 5.3.1 with new notes in 5 languages, read back as equal. Submitted 2026-12-29T19:34:41Z, submission `57b2a37c-3fa1-4b8d-be79-bef4be058263`, one item, released by itself after approval. 5.1.0 to 5.3.0 were never public there |
 | Store pictures | not taken again; the screens look the same |
-| Support pages | built with the new version in the footer, not deployed yet; the site says 5.3.0 |
+| Support pages | deployed on 2026-12-30 with the new version in the footer; start page, privacy, Terms and support opened |
