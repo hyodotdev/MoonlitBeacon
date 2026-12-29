@@ -458,3 +458,19 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Google Play | uploaded to internal, then promoted to production at 100% in all targeted countries on the web page; handed to Google review on Dec 29 together with the five descriptions that name the second button. Two warnings without effect, as before |
 | App Store | build 22 `VALID`. 5.1.0 was still waiting for review and was withdrawn; the same version record became 5.2.0 with new names, subtitles, keywords, descriptions and notes in 5 languages. Submitted 2026-12-28T22:45:12Z, submission `1f43b457-211f-4be2-be3a-d18e75995786`, one item, released by itself after approval. 5.1.0 was never public there |
 | Store pictures | not taken again: 100 pictures and 10 previews carried over and read back as complete. The descriptions name the finisher button, the pictures do not show it |
+
+## 5.3.0 release record (2026-12-29)
+
+| | |
+| --- | --- |
+| Why | players: gift cards opened twice, the way was hard to find, pick-ups were small and missed, a save lost the place, levels rose too fast, the battery went down fast, the icon was poor |
+| What changed | gifts further apart and never twice; the next place blinks on the small map and the first night explains it; bigger pick-ups that count from the drawn body; a level for each hero; a save brings back the exact place; drawing is capped by `Thrift`; a crescent moon with the beacon's fire as icon, also for themed icons |
+| Versions | Android versionCode 29, iOS build 25. Both built from `5bf40bc`, whose tree is `main` at `7878e95`. 28 and 24 carried the first new icon, a rendered Warden the user turned down; they never left internal testing and App Store Connect |
+| Found on the way | Android's themed icons showed Godot's robot, because no one-colour icon was set. A coin paid to stand up again was refused on the second tap when the first save had failed; a slow CI machine showed it. Both have a check now |
+| Checks | `verify-fast` 128 checks, none failed; CI green on the merged commit; Apple's validation without errors |
+| Play check | the icon in the app drawer of the Android 34 emulator, from an earlier build of 29 with the same icon files. The game data inside the uploaded bundle was run on a Mac up to the title, without script errors |
+| Not checked | the final build on a phone or emulator (the shared emulator was in use), battery on a phone, touch, sound, sign-in, purchases, the iOS build running |
+| Google Play | uploaded to internal, then promoted to production at 100% with `gplay`; icon and the five full descriptions replaced the same day. Run its listing calls one after the other: two at once cut each other's edit off, and the reading comes back empty |
+| App Store | build 25 `VALID`. 5.2.0 was still waiting for review and was withdrawn; the same version record became 5.3.0 with new descriptions and notes in 5 languages. Submitted 2026-12-29T08:53:20Z, submission `8a06d356-28a0-4015-827c-e06ea5ae4c9b`, one item, released by itself after approval. 5.1.0 and 5.2.0 were never public there |
+| Store pictures | not taken again: 20 in each language, read back as complete. As in 5.2.0, they do not show the finisher button |
+| Support pages | deployed with the new icon; start page, privacy, Terms and support opened |
