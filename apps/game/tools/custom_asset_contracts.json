@@ -209,6 +209,17 @@
       "max_alpha_levels": 256
     },
     {
+      "id": "ui.app_icon_monochrome",
+      "category": "ui",
+      "status": "final",
+      "path": "assets/custom/ui/app_icon_monochrome.png",
+      "width": 432,
+      "height": 432,
+      "alpha_mode": "graded",
+      "max_visible_rgb_colors": 1,
+      "max_alpha_levels": 256
+    },
+    {
       "id": "ui.app_icon_master",
       "category": "ui",
       "status": "final",

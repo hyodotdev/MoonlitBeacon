@@ -12,6 +12,7 @@ marketing-graphic determinism. Keep them for that. These files are managed:
     assets/custom/ui/app_icon_main.png        192×192, opaque
     assets/custom/ui/app_icon_foreground.png  432×432, graded alpha
     assets/custom/ui/app_icon_background.png  432×432, opaque
+    assets/custom/ui/app_icon_monochrome.png  432×432, one white shape for themed icons
     icon.svg                                  legacy vector mark
     builds/art-review/a4-ui/app-icon-preview.png
 
@@ -951,6 +952,11 @@ def _validate_repository_links() -> None:
             'launcher_icons/adaptive_background_432x432='
             '"res://assets/custom/ui/app_icon_background.png"'
         ): 2,
+        # Without it Godot puts its own robot on phones with themed icons.
+        (
+            'launcher_icons/adaptive_monochrome_432x432='
+            '"res://assets/custom/ui/app_icon_monochrome.png"'
+        ): 2,
     }
     for setting, count in expected_paths.items():
         actual = presets.count(setting)
@@ -999,6 +1005,15 @@ def _validate_repository_links() -> None:
             "width": 432,
             "height": 432,
             "alpha_mode": "graded",
+            "max_alpha_levels": 256,
+        },
+        "ui.app_icon_monochrome": {
+            "status": "final",
+            "path": "assets/custom/ui/app_icon_monochrome.png",
+            "width": 432,
+            "height": 432,
+            "alpha_mode": "graded",
+            "max_visible_rgb_colors": 1,
             "max_alpha_levels": 256,
         },
         "ui.app_icon_background": {
@@ -1063,6 +1078,7 @@ def main() -> int:
         "app_icon_main.png",
         "app_icon_foreground.png",
         "app_icon_background.png",
+        "app_icon_monochrome.png",
     ):
         if not (CUSTOM_UI_DIR / name).is_file():
             raise RuntimeError(f"production launcher icon is missing: {name}")

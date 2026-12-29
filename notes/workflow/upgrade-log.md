@@ -17,6 +17,7 @@ what was thrown away and why, what is left.
   almost never change; they are kept as pictures (`StillPicture`), and look the same.
 - The user: many people do not like the app icon. It was a painted face with nothing of the game in it. Now it is a crescent
   moon with the beacon's fire burning in it, the name of the game as one shape (`tools/cut_app_icon.py`). The user chose it.
+- Phones with themed icons (Android 13 and later) showed Godot's robot, because no one-colour icon was ever set. It is moon and fire now.
 
 **Measured** on a Mac with a 120 Hz screen, first night, 2424×1080 (`tools/measure_power.tscn`): processor 55% -> 22%, draw calls 412 -> 198.
 With both versions at 60 pictures a second the processor goes from 27% to 22%. No phone was measured.

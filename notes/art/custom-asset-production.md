@@ -458,7 +458,8 @@ Lock UI atlas order before production.
     only reserved rows to be empty.
 - App icon: `app_icon_master.png` 1024 opaque iOS source,
   `app_icon_main.png` 192 opaque Android legacy, adaptive
-  `app_icon_foreground.png`·`app_icon_background.png` 432. A
+  `app_icon_foreground.png`·`app_icon_background.png` 432, and
+  `app_icon_monochrome.png` 432 for themed icons. A
   crescent moon with the beacon's fire burning in it (since 5.3.0,
   `tools/cut_app_icon.py`); no letters. All foreground pixels sit inside the
   official 66dp safe area, center radius 132px.

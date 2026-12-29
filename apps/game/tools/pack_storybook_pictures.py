@@ -10,8 +10,8 @@ feature graphic.
 The painted pictures are kept as notes/workflow/muse/art/5-0-0/pictures/*.webp. A room plate
 keeps its size: `gate_lodge.gd` places the walls, the desk and the gate by fractions of it.
 The icon is a crescent moon with the beacon's fire burning in it, cut by `cut_app_icon.py`: a
-square for iOS and the stores, and two layers of the same picture for Android.
-`build_app_icon_assets.py` checks the four files.
+square for iOS and the stores, and two layers of the same picture for
+Android, and one flat white shape for its themed icons. `build_app_icon_assets.py` checks the files.
 """
 
 from __future__ import annotations
@@ -44,13 +44,14 @@ def png(picture: Image.Image) -> bytes:
 
 
 def icons() -> dict[str, bytes]:
-    square, back, front = (Image.open(ICON_PARTS / f"icon-{part}.png").convert("RGBA")
-                           for part in ("square", "back", "front"))
+    square, back, front, mono = (Image.open(ICON_PARTS / f"icon-{part}.png").convert("RGBA")
+                                 for part in ("square", "back", "front", "mono"))
     return {
         f"{ICON}master.png": png(square),
         f"{ICON}main.png": png(square.resize((LAUNCHER, LAUNCHER), Image.Resampling.LANCZOS)),
         f"{ICON}foreground.png": png(front),
         f"{ICON}background.png": png(back),
+        f"{ICON}monochrome.png": png(mono),
     }
 
 

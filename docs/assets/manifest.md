@@ -51,12 +51,13 @@ Source:         the same painting, and the same sky painted empty
 Creator:        Moonlit Beacon
 License:        follows the project license
 Original path:  notes/release/store-assets/source/icon-{painted,sky}.webp,
-                cut into icon-{square,back,front}.png by tools/cut_app_icon.py
+                cut into icon-{square,back,front,mono}.png by tools/cut_app_icon.py
                 notes/workflow/muse/art/5-0-0/pictures/splash.webp
 Project path:   res://assets/custom/ui/
 Used:           app_icon_main.png (192, opaque legacy)
                 app_icon_foreground.png (432, graded-alpha adaptive foreground)
                 app_icon_background.png (432, opaque adaptive background)
+                app_icon_monochrome.png (432, one white shape for themed icons)
                 boot_splash.png (2048×1152, opaque splash)
 Modification:   baked by tools/pack_storybook_pictures.py. The foreground is
                 the moon and the fire alone, all of it inside the 132px safe
