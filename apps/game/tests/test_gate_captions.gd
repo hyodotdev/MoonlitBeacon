@@ -104,16 +104,6 @@ func _test_rim(id: String, gate_at: Vector2, player_at: Vector2) -> void:
 		safe.has_point(gate_screen),
 		"%s rim stages its gate on screen (%s)" % [id, gate_screen])
 
-	# The gate is visible, so the real compass hides — the caption is the
-	# only readable choice information left.
-	var compass: Control = arena.get("_compass") as Control
-	compass.point_to(
-		BeaconCompass.Mark.EXIT, gate.position, player.position,
-		safe, 0.0, 0.016)
-	_expect_true(
-		not bool(compass.get("_showing")),
-		"%s rim hides the compass for its visible gate" % id)
-
 	var label: Label = gate.get("_label") as Label
 	_expect_true(
 		label != null and label.visible,
@@ -125,7 +115,7 @@ func _test_rim(id: String, gate_at: Vector2, player_at: Vector2) -> void:
 		label.text.split("\n").size(), 3,
 		"%s rim caption names place, omen and memory" % id)
 	var rect: Rect2 = _caption_rect(gate, label, xform, scale)
-	var usable_top: float = safe.position.y + BeaconCompass.TOP_HUD_SAFE_Y
+	var usable_top: float = safe.position.y + gate.TOP_HUD_SAFE_Y
 	_expect_true(
 		rect.position.x >= safe.position.x - 0.5
 		and rect.end.x <= safe.end.x + 0.5,
@@ -172,7 +162,7 @@ func _test_all_heroes_top() -> void:
 		var safe: Rect2 = Screen.viewport_safe_rect(get_viewport())
 		var label: Label = gate.get("_label") as Label
 		var rect: Rect2 = _caption_rect(gate, label, xform, scale)
-		var usable_top: float = safe.position.y + BeaconCompass.TOP_HUD_SAFE_Y
+		var usable_top: float = safe.position.y + gate.TOP_HUD_SAFE_Y
 		_expect_true(
 			rect.position.x >= safe.position.x - 0.5
 			and rect.end.x <= safe.end.x + 0.5

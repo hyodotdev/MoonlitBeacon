@@ -317,10 +317,7 @@ func _run() -> void:
 			"LeftPanel/Stack/MissileRecovery") as Label
 		_expect_true(recovery_label.visible, "hit-core HUD countdown shown")
 		_expect_true(recovery_label.text.contains("9"), "HUD shows 9s right after a hit")
-		var recovery_direction: Vector2 = hud.get("_recovery_direction")
-		_expect_true(
-			recovery_direction.length() > 0.99,
-			"off-screen recover-direction cue is normalized")
+		_expect_equal(arena.get("_dropped_core"), ejected[0], "the map is told where it lies")
 		ejected[0].set("_left", 3.2)
 		arena.call("_tick_missile_recovery_hud")
 		_expect_true(recovery_label.text.contains("4"), "HUD countdown rounds up to 4s")
@@ -336,12 +333,22 @@ func _run() -> void:
 				far_before),
 			"a hit core at 60px is not magneted")
 		ejected[0].global_position = player.global_position + Vector2.RIGHT * 16.0
-		var before_magnet: float = ejected[0].global_position.distance_to(
-			player.global_position)
+		var before_magnet: float = PickupMagnet.gap(ejected[0].global_position, player.global_position)
 		ejected[0].call("_physics_process", 0.2)
 		_expect_true(
-			ejected[0].global_position.distance_to(player.global_position) < before_magnet,
-			"only a hit core inside 22px magnets to the player")
+			PickupMagnet.gap(ejected[0].global_position, player.global_position) < before_magnet,
+			"only a hit core near the body magnets to the player")
+		# A star against the chest or the head, 40px above the feet, is a star that touches the hero.
+		_expect_true(PickupMagnet.gap(Vector2(8.0, -40.0), Vector2.ZERO) <= PickupMagnet.TOUCH,
+			"what touches the head is taken")
+		_expect_true(PickupMagnet.gap(Vector2(0.0, 30.0), Vector2.ZERO) > PickupMagnet.TOUCH,
+			"what lies in front of the feet is pulled first")
+		for side: Vector2 in [Vector2(30.0, -10.0), Vector2(-30.0, -30.0), Vector2(0.0, 32.0), Vector2(0.0, -68.0)]:
+			ejected[0].global_position = player.global_position + side
+			var gap_before: float = PickupMagnet.gap(ejected[0].global_position, player.global_position)
+			ejected[0].call("_physics_process", 0.05)
+			_expect_true(PickupMagnet.gap(ejected[0].global_position, player.global_position) < gap_before - 5.0,
+				"a star beside the hero comes at once from %s" % side)
 		arena.set("_missile_progress", 0)
 		ejected[0].global_position = player.global_position + Vector2.RIGHT * 5.0
 		ejected[0].call("_physics_process", 0.01)

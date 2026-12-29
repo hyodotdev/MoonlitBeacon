@@ -264,12 +264,8 @@ func _apply_state(entry: GateEntry, state: String) -> void:
 			entry.open_hall([], {})
 		"conflict":
 			entry.open_conflict(
-				{"title": "TEST local gate 3",
-					"detail": "TEST 12 beacons",
-					"updated": "TEST today 21:40"},
-				{"title": "TEST cloud gate 5",
-					"detail": "TEST 20 beacons",
-					"updated": "TEST yesterday"})
+				{"title": "7바퀴째, 58:12", "detail": "달빛 파수꾼, 2026-12-28 21:40"},
+				{"title": "4바퀴째, 31:05", "detail": "달빛 파수꾼, 2026-12-28 20:02"})
 		"account":
 			entry.show_identity(_test_identity(), _test_saved_gate(true))
 			entry.open_account(_test_account())

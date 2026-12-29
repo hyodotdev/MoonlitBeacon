@@ -26,7 +26,7 @@ const SCHEMA_VERSION: int = 1
 ## Learned tip keys. `opening` is the first story strip; the rest match the
 ## `TUTORIAL_*` guidance moments.
 const KEYS: Array[String] = [
-	"opening", "move", "dash", "beacon", "auto", "heart", "core",
+	"opening", "map", "move", "dash", "beacon", "auto", "heart", "core",
 ]
 
 ## Things met in the middle of a fight, each explained the first time it happens. They are

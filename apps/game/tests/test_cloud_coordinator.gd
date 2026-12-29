@@ -60,6 +60,9 @@ func _run() -> void:
 	await _test_existing_account_returns_canonical()
 	await _test_guest_slot_moves_to_canonical()
 	await _test_save_conflict_after_baseline_match()
+	await _test_lost_answer_never_strands_the_cloud()
+	await _test_same_run_keeps_the_further_save()
+	await _test_what_already_arrived_is_no_question()
 	await _test_not_found_with_history_conflicts()
 	await _test_identical_catchup_commits_nothing()
 	await _test_baseline_survives_restart()
@@ -1862,6 +1865,106 @@ func _test_save_conflict_after_baseline_match() -> void:
 	_expect_equal(_commit_call_count(sender), 3,
 		"reservation plus two saves only: no silent rebase after the miss")
 	_close_coordinator(coordinator)
+
+
+## A player stood at level 70, left, came back and was at level 40. The upload of level 40 had
+## arrived, its answer had not. From then on the game took its own save in the cloud for somebody
+## else's, sent nothing more, and offered the two side by side without saying which was which.
+func _test_lost_answer_never_strands_the_cloud() -> void:
+	_reset_all([GUEST_A])
+	var sender: RefCounted = FAKE_SENDER_SCRIPT.new()
+	var coordinator: Node = _new_coordinator()
+	await _ready_account(sender, coordinator, UID_A, GUEST_A)
+	Journey.write_checkpoint(_valid_checkpoint(111, 1, 0, {"level": 34, "survived": 900.0}))
+	var first_text: String = _read_text(Journey.account_main_path(GUEST_A))
+	sender.call("queue_reply", {"transport": "ok", "code": 404, "body": "missing"})
+	sender.call("queue_ok", "{\"writeResults\":[{}]}")
+	await coordinator.call("flush")
+	Journey.write_checkpoint(_valid_checkpoint(111, 2, 9, {"level": 40, "survived": 1100.0}))
+	var forty: String = _read_text(Journey.account_main_path(GUEST_A))
+	sender.call("queue_ok", _remote_body(UID_A, 1, first_text, "2026-10-01T01:00:00Z"))
+	sender.call("queue_reply", {"transport": "offline", "code": 0, "body": ""})
+	await coordinator.call("flush")
+	Journey.write_checkpoint(_valid_checkpoint(111, 9, 30, {"level": 70, "survived": 2400.0}))
+	var seventy: String = _read_text(Journey.account_main_path(GUEST_A))
+	sender.call("queue_ok", _remote_body(UID_A, 2, forty, "2026-10-01T02:00:00Z"))
+	sender.call("queue_ok", "{\"writeResults\":[{}]}")
+	var flushed: Dictionary = await coordinator.call("flush")
+	_expect_equal(flushed.get("status", ""), "ok", "our own save in the cloud is no foreign progress")
+	_expect_equal(flushed.get("revision", 0), 3, "level 70 replaces level 40 in the cloud")
+	_expect_true((coordinator.call("conflict_snapshot") as Dictionary).is_empty(),
+		"nobody is asked to choose between the two")
+	_expect_equal(_read_text(Journey.account_main_path(GUEST_A)), seventy,
+		"the device still holds level 70")
+	_close_coordinator(coordinator)
+
+
+## The same run on the device and in the cloud: whichever went further stays, without a question.
+func _test_same_run_keeps_the_further_save() -> void:
+	_reset_all([GUEST_A])
+	var sender: RefCounted = FAKE_SENDER_SCRIPT.new()
+	var coordinator: Node = _new_coordinator()
+	await _ready_account(sender, coordinator, UID_A, GUEST_A)
+	Journey.write_checkpoint(_valid_checkpoint(111, 9, 30, {"level": 70, "survived": 2400.0}))
+	var seventy: String = _read_text(Journey.account_main_path(GUEST_A))
+	var forty: String = JSON.stringify(_valid_checkpoint(111, 2, 9, {"level": 40, "survived": 1100.0}))
+	sender.call("queue_ok", _remote_body(UID_A, 2, forty, "2026-10-01T02:00:00Z"))
+	var pulled: Dictionary = await coordinator.call("restore_from_cloud")
+	_expect_equal(pulled.get("code", ""), "local-further", "the older cloud save is not offered")
+	_expect_equal(_read_text(Journey.account_main_path(GUEST_A)), seventy, "level 70 stays")
+	_expect_equal((coordinator.call("save_snapshot") as Dictionary).get("state", ""), "queued",
+		"and goes up next")
+	var ninety: String = JSON.stringify(_valid_checkpoint(111, 15, 50,
+		{"level": 90, "cycle": 6, "survived": 3100.0}))
+	sender.call("queue_ok", _remote_body(UID_A, 4, ninety, "2026-10-01T05:00:00Z"))
+	var further: Dictionary = await coordinator.call("restore_from_cloud")
+	_expect_equal(further.get("status", ""), "ok", "a save from another device that went further comes in")
+	_expect_equal(int(Journey.read_checkpoint().get("level", 0)), 90, "at the level it was left")
+	_expect_equal((coordinator.call("recovery_payload", "local") as Dictionary).get("text", ""), seventy,
+		"what it replaced is kept beside it")
+	var other_run: String = JSON.stringify(_valid_checkpoint(5, 3, 9, {"run_seed": 99, "level": 12}))
+	sender.call("queue_ok", _remote_body(UID_A, 5, other_run, "2026-10-01T06:00:00Z"))
+	var asked: Dictionary = await coordinator.call("restore_from_cloud")
+	_expect_equal(asked.get("status", ""), "conflict", "two different runs are still the player's choice")
+	_close_coordinator(coordinator)
+
+
+## The answer to an upload got lost and nothing was played since, or the sender tried again by itself
+## and was told that somebody had been there first: itself.
+func _test_what_already_arrived_is_no_question() -> void:
+	for ended: bool in [false, true]:
+		_reset_all([GUEST_A])
+		var sender: RefCounted = FAKE_SENDER_SCRIPT.new()
+		var coordinator: Node = _new_coordinator()
+		await _ready_account(sender, coordinator, UID_A, GUEST_A)
+		Journey.write_checkpoint(_valid_checkpoint(111, 1, 0, {"survived": 900.0}))
+		var first_text: String = _read_text(Journey.account_main_path(GUEST_A))
+		sender.call("queue_reply", {"transport": "ok", "code": 404, "body": "missing"})
+		sender.call("queue_ok", "{\"writeResults\":[{}]}")
+		await coordinator.call("flush")
+		Journey.write_checkpoint(_valid_checkpoint(111, 2, 9, {"survived": 1100.0}))
+		var second: String = _read_text(Journey.account_main_path(GUEST_A))
+		sender.call("queue_ok", _remote_body(UID_A, 1, first_text, "2026-10-01T01:00:00Z"))
+		sender.call("queue_reply", {"transport": "ok", "code": 409, "body": "exists"})
+		sender.call("queue_ok", _remote_body(UID_A, 2, second, "2026-10-01T02:00:00Z"))
+		sender.call("queue_ok", _remote_body(UID_A, 2, second, "2026-10-01T02:00:00Z"))
+		var flushed: Dictionary = await coordinator.call("flush")
+		_expect_equal(flushed.get("status", ""), "ok", "our own bytes under a newer number are ours")
+		_expect_equal((coordinator.call("save_snapshot") as Dictionary).get("baseline_revision", 0), 2,
+			"and are what is agreed on from now on")
+		if ended:
+			sender.call("queue_ok", _remote_body(UID_A, 2, second, "2026-10-01T02:00:00Z"))
+			sender.call("queue_reply", {"transport": "offline", "code": 0, "body": ""})
+			Journey.write_checkpoint(_valid_checkpoint(111, 3, 9, {"survived": 1200.0}))
+			var third: String = _read_text(Journey.account_main_path(GUEST_A))
+			await coordinator.call("flush")
+			Journey.write_checkpoint(_valid_checkpoint(111, 4, 9, {"survived": 1300.0, "ended": true}))
+			sender.call("queue_ok", _remote_body(UID_A, 3, third, "2026-10-01T03:00:00Z"))
+			sender.call("queue_ok", "{\"writeResults\":[{}]}")
+			flushed = await coordinator.call("flush")
+			_expect_equal(flushed.get("revision", 0), 4, "the end of a run goes up over its own beginning")
+		_expect_true((coordinator.call("conflict_snapshot") as Dictionary).is_empty(), "nobody is asked")
+		_close_coordinator(coordinator)
 
 
 func _test_not_found_with_history_conflicts() -> void:

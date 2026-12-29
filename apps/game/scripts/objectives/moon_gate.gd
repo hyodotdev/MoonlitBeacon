@@ -17,6 +17,8 @@ const LABEL_SIZE: Vector2 = Vector2(150, 39)
 const LABEL_ABOVE: Vector2 = Vector2(-75, -130)
 ## Screen margin kept between the caption and the safe rect while nudging.
 const LABEL_EDGE_MARGIN: float = 6.0
+## How far the corners of the screen reach down from the top.
+const TOP_HUD_SAFE_Y: float = 126.0
 ## The room a hero takes up on screen, in world pixels, and the
 ## screen margin cleared around it before the caption may touch them.
 const HERO_SIZE: Vector2 = Vector2(35.0, 43.5)
@@ -91,8 +93,8 @@ func _keep_label_readable() -> void:
 		_label.position = LABEL_ABOVE
 		return
 	var usable := Rect2(
-		safe.position + Vector2(0.0, BeaconCompass.TOP_HUD_SAFE_Y),
-		safe.size - Vector2(0.0, BeaconCompass.TOP_HUD_SAFE_Y))
+		safe.position + Vector2(0.0, TOP_HUD_SAFE_Y),
+		safe.size - Vector2(0.0, TOP_HUD_SAFE_Y))
 	usable = usable.grow(-LABEL_EDGE_MARGIN)
 	if usable.size.x <= _label.size.x * scale \
 			or usable.size.y <= _label.size.y * scale:

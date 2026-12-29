@@ -253,7 +253,7 @@ func _run() -> void:
 		live_dew.queue_free()
 	await get_tree().process_frame
 
-	# Dew magnets only at the feet, stays put far away, and vanishes when the lifetime ends.
+	# Dew magnets only near the body, stays put far away, and vanishes when the lifetime ends.
 	var far_dew: Area2D = MOON_DEW_SCENE.instantiate() as Area2D
 	far_dew.position = player.position + Vector2(50.0, 0.0)
 	far_dew.set("target", player)
@@ -268,11 +268,11 @@ func _run() -> void:
 	timed_dew.position = player.position + Vector2(16.0, 0.0)
 	timed_dew.set("target", player)
 	arena.add_child(timed_dew)
-	var before_magnet: float = timed_dew.position.distance_to(player.position)
+	var before_magnet: float = PickupMagnet.gap(timed_dew.position, player.position)
 	timed_dew.call("_physics_process", 0.1)
 	_expect_true(
-		timed_dew.position.distance_to(player.position) < before_magnet,
-		"heal dew magnets to the player only inside 22px")
+		PickupMagnet.gap(timed_dew.position, player.position) < before_magnet,
+		"heal dew near the body magnets to the player")
 	var expired: Array[int] = [0]
 	timed_dew.expired.connect(func() -> void: expired[0] += 1)
 	timed_dew.set("_left", 0.01)

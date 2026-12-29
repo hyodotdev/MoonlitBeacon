@@ -9,21 +9,25 @@ extends Node2D
 signal collected(charge: float, at: Vector2)
 
 const NEAR_SEEK_DELAY: float = 0.8
-## A little narrower than a hero cell. It will not auto-pull from across the field.
-const SEEK_RADIUS: float = 22.0
-const COLLECT_RADIUS: float = 7.0
+## About a hero's width. It will not auto-pull from across the field.
+const SEEK_RADIUS: float = 30.0
 
 const TOSS_SPEED_MIN: float = 38.0
 const TOSS_SPEED_MAX: float = 62.0
 const TOSS_FRICTION: float = 92.0
 const MAGNET_ACCELERATION: float = 560.0
 const MAGNET_SPEED: float = 260.0
-const REDRAW_INTERVAL: float = 1.0 / 15.0
+const REDRAW_INTERVAL: float = 1.0 / 10.0
 const UPDATE_INTERVAL: float = 1.0 / 15.0
 
-## Blue, and gold for an elite's.
-const EMBERS: Texture2D = preload("res://assets/custom/items/pickups/moon_embers.png")
-const FLAME: Vector2 = Vector2(9.6, 16.0)
+## Half as tall as the hero. At two thirds of this people did not see that there was something to take.
+const FLAME: Vector2 = Vector2(14.0, 23.0)
+## It lies in a pool of its own light, and hops now and then so the eye finds it.
+const GLOW: Color = Color(0.4, 0.8, 1.0, 0.5)
+const GLOW_GOLD: Color = Color(1.0, 0.78, 0.36, 0.55)
+const HOP_EVERY: float = 1.7
+const HOP: float = 5.0
+const HOP_SECONDS: float = 0.34
 
 var charge: float = 1.0
 var target: Node2D = null
@@ -69,14 +73,15 @@ func _physics_process(delta: float) -> void:
 	var seeking: bool = false
 	var offset: Vector2 = Vector2.ZERO
 	var offset_sq: float = 0.0
+	var gap: float = INF
 	if target != null and is_instance_valid(target) and target.is_inside_tree():
-		offset = target.global_position - _floating_position
+		offset = target.global_position + PickupMagnet.BODY_MIDDLE - _floating_position
 		offset_sq = offset.length_squared()
-		var reach: float = SEEK_RADIUS * PickupMagnet.scale
-		seeking = _age >= NEAR_SEEK_DELAY and offset_sq <= reach * reach
+		gap = PickupMagnet.gap(_floating_position, target.global_position)
+		seeking = _age >= NEAR_SEEK_DELAY and gap <= SEEK_RADIUS * PickupMagnet.scale
 
 	if seeking:
-		if offset_sq <= COLLECT_RADIUS * COLLECT_RADIUS:
+		if gap <= PickupMagnet.TOUCH:
 			_collect()
 			return
 		var distance: float = sqrt(offset_sq)
@@ -88,7 +93,7 @@ func _physics_process(delta: float) -> void:
 
 	var travel: Vector2 = _velocity * step
 	if seeking and travel.length_squared() >= offset_sq:
-		_floating_position = target.global_position
+		_floating_position = target.global_position + PickupMagnet.BODY_MIDDLE
 		global_position = _floating_position.round()
 		_collect()
 		return
@@ -103,6 +108,15 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+## Another ember falls into this one: worth more, and golden from the worth of a golden one on.
+func feed(more: float, golden_from: float) -> bool:
+	if _taken:
+		return false
+	charge += more
+	elite = elite or charge >= golden_from
+	return true
+
+
 ## Emit the collect signal first, then puff out and vanish.
 func _collect() -> void:
 	if _taken:
@@ -115,9 +129,9 @@ func _collect() -> void:
 
 	var pop: Tween = create_tween()
 	pop.set_parallel(true)
-	pop.tween_property(self, "scale", Vector2(2.0, 2.0), 0.14) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	pop.tween_property(self, "modulate:a", 0.0, 0.14)
+	# It leaves for the pot in the corner. Growing as it faded, it covered the whole hero.
+	pop.tween_property(self, "scale", Vector2(0.3, 0.3), 0.1)
+	pop.tween_property(self, "modulate:a", 0.0, 0.1)
 	pop.chain().tween_callback(queue_free)
 
 
@@ -133,14 +147,19 @@ func drain_for_transition() -> float:
 	return amount
 
 
-## A little flame that licks from side to side.
+## A little flame that licks from side to side, cut out of paper like the fire in the pot it goes to.
 ##
-## As a diamond it read as a gem or XP pickup. This item is a moon ember —
-## collect ten to awaken a weapon — so even at this size the tip must flicker
-## like a flame.
+## The spirits are soft blue flames themselves, so a painted one on the ground was taken for another of
+## them. The white edge and the ink line say that this is a thing to pick up.
 func _draw() -> void:
 	var beat: float = sin(_age * (8.0 if elite else 6.0))
-	var size: Vector2 = FLAME * (1.35 if elite else 1.0) * Vector2(1.0, 1.0 + 0.1 * beat)
-	draw_set_transform(Vector2(0.0, 6.0), 0.14 * beat, Vector2(signf(beat + 0.001), 1.0))
-	draw_texture_rect_region(EMBERS, Rect2(Vector2(-size.x * 0.5, -size.y), size),
-		Rect2(48.0 if elite else 0.0, 0.0, 48.0, 80.0))
+	var now: float = fposmod(_age, HOP_EVERY) / HOP_SECONDS
+	var foot := Vector2(0.0, 7.0 - (HOP * sin(now * PI) if now < 1.0 else 0.0))
+	var size: Vector2 = FLAME * (1.3 if elite else 1.0)
+	MoonLight.glow(self, Vector2(0.0, 3.0), 18.0 + 1.5 * beat, GLOW_GOLD if elite else GLOW)
+	var to: RID = get_canvas_item()
+	var lick: int = int(_age * 7.0) + int(get_instance_id() % 6)
+	Cutout.flame(to, foot + Vector2(0.0, 2.6), size.y + 6.4, size.x + 6.8, lick, Paper.PULP, Paper.PULP)
+	Cutout.flame(to, foot + Vector2(0.0, 1.2), size.y + 3.0, size.x + 3.2, lick, Paper.INK, Paper.INK)
+	Cutout.flame(to, foot, size.y, size.x, lick, Paper.OCHRE if elite else Cutout.MOONFIRE_OUT,
+		Paper.PULP if elite else Cutout.MOONFIRE_IN)

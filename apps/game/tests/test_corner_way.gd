@@ -29,9 +29,10 @@ func _run() -> void:
 	var tag := hud.get("hero_tag") as Control
 	var middle := Rect2(hud.size * 0.5 - Vector2(20, 60), Vector2(40, 66))
 	hud.call("make_way", middle, 9.0, buttons)
-	_expect(sheet.modulate.a == 1.0 and map.modulate.a == 1.0 and tag.modulate.a == 1.0, "nothing is in the way in the middle")
+	_expect(sheet.modulate.a == 1.0 and float(map.get("thin")) == 1.0 and tag.modulate.a == 1.0, "nothing is in the way in the middle")
 	hud.call("make_way", Rect2(sheet.get_global_rect().get_center(), Vector2(40, 66)), 9.0, buttons)
-	_expect(sheet.modulate.a < 0.4 and map.modulate.a < 0.4, "the map lets a hero through")
+	_expect(sheet.modulate.a < 0.4 and float(map.get("thin")) < 0.4, "the map lets a hero through")
+	_expect(map.modulate.a == 1.0, "but what blinks on it stays: nothing else says where to go")
 	_expect(tag.modulate.a == 1.0 and finisher.self_modulate.a == 1.0, "and only the map")
 	hud.call("make_way", Rect2(finisher.get_global_rect().get_center(), Vector2(40, 66)), 9.0, buttons)
 	_expect(finisher.self_modulate.a < 0.4 and sheet.modulate.a == 1.0, "so do the buttons, and the map is back")

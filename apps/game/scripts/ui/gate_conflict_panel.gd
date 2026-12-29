@@ -103,8 +103,9 @@ func _option_block(tag_key: String, tag_name: StringName) -> Label:
 	title.name = StringName(str(tag_name) + "Title")
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size.x = _content_width()
+	# Never `clip_text` on a label that wraps: it takes the height away, and both saves stood here
+	# without a word until 5.3.0.
 	title.max_lines_visible = 2
-	title.clip_text = true
 	_stack.add_child(title)
 	return title
 
@@ -116,7 +117,6 @@ func _option_detail(detail_name: StringName) -> Label:
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.custom_minimum_size.x = _content_width()
 	detail.max_lines_visible = 2
-	detail.clip_text = true
 	_stack.add_child(detail)
 	return detail
 

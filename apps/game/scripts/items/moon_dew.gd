@@ -10,9 +10,9 @@ extends Area2D
 const HEAL: int = 1
 const LIFETIME: float = 18.0
 const URGENT_AT: float = 5.0
-## A little narrower than a hero cell (24). Stick only at the feet; it will not pull from across the screen.
-const MAGNET_RANGE: float = 22.0
-const MAGNET_SPEED: float = 118.0
+## Counted from the body (`PickupMagnet.gap`); it will not pull from across the screen.
+const MAGNET_RANGE: float = 34.0
+const MAGNET_SPEED: float = 260.0
 
 ## Hover height and period. Matched to the same grain as the spirit's `Hover`.
 const BOB_HEIGHT: float = 3.0
@@ -57,14 +57,14 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _taken or target == null or not is_instance_valid(target):
 		return
-	var distance: float = global_position.distance_to(target.global_position)
-	if distance > MAGNET_RANGE * PickupMagnet.scale:
+	var gap: float = PickupMagnet.gap(global_position, target.global_position)
+	if gap > MAGNET_RANGE * PickupMagnet.scale:
 		return
-	if distance <= 10.0:
+	if gap <= PickupMagnet.TOUCH:
 		collect()
 		return
 	global_position = global_position.move_toward(
-		target.global_position, MAGNET_SPEED * delta)
+		target.global_position + PickupMagnet.BODY_MIDDLE, MAGNET_SPEED * delta)
 
 
 func _on_body_entered(_body: Node2D) -> void:

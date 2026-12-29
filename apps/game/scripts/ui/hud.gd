@@ -76,7 +76,6 @@ var _missile_waiting: bool = false
 var _recovery_active: bool = false
 var _recovery_seconds: float = 0.0
 var _recovery_whole: int = -1
-var _recovery_direction: Vector2 = Vector2.UP
 var _combo_count: int = 0
 var _whole_seconds: int = -1
 ## Source list so already-picked relic chips retranslate on a language change.
@@ -158,7 +157,7 @@ func _lay_out_map(lines: int) -> void:
 	_sheet.offset_bottom = panel.offset_bottom + 2.0
 
 
-## Where the small map lies on the screen, for the pointers that must not count on what is behind it.
+## Where the small map lies on the screen.
 func map_paper() -> Rect2:
 	return _sheet.get_global_rect()
 
@@ -167,8 +166,9 @@ func map_paper() -> Rect2:
 ## Whoever stands there has to be seen, and what comes at them too. `body` is the hero on the screen.
 func make_way(body: Rect2, delta: float, buttons: Array[Control] = []) -> void:
 	var map: bool = _sheet.get_global_rect().grow(WAY_ROOM).intersects(body)
-	for part: CanvasItem in [_sheet, minimap, $RightPanel]:
+	for part: CanvasItem in [_sheet, $RightPanel]:
 		_thin(part, map, delta)
+	minimap.thin = _sheet.modulate.a
 	for part: Control in [hero_tag, $LeftPanel, _moonfire_gauge]:
 		_thin(part, part.is_visible_in_tree() and part.get_global_rect().grow(WAY_ROOM).intersects(body), delta)
 	for button: Control in buttons:
@@ -249,8 +249,7 @@ func _notification(what: int) -> void:
 			_missile_level, _missile_max, _missile_progress,
 			_missile_needed, _missile_waiting)
 		set_finisher(_finisher_pieces, _finisher_part)
-		set_missile_recovery(
-			_recovery_seconds, _recovery_direction, _recovery_active)
+		set_missile_recovery(_recovery_seconds, _recovery_active)
 		set_relics(_relic_items)
 		set_combo(_combo_count, _combo_tier)
 
@@ -420,6 +419,11 @@ func set_moonfire(ratio: float, active: bool, locked: bool) -> void:
 	_moonfire_gauge.set_state(_moonfire_ratio, active, locked)
 
 
+## An ember was picked up at this point of the screen: it flies into the pot.
+func take_ember(from: Vector2, gold: bool) -> void:
+	_moonfire_gauge.take_ember(_moonfire_gauge.get_global_transform().affine_inverse() * from, gold)
+
+
 ## Current terrain and time of day. Killing a guardian changes terrain and
 ## lighting beacons brings day; keep that flow on one small line. Art-only
 ## change is easy to misread as a color grade.
@@ -563,18 +567,10 @@ func play_finisher(face: Texture2D, text: String, tone: Color, rank: int = 0) ->
 	_cut.play(face, text, tone, _banner.get_theme_font("font"), rank)
 
 
-## Lifetime and direction of a core dropped by a hit.
-##
-## Even if the core flings off camera, an edge arrow keeps pointing. Type and
-## marks stay orange-red so it does not mix with ordinary blue kill cores.
-func set_missile_recovery(
-		seconds_left: float,
-		direction: Vector2,
-		active: bool = true) -> void:
+## How long a firework dropped by a hit still lies there. Where it lies blinks on the small map.
+func set_missile_recovery(seconds_left: float, active: bool = true) -> void:
 	_recovery_active = active
 	_recovery_seconds = maxf(seconds_left, 0.0)
-	if direction.length_squared() > 0.001:
-		_recovery_direction = direction.normalized()
 	var whole: int = ceili(_recovery_seconds)
 	if _recovery_whole != whole or _missile_recovery.visible != active:
 		_recovery_whole = whole
@@ -582,33 +578,12 @@ func set_missile_recovery(
 		if active:
 			_missile_recovery.text = tr("HUD_MISSILE_RECOVERY") % whole
 			_mark_quiet(_missile_recovery)
-	queue_redraw()
 
 
 func clear_missile_recovery() -> void:
 	if not _recovery_active:
 		return
-	set_missile_recovery(0.0, _recovery_direction, false)
-
-
-func _draw() -> void:
-	if not _recovery_active:
-		return
-	var direction: Vector2 = _recovery_direction
-	if direction.length_squared() <= 0.001:
-		direction = Vector2.UP
-	var center: Vector2 = size * 0.5
-	var half: Vector2 = Vector2(
-		maxf(size.x * 0.5 - 28.0, 1.0),
-		maxf(size.y * 0.5 - 28.0, 1.0))
-	var edge_scale: float = minf(
-		half.x / maxf(absf(direction.x), 0.001),
-		half.y / maxf(absf(direction.y), 0.001))
-	var at: Vector2 = center + direction * edge_scale
-	var pulse: float = 0.5 + 0.5 * sin(
-		float(Time.get_ticks_msec()) * 0.012)
-	BeaconCompass.draw_pointer(self, at, direction.angle(), BeaconCompass.Mark.FIND,
-		Color(1.0, 0.62, 0.24), pulse)
+	set_missile_recovery(0.0, false)
 
 
 ## Stack picked relics on the left.
