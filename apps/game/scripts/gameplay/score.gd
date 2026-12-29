@@ -113,6 +113,6 @@ func lines() -> Array:
 		[tr("SCORE_CYCLES") % cycles, cycle_points(cycles)],
 		[tr("SCORE_BEACONS") % beacons, beacons * PER_BEACON],
 		[tr("SCORE_TIME") % int(survived), time_points()],
-		[tr("SCORE_LEVEL") % level, maxi(level - 1, 0) * PER_LEVEL],
+		[tr("SCORE_LEVEL") % maxi(level - 1, 0), maxi(level - 1, 0) * PER_LEVEL],
 		[tr("SCORE_KILLS"), kills],
 	]

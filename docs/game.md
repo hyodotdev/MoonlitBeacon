@@ -41,9 +41,9 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    lesson skips the lodge afterwards, while interrupted practice
    returns to it. Pick a character at the shrine,
    and spend collected moon shards on permanent boons. If a journey is
-   saved, the gate offers Resume back through the last gate with the
-   saved hero; starting over needs a confirmation first so the saved
-   gate is never lost by accident.
+   saved, the gate offers Resume, back to the very place it was left;
+   starting over needs a confirmation first so the saved journey is
+   never lost by accident.
 2. Enter the night forest and scatter spirits with your hero's automatic
    primary weapon — wide sword cuts, twin blades, a piercing rifle, a
    lantern shotgun, a heavy cannon, or an orbiting scythe — backed by a
@@ -56,7 +56,7 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
 4. When kill value hits a stepped threshold, a **weapon core** drops.
    Each pickup raises missile power from 0 to 8, and the volley grows
    from 1 shot to 8. On screen the volley is called the **fireworks**.
-5. Kill count levels you up and you pick one of three relics. You can
+5. Kills bring gifts: you pick one of three relics. You can
    pick the same relic again and keep stacking the main weapon. The first
    costs six kills, each next one 17% more, up to 38, and in a fight at
    least ten seconds lie between two choices.
@@ -77,7 +77,7 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    8-cycle return is the official win; you can keep going forever after
    that if you want. Cashing out banks the rewards and seals the next
    gate, so Continue resumes at the next cycle with the build intact.
-9. Returning shows cycle, beacons, survival time, level, kill score, and
+9. Returning shows cycle, beacons, survival time, gifts taken, kill score, and
    rank. Moon shards and records carry into the next run. Hitting 0
    health seals the journey: the final score settles once into shards
    and records, and the save is marked ended, so neither the title, a
@@ -177,7 +177,7 @@ virtual stick work from mouse drag alone.
 - There are 16 relics. Besides raising damage, speed, range, and Moon
   Disc volley power, there are new weapons like Moon Ring and Moonlit
   Ripple.
-- Nine **skills** join the level-up cards as cycles pass, on the free third
+- Nine **skills** join the gift cards as cycles pass, on the free third
   card. The first time one becomes available it is shown next and marked
   "New skill"; after that roughly one offer in four carries one that is open.
   Each is something that happens, and each deals damage with the same
@@ -373,10 +373,10 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 
 | What | How | What it gives |
 | --- | --- | --- |
-| Moon chest | stand by it for 0.8 seconds | seven embers and about half a level, and it wakes a few spirits |
-| A chest with teeth | looks the same, then grabs the loot and runs | twelve embers and a level if you touch it again |
+| Moon chest | stand by it for 0.8 seconds | seven embers and about half a gift, and it wakes a few spirits |
+| A chest with teeth | looks the same, then grabs the loot and runs | twelve embers and a gift if you touch it again |
 | Heart altar | stand by it for 1.7 seconds | takes one heart, gives one relic pick. It never takes the last heart |
-| Potion cart | stand by it for 0.8 seconds | a heart if you are hurt, otherwise Moonfire, otherwise a level |
+| Potion cart | stand by it for 0.8 seconds | a heart if you are hurt, otherwise Moonfire, otherwise a gift |
 | Moon rabbit | bolts when it notices you, for 11 seconds | drops embers as it runs; caught, a weapon core |
 
 - The first region of a run always has the plain chest. After that the run seed
@@ -614,13 +614,25 @@ hurts. Cover is cover: bullets stop on trees, stones and walls, and when a guard
 everything it threw turns to sparks. The first seconds in a new place are quiet: nothing
 ordinary throws until you have had a look round.
 
+### A hero's level
+
+Every hero has a level of their own, and it stays when a run ends. One that was just unlocked or bought
+starts at level 1. A hero learns by the second, 30 seconds more for a beacon and 60 for a guardian. The
+first level takes 15 minutes and every next one two and a half minutes longer, so the first hour is worth
+three or four levels, the tenth one or two, and from level 30 on one takes about an hour. A level adds
+1% to that hero's damage, up to 30%, and pays 20 moon shards. The red seal under the face shows it, and
+so does the shrine. A save from before 5.3.0 counts its nights for the hero chosen at that moment.
+
+Until 5.2.0 every gift counted as a level, seventy in an hour, and they were gone with the run. In the
+code and in saved journeys the gifts of a run are still called `level`.
+
 ### Time and score
 
 ```text
 final score = 1,500 × n × (n + 1) ÷ 2         n = completed cycles
             + beacons lit in the current cycle × 300
             + seconds survived × 12              at most 150 seconds a cycle
-            + (level - 1) × 120
+            + gifts taken × 120
             + per-kind score of spirits scattered, more at each Depth
 ```
 
@@ -652,7 +664,7 @@ return, and stays hidden on defeat.
 | `records.cfg.tmp` | temp file used only while atomically saving the best record |
 | `settings.cfg` | language, music and SFX volume, anonymous analytics consent, local cohort start/version, last open day, and D1/D7/D30 check bits |
 | `analytics_consent.revoked` | local refusal marker so a save error cannot turn anonymous analytics back on next launch |
-| `vault.cfg` | moon shards, 6 boon tiers, unlocked characters, continue-coin balance and grant-transaction ledger |
+| `vault.cfg` | moon shards, every hero's level, 6 boon tiers, unlocked characters, continue-coin balance and grant-transaction ledger |
 | `ladder.json` | local top 10 with name, character, app version, score, rank, cycle |
 | `ladder.json.tmp` | temp file used only while atomically saving the ladder |
 | `chronicle.json` | which story beats, place memories, first-sight lines and endings have been seen (the Chronicle page) |
@@ -660,7 +672,7 @@ return, and stays hidden on defeat.
 | `analytics.json` | allowed events not yet sent after consent. Max 200 events / 14 days; revoked consent deletes immediately |
 | `player_identity.cfg` | durable player ID (`MB-` + 32 hex), minted before the first play and shown in full on the moon gate |
 | `player_bindings.cfg` | which player ID each signed-in account plays under, keyed by hashed account reference only |
-| `journey.<id>.json` | one saved gate per player ID: cycle, hero, relics, growth and score counters, plus backup, revision and rejected-copy files; a run that ended in defeat keeps an ended marker instead of a resumable gate |
+| `journey.<id>.json` | one saved journey per player ID: cycle, hero, relics, growth, score counters and the place it was left at, plus backup, revision and rejected-copy files; a run that ended in defeat keeps an ended marker instead of a resumable gate |
 
 A missing or corrupt save still launches with defaults.
 
@@ -693,12 +705,21 @@ result.
   guest untouched, and offers an explicit switch. Signing out starts a
   fresh guest ID; the previous account's ID, binding, and save stay on the
   device.
-- **Continue where you stopped.** The gate resumes the last saved gate with
-  its hero, relics, and growth, but only while the run is still alive: a
+- **Continue where you stopped.** The gate resumes the run where it was left:
+  the same spot, hearts, relics, gifts that nobody took yet, a lit beacon with
+  its way open, a guardian who is still to be fought or the reward of one that
+  fell. It is written down with every gift, beacon and guardian, on pause, on
+  leaving and when the app goes out of sight; spirits and what lies on the
+  ground are met anew. Only while the run is still alive: a
   journey that ended in defeat is marked ended and offers a fresh start
   instead of a free continuation. Starting over with a live save in place
   asks first. Continue coins only revive where you fell, one coin per
-  revive, and quitting mid-run always keeps the live gate resumable.
+  revive, and quitting mid-run always keeps the run.
+- **The cloud never takes a run back.** The cloud hears of a run at the gates, on
+  pause and on leaving. When both hold the same run, the one that went further stays and nobody is asked.
+  Two different runs are the player's choice, with the wave and the time of each. The question comes at
+  the title, also when it came up in the middle of a run. Somebody who played as a guest and then signs in
+  to an account with a shorter run keeps the longer one.
 - **Coming back pays two coins.** A signed-in account that returns after
   twelve hours gets two continue coins, at most once per twelve hours
   since the last claim; days away still pay two, never a stockpile.
@@ -814,7 +835,7 @@ icons (`assets/custom/ui/menu/`).
 - In the corner on the left the hero looks out of a round piece of paper (`HeroTag`). The face laughs on
   a streak, is startled by a hit and gets nervous when one life is left. The lives are paper lanterns
   on a string, and the one that is lost drops off. The twelve notches round the face are the pieces of the
-  finisher, and the red seal is the level, which inks itself on the way to the next one.
+  finisher, and the red seal is the hero's own level, which inks itself on the way to the next one.
 - Under it a rocket hangs on a fuse with a knot for every firework (`FuseRow`), and the embers burn in
   a pot whose fire grows (`MoonfireGauge`).
 - In the corner on the right is the map, on a torn sheet (`MapSheet`): the place and its omens at the
@@ -1035,7 +1056,8 @@ We handle `NOTIFICATION_WM_GO_BACK_REQUEST` and
 `quit_on_go_back` is off.
 
 Going to the background (`NOTIFICATION_APPLICATION_PAUSED`) auto-pauses.
-Health does not drain during a phone call.
+Health does not drain during a phone call. The place is saved at that moment, because the phone may close
+the game without another word.
 
 ## 6. Map
 
@@ -1075,7 +1097,7 @@ plays on. A near miss, a bullet cut in two, something thrown in a bow and the
 finisher can each be told by ear. Each hero's primary weapon
 speaks its own voice with the sidearm quieter on its own voice behind it, so
 both sound even when both attacks fire in the same tick; hits land with a
-crisp knock, and kills, levels, cores, and overcharge wins each play their
+crisp knock, and kills, gifts, levels, cores, and overcharge wins each play their
 own reward cue. A lost or returned heart, a dash and a Moonstep are heard, and
 so is a guardian: it draws breath before it strikes and lands with weight.
 Combat runs seven bounded voices with capped polyphony

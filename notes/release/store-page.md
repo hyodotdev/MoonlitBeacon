@@ -163,7 +163,7 @@ confirmation and each console's remote state.
 
 ■ 전투와 성장
 정령이 남긴 불씨 열 개를 모으면 6.5초 동안 월광이 각성해 모든 무기가 강해집니다.
-처치가 쌓여 레벨이 오르면 유물 셋 중 하나를 고릅니다. 같은 유물을 다시 골라
+정령을 흩을수록 선물이 나오고, 유물 셋 중 하나를 고릅니다. 같은 유물을 다시 골라
 베기, 월륜, 달빛 고리와 파문을 계속 강화할 수 있습니다.
 같은 공격 경로의 서로 다른 효과 두 종류를 모으면 먼저 공명이 열려 대시 뒤 다음
 공격 한 번이 달라집니다. 더 투자하면 추적 유성우, 360도 만월참, 대시 경로를 베는
@@ -200,7 +200,7 @@ confirmation and each console's remote state.
 정식 승리이며, 원하면 지도 밖 잊힌 길을 찾아 계속할 수 있습니다. 그곳에서는 심층을
 세고, 지형마다 징조가 걸리고, 수호자는 새로운 변이를 얻습니다. 밤은 끝없이 거세지고
 한 순환을 더 닫을 때마다 점수도 더 크게 오릅니다.
-완료한 순환, 밝힌 봉화, 생존 시간, 레벨과 처치로 점수와 S~D 랭크를 계산합니다.
+완료한 순환, 밝힌 봉화, 생존 시간, 받은 선물과 처치로 점수와 S~D 랭크를 계산합니다.
 죽어도 달빛 조각을 얻어 영구 은혜 6종을 올릴 수 있습니다. 달빛 제단에서는 3D
 영웅 6명의 고유한 색과 공격 연출을 미리 볼 수 있습니다.
 관문에서는 저장된 이야기를 영웅·유물·성장과 함께 이어하고, 계정의 클라우드
@@ -219,7 +219,7 @@ ID마다 최고 영웅과 점수를 한 줄로 보여 주며, 최고 기록과 �
 캐릭터 디자인과 연출 스타일 차이이며 전투력 등급이 아닙니다. 무료 달빛 파수꾼만으로
 모든 지형·수호자·순환을 플레이할 수 있습니다. 봉화 색상은 전투 수치에 영향이 없습니다.
 소모성 이어하기 코인은 1개·5개·10개 묶음입니다. 코인 하나를 쓰면 쓰러진 자리에서
-점수·레벨·유물을 유지하고 이어가며, 사용한 코인은 복원되지 않습니다. 검증과 consume
+점수·선물·유물을 유지하고 이어가며, 사용한 코인은 복원되지 않습니다. 검증과 consume
 처리가 끝나면 같은 묶음을 다시 살 수 있습니다.
 
 기본 플레이와 로컬 기록은 게스트로 오프라인에서도 동작합니다. 스토어 상품 조회,
@@ -242,11 +242,11 @@ Blades gather as you fight. Throw six or more!
 
 ■ Combat and growth
 Collect ten spirit embers to awaken Moonfire for 6.5 seconds and empower every weapon.
-Scatter spirits to level up and choose one of three relics. Stack the same relic to grow
+Scatter spirits to earn gifts and choose one of three relics. Stack the same relic to grow
 slash, discs, orbiting rings, and ripples.
 Two effects on one route unlock Resonance; invest further for homing Starfall, 360-degree
 Full Moon, or Moon Dance along your dash.
-Nine skills join the level-up cards as the Waves pass. Weave through slow, readable
+Nine skills join the gift cards as the Waves pass. Weave through slow, readable
 bullets.
 Moon Dew heals; a core knocked loose can be reclaimed. Dew shares a 12-second cooldown;
 at one heart, an elite guarantees one rescue Dew when none is on the field.
@@ -272,7 +272,7 @@ yours when you fall. After the thirtieth, the Forgotten Road tells new tales wit
 After each Guardian, cash out or continue. Wave 8 is a formal victory; past the map
 the count is Depth, with omens, new mutations and a night that never stops getting harder;
 each Wave pays more than the last.
-Completed Waves, lit beacons, survival time, level, and spirits scattered set score and
+Completed Waves, lit beacons, survival time, gifts, and spirits scattered set score and
 S–D rank. Every run grants Moon Shards for six permanent boons. Moonlit Shrine lets you
 preview six 3D heroes with distinct colors and attack effects.
 The gate resumes your saved checkpoint. With a cloud account your best hero and score
@@ -289,7 +289,7 @@ balanced sidegrades with distinct character art, projectile colors, motion, and 
 effects. Price differences reflect visual style, not combat power tiers. The free
 Moonlit Warden can play every region, Guardian, and Wave. Lantern Colors is cosmetic.
 Three consumable Continue Coin packs grant 1, 5, or 10 coins. Spending one resumes at
-the spot where you fell while keeping score, level, and relics. Spent coins are not
+the spot where you fell while keeping score, gifts, and relics. Spent coins are not
 restored, and each pack can be purchased again after verification and consumption.
 
 Core play and local records work offline as a guest. Loading store products,
@@ -320,7 +320,7 @@ appears only where configured. There are no ads.
 
 ■ 戦闘と成長
 月の火種を10個集めると、6.5秒間「月光覚醒」が発動し、すべての武器が強化されます。
-撃破でレベルを上げ、三つの遺物から一つを選択。同じ遺物を重ねれば、斬撃、月輪、
+撃破で贈り物を受け取り、三つの遺物から一つを選択。同じ遺物を重ねれば、斬撃、月輪、
 月光の輪と波紋を段階的に強くできます。
 同じ攻撃経路で異なる効果を二つ集めると、まず共鳴が開き、ダッシュ後の次の攻撃が
 一度だけ変化します。さらに育てると、追尾する流星雨、360度を斬る満月斬り、
@@ -355,7 +355,7 @@ appears only where configured. There are no ads.
 第8巡で帰還すると正式勝利となり、その後も望めば地図の外の忘れられた道へ進めます。
 そこでは深層を数え、前兆がかかり、守護者は新たな変異を得ます。夜は果てなく激しくなり、
 巡をひとつ越えるごとに得られる点も大きくなります。
-巡の数、烽火、生存時間、レベル、撃破数からスコアとS〜Dランクを算出します。
+巡の数、烽火、生存時間、贈り物、撃破数からスコアとS〜Dランクを算出します。
 倒れても月光の欠片を獲得し、六つの永続加護を強化できます。月光の祭壇では、
 色と攻撃演出が異なる3Dの英雄六人を購入前に確認できます。
 関門では英雄・遺物・成長とともに保存場所から再開できます。クラウドの
@@ -373,7 +373,7 @@ appears only where configured. There are no ads.
 演出スタイルの差であり、強さの段階ではありません。無料の月光の番人だけで全地域、
 守護者、巡を遊べます。烽火の色は戦闘性能を変えません。
 消耗型のコンティニューコインは1枚・5枚・10枚の3種類です。1枚使うと、スコア・
-レベル・遺物を維持して倒れた場所から再開できます。使用済みコインは復元されず、
+贈り物・遺物を維持して倒れた場所から再開できます。使用済みコインは復元されず、
 検証と消費処理の完了後は同じ商品を再購入できます。
 
 基本プレイとローカル記録はゲストとしてオフラインでも動作します。商品の読み込み、
@@ -402,11 +402,11 @@ appears only where configured. There are no ads.
 
 ■ 战斗与成长
 收集10个月火种，可让“月光觉醒”持续6.5秒并强化所有武器。
-通过击败敌人升级，再从三件遗物中选择一件。重复选择相同遗物，
+击败敌人获得礼物，从三件遗物中选择一件。重复选择相同遗物，
 可以继续强化斩击、月轮、月光环与月光波纹。
 在同一攻击路线收集两种不同效果，会先解锁共鸣，使冲刺后的下一次攻击变化一次。
 继续投入后，可进化为追踪敌人的流星雨、360度满月斩，或沿冲刺轨迹斩击的月影舞。
-随着轮次推进，九种新技能会在升级时出现。守护者与精灵会射出缓慢的子弹，
+随着轮次推进，九种新技能会出现在礼物中。守护者与精灵会射出缓慢的子弹，
 在弹幕中穿行。
 受伤时可用月露恢复生命，被击中后掉落的烟花也能在限时内捡回。
 普通月露在整个战场共享12秒掉落冷却。生命只剩1点且场上没有月露时，
@@ -431,7 +431,7 @@ appears only where configured. There are no ads.
 每次击败守护者后，可结算分数与碎片返回，或继续下一轮。第8轮返回是正式胜利，
 也可以继续前往地图之外被遗忘的路。在那里以深度计数，每个区域带有一个预兆，
 守护者会获得新的变异。夜晚会无止境地变得更加凶险，每多守住一轮，得分也越高。
-完成轮数、点燃烽火、存活时间、等级与击败数将决定分数和S至D评级。
+完成轮数、点燃烽火、存活时间、礼物与击败数将决定分数和S至D评级。
 每局结束都会获得月光碎片，可升级六种永久祝福。月光祭坛可在购买前预览六名
 3D英雄，他们拥有不同配色与攻击特效。
 关口会带着英雄、遗物与成长从存档处继续。当云端账号可达时，最佳英雄与
@@ -445,7 +445,7 @@ appears only where configured. There are no ads.
 单独解锁与烽火颜色包。付费英雄是平衡型替代玩法，拥有不同角色美术、弹道颜色、
 运动与命中特效。价格差异代表视觉风格，不代表战斗力等级。免费的月光守望者可游玩
 全部区域、守护者与轮次。烽火颜色只改变外观。
-另有1枚、5枚和10枚三种消耗型继续游戏金币。每次使用一枚，可保留分数、等级与遗物，
+另有1枚、5枚和10枚三种消耗型继续游戏金币。每次使用一枚，可保留分数、礼物与遗物，
 从倒下之处继续。已使用的金币不可恢复；完成验证与消耗处理后可再次购买同一商品。
 
 基础玩法与本地记录可以游客身份离线使用。加载商品、购买与购买验证、登录、
@@ -473,11 +473,11 @@ appears only where configured. There are no ads.
 
 ■ 戰鬥與成長
 收集10個月火種，可讓「月光覺醒」持續6.5秒並強化所有武器。
-透過擊敗敵人升級，再從三件遺物中選擇一件。重複選擇相同遺物，
+擊敗敵人獲得禮物，從三件遺物中選擇一件。重複選擇相同遺物，
 可以繼續強化斬擊、月輪、月光環與月光波紋。
 在同一攻擊路線收集兩種不同效果，會先解鎖共鳴，使衝刺後的下一次攻擊變化一次。
 繼續投入後，可進化為追蹤敵人的流星雨、360度滿月斬，或沿衝刺軌跡斬擊的月影舞。
-隨著輪次推進，九種新技能會在升級時出現。守護者與精靈會射出緩慢的子彈，
+隨著輪次推進，九種新技能會出現在禮物中。守護者與精靈會射出緩慢的子彈，
 在彈幕中穿行。
 受傷時可用月露恢復生命，被擊中後掉落的煙花也能在限時內撿回。
 普通月露在整個戰場共用12秒掉落冷卻。生命只剩1點且場上沒有月露時，
@@ -502,7 +502,7 @@ appears only where configured. There are no ads.
 每次擊敗守護者後，可結算分數與碎片返回，或繼續下一輪。第8輪返回是正式勝利，
 也可以繼續前往地圖之外被遺忘的路。在那裡以深度計數，每個區域帶有一個預兆，
 守護者會獲得新的變異。夜晚會無止境地變得更加兇險，每多守住一輪，得分也越高。
-完成輪數、點燃烽火、存活時間、等級與擊敗數將決定分數和S至D評級。
+完成輪數、點燃烽火、存活時間、禮物與擊敗數將決定分數和S至D評級。
 每局結束都會獲得月光碎片，可升級六種永久祝福。月光祭壇可在購買前預覽六名
 3D英雄，他們擁有不同配色與攻擊特效。
 關口會帶著英雄、遺物與成長從存檔處繼續。當雲端帳號可達時，最佳英雄與
@@ -516,7 +516,7 @@ appears only where configured. There are no ads.
 單獨解鎖與烽火顏色包。付費英雄是平衡型替代玩法，擁有不同角色美術、彈道顏色、
 運動與命中特效。價格差異代表視覺風格，不代表戰鬥力等級。免費的月光守望者可遊玩
 全部區域、守護者與輪次。烽火顏色只改變外觀。
-另有1枚、5枚和10枚三種消耗型繼續遊戲金幣。每次使用一枚，可保留分數、等級與遺物，
+另有1枚、5枚和10枚三種消耗型繼續遊戲金幣。每次使用一枚，可保留分數、禮物與遺物，
 從倒下之處繼續。已使用的金幣不可恢復；完成驗證與消耗處理後可再次購買同一商品。
 
 基礎玩法與本機紀錄，訪客身分可離線使用。載入商品、購買與購買驗證、登入、
@@ -631,6 +631,8 @@ Moonlit Beacon 5.3.0
 - The place to go blinks on the map, and your first night shows you how to read it
 - Stars and flames are easier to pick up: touch them and they are yours
 - Moon flames are bigger, so you can see what you collect
+- Quit any time and go on exactly where you stopped
+- Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
@@ -642,6 +644,8 @@ Moonlit Beacon 5.3.0
 - 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
 - 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
 - 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
+- 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
+- 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
@@ -653,6 +657,8 @@ Moonlit Beacon 5.3.0
 - 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
 - 星や炎は、体が触れるだけで拾えます
 - 月の炎が大きくなり、何を拾ったか見やすくなりました
+- いつやめても、立ち止まったその場所から続けられます
+- レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
@@ -664,6 +670,8 @@ Moonlit Beacon 5.3.0
 - 要去的地方会在地图上闪烁，第一夜还会教你看地图
 - 身体碰到星星和火焰就能捡起来
 - 月光火焰变大了，捡到什么一眼就能看清
+- 随时退出，都能从停下的地方原样继续
+- 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
@@ -675,6 +683,8 @@ Moonlit Beacon 5.3.0
 - 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
 - 身體碰到星星和火焰就能撿起來
 - 月光火焰變大了，撿到什麼一眼就能看清
+- 隨時退出，都能從停下的地方原樣繼續
+- 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
 ```
 
 5.2.0 was still waiting for App Review when 5.3.0 was made. The App Store therefore goes from 5.0.1
@@ -689,6 +699,8 @@ Moonlit Beacon 5.3.0
 - The place to go blinks on the map, and your first night shows you how to read it
 - Stars and flames are easier to pick up: touch them and they are yours
 - Moon flames are bigger, so you can see what you collect
+- Quit any time and go on exactly where you stopped
+- Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
 - Swords, fans and stars that circle you now strike whoever comes near
 - Gather six and throw them all with the new finisher button
 - Six heroes, six new finishers
@@ -705,6 +717,8 @@ Moonlit Beacon 5.3.0
 - 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
 - 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
 - 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
+- 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
+- 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
 - 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
 - 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
 - 영웅 여섯 명의 필살기가 모두 새로워졌어요
@@ -721,6 +735,8 @@ Moonlit Beacon 5.3.0
 - 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
 - 星や炎は、体が触れるだけで拾えます
 - 月の炎が大きくなり、何を拾ったか見やすくなりました
+- いつやめても、立ち止まったその場所から続けられます
+- レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
 - まわりを回る剣や扇、星が、近づいた敵を攻撃します
 - 六つ集めたら、必殺技ボタンでまとめて飛ばせます
 - 六人のヒーローの必殺技がすべて新しくなりました
@@ -737,6 +753,8 @@ Moonlit Beacon 5.3.0
 - 要去的地方会在地图上闪烁，第一夜还会教你看地图
 - 身体碰到星星和火焰就能捡起来
 - 月光火焰变大了，捡到什么一眼就能看清
+- 随时退出，都能从停下的地方原样继续
+- 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
 - 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
 - 集齐六个后，按必杀技按钮一口气扔出去
 - 六位英雄的必杀技全部焕然一新
@@ -753,6 +771,8 @@ Moonlit Beacon 5.3.0
 - 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
 - 身體碰到星星和火焰就能撿起來
 - 月光火焰變大了，撿到什麼一眼就能看清
+- 隨時退出，都能從停下的地方原樣繼續
+- 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
 - 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
 - 集齊六個後，按必殺技按鈕一口氣丟出去
 - 六位英雄的必殺技全部煥然一新

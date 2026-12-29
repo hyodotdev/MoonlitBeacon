@@ -454,7 +454,8 @@ static func summarize_payload(payload: String, revision: int) -> Dictionary:
 	if bool(decoded.get("ok", false)) \
 			and typeof(decoded.get("value")) == TYPE_DICTIONARY:
 		var parsed: Dictionary = decoded.get("value")
-		for key in ["gate", "cycle", "checkpoint", "act"]:
+		for key in ["gate", "cycle", "checkpoint", "act", "survived", "hero_path",
+				"saved_at_unix"]:
 			if parsed.has(key):
 				summary[key] = parsed[key]
 		# The defeat marker travels with the summary so a conflict dialog

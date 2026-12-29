@@ -231,7 +231,7 @@ func _make_hero_card(hero: Hero, path: String) -> PanelContainer:
 	var state: Label
 	var action: Button
 	if opened:
-		state = _label(tr("SHRINE_OWNED"), 11, MUTED)
+		state = _label(tr("HUD_LEVEL") % Vault.level(path), 11, MUTED)
 		action = _button(
 			tr("SHRINE_SELECTED") if selected else tr("SHRINE_SELECT"), hero.accent)
 		action.disabled = selected or _busy

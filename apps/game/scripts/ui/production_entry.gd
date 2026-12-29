@@ -50,6 +50,8 @@ var _load_is_lodge: bool = false
 var _fresh_confirmed: bool = false
 var _busy_provider: String = ""
 var _error_hold: String = ""
+## Asked once per visit to the title which of two saves should stay. "Later" is an answer.
+var _asked_which_save: bool = false
 var _failed_public_id: String = ""
 var _failed_cloud_uid: String = ""
 var _failed_cloud_provider: String = ""
@@ -263,6 +265,9 @@ func _refresh_identity() -> void:
 		# card instead of claiming no save exists.
 		saved["title"] = GateEntryStrings.text("gate.save.offline_unknown")
 	_entry.show_identity(identity, saved)
+	if not _asked_which_save:
+		_asked_which_save = true
+		host.repeat_conflict()
 
 
 ## Save-error card copy: the headline names the failure (offline names
@@ -718,6 +723,10 @@ func _retire_failure() -> void:
 func _on_production_conflict(local: Dictionary, cloud: Dictionary) -> void:
 	if _swapping or not is_inside_tree():
 		return
+	if _entry.is_title_rest():
+		# Nobody has tapped the title yet; the card asks when it opens.
+		return
+	_asked_which_save = true
 	_entry.open_conflict(local, cloud)
 
 

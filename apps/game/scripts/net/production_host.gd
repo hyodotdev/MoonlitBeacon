@@ -247,6 +247,7 @@ func shutdown() -> void:
 func startup() -> Dictionary:
 	_wire_signals()
 	if _started:
+		_wake_cloud()
 		return account_state()
 	_account.call("enable_fresh_guest_on_sign_out", true)
 	var public_id: String = _account.call("ensure_public_id")
@@ -777,11 +778,12 @@ func plan_entry(fresh: bool, confirmed: bool) -> Dictionary:
 		return {"status": "refused", "code": "deletion_in_flight"}
 	if _entry_in_flight:
 		return {"status": "refused", "code": "entry_in_flight"}
-	if _account_has_pending():
+	if _identity_may_change():
 		return {"status": "refused", "code": "login_in_flight"}
 	if _restore_blocks_entry():
 		return {"status": "refused", "code": _restore_block_code()}
-	if needs_lodge_lesson():
+	# The lodge needs the network. A run that is waiting to be gone on with does not.
+	if fresh and needs_lodge_lesson():
 		return {"status": "refused", "code": "needs_lodge"}
 	var account_id: String = _account.call("public_id")
 	var saved: Dictionary = saved_gate_summary()
@@ -883,7 +885,7 @@ func plan_lodge_exit(fresh: bool, confirmed: bool) -> Dictionary:
 func confirm_entry_account(account_id: String) -> bool:
 	if not _entry_in_flight:
 		return false
-	if _account_has_pending():
+	if _identity_may_change():
 		return false
 	return not account_id.is_empty() \
 		and account_id == _planned_account \
@@ -1260,9 +1262,10 @@ func _on_account_env_changed() -> void:
 	# A moved account retires the initial cloud check with the old one;
 	# adopting the same canonical id keeps the live check untouched.
 	_retire_restore_unless_current()
-	if _entry_in_flight:
+	if _entry_in_flight and _planned_account != str(_account.call("public_id")):
 		# The account moved under a planned entry: drop the plan so a
-		# stale load can never swap as the wrong account.
+		# stale load can never swap as the wrong account. Hearing from the
+		# cloud that it is still the same one is no reason to.
 		_entry_in_flight = false
 		_planned_account = ""
 		Journey.disarm()
@@ -1692,8 +1695,8 @@ func _on_coordinator_conflict(_info: Dictionary) -> void:
 	var remote: Dictionary = (snap.get("remote_summary", {}) as Dictionary
 		).duplicate()
 	production_conflict.emit(
-		_conflict_option(local, "gate.conflict.local_tag"),
-		_conflict_option(remote, "gate.conflict.cloud_tag"))
+		_conflict_option(local),
+		_conflict_option(remote))
 	production_changed.emit(account_state())
 
 
@@ -1715,30 +1718,30 @@ func _on_coordinator_attendance(snapshot: Dictionary) -> void:
 	production_attendance.emit((snapshot as Dictionary).duplicate())
 
 
-func _conflict_option(summary: Dictionary, tag_key: String) -> Dictionary:
-	var gate_text: String = str(summary.get("gate", ""))
-	var cycles: int = int(summary.get("cycles", 0))
+## One side of the choice between two saves, in words a player can compare: how far that run went, who
+## ran it and when it was saved. The window itself says whose side it is.
+func _conflict_option(summary: Dictionary) -> Dictionary:
+	var cycles: int = int(summary.get("cycle", 0))
+	if cycles <= 0:
+		return {"title": GateEntryStrings.text("gate.conflict.none"), "detail": "", "updated": ""}
+	var far: String = tr("HUD_WAVE") % cycles
+	var seconds: int = int(summary.get("survived", 0))
+	if seconds > 0:
+		far += ", %d:%02d" % [seconds / 60, seconds % 60]
+	var about: Array[String] = []
 	var ended_marker: Variant = summary.get("ended", false)
-	var detail: String = ""
 	if ended_marker is bool and bool(ended_marker):
-		detail = GateEntryStrings.text("gate.conflict.ended")
-	if not gate_text.is_empty():
-		detail = gate_text if detail.is_empty() \
-			else "%s, %s" % [detail, gate_text]
-	if cycles > 0:
-		var cycle_text: String = "%d" % cycles
-		detail = cycle_text if detail.is_empty() \
-			else "%s, %s" % [detail, cycle_text]
-	var revision: int = int(summary.get("revision", 0))
-	if revision > 0:
-		var rev_text: String = "rev %d" % revision
-		detail = rev_text if detail.is_empty() \
-			else "%s, %s" % [detail, rev_text]
-	return {
-		"title": GateEntryStrings.text(tag_key),
-		"detail": detail,
-		"updated": str(summary.get("updated_at", "")),
-	}
+		about.append(GateEntryStrings.text("gate.conflict.ended"))
+	# The other side comes from the cloud: only a hero this game knows is loaded.
+	var hero_path: String = str(summary.get("hero_path", ""))
+	if hero_path in Vault.HEROES:
+		about.append(tr((load(hero_path) as Hero).display_name))
+	var saved_at: Variant = summary.get("saved_at_unix", 0)
+	if (saved_at is int or saved_at is float) and float(saved_at) > 0.0:
+		var here: int = int(saved_at) \
+			+ int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+		about.append(Time.get_datetime_string_from_unix_time(here, true).left(16))
+	return {"title": far, "detail": ", ".join(about), "updated": ""}
 
 
 func _submit_best() -> void:
@@ -2009,7 +2012,41 @@ func request_attendance() -> Dictionary:
 ## Foreground return: one bounded attendance check. Connected to window
 ## focus on real displays; headless runs drive this explicitly instead.
 func notify_foreground_return() -> Dictionary:
+	_wake_cloud()
 	return await request_attendance()
+
+
+## A game that was started without a network never tried again, and nothing it saved went up until it
+## was closed and opened. Back at the title or back in front, it knocks once more.
+func _wake_cloud() -> void:
+	if _closing or not _started or _coordinator == null or not _cloud_session_present() \
+			or not _deletion_ticket.is_empty() or _restore_blocks_entry():
+		return
+	if not _configured_uid.is_empty():
+		var state: String = str((_coordinator.call("account_snapshot") as Dictionary).get("state", ""))
+		if state == "ready":
+			_send_what_waits()
+			return
+		if state != "offline" and state != "error":
+			return
+		_retire_coordinator()
+	_maybe_configure_cloud()
+
+
+func _send_what_waits() -> void:
+	await ensure_token(false)
+	if not _closing and _coordinator != null and is_instance_valid(_coordinator) \
+			and _coordinator.has_method("flush"):
+		await _coordinator.call("flush")
+
+
+## A choice between two saves that nobody has made yet. It may have come up in the middle of a run,
+## where nobody could see it, so the title asks for it again.
+func repeat_conflict() -> void:
+	if _coordinator == null or not _coordinator.has_method("conflict_snapshot"):
+		return
+	if not (_coordinator.call("conflict_snapshot") as Dictionary).is_empty():
+		_on_coordinator_conflict({})
 
 
 ## Show a queued granted-coins receipt on the HUD. Gate-time grants wait
@@ -2108,6 +2145,15 @@ func _account_has_pending() -> bool:
 		return false
 	var pending: Dictionary = _account.call("pending_request")
 	return bool(pending.get("pending", false))
+
+
+## A sign-in on its way may end as somebody else. A new token for the same account may not, and it is
+## no reason to turn a player away from their own run.
+func _identity_may_change() -> bool:
+	if not _account_has_pending():
+		return false
+	var pending: Dictionary = _account.call("pending_request")
+	return str(pending.get("operation", "")) != "get_id_token"
 
 
 func _offline_now() -> bool:

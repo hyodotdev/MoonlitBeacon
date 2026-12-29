@@ -361,6 +361,8 @@ func _run() -> void:
 	await _test_stuck_revive_needs_fresh_confirmation()
 	await _test_lodge_local_guest_skips()
 	await _test_lodge_unnamed_cloud_blocked()
+	await _test_a_saved_run_is_always_open()
+	await _test_the_cloud_is_knocked_at_again()
 	await _test_lodge_named_unfinished_recovers()
 	await _test_lodge_completed_skips()
 	await _test_lodge_exit_guards()
@@ -3332,7 +3334,7 @@ func _test_save_choice_preserves_rejected() -> void:
 	await _frames(20)
 	sender.reset()
 	var remote_payload: String = JSON.stringify(
-		_valid_checkpoint("remote-j-9", 4, 0, {"cycle": 5}))
+		_valid_checkpoint("remote-j-9", 4, 0, {"cycle": 5, "run_seed": 19}))
 	sender.queue_ok(_remote_body(UID_A, 7, remote_payload,
 		"2026-10-02T00:00:00Z"))
 	var restored: Dictionary = await host.restore_cloud()
@@ -3340,6 +3342,14 @@ func _test_save_choice_preserves_rejected() -> void:
 		"choice: differing remote conflicts")
 	_expect_equal((_fired["conflict"] as Array).size(), 1,
 		"choice: conflict surfaced with both options")
+	var sides: Array = (_fired["conflict"] as Array)[0]
+	_expect_true(str(sides[0]["title"]).contains("3") and str(sides[1]["title"]).contains("5"),
+		"choice: each side says how far it went (%s / %s)" % [sides[0]["title"], sides[1]["title"]])
+	_expect_true(not str(sides[1]["detail"]).is_empty(),
+		"choice: and who ran it (%s)" % sides[1]["detail"])
+	host.repeat_conflict()
+	_expect_equal((_fired["conflict"] as Array).size(), 2,
+		"choice: nobody saw it, so the title asks again")
 	# Keep local: the actually overwritten remote bytes are preserved.
 	# The resolution re-reads the remote twice (preserve, then rebase).
 	sender.queue_ok(_remote_body(UID_A, 7, remote_payload,
@@ -3522,6 +3532,56 @@ func _test_lodge_local_guest_skips() -> void:
 	_expect_true(str(planned.get("arena", "")).ends_with("arena.tscn"),
 		"lodge: the local plan names the arena")
 	host.cancel_entry_plan()
+	await _free_parts(parts)
+
+
+## What kept players from the run they had saved: a lesson that needs the network, a new token on
+## its way, and the cloud saying that the account is who it was.
+func _test_a_saved_run_is_always_open() -> void:
+	var parts: Dictionary = await _adopt_guest_to_canonical()
+	var host: Node = parts["host"]
+	var fake: Node = parts["fake"]
+	_write_checkpoint({"cycle": 3, "journey_id": "local-j-1"})
+	_expect_true(host.needs_lodge_lesson(), "saved: this account never took the lesson")
+	_expect_equal(str((host.plan_entry(true, true) as Dictionary).get("code", "")), "needs_lodge",
+		"saved: a new expedition still asks for it")
+	fake.token_receipt = {"status": "pending"}
+	_launch_token(host)
+	await _frames(3)
+	_expect_true(host.is_login_pending(), "saved: a token is on its way")
+	var planned: Dictionary = host.plan_entry(false, false)
+	_expect_equal(str(planned.get("status", "")), "ok", "saved: the run can be gone on with")
+	host._on_account_env_changed()
+	_expect_true(Journey.armed, "saved: the same account again drops nothing")
+	_expect_true(host.confirm_entry_account(str(planned.get("account_id", ""))), "saved: and the arena opens")
+	host.cancel_entry_plan()
+	await _free_parts(parts)
+
+
+## Started without a network: once it is back, so is the cloud.
+func _test_the_cloud_is_knocked_at_again() -> void:
+	_wipe_all()
+	var parts: Dictionary = _make_parts()
+	var host: Node = parts["host"]
+	var fake: Node = parts["fake"]
+	var sender: RefCounted = parts["sender"]
+	host.startup()
+	var guest: String = str((host.account_state() as Dictionary).get("public_id", ""))
+	_write_checkpoint({"cycle": 3, "journey_id": "local-j-1"})
+	for time in 6:
+		sender.queue_reply({"transport": "offline", "code": 0, "body": ""})
+	fake.guest_receipt = {"status": "ok", "session": {
+		"kind": "cloud", "uid": UID_A, "provider": "anonymous"}}
+	host.begin_guest()
+	await _frames(40)
+	var before: String = str((host._coordinator.call("account_snapshot") as Dictionary).get("state", ""))
+	_expect_true(before == "offline" or before == "error", "knock: the start found no network, " + before)
+	sender.reset()
+	sender.queue_ok(_profile_body(UID_A, guest))
+	host.startup()
+	await _await_ready(host)
+	_expect_equal(str((host._coordinator.call("account_snapshot") as Dictionary).get("state", "")), "ready",
+		"knock: back at the title it tries again")
 	await _free_parts(parts)
 
 

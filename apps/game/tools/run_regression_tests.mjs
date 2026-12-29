@@ -82,6 +82,7 @@ const checks = [
   ['Beacon and cycle two-way choice modal', ['res://tests/test_run_choice_panel.tscn'], true, false],
   ['Story acts, chronicle, and per-hero voice', ['res://tests/test_story_structure.tscn'], true, false],
   ['Journey checkpoints, sealed defeat, and story episodes', ['res://tests/test_journey.tscn'], true, false],
+  ['Leaving a run anywhere and coming back, levels per hero', ['res://tests/test_journey_place.tscn'], true, false],
   ['Sealed defeat: no free retry, transactional coin continue', ['res://tests/test_defeat_terminal.tscn'], true, false],
   ['Crash boundaries: failed primary, journaled debit, stuck revive', ['res://tests/test_crash_boundaries.tscn'], true, false],
   ['Account recovery: owned pending revive, deferred foreign scope', ['res://tests/test_account_recovery.tscn'], true, false],

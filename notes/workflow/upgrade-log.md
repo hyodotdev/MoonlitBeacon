@@ -25,6 +25,18 @@ some forty runs of the bot against 5.2.0 with the same seeds.
 - The corner that turns thin over the hero took the blinking mark with it. Only the paper turns thin now.
 - A beacon could fill while a gift was open and hand back a pause nobody ends.
 
+- Players: "I left and came back, and my progress was gone", "I was at level 70 and am at 40". Two causes. Only moon gates were saved; now the
+  place itself is, with every gift, beacon and guardian and whenever the game is left. And an upload whose answer got lost made the game take
+  its own save in the cloud for somebody else's: nothing went up any more, and then it offered the old one without saying which was older. The
+  same run now never conflicts with itself, the further one stays.
+- The window that asks which of two saves should stay showed no word about either: a label that wraps and has `clip_text` is one pixel high.
+  Its test read the text and never the height. Each side now says how far it went, who ran it and when it was saved.
+- From a read of the whole save path: a run played as a guest was hidden by signing in; a start without a network meant no upload until the
+  game was closed; board and rank requests pushed the save out of the line at every start; a saved run could not be gone on with offline
+  before the first lesson; "continue" did nothing while a token was refreshed.
+- The user: "level 70 in an hour? It should be three or four", "slower the higher it is", "every character has their own". What was called a
+  level is a gift and is called one now. The level belongs to the hero, stays, and adds 1% damage, up to 30%.
+
 **Compared with 5.2.0.** Nine short runs each on the first and third night: four falls before, one now.
 
 **Not explained.** Three long runs of the bot, two of them on 5.2.0, stood still with the picture still running. The bot now says `PLAY FROZEN`

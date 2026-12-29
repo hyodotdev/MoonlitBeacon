@@ -76,6 +76,8 @@ const VaultScript: Script = preload("res://scripts/gameplay/vault.gd")
 ## unconfigured, and cancelled states never loop: they keep the pending
 ## payload and return for an explicit later flush.
 const MAX_FLUSH_ATTEMPTS: int = 3
+## How often a save waits a quarter of a second for a free line.
+const MAX_LINE_WAITS: int = 80
 const REVISION_FILE_VERSION: int = 2
 const DEFAULT_RELEASE: String = "4.0.0"
 
@@ -461,6 +463,11 @@ func restore_from_cloud() -> Dictionary:
 			remote_text, install_text, install_data)
 		if not settled.is_empty():
 			return settled
+	# The same run on both sides is no choice to lay before anybody: whichever went further stays.
+	if Journey.further_in_same_run(effective_text, remote_text):
+		return _keep_further_local(effective_text, int(remote.get("revision", 0)))
+	if not effective_text.is_empty() \
+			and not Journey.further_in_same_run(remote_text, effective_text):
 		_open_download_conflict(effective_text, remote)
 		return {"status": "conflict", "code": "restore-differs",
 			"retryable": false,
@@ -508,6 +515,21 @@ func restore_from_cloud() -> Dictionary:
 	return {"status": "ok", "code": "restored",
 		"revision": _known_remote_revision,
 		"remapped": bool(prepared.get("remapped", false))}
+
+
+## This device is further along in the run the cloud holds. Nothing is replaced here, and the cloud
+## gets the newer one.
+func _keep_further_local(text: String, remote_revision: int) -> Dictionary:
+	_known_remote_revision = maxi(_known_remote_revision, remote_revision)
+	_conflict = {}
+	var queued: Dictionary = _checkpoint.call("queue_checkpoint", _uid, 1, text)
+	var kept: bool = str(queued.get("status", "")) == "ok"
+	_save_state = "queued" if kept else "error"
+	_save_code = "" if kept else str(queued.get("code", "queue-failed"))
+	save_changed.emit(save_snapshot())
+	if kept and _auto_flush:
+		call_deferred("_flush_async", _generation)
+	return {"status": "ok", "code": "local-further", "revision": remote_revision}
 
 
 ## Same-journey defeat precedence for a download that differs from the local
@@ -1495,7 +1517,7 @@ func _reserve_async(captured: int) -> void:
 ## guest files and receipt stay jointly in place — and reports `ok: false`
 ## instead of adopting over a stranded receipt. Files only move into an
 ## empty canonical slot; a canonical slot that already holds a journey
-## keeps it and the guest slot stays in place, preserved but deferred.
+## keeps it, unless the guest got further (`Journey.bring_further_run`).
 func _move_slot_to_canonical() -> Dictionary:
 	if _canonical_id.is_empty() or _partition_key.is_empty():
 		return {"ok": true, "moved": []}
@@ -1507,10 +1529,19 @@ func _move_slot_to_canonical() -> Dictionary:
 		_save_code = "slot-move-failed"
 		return {"ok": false, "moved": [], "code": "slot-move-failed"}
 	if readiness == "kept":
+		var came: bool = not bool(_vault.call("has_open_continue", _partition_key)) \
+			and not bool(_vault.call("has_open_continue", _canonical_id)) \
+			and Journey.bring_further_run(_partition_key, _canonical_id)
 		_partition_key = _canonical_id
 		Journey.use_account(_canonical_id)
 		_load_revision_file()
-		return {"ok": true, "moved": [], "kept": true}
+		if came:
+			# What the cloud holds is another run than this one, so the player is asked which stays.
+			_acked_revision = 0
+			_baseline_revision = -1
+			_baseline_digest = ""
+			_write_revision_file()
+		return {"ok": true, "moved": [], "kept": not came}
 	var moved: Dictionary = Journey.move_account_slot(
 		_partition_key, _canonical_id)
 	if not bool(moved.get("ok", false)):
@@ -1604,6 +1635,7 @@ func _flush_async(captured: int) -> Dictionary:
 	_save_code = ""
 	save_changed.emit(save_snapshot())
 	var attempt: int = 0
+	var waited: int = 0
 	while attempt < MAX_FLUSH_ATTEMPTS:
 		attempt += 1
 		if _stale(captured):
@@ -1673,6 +1705,13 @@ func _flush_async(captured: int) -> Dictionary:
 				save_changed.emit(save_snapshot())
 			return {"status": "ok", "revision": _acked_revision}
 		if status == "conflict":
+			# Our own upload may have landed while its answer did not. Only somebody else's save is
+			# worth a question.
+			var there: Dictionary = last.get("remote", {})
+			if attempt < MAX_FLUSH_ATTEMPTS and not str(there.get("payload", "")).is_empty() \
+					and str(_compare_remote(there, payload, payload_digest, base_revision,
+						base_digest).get("action", "")) != "conflict":
+				continue
 			_release_flush(ticket)
 			return _store_save_conflict(payload, last)
 		if status == "offline" or status == "unconfigured" \
@@ -1683,6 +1722,14 @@ func _flush_async(captured: int) -> Dictionary:
 			_save_code = str(last.get("code", status))
 			save_changed.emit(save_snapshot())
 			return last
+		# The board and the rank are asked for at the same moment and fill the line. A save waits for
+		# its turn: giving up here meant no upload until the next gate.
+		if str(last.get("code", "")) == "concurrency-exceeded" and waited < MAX_LINE_WAITS \
+				and is_inside_tree():
+			waited += 1
+			attempt -= 1
+			await get_tree().create_timer(0.25, true, false, true).timeout
+			continue
 		if bool(last.get("retryable", false)) \
 				and attempt < MAX_FLUSH_ATTEMPTS:
 			continue
@@ -1743,6 +1790,14 @@ func _compare_remote(remote: Dictionary, payload: String,
 			if payload_digest == base_digest:
 				return {"action": "synced"}
 			return {"action": "proceed"}
+	# An upload whose answer got lost on the way leaves our own earlier save up there under a
+	# revision we never heard of. It is not somebody else's: the same run, further on, replaces it.
+	if payload == remote_payload:
+		return {"action": "adopt"}
+	if Journey.further_in_same_run(payload, remote_payload) \
+			or Journey.ends_same_run(payload, remote_payload):
+		return {"action": "proceed"}
+	if base_revision >= 1 and not base_digest.is_empty():
 		if remote_revision != base_revision:
 			return {"action": "conflict", "reason": "remote-advanced"}
 		return {"action": "conflict", "reason": "remote-rewritten"}
@@ -1750,8 +1805,6 @@ func _compare_remote(remote: Dictionary, payload: String,
 		if remote_revision == _acked_revision:
 			return {"action": "adopt"}
 		return {"action": "conflict", "reason": "remote-advanced"}
-	if remote_payload == payload:
-		return {"action": "adopt"}
 	return {"action": "conflict", "reason": "foreign-progress"}
 
 
