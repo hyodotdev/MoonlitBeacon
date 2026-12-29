@@ -31,7 +31,7 @@ func _run() -> void:
 	var shown: int = 0
 	for beacon: Node2D in beacons:
 		shown += int(beacon.visible)
-	_expect(_count(map, BeaconCompass.Mark.BEACON) == shown, "every beacon of the place is on it")
+	_expect(_count(map, WaySigns.Mark.BEACON) == shown, "every beacon of the place is on it")
 	_expect(_wanted(map).size() == 1, "one beacon calls")
 	_expect(_wanted(map)[0]["at"] == (arena.call("_nearest_dark_beacon") as Node2D).position,
 		"it is the nearest one that is dark")
@@ -48,10 +48,13 @@ func _run() -> void:
 	var before: Variant = arena.get("_guardian")
 	arena.set("_guardian", guardian)
 	arena.call("_draw_up_map")
-	_expect(_wanted(map).size() == 1 and _wanted(map)[0]["sign"] == BeaconCompass.Mark.GUARDIAN,
+	_expect(_wanted(map).size() == 1 and _wanted(map)[0]["sign"] == WaySigns.Mark.GUARDIAN,
 		"in the guardian's fight only the guardian calls")
 	arena.set("_guardian", before)
 	guardian.free()
+
+	await _test_dropped_firework(arena, map)
+	await _test_guide(arena, map)
 
 	var inside := Rect2(Vector2.ZERO, map.size)
 	for corner: Vector2 in [Vector2.ZERO, Room.MAP, Vector2(-300, 90), Vector2(4000, 4000)]:
@@ -75,6 +78,53 @@ func _run() -> void:
 	await get_tree().process_frame
 	print("minimap: %d checks, %d failed" % [_checked, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## A firework knocked out of the hand blinks too, until it is picked up or gone.
+func _test_dropped_firework(arena: Node2D, map: Minimap) -> void:
+	var core := Node2D.new()
+	core.position = Vector2(420, 380)
+	arena.set("_dropped_core", core)
+	arena.call("_draw_up_map")
+	_expect(_wanted(map).any(func(mark: Dictionary) -> bool: return mark["at"] == core.position),
+		"a dropped firework blinks on the map")
+	core.free()
+	arena.call("_draw_up_map")
+	_expect(_wanted(map).size() == 1, "and is off it once it is gone")
+
+
+## The map is held up once in a player's life, waits for the thumb to come up, and goes on by itself
+## to nobody who is not playing.
+func _test_guide(arena: Node2D, map: Minimap) -> void:
+	var was_path: String = Onboarding.path
+	Onboarding.path = "user://test_minimap_onboarding.json"
+	Onboarding.forget_cache()
+	arena.call("_show_map_guide", 5.0)
+	_expect(arena.get("_map_guide") == null, "nobody but a player is shown the map")
+	Journey.armed = true
+	arena.call("_show_map_guide", 0.1)
+	_expect(arena.get("_map_guide") == null, "the night opens first")
+	arena.call("_show_map_guide", 5.0)
+	var guide: MapGuide = arena.get("_map_guide") as MapGuide
+	_expect(guide != null and get_tree().paused, "then the map is held up and the night waits")
+	if guide != null:
+		var large: Minimap = guide.get("_sheet").get_child(0) as Minimap
+		_expect(_wanted(large).size() == 1 and _wanted(large)[0]["at"] == _wanted(map)[0]["at"],
+			"it shows the beacon that blinks on the small one")
+		guide.put_away()
+		_expect(not bool(guide.get("_leaving")), "a thumb still on the glass does not put it away")
+		await get_tree().create_timer(MapGuide.ARM_SECONDS + 0.1, true).timeout
+		arena.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		_expect(bool(guide.get("_leaving")), "Back puts it away and does not end the run")
+		await get_tree().create_timer(MapGuide.PUT_AWAY + 0.4, true).timeout
+		_expect(not get_tree().paused and arena.get("_map_guide") == null, "and the night goes on")
+	arena.set("_map_guide_wait", 0.0)
+	arena.call("_show_map_guide", 5.0)
+	_expect(arena.get("_map_guide") == null, "it is shown once")
+	Journey.armed = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Onboarding.path))
+	Onboarding.path = was_path
+	Onboarding.forget_cache()
 
 
 func _count(map: Minimap, sign_of: int) -> int:

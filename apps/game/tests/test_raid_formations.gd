@@ -44,7 +44,6 @@ func _run() -> void:
 	_test_first_relic_is_not_another(arena)
 	_test_ember_help_waits_for_the_fire_to_end(arena)
 	_test_traits_stand_clear_of_the_break_gauge(arena)
-	_test_pointers_know_the_small_map(arena)
 	await _test_squall(arena)
 	await _test_tide(arena)
 	await _test_vigil(arena)
@@ -152,17 +151,7 @@ func _test_traits_stand_clear_of_the_break_gauge(arena: Node2D) -> void:
 	var foot: float = line.position.y + font.get_height(line.get_theme_font_size("font_size"))
 	_expect_true((hud.get("_break_bar") as Control).position.y >= foot,
 		"the break gauge lies under the letters (%.1f)" % foot)
-	var gauge: Rect2 = (hud.get("_break_bar") as Control).get_global_rect()
-	_expect_true(gauge.end.y <= BeaconCompass.GUARDIAN_HUD_SAFE_Y - 23.0,
-		"the arrow to a guardian stays off that gauge (%.1f)" % gauge.end.y)
 	hud.call("set_boss", false)
-
-
-func _test_pointers_know_the_small_map(arena: Node2D) -> void:
-	arena.call("_point_compass", 0.0)
-	var cover: Rect2 = (arena.get("_compass") as BeaconCompass).cover
-	var map: Control = (arena.get("_hud") as Control).get("minimap") as Control
-	_expect_true(cover.encloses(map.get_global_rect()), "the pointers know where the small map lies")
 
 
 ## A wall: one row (or more) straight across the approach, with a two-lane gap that is not at

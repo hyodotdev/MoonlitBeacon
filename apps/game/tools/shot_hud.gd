@@ -35,7 +35,7 @@ func _ready() -> void:
 	hud.set_moonfire(0.6, false, false)
 	hud.set_evolution(Relic.Family.FULL_MOON, 3, 0, 6)
 	hud.set_missile_power(8, 8, 2, 2, false)
-	hud.set_missile_recovery(4.0, Vector2.RIGHT, true)
+	hud.set_missile_recovery(4.0)
 
 	for _wait in 4:
 		await RenderingServer.frame_post_draw

@@ -15,9 +15,10 @@ const URGENT_AT: float = 3.0
 const ARM_DELAY: float = 0.75
 const FLING: float = 78.0
 const FLING_TIME: float = 0.42
-## A little narrower than a hero cell. It will not cross the screen from far away.
-const MAGNET_RANGE: float = 22.0
-const MAGNET_SPEED: float = 118.0
+## Counted from the body (`PickupMagnet.gap`). It will not cross the screen from far away.
+const MAGNET_RANGE: float = 34.0
+## Well above a walk (112), or it trails behind whoever passes.
+const MAGNET_SPEED: float = 260.0
 const RECOVERY_TINT: Color = Color(1.35, 0.54, 0.22, 1.0)
 const RECOVERY_RING: Color = Color(1.0, 0.24, 0.08, 0.92)
 
@@ -110,14 +111,14 @@ func _draw() -> void:
 func _physics_process(delta: float) -> void:
 	if _taken or not _armed or target == null or not is_instance_valid(target):
 		return
-	var distance: float = global_position.distance_to(target.global_position)
-	if distance > MAGNET_RANGE * PickupMagnet.scale:
+	var gap: float = PickupMagnet.gap(global_position, target.global_position)
+	if gap > MAGNET_RANGE * PickupMagnet.scale:
 		return
-	if distance <= 10.0:
+	if gap <= PickupMagnet.TOUCH:
 		_collect()
 		return
 	global_position = global_position.move_toward(
-		target.global_position, MAGNET_SPEED * delta)
+		target.global_position + PickupMagnet.BODY_MIDDLE, MAGNET_SPEED * delta)
 
 
 func remaining_seconds() -> float:

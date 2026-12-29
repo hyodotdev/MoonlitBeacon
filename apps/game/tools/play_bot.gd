@@ -75,6 +75,8 @@ var _runs: int = 10
 var _seed: int = 3
 var _speed: float = 3.0
 var _loops_max: int = 2
+var _clock_seen: float = -1.0
+var _clock_since: int = 0
 var _tag: String = "play"
 var _shots: bool = false
 ## `film=<second>,<frames between pictures>,<how many>`: a strip of the fight as a player sees it.
@@ -310,6 +312,7 @@ func _start_run() -> void:
 
 func _reset_run_state() -> void:
 	_t = 0.0
+	_clock_seen = -1.0
 	_decided = 0.0
 	_last_dir = Vector2.ZERO
 	_move = Vector2.ZERO
@@ -537,6 +540,30 @@ func _fix_route() -> void:
 		_arena.call("debug_complete_route")
 
 
+## The clock of the run has not moved for a while: paused with no panel the bot knows, or a time scale
+## stuck near zero. A player would sit before a dead screen, so say what was on it.
+func _watch_clock() -> void:
+	if not is_equal_approx(_t, _clock_seen):
+		_clock_seen = _t
+		_clock_since = Time.get_ticks_msec()
+		return
+	if Time.get_ticks_msec() - _clock_since < 12000:
+		return
+	var up: Array[String] = []
+	for child: Node in _arena.get_node("Ui").get_children():
+		if child is Control and (child as Control).visible:
+			up.append(str(child.name))
+	var state: Dictionary = {"up": up, "t": snappedf(_t, 0.1), "paused": get_tree().paused,
+		"scale": Engine.time_scale, "choice_paused_before": (_arena.get("_run_choice") as Control).get("_paused_before_open")}
+	for key: String in ["_owed", "_transitioning", "_story_playing", "_cycle_decision_queued", "_cycle_reward_queued",
+			"_cycle_reward_pending", "_escape_active", "_story_start_due", "_cycle", "_zone_index", "_health"]:
+		state[key] = _arena.get(key)
+	print("PLAY FROZEN %s" % JSON.stringify(state))
+	_record_event("frozen", state)
+	_snap("frozen")
+	_end_run("frozen")
+
+
 # --- Panels: cards, choices, the story ---------------------------------------------------------
 
 func _serve_panels() -> void:
@@ -547,6 +574,12 @@ func _serve_panels() -> void:
 		_record_event("talk", {"night": Chronicle.nights_done(),
 			"lines": (dialogue.get("_lines") as Array).size()})
 		dialogue.call("_close")
+		return
+	var guide: MapGuide = _arena.get("_map_guide") as MapGuide
+	if guide != null:
+		if _look_first(guide):
+			return
+		guide.put_away()
 		return
 	var card: Control = _arena.get_node_or_null("Ui/ActCard") as Control
 	if card != null and card.has_method("is_open") and bool(card.call("is_open")):
@@ -866,6 +899,8 @@ func _picture() -> Image:
 
 
 func _process(_delta: float) -> void:
+	if _active and is_instance_valid(_arena):
+		_watch_clock()
 	if _film.size() < 3 or not _active or _t < float(_film[0]):
 		return
 	_film_frame += 1

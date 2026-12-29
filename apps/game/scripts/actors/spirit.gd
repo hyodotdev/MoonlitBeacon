@@ -948,17 +948,6 @@ func terrain_radius() -> float:
 	return CONTACT_RADIUS * spirit_scale
 
 
-## Radius actually drawn on screen. Much wider than contact radius.
-##
-## Compass uses this — a guardian's origin can sit just off-screen while the body remains
-## large; treating that as "off-screen" puts an arrow on the boss in front of you.
-func visual_radius() -> float:
-	var spirit_scale: float = maxf(absf(global_scale.x), absf(global_scale.y))
-	if kind != null:
-		return float(kind.cell) * 0.5 * spirit_scale * absf(_art_scale.x)
-	return CONTACT_RADIUS * spirit_scale
-
-
 ## The room the body takes up around `Pose`, in its own measure.
 func body_box() -> Rect2:
 	var side: float = float(kind.cell)

@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_placement()
 	await _test_chest()
 	await _test_mimic()
+	await _test_crowded_embers()
 	await _test_table()
 	await _test_cart()
 	await _test_rabbit()
@@ -164,6 +165,32 @@ func _test_chest() -> void:
 	await _drop(arena)
 
 
+## With the ground full of fire, what the next kill leaves falls into a flame that lies there already.
+## None of it is lost, and four small ones make a golden one.
+func _test_crowded_embers() -> void:
+	var arena: Node2D = await _new_arena()
+	arena.set_process(false)
+	var far: Vector2 = (arena.get("_player") as Node2D).position + Vector2(400.0, 200.0)
+	for kill in 24:
+		arena.call("_drop_moon_ember", far + Vector2(kill % 5, 0.0) * 6.0, false)
+		arena.call("_flush_ember_drops")
+	var lying: Array[Node] = get_tree().get_nodes_in_group("moon_embers")
+	_check(lying.size() == arena.EMBER_CROWD, "a heap of kills leaves %d flames, not 24" % lying.size())
+	var worth: float = 0.0
+	var golden: int = 0
+	for ember: MoonEmber in lying:
+		worth += ember.charge
+		golden += int(ember.elite)
+		_check(ember.elite == (ember.charge >= 4.0), "a flame is golden from the worth of four on")
+	_check(is_equal_approx(worth, 24.0), "worth as much as they were (%.1f)" % worth)
+	_check(golden > 0, "some of them golden")
+	arena.call("_drop_moon_ember", far + Vector2(-400.0, 0.0), false)
+	arena.call("_flush_ember_drops")
+	_check(get_tree().get_node_count_in_group("moon_embers") == arena.EMBER_CROWD + 1,
+		"one that falls far from them lies by itself")
+	await _drop(arena)
+
+
 func _test_mimic() -> void:
 	var arena: Node2D = await _new_arena()
 	var detour: Detour = _stand(arena, Detour.Kind.MIMIC, 20.0)
@@ -254,11 +281,10 @@ func _test_quiet_while_busy() -> void:
 	_stand(arena, Detour.Kind.CHEST, 300.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var arrow: BeaconCompass = arena.get("_compass_detour") as BeaconCompass
-	_check(arrow != null, "a near detour has an arrow of its own")
-	for panel: String in ["Hud", "Result", "Relic", "Pause"]:
-		_check(arrow.get_index() < arena.get_node("Ui/" + panel).get_index(),
-			"the arrow lies under %s" % panel)
+	var stars: Array = ((arena.get("_hud") as Control).get("minimap") as Minimap).marks.filter(
+		func(mark: Dictionary) -> bool: return mark["sign"] == WaySigns.Mark.FIND)
+	_check(stars.size() == 1 and not stars[0].get("wanted", false),
+		"a detour is a star on the map that does not call")
 	var embers: int = _embers(arena)
 	arena.set("_over", true)
 	arena.call("_on_detour_resolved", Detour.Kind.CHEST, Vector2.ZERO)

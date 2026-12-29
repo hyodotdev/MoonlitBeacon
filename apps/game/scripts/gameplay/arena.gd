@@ -356,8 +356,10 @@ const EMBER_CHARGE: float = 1.0
 const ELITE_EMBER_CHARGE: float = 4.0
 ## Cap on live ember nodes. Overflow goes straight into the gauge to save frames.
 const EMBER_LIMIT: int = 36
-## How near a detour has to be before an arrow gives it away.
-const DETOUR_ARROW_RANGE: float = 760.0
+## With more than this many lying about, a new one falls into its neighbour. Late in a run they covered
+## the ground, and the bullets were hard to see between them.
+const EMBER_CROWD: int = 8
+const EMBER_NEIGHBOUR: float = 90.0
 ## Fill from one beacon. Three fill an empty gauge.
 const BEACON_CHARGE: float = MOONFIRE_MAX / 3.0
 ## Lighting a beacon during awakening extends by this much instead of filling the gauge.
@@ -423,20 +425,22 @@ const COMBO_HASTE: float = 0.06
 ## Kills needed to go from level 1 to 2.
 ##
 ## A card after the first three leaves no room to learn basic slash and a single moon wheel.
-## Five kills is about 10–15s — first change comes soon, but the starting weapon's feel lands first.
-const LEVEL_FIRST: int = 5
+## Six kills is about 10–15s — first change comes soon, but the starting weapon's feel lands first.
+const LEVEL_FIRST: int = 6
 ## Each level makes the next one farther.
 ##
 ## 1.20 collapses late game. Level 20 needed 686 cumulative kills; level 40 needed 28,509 —
 ## at roughly two kills per second, level 40 is **four hours.**
 ## Growth you cannot reach is growth that does not exist.
 ##
-## Lowered to 1.14 and **capped the threshold itself.** Multiply-only curves, however gentle, are still
-## exponential and hit the same wall. Keep one level under thirty kills and late game still sees a
-## card about every 15s — the answer to "power-ups need to come fast."
-const LEVEL_GROWTH: float = 1.14
+## So the threshold itself is **capped.** Multiply-only curves, however gentle, are still exponential
+## and hit the same wall.
+##
+## Up to 5.2.0 it went 1.14 a level with a cap of 28, a gift every fourteen seconds, and the player
+## said the choosing came too often. Now it is about a fifth fewer.
+const LEVEL_GROWTH: float = 1.17
 ## Ceiling on kills required per level.
-const LEVEL_CAP: int = 28
+const LEVEL_CAP: int = 38
 
 ## Where back goes while paused. Since 4.0.0 the production moon gate is
 ## the main entry; it honors the same open-shrine/store metas as the old
@@ -494,7 +498,6 @@ enum ResultAction {
 @onready var _ladder: Control = $Ui/Ladder
 @onready var _dialogue: Control = $Ui/Dialogue
 @onready var _run_choice: RunChoicePanel = $Ui/RunChoice
-@onready var _compass: Control = $Ui/Compass
 @onready var _event_sfx: AudioStreamPlayer = $EventSfx
 @onready var _pickup_sfx: AudioStreamPlayer = $PickupSfx
 @onready var _weapon_sfx: AudioStreamPlayer = $WeaponSfx
@@ -576,7 +579,6 @@ var _omen_effects: Dictionary = Expedition.omen_effects([])
 var _fork_options: Array[int] = []
 var _fork_directions: Array[Vector2] = []
 var _gate_b: Node2D = null
-var _compass_b: BeaconCompass = null
 ## The memory motif standing by this zone's beacon, and the terrain ids whose
 ## discovery line already played this run. The motif is one reused node; the
 ## set keeps a repeated terrain from spamming its line twice in one run.
@@ -584,7 +586,13 @@ var _motif: PlaceMotif = null
 ## The 3D view of the place and of everyone in it.
 var _stage: StageView = null
 var _detour: Detour = null
-var _compass_detour: BeaconCompass = null
+## The firework a hit knocked away and that is gone soonest.
+var _dropped_core: Node2D = null
+const DROPPED_CORE_TINT: Color = Color(1.0, 0.56, 0.2)
+## How long the first night has to stand still for the map to be shown.
+const MAP_GUIDE_WAIT: float = 0.8
+var _map_guide_wait: float = MAP_GUIDE_WAIT
+var _map_guide: MapGuide = null
 ## Kinds of detour this run has already been told about.
 var _detours_met: Dictionary = {}
 var _places_seen_run: Dictionary = {}
@@ -2443,7 +2451,6 @@ func _debug_hold_hero_direction_capture() -> void:
 	_credits.visible = false
 	_ladder.visible = false
 	_zone_wipe.visible = false
-	_compass.visible = false
 	if _flash != null and _flash.is_valid():
 		_flash.kill()
 	_flash = null
@@ -3595,6 +3602,8 @@ func _notification(what: int) -> void:
 			_settings.close()
 	elif _over:
 		return                                   # Do nothing on the result screen
+	elif _map_guide != null and is_instance_valid(_map_guide):
+		_map_guide.put_away()
 	elif _run_choice.visible:
 		return                                   # Do not discard a required choice with back
 	elif _relic.visible:
@@ -3659,7 +3668,8 @@ func _process(delta: float) -> void:
 	_tick_night_rain(delta)
 
 	_dash_button.set_ratio(_player.get_dash_ratio())
-	_point_compass(delta)
+	_draw_up_map()
+	_show_map_guide(delta)
 
 	# Guardian HP bar. Only while alive.
 	var boss_alive: bool = _guardian != null and is_instance_valid(_guardian)
@@ -3725,6 +3735,7 @@ func _process(delta: float) -> void:
 
 	_survived += delta
 	_hud.set_survived(_survived)
+	_open_beacon_choice()                        # A beacon that filled under another panel
 	_try_open_cycle_reward()                     # Reopen a reward that overlapped pause after resume
 	_try_open_cycle_decision()
 	_offer_relic()                               # If owed relics are waiting, offer them when the time comes
@@ -4288,8 +4299,6 @@ func _close_fork_gates() -> void:
 	if _gate_b != null and is_instance_valid(_gate_b):
 		_gate_b.queue_free()
 	_gate_b = null
-	if _compass_b != null and is_instance_valid(_compass_b):
-		_compass_b.point_to(BeaconCompass.Mark.NONE, Vector2.ZERO, Vector2.ZERO, Rect2())
 
 
 func _tick_escape(delta: float) -> void:
@@ -5149,13 +5158,10 @@ func _on_relic_picked(
 	if feedback and source != "opening" and _skills != null and not _over:
 		_skills.on_card_chosen()
 
-	# If more are owed, keep paused and pick next. Leaving here would resume combat; the player clears
-	# the backlog in one pause instead.
-	if _owed > 0:
-		# A direct `open.call_deferred()` can stack two modals if the pause menu opened first in the same
-		# frame. Pass the shared pause check on the next idle, but mark the gap already elapsed so chained
-		# picks do not wait another 5.5s.
-		_last_offer = _survived - OFFER_GAP
+	# The cycle is settled only after every owed card is taken, so there the next one follows at once.
+	# It goes through the shared pause check: a direct `open.call_deferred()` could stack two modals if
+	# the pause menu opened first in the same frame. In a fight `_process()` offers it after the gap.
+	if _owed > 0 and _cycle_decision_queued:
 		_queue_relic_offer()
 		return
 
@@ -5817,8 +5823,10 @@ func _flush_ember_drops() -> void:
 	for i in many:
 		var at: Vector2 = _ember_positions.pop_front()
 		var was_elite: bool = _ember_elites.pop_front()
-		var ember: Node2D = ember_scene.instantiate() as Node2D
 		_pending_embers = maxi(_pending_embers - 1, 0)
+		if _feed_ember(at, _ember_value(was_elite)):
+			continue
+		var ember: Node2D = ember_scene.instantiate() as Node2D
 		ember.charge = _ember_value(was_elite)
 		ember.elite = was_elite
 		ember.target = _player
@@ -5827,11 +5835,31 @@ func _flush_ember_drops() -> void:
 		add_child(ember)
 
 
-func _on_ember_collected(charge: float, _at: Vector2) -> void:
+## Give what a kill left to the nearest ember, if the ground is full of them. True when one took it.
+func _feed_ember(at: Vector2, worth: float) -> bool:
+	var lying: Array[Node] = get_tree().get_nodes_in_group("moon_embers")
+	if lying.size() < EMBER_CROWD:
+		return false
+	var near: MoonEmber = null
+	var near_sq: float = EMBER_NEIGHBOUR * EMBER_NEIGHBOUR
+	for node in lying:
+		var apart: float = (node as Node2D).global_position.distance_squared_to(at)
+		if node is MoonEmber and apart < near_sq:
+			near_sq = apart
+			near = node as MoonEmber
+	return near != null and near.feed(worth, _ember_value(true))
+
+
+func _on_ember_collected(charge: float, at: Vector2) -> void:
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
 	var shown_charge: int = mini(roundi(_moonfire_charge + charge), 10)
 	_gain_moonfire(charge)
+	if not _capture_progress_frozen:
+		var gold: bool = charge >= _ember_value(true)
+		_hud.take_ember(get_viewport().get_canvas_transform() * at, gold)
+		_sparks.contact(at, Vector2.UP, Color(1.0, 0.82, 0.42) if gold else Color(0.5, 0.86, 1.0),
+			Impact.Weight.SOLID)
 	# Nobody who is ablaze needs to hear how to get there. The line waits for the next ember.
 	if not _ember_help_shown and not _moonfire_on:
 		_ember_help_shown = true
@@ -5962,7 +5990,7 @@ func _refresh_missile_hud() -> void:
 		_regular_cores_outstanding + _ejected_cores_outstanding > 0)
 
 
-## If several ranks ejected at once, point at the core that will vanish first.
+## If several ranks ejected at once, the map shows the core that will vanish first.
 func _tick_missile_recovery_hud() -> void:
 	var urgent: Node2D = null
 	var seconds_left: float = INF
@@ -5974,13 +6002,11 @@ func _tick_missile_recovery_hud() -> void:
 		if remaining < seconds_left:
 			seconds_left = remaining
 			urgent = candidate as Node2D
+	_dropped_core = urgent
 	if urgent == null:
 		_hud.clear_missile_recovery()
 		return
-	_hud.set_missile_recovery(
-		seconds_left,
-		urgent.global_position - _player.global_position,
-		true)
+	_hud.set_missile_recovery(seconds_left)
 
 
 func _starfall_evolved() -> bool:
@@ -7061,15 +7087,13 @@ func _gain_progress(offer_now: bool = true) -> void:
 		_queue_relic_offer()
 
 
-## Offer owed relics. **If too frequent, batch them into one pause.**
+## Offer owed relics, never two on top of each other.
 ##
-## Faster growth created a new problem — at heat, ten kills a second meant **the level-up panel
-## opened every second and kept pausing the game.** Picking a card became interruption,
-## not reward.
-##
-## Levels still rise fast; only the panel is batched. Owed picks chain, so nothing is lost, and
-## combat gets stretches that keep flowing.
-const OFFER_GAP: float = 5.5
+## At heat, ten kills a second once meant a panel every second. Then the owed ones opened in a row in
+## one pause, and a choice that comes back the moment it is made looks as if it had not been taken.
+## So each has the fight between it and the last one. Only at the end of a cycle, with nothing left to
+## fight, do they still follow each other.
+const OFFER_GAP: float = 10.0
 
 
 func _queue_relic_offer() -> void:
@@ -7648,74 +7672,39 @@ func _refresh_beacon_visibility() -> void:
 		_beacons[i].set_active(i == active)
 
 
-## Point at where to go now.
-##
-## **The target is "what to do now."** Pointing only at unlit beacons made the arrow vanish the
-## moment all three lit — exactly when the guardian was off-screen — and raised
-## "where do I go after lighting all three?"
-##
-## Order is the goal. Guardian if one exists; otherwise the nearest unlit beacon.
-func _point_compass(delta: float) -> void:
-	_draw_up_map()
-	var safe_rect: Rect2 = Screen.viewport_safe_rect(get_viewport())
-	(_compass as BeaconCompass).cover = _hud.map_paper()
-	_point_detour(safe_rect, delta)
-
-	if _overcharge_beacon != null and is_instance_valid(_overcharge_beacon):
-		_compass.point_to(
-			BeaconCompass.Mark.BEACON, _overcharge_beacon.position,
-			_player.position, safe_rect, 0.0, delta)
-		return
-
-	if _guardian != null and is_instance_valid(_guardian):
-		# A large boss judged off-screen by origin alone keeps the arrow up while standing in front of
-		# you — pass the drawn radius too so "hide when the body is visible" holds.
-		var guardian_extent: float = float(_guardian.visual_radius()) \
-			if _guardian.has_method("visual_radius") else 24.0
-		_compass.point_to(
-			BeaconCompass.Mark.GUARDIAN, _guardian.position,
-			_player.position, safe_rect, guardian_extent, delta)
-		return
-	if _escape_active:
-		if _fork_options.size() == 2 and _gate_b != null and is_instance_valid(_gate_b):
-			_point_fork_compasses(safe_rect, delta)
-			return
-		_compass.point_to(
-			BeaconCompass.Mark.EXIT, _gate.position, _player.position,
-			safe_rect, 0.0, delta)
-		return
-
-	var best: Node2D = _nearest_dark_beacon()
-	if best == null:
-		_compass.point_to(
-			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
-		return
-	_compass.point_to(
-		BeaconCompass.Mark.BEACON, best.position, _player.position,
-		safe_rect, 0.0, delta)
-
-
-## What the small map shows. The next thing to do calls from it.
+## What the small map shows. The next thing to do blinks on it: a guardian if there is one, then the
+## way out, then the nearest beacon that is dark. There is no moment with nothing to go to.
 func _draw_up_map() -> void:
 	var map: Minimap = _hud.minimap
 	var fight: bool = _guardian != null and is_instance_valid(_guardian)
-	var next: Node2D = null if fight or _escape_active else _nearest_dark_beacon()
+	var next: Node2D = null
+	if not fight and not _escape_active:
+		next = _overcharge_beacon if _overcharge_beacon != null and is_instance_valid(_overcharge_beacon) \
+			else _nearest_dark_beacon()
 	var marks: Array[Dictionary] = []
 	for beacon in _beacons:
 		if beacon.visible:
-			marks.append({"at": beacon.position, "sign": BeaconCompass.Mark.BEACON, "done": beacon.lit,
-				"tint": BeaconCompass.BEACON_COLOR, "wanted": beacon == next})
+			marks.append({"at": beacon.position, "sign": WaySigns.Mark.BEACON,
+				"done": beacon.lit and beacon != next, "tint": WaySigns.BEACON_COLOR, "wanted": beacon == next})
 	if _detour != null and _detour.beckons():
-		marks.append({"at": _detour.position, "sign": BeaconCompass.Mark.FIND, "tint": _detour.tint()})
+		marks.append({"at": _detour.position, "sign": WaySigns.Mark.FIND, "tint": _detour.tint()})
+	if _dropped_core != null and is_instance_valid(_dropped_core):
+		marks.append({"at": _dropped_core.position, "sign": WaySigns.Mark.FIND, "tint": DROPPED_CORE_TINT,
+			"wanted": true})
 	if _escape_active and not fight:
 		var fork: bool = _fork_options.size() == 2 and _gate_b != null and is_instance_valid(_gate_b)
 		for gate: Node2D in ([_gate, _gate_b] if fork else [_gate]):
-			marks.append({"at": gate.position, "sign": BeaconCompass.Mark.EXIT, "wanted": true,
-				"tint": WORLD_STEPS[_fork_options[0 if gate == _gate else 1]]["emblem"] if fork
-					else BeaconCompass.EXIT_COLOR})
+			var mark: Dictionary = {"at": gate.position, "sign": WaySigns.Mark.EXIT, "wanted": true,
+				"tint": WaySigns.EXIT_COLOR}
+			if fork:
+				# Two ways out: the colour and the name of the place say which is which.
+				var place: int = _fork_options[0 if gate == _gate else 1]
+				mark["tint"] = WORLD_STEPS[place]["emblem"]
+				mark["name"] = tr(_place_name(place, _zone_index + 1))
+			marks.append(mark)
 	if fight:
-		marks.append({"at": _guardian.position, "sign": BeaconCompass.Mark.GUARDIAN, "wanted": true,
-			"tint": BeaconCompass.GUARDIAN_COLOR})
+		marks.append({"at": _guardian.position, "sign": WaySigns.Mark.GUARDIAN, "wanted": true,
+			"tint": WaySigns.GUARDIAN_COLOR})
 	var foes := PackedVector2Array()
 	for spirit in _spirits:
 		if is_instance_valid(spirit):
@@ -7724,6 +7713,39 @@ func _draw_up_map() -> void:
 	map.foes = foes
 	var shown: Transform2D = get_viewport().get_canvas_transform().affine_inverse()
 	map.follow(_player.position, shown * get_viewport().get_visible_rect())
+
+
+## Once in a player's life: the map held up large, with the way to the first fire drawn on it. The
+## night waits meanwhile. It comes when nothing else has the screen, and never to a machine.
+func _show_map_guide(delta: float) -> void:
+	if not Journey.armed or _over or _capture_progress_frozen or Onboarding.is_done("map"):
+		return
+	if _strip_blocked() or get_tree().paused or _guardian != null or _escape_active:
+		_map_guide_wait = MAP_GUIDE_WAIT
+		return
+	_map_guide_wait -= delta
+	if _map_guide_wait > 0.0 or _nearest_dark_beacon() == null:
+		return
+	if not STORE_CAPTURE_BOOT.read_request().is_empty():
+		_map_guide_wait = INF
+		return
+	_journey_tip_learned("map")
+	_player.set_move_input(Vector2.ZERO)
+	_stick.set_active(false)
+	_pause.set_available(false)
+	_hud.set_banner_suppressed(true)
+	_map_guide = MapGuide.new()
+	_map_guide.finished.connect(_on_map_guide_finished)
+	_relic.add_sibling(_map_guide)
+	_map_guide.open(_hud.minimap, _room, _hud.map_paper())
+
+
+func _on_map_guide_finished() -> void:
+	_map_guide = null
+	_hud.set_banner_suppressed(false)
+	_stick.set_active(true)
+	_pause.set_available(true)
+	get_tree().paused = false
 
 
 func _nearest_dark_beacon() -> Node2D:
@@ -7737,49 +7759,6 @@ func _nearest_dark_beacon() -> Node2D:
 			best = beacon
 			best_distance = distance
 	return best
-
-
-## A second, quieter arrow to the detour: only from nearby, and never while something else
-## has to be done first.
-func _point_detour(safe_rect: Rect2, delta: float) -> void:
-	if _compass_detour == null or not is_instance_valid(_compass_detour):
-		_compass_detour = _second_compass()
-	var busy: bool = _over or _detour == null or not _detour.beckons() or _overcharge_beacon != null \
-		or (_guardian != null and is_instance_valid(_guardian)) \
-		or (_escape_active and _fork_options.size() == 2) \
-		or _detour.position.distance_to(_player.position) > DETOUR_ARROW_RANGE
-	if busy:
-		_compass_detour.point_to(
-			BeaconCompass.Mark.NONE, Vector2.ZERO, _player.position, safe_rect)
-		return
-	_compass_detour.point_to(
-		BeaconCompass.Mark.FIND, _detour.position, _player.position, safe_rect, 0.0, delta,
-		_detour.tint(), tr(_detour.label_key()))
-
-
-## Another pointer, right above the first and so below every panel. Added last, it lay on top of
-## the result of the run.
-func _second_compass() -> BeaconCompass:
-	var made := BeaconCompass.new()
-	made.first = _compass as BeaconCompass
-	_compass.add_sibling(made)
-	return made
-
-
-## One arrow per gate of a fork, tinted and named for the place it leads to.
-func _point_fork_compasses(safe_rect: Rect2, delta: float) -> void:
-	if _compass_b == null or not is_instance_valid(_compass_b):
-		_compass_b = _second_compass()
-	var first: Dictionary = WORLD_STEPS[_fork_options[0]]
-	var second: Dictionary = WORLD_STEPS[_fork_options[1]]
-	_compass.point_to(
-		BeaconCompass.Mark.EXIT, _gate.position, _player.position, safe_rect, 0.0, delta,
-		first["emblem"] as Color,
-		tr(_place_name(_fork_options[0], _zone_index + 1)))
-	_compass_b.point_to(
-		BeaconCompass.Mark.EXIT, _gate_b.position, _player.position, safe_rect, 0.0, delta,
-		second["emblem"] as Color,
-		tr(_place_name(_fork_options[1], _zone_index + 1)))
 
 
 ## Pick one of the kinds currently unlocked.
@@ -8345,6 +8324,16 @@ func _on_beacon_charge_completed(beacon: Node2D) -> void:
 
 	_pending_beacon_choice = beacon
 	_player.set_charge(0.0)
+	_open_beacon_choice()
+
+
+## The choice at a full beacon. It gives back the pause it found, so it never opens over another panel:
+## with a gift still up it would give back a pause that nobody ends.
+func _open_beacon_choice() -> void:
+	var beacon: Node2D = _pending_beacon_choice
+	if beacon == null or not is_instance_valid(beacon) or _over or _run_choice.visible \
+			or _relic.visible or get_tree().paused:
+		return
 	_player.set_move_input(Vector2.ZERO)
 	_stick.set_active(false)
 	_pause.set_available(false)
