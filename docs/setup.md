@@ -141,8 +141,14 @@ that shows 144), a paused fight 30 after three seconds, and so does a title
 nobody touches for twenty. The 3D picture has at most 1080 lines; words and
 buttons keep every pixel. The screen is kept on only while a fight runs.
 Parts of the HUD made of many paper shapes are painted when they change and
-laid down as one picture in between (`scripts/ui/still_picture.gd`). To weigh
-a change, run it before and after with the same arguments:
+laid down as one picture in between (`scripts/ui/still_picture.gd`).
+
+A phone with a 60 Hz screen gains nothing from the cap, and there the graphics chip
+takes most of the power. What counts is how much is worked out for each pixel of the
+whole screen. So the floor asks as few pictures as it can (`shaders/ground_plan.gdshader`
+holds what never changes), and nothing copies the finished screen.
+`tests/test_night_cost.tscn` keeps it that way. To weigh a change, run it before
+and after with the same arguments:
 
 ```bash
 node scripts/godot-run.mjs --windowed res://tools/measure_power.tscn -- size=2424x1080
@@ -150,6 +156,13 @@ node scripts/godot-run.mjs --windowed res://tools/measure_power.tscn -- size=242
 
 Add `paused` or `title` for those screens, `parts` for the draw calls of each
 branch. The numbers compare two versions on one machine; they are not a phone's.
+An attached iPhone tells its own: `xcrun xctrace record --instrument 'Power Profiler'
+--device <id> --time-limit 120s --output run.trace --launch -- <bundle id>`.
+
+**What the download weighs.** Pictures that keep every pixel in memory (faces, grounds,
+the lodge) are imported as light WebP at quality 0.95 (`compress/mode=1`), which looks the
+same and takes a third. Give a new one the same setting. The two big fonts are cut by
+`apps/game/tools/cut_fonts.py`; the [asset manifest](./assets/manifest.md) says what was left out.
 
 ## Repository layout
 

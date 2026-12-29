@@ -49,7 +49,7 @@ const GOOGLE_IOS_TILE: String = \
 const APPLE_ARTWORK: String = \
 	"res://assets/third_party/signin/apple-left-white-medium.svg"
 const GOOGLE_SANS_PATH: String = \
-	"res://assets/third_party/fonts/GoogleSans[GRAD,opsz,wght].ttf"
+	"res://assets/third_party/fonts/GoogleSans-Medium.ttf"
 
 const GOOGLE_FILL: Color = Color(1, 1, 1)
 const GOOGLE_FILL_HOVER: Color = Color(0.949, 0.949, 0.949)
@@ -70,7 +70,6 @@ const GOOGLE_FONT_SIZE: int = 14
 ## Google's explicit brand type, so both titles share one visual size and
 ## one baseline family with neither door outsized — equal prominence.
 const APPLE_FONT_SIZE: int = 14
-const GOOGLE_WEIGHT: int = 500
 ## Measured G ink bounds in each donor tile, in tile pixels: every
 ## colorful pixel (channel spread above 8) with zero transparent,
 ## neutral-dark, or sub-threshold fringe pixels in or around the box.
@@ -207,7 +206,6 @@ static func google_font() -> Font:
 	if _google_font == null:
 		var variation := FontVariation.new()
 		variation.base_font = load(GOOGLE_SANS_PATH) as Font
-		variation.variation_opentype = {"wght": GOOGLE_WEIGHT}
 		var fallbacks: Array[Font] = []
 		var cjk: Font = load(
 			GateEntryStyle.CJK_FONT_PATH) as Font

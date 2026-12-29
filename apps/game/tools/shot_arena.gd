@@ -11,7 +11,7 @@ extends Node
 ##     HOME=$(mktemp -d) node scripts/godot.mjs --path apps/game res://tools/shot_arena.tscn -- tag 6
 ##
 ## The second argument is how many seconds to let the run play before the shot. Any
-## further arguments are node paths under the arena to delete first (`Ui/Grade`), so a
+## further arguments are node paths under the arena to delete first (`Ui/Vignette`), so a
 ## layer can be judged with and without itself.
 ## Output lands in `builds/shots/arena/<tag>_<n>.png`, so it is not committed.
 ## Lives in `tools/`, which `_runtime_fingerprint()` excludes.

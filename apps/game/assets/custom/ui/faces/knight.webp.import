@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/knight.webp-6fc76e19e10e5662b2772097d4d2dc51.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

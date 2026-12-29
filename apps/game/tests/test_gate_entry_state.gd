@@ -1684,11 +1684,13 @@ func _check_official_door(button: Button, provider_id: String,
 	if provider_id == "google":
 		var face_font: Font = title.get_theme_font("font")
 		_expect_true(face_font is FontVariation,
-			where + " sets the variable brand face")
+			where + " sets the brand face")
 		var variation := face_font as FontVariation
-		_expect_true(variation != null and int(
-			variation.variation_opentype.get("wght", 0)) == 500,
-			where + " sets Medium weight 500")
+		_expect_true(variation != null and variation.base_font.get_font_weight() == 500,
+			where + " is written in Medium, weight 500")
+		for letter in "Continue with Google é":
+			_expect_true(variation != null and variation.base_font.has_char(letter.unicode_at(0)),
+				where + " has the letter " + letter)
 		_expect_true(variation != null \
 			and variation.get_fallbacks().size() >= 1,
 			where + " keeps its CJK fallback")

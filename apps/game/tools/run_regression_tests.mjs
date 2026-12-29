@@ -44,6 +44,7 @@ const checks = [
   ['Corners of the screen that let the hero through', ['res://tests/test_corner_way.tscn'], true, false],
   ['What is seen to touch is taken', ['res://tests/test_pickups.tscn'], true, false],
   ['Sparing the battery', ['res://tests/test_thrift.tscn'], true, false],
+  ['What a night costs the graphics chip', ['res://tests/test_night_cost.tscn'], true, false],
   ['Raid formations: a wall, three pods, two beats', ['res://tests/test_raid_formations.tscn'], true, false],
   ['Guardian mutations: echo, spiral, summoner, frenzy, aegis, meteors', ['--script', 'res://tests/test_guardian_mutations.gd'], true, false],
   ['Guardian staging: numeral, mutation banner, called pack, trial', ['res://tests/test_guardian_staging.tscn'], true, false],

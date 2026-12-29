@@ -16,7 +16,6 @@ extends Node
 
 const ROOM: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const VIGNETTE: PackedScene = preload("res://scenes/ui/night_vignette.tscn")
-const GRADE: PackedScene = preload("res://scenes/ui/night_grade.tscn")
 const SEED: int = 20260929
 const OUT: String = "res://../../builds/shots/tour"
 ## Room coordinates for the camera: the four corners of the play area, then the middle.
@@ -48,7 +47,6 @@ func _ready() -> void:
 	camera.make_current()
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	layer.add_child(GRADE.instantiate())
 	layer.add_child(VIGNETTE.instantiate())
 
 	for index in STOPS.size():

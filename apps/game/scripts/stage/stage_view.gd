@@ -85,6 +85,7 @@ func open(player: Player, hero_id: String, hero: Hero, field: DefeatField, tone_
 
 func _exit_tree() -> void:
 	Flight.staged = false
+	StageLight.grade(0.0)
 	get_viewport().canvas_cull_mask |= StageFloor.LAYER
 
 
@@ -133,6 +134,7 @@ func _build_light() -> void:
 	world.environment = air
 	add_child(world)
 	StageLight.put_out()
+	StageLight.grade(1.0)
 	_shine(Color.WHITE)
 	_camera = Camera3D.new()
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL

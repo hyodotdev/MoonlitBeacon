@@ -26,7 +26,6 @@ const PLAYER: PackedScene = preload("res://scenes/actors/player.tscn")
 const BEACON: PackedScene = preload("res://scenes/objectives/beacon.tscn")
 const GATE: PackedScene = preload("res://scenes/objectives/moon_gate.tscn")
 const VIGNETTE: PackedScene = preload("res://scenes/ui/night_vignette.tscn")
-const GRADE: PackedScene = preload("res://scenes/ui/night_grade.tscn")
 const DIALOGUE: PackedScene = preload("res://scenes/ui/dialogue_scene.tscn")
 const CHRONICLE_PANEL: PackedScene = preload("res://scenes/ui/chronicle_panel.tscn")
 const RESULT_PANEL: PackedScene = preload("res://scenes/ui/result_panel.tscn")
@@ -459,7 +458,6 @@ func _stage_room(terrain: int) -> Dictionary:
 	camera.make_current()
 	var ui := CanvasLayer.new()
 	holder.add_child(ui)
-	ui.add_child(GRADE.instantiate())
 	ui.add_child(VIGNETTE.instantiate())
 	return {"holder": holder, "beacon": beacon, "motif": motif}
 
