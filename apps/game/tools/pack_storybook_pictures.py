@@ -9,22 +9,21 @@ feature graphic.
 
 The painted pictures are kept as notes/workflow/muse/art/5-0-0/pictures/*.webp. A room plate
 keeps its size: `gate_lodge.gd` places the walls, the desk and the gate by fractions of it.
-The icon is the painted Warden (`icon-warden`) before a night sky drawn here, so the round
-Android icon and the square iOS one show the same picture. `build_app_icon_assets.py` checks
-the four files.
+The icon is the Warden of the game before a moon and a fire of paper, laid out by
+`tools/shot_icon.tscn`: a square for iOS and the stores, and two layers of the same picture for
+Android. `build_app_icon_assets.py` checks the four files.
 """
 
 from __future__ import annotations
 
 import io
-import random
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pack_storybook_world import lift, same, unstain  # noqa: E402
+from pack_storybook_world import same  # noqa: E402
 
 GAME = Path(__file__).resolve().parents[1]
 SOURCES = GAME.parents[1] / "notes/workflow/muse/art/5-0-0/pictures"
@@ -34,10 +33,8 @@ PICTURES = {
     "splash": ("assets/custom/ui/boot_splash.png", (2048, 1152)),
 }
 ICON = "assets/custom/ui/app_icon_"
-MASTER, LAUNCHER, LAYER = 1024, 192, 432
-# Where the square the Warden is painted on goes in Android's 432 px layer: the hood inside the
-# circle no mask cuts, the shoulders running out below what any mask shows.
-WARDEN_SIZE, WARDEN_TOP = 310, 40
+ICON_PARTS = GAME.parents[1] / "notes/release/store-assets/source"
+LAUNCHER = 192
 
 
 def png(picture: Image.Image) -> bytes:
@@ -46,69 +43,14 @@ def png(picture: Image.Image) -> bytes:
     return out.getvalue()
 
 
-def night(size: int, centre: tuple[float, float], radius: float) -> Image.Image:
-    """Blue to violet, a few stars and a big crescent round `centre` (all shares of `size`)."""
-    top, bottom = Image.new("RGB", (1, 1), (38, 66, 150)), Image.new("RGB", (1, 1), (112, 74, 176))
-    fade = Image.linear_gradient("L").resize((size, size))
-    sky = Image.composite(bottom.resize((size, size)), top.resize((size, size)), fade)
-    x, y, reach = centre[0] * size, centre[1] * size, radius * size
-
-    def disc(at_x: float, at_y: float, r: float) -> Image.Image:
-        big = Image.new("L", (size * 2, size * 2))
-        ImageDraw.Draw(big).ellipse(
-            [2 * (at_x - r), 2 * (at_y - r), 2 * (at_x + r), 2 * (at_y + r)], fill=255)
-        return big.resize((size, size), Image.Resampling.LANCZOS)
-
-    halo = disc(x, y, reach * 1.02).filter(ImageFilter.GaussianBlur(size * 0.07))
-    sky = Image.composite(Image.new("RGB", sky.size, (150, 138, 226)), sky,
-                          halo.point(lambda v: round(v * 0.6)))
-    stars = Image.new("L", (size * 2, size * 2))
-    pen, dice = ImageDraw.Draw(stars), random.Random(5)
-    for _ in range(46):
-        at_x, at_y = dice.random() * size * 2, dice.random() * size * 2
-        r = dice.choice((0.0022, 0.0032, 0.0032, 0.0062)) * size * 2
-        pen.ellipse([at_x - r, at_y - r, at_x + r, at_y + r], fill=dice.choice((150, 200, 255)))
-    sky = Image.composite(Image.new("RGB", sky.size, (255, 244, 205)), sky,
-                          stars.resize((size, size), Image.Resampling.LANCZOS))
-    moon = ImageChops.subtract(
-        disc(x, y, reach), disc(x + reach * 0.13, y - reach * 0.05, reach * 0.885))
-    glow = moon.filter(ImageFilter.GaussianBlur(size * 0.025))
-    sky = Image.composite(Image.new("RGB", sky.size, (255, 226, 150)), sky,
-                          glow.point(lambda v: round(v * 0.8)))
-    return Image.composite(Image.new("RGB", sky.size, (255, 246, 208)), sky, moon)
-
-
-def warden() -> Image.Image:
-    """The painted figure alone: what hangs together with the middle of the picture."""
-    figure = lift(Image.open(SOURCES / "icon-warden.webp").convert("RGB"))
-    body = figure.getchannel("A").point(lambda v: 255 if v > 8 else 0)
-    ImageDraw.floodfill(body, (body.width // 2, body.height // 2), 128)
-    keep = body.point(lambda v: 255 if v == 128 else 0)
-    figure.putalpha(ImageChops.multiply(figure.getchannel("A"), keep))
-    return unstain(figure)
-
-
-def sized(piece: Image.Image, size: int) -> Image.Image:
-    return piece.convert("RGBa").resize((size, size), Image.Resampling.LANCZOS).convert("RGBA")
-
-
 def icons() -> dict[str, bytes]:
-    figure = warden()
-    square = night(MASTER, (0.5, 0.48), 0.455).convert("RGBA")
-    square.alpha_composite(sized(figure, MASTER))
-    layer = Image.new("RGBA", (LAYER, LAYER))
-    small = sized(figure, WARDEN_SIZE)
-    left = (LAYER - WARDEN_SIZE) // 2
-    layer.alpha_composite(small, (left, WARDEN_TOP))
-    # The cloak goes on to the end of the layer, for launchers that slide it about.
-    end = WARDEN_TOP + WARDEN_SIZE - 2
-    hem = layer.crop((0, end - 1, LAYER, end)).resize((LAYER, LAYER - end))
-    layer.paste(hem, (0, end))
+    square, back, front = (Image.open(ICON_PARTS / f"icon-{part}.png").convert("RGBA")
+                           for part in ("square", "back", "front"))
     return {
         f"{ICON}master.png": png(square),
         f"{ICON}main.png": png(square.resize((LAUNCHER, LAUNCHER), Image.Resampling.LANCZOS)),
-        f"{ICON}foreground.png": png(layer),
-        f"{ICON}background.png": png(night(LAYER, (0.5, 0.485), 0.305)),
+        f"{ICON}foreground.png": png(front),
+        f"{ICON}background.png": png(back),
     }
 
 

@@ -169,6 +169,7 @@ func build(room_kind: RoomKind, seed_value: int) -> void:
 func put_painting_away() -> void:
 	for layer: CanvasItem in [_ground, _tone, _flats, _shadows, _lights, _structures, _decor]:
 		layer.visible = false
+	_lights.set_process(false)
 	_veils.clear()
 	for layer: Node in [_decor, _structures]:
 		_clear_children(layer)

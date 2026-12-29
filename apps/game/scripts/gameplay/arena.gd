@@ -997,6 +997,7 @@ func _ready() -> void:
 	# every run was literally identical.
 	if not _journey_resuming:
 		_run_seed = randi()
+	Thrift.fighting = true
 	PickupMagnet.scale = 1.0
 	# The small bullets you weave through: one node for all of them, above the actors.
 	_bullets = BulletField.new()
@@ -2415,6 +2416,7 @@ func _invalidate_debug_missile_capture() -> void:
 
 ## Do not leave proof of a previous live core when the scene changes without ending the run.
 func _exit_tree() -> void:
+	Thrift.fighting = false
 	PickupMagnet.scale = 1.0
 	_hit_stop.release()
 	HostilePace.value = 1.0

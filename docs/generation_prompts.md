@@ -313,6 +313,9 @@ moonlight seed between both hands at Player-local
 
 ## App icon — Cute Moon-Seed Guardian close-up
 
+**Replaced in 5.3.0** by a render of the game's own Warden (`tools/shot_icon.tscn`). The brief below
+is kept for `icon.svg`.
+
 This item was not sent to an image-generation model. Only the review
 `builds/art-review/a0-player/moonlit-hero-family-concept.png` and the form
 language of the post-feedback final Warden sheet were referenced, and the
