@@ -5,6 +5,34 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-29 — `/loop-enhance 10`, gifts, the way and the things on the ground
+
+Fourteen rounds with all six heroes on the first, third, fifth and sixth night and story night 12, five of them guardian fights, and
+some forty runs of the bot against 5.2.0 with the same seeds.
+
+**Changed.**
+
+- The user: "I chose a skill and it sometimes comes again". Two causes. Gifts that were owed opened one after the other in one pause; now a
+  fight of ten seconds lies between two. And a card opened again in the frame it closed in kept a face that was about to be freed, so it
+  stood there as bare letters (`WorldFace.let_go`).
+- The user wanted fewer gifts: six kills for the first, 17% more each time, at most 38. In six pairs of runs 73 gifts became 57.
+- The user: the arrow that says where to go is in the way. No arrow is left on the field or at the edge. The next place blinks on the small
+  map with dots walking to it, and once in a player's life the map is held up large and explains itself.
+- The user asked what the blue thing does, it was too small to see it being taken. Embers are paper flames half as tall as the hero and fly
+  into the pot they fill. Late in a run they covered the ground, so above eight they melt together.
+- A player: the star is not taken when I stand right in front of it. The reach was counted from the feet, 22 pixels, and it was drawn in as
+  slowly as the hero walks. Now it is counted from the whole body (`PickupMagnet.gap`), 34 pixels, at more than twice walking speed.
+- The corner that turns thin over the hero took the blinking mark with it. Only the paper turns thin now.
+- A beacon could fill while a gift was open and hand back a pause nobody ends.
+
+**Compared with 5.2.0.** Nine short runs each on the first and third night: four falls before, one now.
+
+**Not explained.** Three long runs of the bot, two of them on 5.2.0, stood still with the picture still running. The bot now says `PLAY FROZEN`
+with the state of every panel when that happens. It did not in more than sixty runs since. The pause at the beacon is one possible cause, not
+a proven one.
+
+**Thrown away.** A painted blue flame for the ember: the spirits are blue flames too, and it was taken for one of them.
+
 ## 2026-12-29 — `/loop-enhance 10`, the finisher in the player's hand
 
 Twenty-seven rounds, then 48 whole runs and 12 guardian fights of the bot, half of them on 5.1.0, with the same seeds. All six heroes on

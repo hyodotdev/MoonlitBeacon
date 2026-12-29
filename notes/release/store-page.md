@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.2.0 |
+| Version | 5.3.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.2.0.apk` |
+| File | `MoonlitBeacon-5.3.0.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -625,122 +625,138 @@ Source: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.2.0
+Moonlit Beacon 5.3.0
 
-- Swords, fans and stars that circle you now strike whoever comes near
-- Gather six and throw them all with the new finisher button
-- Six heroes, six new finishers
-- No more empty waiting in a new place
+- Gift cards no longer open twice in a row, and they come a little less often
+- The place to go blinks on the map, and your first night shows you how to read it
+- Stars and flames are easier to pick up: touch them and they are yours
+- Moon flames are bigger, so you can see what you collect
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.2.0
+달빛 봉화 5.3.0
 
-- 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
-- 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
-- 영웅 여섯 명의 필살기가 모두 새로워졌어요
-- 새로운 곳에 가면 기다림 없이 바로 싸워요
+- 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
+- 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
+- 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
+- 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.2.0
+月明かりの烽火 5.3.0
 
-- まわりを回る剣や扇、星が、近づいた敵を攻撃します
-- 六つ集めたら、必殺技ボタンでまとめて飛ばせます
-- 六人のヒーローの必殺技がすべて新しくなりました
-- 新しい場所でも待たずにすぐ戦えます
+- 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
+- 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
+- 星や炎は、体が触れるだけで拾えます
+- 月の炎が大きくなり、何を拾ったか見やすくなりました
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.2.0
+月光烽火 5.3.0
 
-- 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
-- 集齐六个后，按必杀技按钮一口气扔出去
-- 六位英雄的必杀技全部焕然一新
-- 到了新地点，不用等待就能开打
+- 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
+- 要去的地方会在地图上闪烁，第一夜还会教你看地图
+- 身体碰到星星和火焰就能捡起来
+- 月光火焰变大了，捡到什么一眼就能看清
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.2.0
+月光烽火 5.3.0
 
-- 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
-- 集齊六個後，按必殺技按鈕一口氣丟出去
-- 六位英雄的必殺技全部煥然一新
-- 到了新地點，不用等待就能開打
+- 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
+- 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
+- 身體碰到星星和火焰就能撿起來
+- 月光火焰變大了，撿到什麼一眼就能看清
 ```
 
-The App Store goes from 5.0.1 to 5.2.0, so its text also names what came with 5.1.0.
+5.2.0 was still waiting for App Review when 5.3.0 was made. The App Store therefore goes from 5.0.1
+to 5.3.0, and its text also names what came with 5.1.0 and 5.2.0.
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.2.0
+Moonlit Beacon 5.3.0
 
+- Gift cards no longer open twice in a row, and they come a little less often
+- The place to go blinks on the map, and your first night shows you how to read it
+- Stars and flames are easier to pick up: touch them and they are yours
+- Moon flames are bigger, so you can see what you collect
 - Swords, fans and stars that circle you now strike whoever comes near
 - Gather six and throw them all with the new finisher button
 - Six heroes, six new finishers
 - No more empty waiting in a new place
-- An arrow points at a Guardian you cannot see
 - The game asks once whether it may collect anonymous play statistics. Say no and nothing is sent; change it any time in Settings
 ```
 
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.2.0
+달빛 봉화 5.3.0
 
+- 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
+- 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
+- 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
+- 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
 - 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
 - 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
 - 영웅 여섯 명의 필살기가 모두 새로워졌어요
 - 새로운 곳에 가면 기다림 없이 바로 싸워요
-- 보이지 않는 수호자는 화살표가 알려 줘요
 - 익명 플레이 통계를 모아도 되는지 한 번 물어요. 거절하면 아무것도 보내지 않고, 설정에서 언제든 바꿀 수 있어요
 ```
 
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.2.0
+月明かりの烽火 5.3.0
 
+- 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
+- 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
+- 星や炎は、体が触れるだけで拾えます
+- 月の炎が大きくなり、何を拾ったか見やすくなりました
 - まわりを回る剣や扇、星が、近づいた敵を攻撃します
 - 六つ集めたら、必殺技ボタンでまとめて飛ばせます
 - 六人のヒーローの必殺技がすべて新しくなりました
 - 新しい場所でも待たずにすぐ戦えます
-- 見えない守護者は矢印が教えてくれます
 - 匿名のプレイ統計を集めてよいか一度だけお聞きします。断れば何も送信しません。設定でいつでも変えられます
 ```
 
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.2.0
+月光烽火 5.3.0
 
+- 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
+- 要去的地方会在地图上闪烁，第一夜还会教你看地图
+- 身体碰到星星和火焰就能捡起来
+- 月光火焰变大了，捡到什么一眼就能看清
 - 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
 - 集齐六个后，按必杀技按钮一口气扔出去
 - 六位英雄的必杀技全部焕然一新
 - 到了新地点，不用等待就能开打
-- 看不见守护者时，箭头会指出它的位置
 - 游戏会询问一次是否可以收集匿名游玩统计。拒绝则不会发送任何内容，也可随时在设置中更改
 ```
 
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.2.0
+月光烽火 5.3.0
 
+- 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
+- 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
+- 身體碰到星星和火焰就能撿起來
+- 月光火焰變大了，撿到什麼一眼就能看清
 - 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
 - 集齊六個後，按必殺技按鈕一口氣丟出去
 - 六位英雄的必殺技全部煥然一新
 - 到了新地點，不用等待就能開打
-- 看不見守護者時，箭頭會指出牠的位置
 - 遊戲會詢問一次是否可以收集匿名遊玩統計。拒絕則不會傳送任何內容，也可隨時在設定中更改
 ```
 

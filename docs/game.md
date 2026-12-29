@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.2.0 (iOS build 22 / Android versionCode 26) |
+| Project version | 5.3.0 (iOS build 23 / Android versionCode 27) |
 
 ### One-line pitch
 
@@ -57,7 +57,9 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    Each pickup raises missile power from 0 to 8, and the volley grows
    from 1 shot to 8. On screen the volley is called the **fireworks**.
 5. Kill count levels you up and you pick one of three relics. You can
-   pick the same relic again and keep stacking the main weapon.
+   pick the same relic again and keep stacking the main weapon. The first
+   costs six kills, each next one 17% more, up to 38, and in a fight at
+   least ten seconds lie between two choices.
 6. After filling a region's beacon, choose **Safe Kindle** or
    **Overcharge**. Safe Kindle lights the flame right away with no bonus
    and you move on. Overcharge defends the beacon within 88px for
@@ -252,7 +254,14 @@ one each at 13 and 16.
   too, one by one. Those go out at whoever comes near, or are thrown
   all at once: see [Finishers](#finishers).
 - Every spirit leaves moonlight embers. A normal ember fills one Moonfire
-  pip, an elite ember four. You have to walk onto them to pick them up.
+  pip, an elite ember four. You have to walk up to them to pick them up.
+  They lie there as flames cut out of white-edged paper, half as tall as
+  the hero, and what you pick up flies into the pot in the corner.
+  With more than eight on the ground a new one falls into its neighbour,
+  which turns golden once it is worth four.
+  Embers, stars and dew are measured from the whole body, not from the
+  feet: what touches the hero is taken, and what lies within a step comes
+  flying faster than anybody walks.
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
   slash and Moon Disc intervals 14%. Collecting more embers during
   awakening extends the duration a little.
@@ -312,8 +321,8 @@ are excluded from the tint so combat readability stays.
 ### Forks
 
 From cycle 2 lighting a beacon opens **two gates on different rims**. Each
-carries the name of the place it leads to, in that place's colour, and an
-arrow points at each. The gate you run for decides the next terrain and
+carries the name of the place it leads to, in that place's colour, and
+blinks on the small map with that name. The gate you run for decides the next terrain and
 the side you arrive on. The gate after the second beacon also names the
 **guardian** waiting there, so the route is a choice of boss. A third,
 quieter line hints the **memory** waiting in that place — ribbons, chimes,
@@ -341,8 +350,8 @@ form the first time and the grown-up one after.
 - The first and second beacons each fill one third of the Moonfire gauge.
   If you are already awakened, duration extends 0.5 seconds instead of
   the gauge.
-- After the first and second beacons, follow the on-screen `ESCAPE` arrow
-  to the moonlight gate. A pursuit pack attaches from the far side of the
+- After the first and second beacons, go to the moonlight gate that
+  blinks on the small map. A pursuit pack attaches from the far side of the
   gate; passing through switches terrain and time of day.
 - The third beacon locks Moonfire awakening and opens guardian music and
   a health bar.
@@ -372,8 +381,7 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 
 - The first region of a run always has the plain chest. After that the run seed
   decides, so a restored journey finds the same thing in the same place.
-- The small map marks it with a star. A small arrow points at it only from nearby, and never while a guardian, an
-  Overcharge or a fork is waiting.
+- The small map marks it with a star that does not blink.
 
 ### The endless stretch: Depth
 
@@ -817,13 +825,17 @@ icons (`assets/custom/ui/menu/`).
 
 Words come up only when something changes, and leave again.
 
-**Finding the way.** The map is five screens large, so three things lead through it.
-The small map in the corner (`Minimap`) shows the whole place: its ground, roads
-and water, the part that is on the screen, the hero, the spirits as red dots, and what is
-left to do. The next thing to do sends out rings: the nearest dark beacon, then the gate,
-or the guardian while it stands. A beacon that burns shrinks to a small flame. A pointer
-at the edge of the screen names the same thing and counts the steps to it, and hides as
-soon as the thing itself is in sight. Over a dark beacon stands a pillar of light.
+**Finding the way.** The map is five screens large, and nothing on the field or at the edge of the
+screen points anywhere: arrows were in the way of the fight. The small map in the corner (`Minimap`)
+shows the whole place: its ground, roads and water, the part that is on the screen, the hero, the
+spirits as red dots, and what is left to do. The next thing to do blinks, and dots walk to it from the
+hero: the nearest dark beacon, then the gate, or the guardian while it stands. At a fork both gates
+blink, each in the colour and with the name of its place. A firework knocked out of the hand blinks
+until it is picked up. A beacon that burns shrinks to a small flame. Over a dark beacon stands a
+pillar of light.
+
+Once in a player's life the map is held up large before the first walk (`MapGuide`): here you are,
+there is the beacon, this is the way. The night waits, a tap puts the map away into its corner.
 
 **Places you can find your way in.** Every place is laid out before it is
 dressed (`RoomPlan`): roads run in from the four gates to a clearing in the
@@ -1040,7 +1052,7 @@ Health does not drain during a phone call.
   first.
 - Beacon positions are re-rolled from cycle number and run seed, preferring
   candidates far from the player in each terrain so the search path exists.
-- A compass arrow points when the objective or guardian is off-screen.
+- The objective or the guardian blinks on the small map.
 - Because of `expand`, visible horizontal width differs by device, but
   play area and camera limits stay in world coordinates.
 
