@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.3.0 (iOS build 23 / Android versionCode 27) |
+| Project version | 5.3.0 (iOS build 24 / Android versionCode 28) |
 
 ### One-line pitch
 
@@ -259,9 +259,12 @@ one each at 13 and 16.
   the hero, and what you pick up flies into the pot in the corner.
   With more than eight on the ground a new one falls into its neighbour,
   which turns golden once it is worth four.
-  Embers, stars and dew are measured from the whole body, not from the
-  feet: what touches the hero is taken, and what lies within a step comes
-  flying faster than anybody walks.
+  Embers, stars and dew follow one rule: **what is seen to touch is
+  taken.** The size each of them is drawn in is held against the drawn
+  hero, from the soles to the top of the head, along the whole way since
+  the last look, so a dash takes what it passes through. An ember can be
+  taken 0.2 seconds after it popped up. What lies within a step comes
+  flying faster than anybody walks (`PickupMagnet`).
 - Ten Moonfire pips raise all weapon damage 22% for 6.5 seconds and cut
   slash and Moon Disc intervals 14%. Collecting more embers during
   awakening extends the duration a little.

@@ -70,7 +70,7 @@ func _animated() -> bool:
 
 func _refresh() -> void:
 	if is_inside_tree():
-		set_process(_animated())
+		set_process(_animated() and visible)
 	queue_redraw()
 
 

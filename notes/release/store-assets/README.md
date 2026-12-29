@@ -4,11 +4,11 @@ Release originals built from the app icon and custom art for six heroes.
 Size and transparency contracts are locked so they can be uploaded to Google
 Play and IAPKit as-is.
 
-The new app icon is the final Moonlit Warden design in
-`source/app-icon-approved.png`. Android splits use
-`source/app-icon-night-crescent.png` and `source/app-icon-warden-moonlight.png`.
-The round hood, gold crescent, and glowing beacon flame must read together
-even at a small launcher size.
+The app icon since 5.3.0 is the Warden as the game shows them, sword up, before a moon and a
+fire of cut paper: `source/icon-square.png`, and for Android `source/icon-back.png` and
+`source/icon-front.png`. `apps/game/tools/shot_icon.tscn` renders all three and
+`pack_storybook_pictures.py` puts them in place. The hood, the sword and the fire must read at 40
+pixels. The three `source/app-icon-*.png` are the icon before 5.0.0, kept as a record.
 iOS uses `apps/game/assets/custom/ui/app_icon_master.png`; Android uses the
 three legacy/adaptive files made from the same source.
 
@@ -29,8 +29,7 @@ The app icon uses the new 1024px master. The feature graphic is `source/feature-
 composed by `pack_storybook_pictures.py` from the title's hills and the six heroes. The IAP
 images keep the existing locked shapes and the six hero portraits in
 `assets/custom/actors/heroes/` to avoid changing the submission set.
-Generation/edit sources and split originals for the new icon are kept together
-in `source/` above.
+The rendered originals of the icon are in `source/` above.
 
 The ten files above are tracked by the repo. New operational uploads manage
 only 2 app graphics and 7 sale-product graphics. `hero-bundle-512.png` is an

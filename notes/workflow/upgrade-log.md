@@ -5,6 +5,25 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-29 — pick-ups counted from the picture, the battery, a new icon
+
+**Changed.**
+
+- The user: "make the pick-up judgement exact". One rule in `PickupMagnet.touches`: the drawn size of the thing against the drawn hero,
+  along the whole way since the last look. Before, an ember looked fifteen times a second and only at the end of each step, ignored the
+  hero for 0.8 seconds, and the head was ten pixels outside the body. `tools/shot_pickups.tscn` lays the boxes over all six heroes.
+- Players: the battery goes down fast. The game drew as often as the screen could, 120 times on a new phone, also behind the pause menu,
+  and never let the screen go dark. `Thrift` now decides (`docs/setup.md`). Half of all draw calls were four HUD parts of cut paper that
+  almost never change; they are kept as pictures (`StillPicture`), and look the same.
+- The user: many people do not like the app icon. It was a painted face with nothing of the game in it. Now it is the Warden of the game
+  with a raised sword before a paper moon and the beacon's fire.
+
+**Measured** on a Mac with a 120 Hz screen, first night, 2424×1080 (`tools/measure_power.tscn`): processor 55% -> 22%, draw calls 412 -> 198.
+With both versions at 60 pictures a second the processor goes from 27% to 22%. No phone was measured.
+
+**Thrown away.** For the icon: fire and moon without anybody (no reason to tap), a black figure before the moon (a hole at 40 pixels), a red
+sky (the best seen of all, but the moon became a sun). The hero from the game's own camera angle is mostly hood; an icon needs eye level.
+
 ## 2026-12-29 — `/loop-enhance 10`, gifts, the way and the things on the ground
 
 Fourteen rounds with all six heroes on the first, third, fifth and sixth night and story night 12, five of them guardian fights, and

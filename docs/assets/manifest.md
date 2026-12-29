@@ -22,20 +22,21 @@ Modification:   <rename / dropped frames / crop, etc.>
 ## Icon (project · iOS app icon)
 
 ```text
-Source:         original painting, generated for this project with an
-                image model
+Source:         the game's own Warden (assets/custom/models/heroes/warden.glb)
+                and its cut paper, laid out by tools/shot_icon.tscn
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/5-0-0/pictures/icon-warden.webp
+Original path:  notes/release/store-assets/source/icon-square.png
 Project path:   res://assets/custom/ui/app_icon_master.png
 Used:           Godot editor and window icon, iOS AppIcon generation source
-Modification:   tools/pack_storybook_pictures.py cuts the Moonlit Warden
-                from flat magenta and sets it before a night sky and a
-                crescent it draws itself, 1024×1024
+Modification:   none after the render; tools/pack_storybook_pictures.py
+                copies it, 1024×1024
 ```
 
-Face, gold crescent and beacon flame are meant to read large. Type, weapons,
-and platform rounded corners are not in the source.
+Hood, face and raised sword before the moon and the beacon's fire, with the
+white rim of a paper cutting. Type and platform rounded corners are not in the
+source. The mouth is drawn on, because the painted one is a grey dot at this
+distance, and the white crook on the hood is left off.
 
 ## Icon (Godot editor)
 
@@ -46,11 +47,11 @@ store icon.
 ## Icon (Android launcher icon)
 
 ```text
-Source:         original painting, generated for this project with an
-                image model
+Source:         the game's own Warden (assets/custom/models/heroes/warden.glb)
+                and its cut paper, laid out by tools/shot_icon.tscn
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/workflow/muse/art/5-0-0/pictures/icon-warden.webp
+Original path:  notes/release/store-assets/source/icon-{square,back,front}.png
                 notes/workflow/muse/art/5-0-0/pictures/splash.webp
 Project path:   res://assets/custom/ui/
 Used:           app_icon_main.png (192, opaque legacy)
@@ -58,10 +59,11 @@ Used:           app_icon_main.png (192, opaque legacy)
                 app_icon_background.png (432, opaque adaptive background)
                 boot_splash.png (2048×1152, opaque splash)
 Modification:   baked by tools/pack_storybook_pictures.py. The foreground is
-                the figure alone: hood and face inside the 132px safe circle
-                (farthest pixel 131.85px), the shoulders running down past
-                the lower edge of every mask. The background is the crescent
-                and the night sky; main is the 1024 master at 192.
+                the figure alone: hood, face and sword inside the 132px safe
+                circle (farthest pixel 130.63px), the body running down past
+                the lower edge of every mask. The background is the sky, the
+                moon and the fire; main is the 1024 master at 192. The splash
+                is a painting (notes/workflow/muse/art/5-0-0/pictures).
                 tools/build_app_icon_assets.py checks size, alpha and the
                 safe circle
 ```

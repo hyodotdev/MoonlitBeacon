@@ -19,6 +19,8 @@ const FLING_TIME: float = 0.42
 const MAGNET_RANGE: float = 34.0
 ## Well above a walk (112), or it trails behind whoever passes.
 const MAGNET_SPEED: float = 260.0
+## The star at its widest, without the empty rim of its picture.
+const DRAWN: Rect2 = Rect2(-9.5, -12.5, 19.0, 21.0)
 const RECOVERY_TINT: Color = Color(1.35, 0.54, 0.22, 1.0)
 const RECOVERY_RING: Color = Color(1.0, 0.24, 0.08, 0.92)
 
@@ -33,6 +35,8 @@ var _taken: bool = false
 var _armed: bool = true
 var _transition_paused: bool = false
 var _toss: Tween = null
+## Where the hero stood at the last look, seen from here.
+var _hero_was: Vector2 = Vector2.INF
 
 @onready var _sprite: Sprite2D = $Sprite
 
@@ -111,11 +115,13 @@ func _draw() -> void:
 func _physics_process(delta: float) -> void:
 	if _taken or not _armed or target == null or not is_instance_valid(target):
 		return
-	var gap: float = PickupMagnet.gap(global_position, target.global_position)
-	if gap > MAGNET_RANGE * PickupMagnet.scale:
-		return
-	if gap <= PickupMagnet.TOUCH:
+	var hero: Vector2 = target.global_position - global_position
+	var was: Vector2 = _hero_was if _hero_was.is_finite() else hero
+	_hero_was = hero
+	if PickupMagnet.touches(DRAWN, was, hero):
 		_collect()
+		return
+	if PickupMagnet.gap(global_position, target.global_position) > MAGNET_RANGE * PickupMagnet.scale:
 		return
 	global_position = global_position.move_toward(
 		target.global_position + PickupMagnet.BODY_MIDDLE, MAGNET_SPEED * delta)

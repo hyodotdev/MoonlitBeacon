@@ -265,7 +265,8 @@ func _run() -> void:
 		"heal dew is not magneted at 50px")
 	far_dew.queue_free()
 	var timed_dew: Area2D = MOON_DEW_SCENE.instantiate() as Area2D
-	timed_dew.position = player.position + Vector2(16.0, 0.0)
+	# Near enough to be pulled, too far to touch: up to 21 pixels beside the feet it is simply taken.
+	timed_dew.position = player.position + Vector2(28.0, 0.0)
 	timed_dew.set("target", player)
 	arena.add_child(timed_dew)
 	var before_magnet: float = PickupMagnet.gap(timed_dew.position, player.position)

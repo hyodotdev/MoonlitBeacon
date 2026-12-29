@@ -332,19 +332,15 @@ func _run() -> void:
 				ejected[0].global_position.distance_to(player.global_position),
 				far_before),
 			"a hit core at 60px is not magneted")
-		ejected[0].global_position = player.global_position + Vector2.RIGHT * 16.0
+		ejected[0].global_position = player.global_position + Vector2.RIGHT * 28.0
 		var before_magnet: float = PickupMagnet.gap(ejected[0].global_position, player.global_position)
-		ejected[0].call("_physics_process", 0.2)
+		ejected[0].call("_physics_process", 0.02)
 		_expect_true(
 			PickupMagnet.gap(ejected[0].global_position, player.global_position) < before_magnet,
 			"only a hit core near the body magnets to the player")
-		# A star against the chest or the head, 40px above the feet, is a star that touches the hero.
-		_expect_true(PickupMagnet.gap(Vector2(8.0, -40.0), Vector2.ZERO) <= PickupMagnet.TOUCH,
-			"what touches the head is taken")
-		_expect_true(PickupMagnet.gap(Vector2(0.0, 30.0), Vector2.ZERO) > PickupMagnet.TOUCH,
-			"what lies in front of the feet is pulled first")
 		for side: Vector2 in [Vector2(30.0, -10.0), Vector2(-30.0, -30.0), Vector2(0.0, 32.0), Vector2(0.0, -68.0)]:
 			ejected[0].global_position = player.global_position + side
+			ejected[0].set("_hero_was", Vector2.INF)
 			var gap_before: float = PickupMagnet.gap(ejected[0].global_position, player.global_position)
 			ejected[0].call("_physics_process", 0.05)
 			_expect_true(PickupMagnet.gap(ejected[0].global_position, player.global_position) < gap_before - 5.0,

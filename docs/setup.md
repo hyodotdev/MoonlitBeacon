@@ -125,7 +125,7 @@ to the screen edges, and the background image is shifted by the leftover
 width to stay centered.
 
 **Physics at 30Hz, render interpolated.** `physics_ticks_per_second=30`
-fits a mobile CPU and battery budget. The display draws at 60Hz or more,
+fits a mobile CPU and battery budget. A fight is drawn 60 times a second,
 so without interpolation a moving body sits on each physics tick for
 several frames and you get **judder that looks like two overlapping
 characters**. `physics_interpolation=true` interpolates between the last
@@ -134,6 +134,22 @@ turns off a correction that overlaps with interpolation — Godot 4 ignores
 jitter fix when interpolation is on, so the value itself does not change
 behavior. On teleports (zone changes, post-spawn placement) call
 `reset_physics_interpolation()` so a trail does not streak across the screen.
+
+**What the battery pays for.** `scripts/gameplay/thrift.gd` decides how often
+the game draws. A fight gets 60 pictures a second on every screen (72 on one
+that shows 144), a paused fight 30 after three seconds, and so does a title
+nobody touches for twenty. The 3D picture has at most 1080 lines; words and
+buttons keep every pixel. The screen is kept on only while a fight runs.
+Parts of the HUD made of many paper shapes are painted when they change and
+laid down as one picture in between (`scripts/ui/still_picture.gd`). To weigh
+a change, run it before and after with the same arguments:
+
+```bash
+node scripts/godot-run.mjs --windowed res://tools/measure_power.tscn -- size=2424x1080
+```
+
+Add `paused` or `title` for those screens, `parts` for the draw calls of each
+branch. The numbers compare two versions on one machine; they are not a phone's.
 
 ## Repository layout
 

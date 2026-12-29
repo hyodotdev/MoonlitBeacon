@@ -15,6 +15,7 @@ const GLOW: Color = Color(1.0, 0.68, 0.24)
 var _count: int = 0
 var _most: int = 0
 var _part: float = 0.0
+var _still := StillPicture.new(self, _paint)
 
 
 func _init() -> void:
@@ -33,7 +34,11 @@ func show_count(count: int, most: int, part: float) -> void:
 
 
 func _draw() -> void:
-	var to: RID = get_canvas_item()
+	_still.lay(self)
+
+
+func _paint(page: Node2D) -> void:
+	var to: RID = page.get_canvas_item()
 	var burnt: float = float(_count) + (_part if _count < _most else 0.0)
 	for layer: Array in [[4.4, Paper.INK, float(_most)], [2.0, CORD.lightened(0.25), float(_most)], [2.2, GLOW, burnt]]:
 		var line := PackedVector2Array()
