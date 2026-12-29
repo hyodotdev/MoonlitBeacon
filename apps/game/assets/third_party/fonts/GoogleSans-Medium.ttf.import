@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dcuf0v16sf5an"
-path="res://.godot/imported/GoogleSans[GRAD,opsz,wght].ttf-b6a5d97c191b3d327a3aa4e5af749554.fontdata"
+uid="uid://lk02p5mwss6k"
+path="res://.godot/imported/GoogleSans-Medium.ttf-ef5a0057021e69a6617dd1cf53669f70.fontdata"
 
 [deps]
 
-source_file="res://assets/third_party/fonts/GoogleSans[GRAD,opsz,wght].ttf"
-dest_files=["res://.godot/imported/GoogleSans[GRAD,opsz,wght].ttf-b6a5d97c191b3d327a3aa4e5af749554.fontdata"]
+source_file="res://assets/third_party/fonts/GoogleSans-Medium.ttf"
+dest_files=["res://.godot/imported/GoogleSans-Medium.ttf-ef5a0057021e69a6617dd1cf53669f70.fontdata"]
 
 [params]
 

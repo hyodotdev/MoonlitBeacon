@@ -144,8 +144,9 @@ for (const locale of locales) {
 }
 
 // --- 4. Bundled CJK font ----------------------------------------------------
-// Keep the full Noto original. A partial subset can pass fixed UI and still
-// fail Korean, Chinese, and Japanese names that players type on the leaderboard.
+// The file `apps/game/tools/cut_fonts.py` makes, and no smaller one. It keeps every Korean syllable, kana
+// and common Chinese character, because players type names on the leaderboard. A cut that only holds the
+// words of the game would pass the checks above and still fail those names.
 const notoPath = join(
   GAME,
   'assets',
@@ -157,10 +158,10 @@ const notoHash = createHash('sha256')
   .update(readFileSync(notoPath))
   .digest('hex');
 const EXPECTED_NOTO_HASH =
-  '2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b';
+  'f773a87bfe515188bed079ede15bf7fb9ecc0f5d4614fafcd32e296b1cc369e6';
 if (notoHash !== EXPECTED_NOTO_HASH) {
   problems.push(
-    `${rel(notoPath)}: official Noto Sans CJK SC original hash changed (${notoHash})`,
+    `${rel(notoPath)}: Noto Sans CJK SC is not the one cut_fonts.py makes (${notoHash})`,
   );
 }
 for (const resourceName of [

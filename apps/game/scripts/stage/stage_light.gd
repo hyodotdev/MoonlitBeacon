@@ -6,6 +6,9 @@ extends RefCounted
 ## phone has to prepare all of that once for each paint before the first picture. Here the paints
 ## work out the little they need themselves (`shaders/stage/light.gdshaderinc`) from what is set here.
 
+## What `grade` was last told.
+static var graded: float = 0.0
+
 
 ## A colour as light, so that two of them add up.
 static func linear(color: Color, energy: float) -> Vector3:
@@ -30,6 +33,12 @@ static func sun(color: Color, energy: float, turned: Vector3) -> void:
 static func fire(at: Vector3, color: Color, energy: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"stage_fire", linear(color, energy))
 	RenderingServer.global_shader_parameter_set(&"stage_fire_at", at)
+
+
+## How much of the night's colour grade the paints wear (`grade.gdshaderinc`): 1 in a night, 0 on the title.
+static func grade(much: float) -> void:
+	graded = much
+	RenderingServer.global_shader_parameter_set(&"stage_grade", much)
 
 
 static func put_out() -> void:

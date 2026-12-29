@@ -193,18 +193,16 @@ func _test_sparks() -> void:
 
 
 func _test_scene_wiring() -> void:
-	# The grade goes first on the arena's UI layer: it grades the world and leaves
-	# the HUD, which comes after it, untouched.
+	# The paints of the world grade themselves (`tests/test_night_cost.gd`). The vignette fades the
+	# far edge of the world and leaves the HUD, which comes after it, untouched.
 	#
 	# Read as text. Loading the arena needs the game's autoloads, which a bare
 	# `--script` run does not start, and the order of two nodes is all that is asked.
 	var text: String = FileAccess.get_file_as_string(ARENA_SCENE_PATH)
-	var grade: int = text.find("[node name=\"Grade\" parent=\"Ui\"")
 	var vignette: int = text.find("[node name=\"Vignette\" parent=\"Ui\"")
 	var hud: int = text.find("[node name=\"Hud\" parent=\"Ui\"")
-	_expect_true(grade >= 0, "the arena has a colour grade")
-	_expect_true(grade < vignette, "the grade comes before the vignette")
-	_expect_true(grade < hud, "the grade does not touch the HUD")
+	_expect_true(vignette >= 0, "the arena has a vignette")
+	_expect_true(vignette < hud, "the vignette does not touch the HUD")
 	_expect_true(text.contains("[node name=\"Sparks\" type=\"Node2D\" parent=\".\"]"),
 		"the arena has its spark pool")
 

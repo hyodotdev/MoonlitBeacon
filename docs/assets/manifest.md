@@ -127,11 +127,11 @@ Project path:   res://assets/third_party/fonts/
 | File | What |
 | --- | --- |
 | `MoonlitBeaconHand.ttf` | the hand: Hakgyoansim Chilpanjiugae Bold, set larger · KERIS · SIL OFL 1.1 |
-| `NotoSansCJKsc-Regular.otf` | Japanese, Chinese, and player-name fallback · SIL OFL 1.1 |
+| `NotoSansCJKsc-Regular.otf` | Japanese, Chinese, and player-name fallback, without the rare extension characters · SIL OFL 1.1 |
 | `Galmuri11-Multilingual.tres` | body = the hand + CJK fallback (old name kept) |
 | `Galmuri11-Bold-Multilingual.tres` | titles and buttons = the hand + CJK bold fallback |
 | `NotoSansCJKsc-SyntheticBold.tres` | CJK bold fallback (Noto synthetic bold) |
-| `GoogleSans[GRAD,opsz,wght].ttf` | Google door title face, used at weight 500 · SIL OFL 1.1 |
+| `GoogleSans-Medium.ttf` | Google door title face, Latin letters at weight 500 · SIL OFL 1.1 |
 | `OFL.txt` | license text accompanying the Google Sans face |
 
 ### Why we left the pixel font
@@ -161,13 +161,19 @@ License:        SIL Open Font License 1.1
 Original path:  Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf
 Project path:   res://assets/third_party/fonts/NotoSansCJKsc-Regular.otf
 Used:           Japanese, simplified, and traditional glyphs the hand lacks, plus ladder player names
-Modification:   none. original SHA-256 2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
+Modification:   rare extension characters and hinting removed by apps/game/tools/cut_fonts.py
+                original SHA-256 2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b
+                shipped SHA-256  f773a87bfe515188bed079ede15bf7fb9ecc0f5d4614fafcd32e296b1cc369e6
 ```
 
-We include one original OTF from the official `notofonts/noto-cjk` repo
-as-is. A partial subset is small when you only display fixed translations,
-but it cannot guarantee Korean, Chinese, and Japanese characters a player
-types on the ladder, so we do not use one. Bold UI shows the same original
+The original OTF from the official `notofonts/noto-cjk` repo is 16.4 MB
+and hardly packs smaller. Since 5.3.1 the game carries 10.8 MB of it:
+every Korean syllable, kana and all 20,976 characters of the common
+Chinese block, with their Japanese and Taiwanese forms. A cut down to
+the words of the game would be far smaller, but players type names on
+the ladder, so we do not use one. What is gone are CJK Extension A
+(6,582 characters) and the ideographs above U+20000; the phone's own
+font draws one of those if it turns up in a name. Bold UI shows the same file
 with synthetic bold from
 `res://assets/third_party/fonts/NotoSansCJKsc-SyntheticBold.tres`
 (Noto is OFL, so synthetic bold is allowed).
@@ -175,11 +181,11 @@ with synthetic bold from
 English; this fallback only fills Japanese and Chinese glyphs.
 The license text is kept as `apps/game/docs/licenses/NOTO-OFL-1.1.txt`.
 
-The hand's system fallback is off, so Noto is always hit first. The
-Noto original draws Korean, Chinese, and Japanese UI and player names
+The hand's system fallback is off, so Noto is always hit first. Noto
+draws Korean, Chinese, and Japanese UI and player names
 directly; OS fallback after Noto is allowed only for emoji or extra
 characters a player can type. Fixed UI glyph checks do not count system
-fallback; they only check `has_char()` on the hand and the Noto original.
+fallback; they only check `has_char()` on the hand and the bundled Noto.
 
 The original's GSUB/GPOS `hani` script has `JAN`, `ZHS`, and `ZHT`
 language systems. We also confirmed that shaping `骨直返令` with HarfBuzz
@@ -969,21 +975,24 @@ Creator:        Google LLC
 License:        SIL Open Font License 1.1
 Original path:  GoogleSans[GRAD,opsz,wght].ttf + OFL.txt from
                 https://github.com/google/fonts/tree/main/ofl/googlesans
-Project path:   res://assets/third_party/fonts/GoogleSans[GRAD,opsz,wght].ttf
+Project path:   res://assets/third_party/fonts/GoogleSans-Medium.ttf
                 res://assets/third_party/fonts/OFL.txt
-Used:           Google door titles through a FontVariation at weight 500
+Used:           Google door titles through a FontVariation
                 with the bundled Noto Sans CJK fallback for localized
                 glyphs; no other surface uses this face
-Modification:   none to the bytes. SHA-256 font
+Modification:   Latin letters at weight 500 only, cut by
+                apps/game/tools/cut_fonts.py. SHA-256 original font
                 d0a87d835a944b8b40d0e82a5651bb59ab97b936a2aeed5946eb57e7b2a3a90a
+                shipped font
+                e1ab6d175bdc3694401716c0bdaa8c4f9be991bdd266a851360ec55589f6061a
                 license
                 2b75ef20f13d83a7514aee452c4782c20cdc9ff2dee17600f44d37a06d4fb958
                 (donor record notes/workflow/muse/donors/official-signin-110/
                 donor-sha256.json)
 ```
 
-Author note: the variable face keeps its original bracketed filename so
-the shipped bytes map to the donor record with no renaming step.
+Author note: the variable original is 5 MB for one line of text. The cut
+is 41 KB and keeps the family name, which the license does not reserve.
 
 ---
 

@@ -81,6 +81,7 @@ static var _leaves: Texture2D = null
 var _ground_paint: ShaderMaterial = null
 var _room: Room = null
 var _shade: StageShade = null
+var _plan: StagePlan = null
 var _groups: Dictionary = {}
 ## `{cover: Rect2, foot, alpha, target, figure | mesh + index + data}`
 var _veils: Array[Dictionary] = []
@@ -98,7 +99,7 @@ func build(room: Room, marks: Texture2D, sun: Vector3) -> void:
 		_lay_flat(flat)
 	_light_ground(room.light_pools())
 	_finish_groups()
-	_shade.shoot()
+	_plan.draw_up()
 
 
 ## The busier the air, the quieter the floor, so that bullets stand out.
@@ -112,8 +113,7 @@ func _lay_ground(marks: Texture2D, sun: Vector3) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = GROUND_SHADER
 	_ground_paint = material
-	for key: String in ["ground_tex", "road_tex", "water_tex", "road_mask", "water_mask", "grain",
-			"map_origin", "map_size", "flow", "foam"]:
+	for key: String in ["ground_tex", "road_tex", "water_tex", "grain", "map_origin", "map_size", "flow", "foam"]:
 		material.set_shader_parameter(key, paint.get_shader_parameter(key))
 	material.set_shader_parameter("marks", marks)
 	material.set_shader_parameter("floor_tint", _room.kind.floor_tint)
@@ -130,7 +130,10 @@ func _lay_ground(marks: Texture2D, sun: Vector3) -> void:
 	_shade = StageShade.new()
 	add_child(_shade)
 	_shade.open(sun, StageSpace.place(origin), plane.size)
-	material.set_shader_parameter("shade", _shade.get_texture())
+	_plan = StagePlan.new()
+	add_child(_plan)
+	_plan.open(paint, _shade)
+	material.set_shader_parameter("plan", _plan.get_texture())
 	add_child(ground)
 
 

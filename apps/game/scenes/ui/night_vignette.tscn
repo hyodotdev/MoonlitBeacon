@@ -1,6 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/night_vignette.gd" id="script"]
+[ext_resource type="Shader" path="res://shaders/night_vignette.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_night"]
+shader = ExtResource("shader")
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
 offsets = PackedFloat32Array(0, 0.38, 0.66, 0.87, 1)
@@ -16,5 +20,6 @@ fill_to = Vector2(1, 0.5)
 
 [node name="NightVignette" type="Sprite2D"]
 light_mask = 0
+material = SubResource("ShaderMaterial_night")
 texture = SubResource("GradientTexture2D_vignette")
 script = ExtResource("script")

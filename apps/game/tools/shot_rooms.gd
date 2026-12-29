@@ -16,7 +16,6 @@ const PLAYER: PackedScene = preload("res://scenes/actors/player.tscn")
 ## The arena puts this on its `Ui` CanvasLayer. Include it here or the preview
 ## lies about how framed the real screen looks.
 const VIGNETTE: PackedScene = preload("res://scenes/ui/night_vignette.tscn")
-const GRADE: PackedScene = preload("res://scenes/ui/night_grade.tscn")
 ## A lit beacon in frame. The ground tone has to be judged against the light
 ## the game is named after, not against an empty floor.
 const BEACON: PackedScene = preload("res://scenes/objectives/beacon.tscn")
@@ -75,7 +74,6 @@ func _ready() -> void:
 
 		var ui := CanvasLayer.new()
 		holder.add_child(ui)
-		ui.add_child(GRADE.instantiate())
 		ui.add_child(VIGNETTE.instantiate())
 
 		for _wait in 30:
