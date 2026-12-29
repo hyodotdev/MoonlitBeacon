@@ -14,6 +14,9 @@ const URGENT_AT: float = 5.0
 const MAGNET_RANGE: float = 34.0
 const MAGNET_SPEED: float = 260.0
 
+## The drop, wherever it hovers.
+const DRAWN: Rect2 = Rect2(-8.0, -11.0, 16.0, 19.0)
+
 ## Hover height and period. Matched to the same grain as the spirit's `Hover`.
 const BOB_HEIGHT: float = 3.0
 const BOB_SECONDS: float = 1.6
@@ -28,6 +31,8 @@ var _taken: bool = false
 var _pop_tween: Tween = null
 var _left: float = LIFETIME
 var _beat: float = 0.0
+## Where the hero stood at the last look, seen from here.
+var _hero_was: Vector2 = Vector2.INF
 
 ## When close, pull toward this target. The arena assigns the player.
 var target: Node2D = null
@@ -57,11 +62,13 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _taken or target == null or not is_instance_valid(target):
 		return
-	var gap: float = PickupMagnet.gap(global_position, target.global_position)
-	if gap > MAGNET_RANGE * PickupMagnet.scale:
-		return
-	if gap <= PickupMagnet.TOUCH:
+	var hero: Vector2 = target.global_position - global_position
+	var was: Vector2 = _hero_was if _hero_was.is_finite() else hero
+	_hero_was = hero
+	if PickupMagnet.touches(DRAWN, was, hero):
 		collect()
+		return
+	if PickupMagnet.gap(global_position, target.global_position) > MAGNET_RANGE * PickupMagnet.scale:
 		return
 	global_position = global_position.move_toward(
 		target.global_position + PickupMagnet.BODY_MIDDLE, MAGNET_SPEED * delta)

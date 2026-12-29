@@ -24,6 +24,7 @@ var _pop: float = 0.0
 var _no: float = 0.0
 var _beat: float = 0.0
 var _heard: int = -DEAF_MSEC
+var _still := StillPicture.new(self, _paint)
 
 
 func show_hero(piece: String, colour: Color) -> void:
@@ -63,7 +64,11 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var to: RID = get_canvas_item()
+	_still.lay(self)
+
+
+func _paint(page: Node2D) -> void:
+	var to: RID = page.get_canvas_item()
 	var middle: Vector2 = size * 0.5
 	var full: bool = pieces >= Finisher.PIECES
 	if is_ready():
@@ -85,14 +90,14 @@ func _draw() -> void:
 	var lit: Color = tone.lerp(Color.WHITE, 0.25) if is_ready() else Paper.ASH.darkened(0.12)
 	Cutout.charm(to, guard, middle, 1.0, lit, is_ready())
 	if pieces > 0:
-		_draw_count(to, middle + Vector2(17.0, 18.0))
+		_draw_count(page, middle + Vector2(17.0, 18.0))
 
 
-func _draw_count(to: RID, at: Vector2) -> void:
+func _draw_count(page: Node2D, at: Vector2) -> void:
 	var text: String = str(pieces)
-	Paper.piece(to, Cutout.round_piece(at, 9.0, 4), Paper.PULP, 1.4)
+	Paper.piece(page.get_canvas_item(), Cutout.round_piece(at, 9.0, 4), Paper.PULP, 1.4)
 	var wide: float = FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
-	draw_string(FONT, at + Vector2(-wide * 0.5, 4.4), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Paper.INK)
+	page.draw_string(FONT, at + Vector2(-wide * 0.5, 4.4), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, Paper.INK)
 
 
 func _wedge(to: RID, middle: Vector2, from: float, span: float, colour: Color) -> void:

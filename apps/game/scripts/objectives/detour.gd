@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 	if stage == Stage.SPENT or _player == null or not is_instance_valid(_player):
 		return
 	_clock += delta
-	var gap: float = position.distance_to(_player.position)
+	var gap: float = apart(_player.position)
 	if not _seen and gap < NOTICE:
 		_seen = true
 		noticed.emit(kind)
@@ -169,6 +169,12 @@ func _physics_process(delta: float) -> void:
 			_run(delta, gap)
 		_:
 			_wait(delta, gap)
+
+
+## How far the feet are from what stands here. Its own foot is lower than its middle, and whoever
+## stood in front of it had to come closer than whoever stood behind.
+func apart(feet: Vector2) -> float:
+	return feet.distance_to(Vector2(position.x, clampf(feet.y, position.y, position.y + FEET)))
 
 
 func _wait(delta: float, gap: float) -> void:

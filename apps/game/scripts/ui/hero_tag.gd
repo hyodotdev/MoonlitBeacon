@@ -31,6 +31,7 @@ var _lost: float = 1.0
 var _pop: float = 0.0
 var _beat: float = 0.0
 var _ticks: int = 0
+var _still := StillPicture.new(self, _paint)
 
 
 func _init() -> void:
@@ -124,13 +125,17 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var to: RID = get_canvas_item()
+	_still.lay(self)
+
+
+func _paint(page: Node2D) -> void:
+	var to: RID = page.get_canvas_item()
 	_draw_string(to)
 	_draw_notches(to)
 	Paper.piece(to, Cutout.round_piece(MIDDLE, RADIUS + 2.4, 1), Paper.VERMILION, 2.4)
 	Paper.piece(to, Cutout.round_piece(MIDDLE, RADIUS, 2), Paper.HANJI, 0.0)
 	_draw_face(to)
-	_draw_seal(to)
+	_draw_seal(page)
 
 
 ## The head looks out over the edge of the round; the shoulders are cut off by it.
@@ -202,7 +207,8 @@ func _on_cord(from: Vector2, end: Vector2, share: float) -> Vector2:
 
 
 ## The level, stamped: the seal inks itself from the foot up on the way to the next one.
-func _draw_seal(to: RID) -> void:
+func _draw_seal(page: Node2D) -> void:
+	var to: RID = page.get_canvas_item()
 	var text: String = str(level)
 	var wide: float = 15.0 if text.length() < 3 else 20.0
 	RenderingServer.canvas_item_add_set_transform(to, Transform2D(-0.1, SEAL))
@@ -216,7 +222,7 @@ func _draw_seal(to: RID) -> void:
 	var tall_letter: int = 13 if text.length() < 3 else 11
 	var width: float = FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, tall_letter).x
 	RenderingServer.canvas_item_add_set_transform(to, Transform2D.IDENTITY)
-	draw_set_transform(SEAL, -0.1)
-	draw_string(FONT, Vector2(-width * 0.5, float(tall_letter) * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+	page.draw_set_transform(SEAL, -0.1)
+	page.draw_string(FONT, Vector2(-width * 0.5, float(tall_letter) * 0.36), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
 		tall_letter, Paper.PULP)
-	draw_set_transform(Vector2.ZERO)
+	page.draw_set_transform(Vector2.ZERO)

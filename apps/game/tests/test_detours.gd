@@ -7,6 +7,7 @@ extends Node
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const LOCALES: Array[String] = ["en", "ko", "ja", "zh_CN", "zh_TW"]
 
+var _laid: int = 0
 var _failed: int = 0
 var _checked: int = 0
 
@@ -33,6 +34,7 @@ func _run() -> void:
 	await _test_cart()
 	await _test_rabbit()
 	await _test_rabbit_escapes()
+	_test_reach_all_round()
 	await _test_quiet_while_busy()
 	await _test_waits_for_a_continue()
 	await _test_stands_straight()
@@ -55,6 +57,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _new_arena() -> Node2D:
 	var arena: Node2D = ARENA.instantiate() as Node2D
+	arena.child_entered_tree.connect(_count_ember)
 	add_child(arena)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -86,8 +89,14 @@ func _pass(seconds: float) -> void:
 
 
 ## Fire on the ground and on its way there.
+## Embers that came out so far. Not the ones that lie there: a hero who stands close takes some at once.
 func _embers(arena: Node2D) -> int:
-	return get_tree().get_node_count_in_group("moon_embers") + int(arena.get("_pending_embers"))
+	return _laid + int(arena.get("_pending_embers"))
+
+
+func _count_ember(node: Node) -> void:
+	if node is MoonEmber:
+		_laid += 1
 
 
 func _test_roll() -> void:
@@ -274,6 +283,18 @@ func _test_rabbit_escapes() -> void:
 	detour.queue_free()
 	hero.queue_free()
 	await get_tree().process_frame
+
+
+## In front of the chest is as near as behind it.
+func _test_reach_all_round() -> void:
+	var detour := Detour.new()
+	add_child(detour)
+	detour.position = Vector2(100.0, 100.0)
+	var behind: float = detour.apart(Vector2(100.0, 100.0 - Detour.REACH))
+	var before: float = detour.apart(Vector2(100.0, 100.0 + Detour.FEET + Detour.REACH))
+	_check(is_equal_approx(behind, Detour.REACH) and is_equal_approx(before, Detour.REACH),
+		"a chest is as easy to reach from the front as from behind")
+	detour.queue_free()
 
 
 func _test_quiet_while_busy() -> void:

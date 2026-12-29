@@ -629,10 +629,11 @@ Moonlit Beacon 5.3.0
 
 - Gift cards no longer open twice in a row, and they come a little less often
 - The place to go blinks on the map, and your first night shows you how to read it
-- Stars and flames are easier to pick up: touch them and they are yours
-- Moon flames are bigger, so you can see what you collect
+- Moon flames are bigger, and whatever you touch is yours, even in a dash
+- Kinder to your battery, most of all on newer phones
 - Quit any time and go on exactly where you stopped
 - Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
+- A new app icon
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
@@ -642,10 +643,11 @@ Moonlit Beacon 5.3.0
 
 - 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
 - 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
-- 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
-- 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
+- 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
+- 배터리를 덜 써요. 화면이 빠른 최신 폰에서 차이가 커요
 - 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
 - 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
+- 앱 아이콘을 새로 만들었어요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
@@ -655,10 +657,11 @@ Moonlit Beacon 5.3.0
 
 - 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
 - 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
-- 星や炎は、体が触れるだけで拾えます
-- 月の炎が大きくなり、何を拾ったか見やすくなりました
+- 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
+- 電池の減りをおさえました。画面のなめらかな新しい機種ほど違います
 - いつやめても、立ち止まったその場所から続けられます
 - レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
+- アプリのアイコンを新しくしました
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
@@ -668,10 +671,11 @@ Moonlit Beacon 5.3.0
 
 - 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
 - 要去的地方会在地图上闪烁，第一夜还会教你看地图
-- 身体碰到星星和火焰就能捡起来
-- 月光火焰变大了，捡到什么一眼就能看清
+- 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
+- 更省电了，高刷新率的新手机上最明显
 - 随时退出，都能从停下的地方原样继续
 - 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
+- 换了新的应用图标
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
@@ -681,10 +685,11 @@ Moonlit Beacon 5.3.0
 
 - 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
 - 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
-- 身體碰到星星和火焰就能撿起來
-- 月光火焰變大了，撿到什麼一眼就能看清
+- 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
+- 更省電了，高更新率的新手機上最明顯
 - 隨時退出，都能從停下的地方原樣繼續
 - 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
+- 換了新的應用程式圖示
 ```
 
 5.2.0 was still waiting for App Review when 5.3.0 was made. The App Store therefore goes from 5.0.1
@@ -697,10 +702,11 @@ Moonlit Beacon 5.3.0
 
 - Gift cards no longer open twice in a row, and they come a little less often
 - The place to go blinks on the map, and your first night shows you how to read it
-- Stars and flames are easier to pick up: touch them and they are yours
-- Moon flames are bigger, so you can see what you collect
+- Moon flames are bigger, and whatever you touch is yours, even in a dash
+- Kinder to your battery, most of all on newer phones
 - Quit any time and go on exactly where you stopped
 - Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
+- A new app icon
 - Swords, fans and stars that circle you now strike whoever comes near
 - Gather six and throw them all with the new finisher button
 - Six heroes, six new finishers
@@ -715,10 +721,11 @@ Moonlit Beacon 5.3.0
 
 - 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
 - 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
-- 별과 불꽃에 몸이 닿기만 해도 주울 수 있어요
-- 달빛 불꽃이 커져서 무엇을 주웠는지 잘 보여요
+- 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
+- 배터리를 덜 써요. 화면이 빠른 최신 폰에서 차이가 커요
 - 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
 - 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
+- 앱 아이콘을 새로 만들었어요
 - 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
 - 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
 - 영웅 여섯 명의 필살기가 모두 새로워졌어요
@@ -733,10 +740,11 @@ Moonlit Beacon 5.3.0
 
 - 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
 - 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
-- 星や炎は、体が触れるだけで拾えます
-- 月の炎が大きくなり、何を拾ったか見やすくなりました
+- 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
+- 電池の減りをおさえました。画面のなめらかな新しい機種ほど違います
 - いつやめても、立ち止まったその場所から続けられます
 - レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
+- アプリのアイコンを新しくしました
 - まわりを回る剣や扇、星が、近づいた敵を攻撃します
 - 六つ集めたら、必殺技ボタンでまとめて飛ばせます
 - 六人のヒーローの必殺技がすべて新しくなりました
@@ -751,10 +759,11 @@ Moonlit Beacon 5.3.0
 
 - 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
 - 要去的地方会在地图上闪烁，第一夜还会教你看地图
-- 身体碰到星星和火焰就能捡起来
-- 月光火焰变大了，捡到什么一眼就能看清
+- 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
+- 更省电了，高刷新率的新手机上最明显
 - 随时退出，都能从停下的地方原样继续
 - 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
+- 换了新的应用图标
 - 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
 - 集齐六个后，按必杀技按钮一口气扔出去
 - 六位英雄的必杀技全部焕然一新
@@ -769,10 +778,11 @@ Moonlit Beacon 5.3.0
 
 - 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
 - 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
-- 身體碰到星星和火焰就能撿起來
-- 月光火焰變大了，撿到什麼一眼就能看清
+- 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
+- 更省電了，高更新率的新手機上最明顯
 - 隨時退出，都能從停下的地方原樣繼續
 - 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
+- 換了新的應用程式圖示
 - 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
 - 集齊六個後，按必殺技按鈕一口氣丟出去
 - 六位英雄的必殺技全部煥然一新

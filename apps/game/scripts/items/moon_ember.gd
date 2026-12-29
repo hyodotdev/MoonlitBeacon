@@ -3,12 +3,14 @@ extends Node2D
 
 ## Moon ember left when a spirit scatters.
 ##
-## It pops like loot for a moment, then must be picked up at the player's feet.
+## It pops like loot for a moment. Then whoever touches it has it, and it leans toward a hero nearby.
 ## Distant embers must not later magnet across the screen.
 
 signal collected(charge: float, at: Vector2)
 
-const NEAR_SEEK_DELAY: float = 0.8
+## The pop is seen before the ember can be taken.
+const POP_SECONDS: float = 0.2
+const NEAR_SEEK_DELAY: float = 0.5
 ## About a hero's width. It will not auto-pull from across the field.
 const SEEK_RADIUS: float = 30.0
 
@@ -22,6 +24,8 @@ const UPDATE_INTERVAL: float = 1.0 / 15.0
 
 ## Half as tall as the hero. At two thirds of this people did not see that there was something to take.
 const FLAME: Vector2 = Vector2(14.0, 23.0)
+## The flame with its white edge, as `_draw()` lays it down.
+const DRAWN: Rect2 = Rect2(-9.0, -18.0, 18.0, 27.0)
 ## It lies in a pool of its own light, and hops now and then so the eye finds it.
 const GLOW: Color = Color(0.4, 0.8, 1.0, 0.5)
 const GLOW_GOLD: Color = Color(1.0, 0.78, 0.36, 0.55)
@@ -44,6 +48,8 @@ var _taken: bool = false
 var _redraw_left: float = 0.0
 var _update_left: float = 0.0
 var _update_elapsed: float = 0.0
+## Where the hero stood at the last look, seen from here.
+var _hero_was: Vector2 = Vector2.INF
 
 
 func _ready() -> void:
@@ -62,6 +68,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_left -= delta
 	_update_elapsed += delta
+	# Moving can wait for the next look, being touched cannot.
+	if _is_touched():
+		_collect()
+		return
 	if _update_left > 0.0:
 		return
 	while _update_left <= 0.0:
@@ -73,17 +83,13 @@ func _physics_process(delta: float) -> void:
 	var seeking: bool = false
 	var offset: Vector2 = Vector2.ZERO
 	var offset_sq: float = 0.0
-	var gap: float = INF
 	if target != null and is_instance_valid(target) and target.is_inside_tree():
 		offset = target.global_position + PickupMagnet.BODY_MIDDLE - _floating_position
 		offset_sq = offset.length_squared()
-		gap = PickupMagnet.gap(_floating_position, target.global_position)
-		seeking = _age >= NEAR_SEEK_DELAY and gap <= SEEK_RADIUS * PickupMagnet.scale
+		seeking = _age >= NEAR_SEEK_DELAY and PickupMagnet.gap(
+			_floating_position, target.global_position) <= SEEK_RADIUS * PickupMagnet.scale
 
 	if seeking:
-		if gap <= PickupMagnet.TOUCH:
-			_collect()
-			return
 		var distance: float = sqrt(offset_sq)
 		var toward: Vector2 = offset / distance
 		_velocity = _velocity.move_toward(
@@ -106,6 +112,20 @@ func _physics_process(delta: float) -> void:
 		while _redraw_left <= 0.0:
 			_redraw_left += REDRAW_INTERVAL
 		queue_redraw()
+
+
+func _is_touched() -> bool:
+	if target == null or not is_instance_valid(target) or not target.is_inside_tree():
+		return false
+	var hero: Vector2 = target.global_position - _floating_position
+	var was: Vector2 = _hero_was if _hero_was.is_finite() else hero
+	_hero_was = hero
+	return _age + _update_elapsed >= POP_SECONDS and PickupMagnet.touches(
+		Rect2(DRAWN.position * _large(), DRAWN.size * _large()), was, hero)
+
+
+func _large() -> float:
+	return 1.3 if elite else 1.0
 
 
 ## Another ember falls into this one: worth more, and golden from the worth of a golden one on.
@@ -155,7 +175,7 @@ func _draw() -> void:
 	var beat: float = sin(_age * (8.0 if elite else 6.0))
 	var now: float = fposmod(_age, HOP_EVERY) / HOP_SECONDS
 	var foot := Vector2(0.0, 7.0 - (HOP * sin(now * PI) if now < 1.0 else 0.0))
-	var size: Vector2 = FLAME * (1.3 if elite else 1.0)
+	var size: Vector2 = FLAME * _large()
 	MoonLight.glow(self, Vector2(0.0, 3.0), 18.0 + 1.5 * beat, GLOW_GOLD if elite else GLOW)
 	var to: RID = get_canvas_item()
 	var lick: int = int(_age * 7.0) + int(get_instance_id() % 6)
