@@ -9,9 +9,9 @@ feature graphic.
 
 The painted pictures are kept as notes/workflow/muse/art/5-0-0/pictures/*.webp. A room plate
 keeps its size: `gate_lodge.gd` places the walls, the desk and the gate by fractions of it.
-The icon is the Warden of the game before a moon and a fire of paper, laid out by
-`tools/shot_icon.tscn`: a square for iOS and the stores, and two layers of the same picture for
-Android. `build_app_icon_assets.py` checks the four files.
+The icon is a crescent moon with the beacon's fire burning in it, cut by `cut_app_icon.py`: a
+square for iOS and the stores, and two layers of the same picture for Android.
+`build_app_icon_assets.py` checks the four files.
 """
 
 from __future__ import annotations

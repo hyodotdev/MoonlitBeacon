@@ -22,21 +22,21 @@ Modification:   <rename / dropped frames / crop, etc.>
 ## Icon (project · iOS app icon)
 
 ```text
-Source:         the game's own Warden (assets/custom/models/heroes/warden.glb)
-                and its cut paper, laid out by tools/shot_icon.tscn
+Source:         painted by ChatGPT image generation on 2026-12-29 to our brief,
+                with the game's own screenshots as the reference for the look
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/release/store-assets/source/icon-square.png
+Original path:  notes/release/store-assets/source/icon-painted.webp
 Project path:   res://assets/custom/ui/app_icon_master.png
 Used:           Godot editor and window icon, iOS AppIcon generation source
-Modification:   none after the render; tools/pack_storybook_pictures.py
-                copies it, 1024×1024
+Modification:   tools/cut_app_icon.py brings it down to 1024×1024
+                (source/icon-square.png); tools/pack_storybook_pictures.py
+                copies it
 ```
 
-Hood, face and raised sword before the moon and the beacon's fire, with the
-white rim of a paper cutting. Type and platform rounded corners are not in the
-source. The mouth is drawn on, because the painted one is a grey dot at this
-distance, and the white crook on the hood is left off.
+A crescent moon lying on its back with the beacon's fire burning in it, before
+the torn-paper sky of the title. Nobody is in it. Type and platform rounded
+corners are not in the source.
 
 ## Icon (Godot editor)
 
@@ -47,11 +47,11 @@ store icon.
 ## Icon (Android launcher icon)
 
 ```text
-Source:         the game's own Warden (assets/custom/models/heroes/warden.glb)
-                and its cut paper, laid out by tools/shot_icon.tscn
+Source:         the same painting, and the same sky painted empty
 Creator:        Moonlit Beacon
 License:        follows the project license
-Original path:  notes/release/store-assets/source/icon-{square,back,front}.png
+Original path:  notes/release/store-assets/source/icon-{painted,sky}.webp,
+                cut into icon-{square,back,front}.png by tools/cut_app_icon.py
                 notes/workflow/muse/art/5-0-0/pictures/splash.webp
 Project path:   res://assets/custom/ui/
 Used:           app_icon_main.png (192, opaque legacy)
@@ -59,10 +59,10 @@ Used:           app_icon_main.png (192, opaque legacy)
                 app_icon_background.png (432, opaque adaptive background)
                 boot_splash.png (2048×1152, opaque splash)
 Modification:   baked by tools/pack_storybook_pictures.py. The foreground is
-                the figure alone: hood, face and sword inside the 132px safe
-                circle (farthest pixel 130.63px), the body running down past
-                the lower edge of every mask. The background is the sky, the
-                moon and the fire; main is the 1024 master at 192. The splash
+                the moon and the fire alone, all of it inside the 132px safe
+                circle (farthest pixel 130.92px), with the dark line round
+                it drawn whole again. The background is the empty sky;
+                main is the 1024 master at 192. The splash
                 is a painting (notes/workflow/muse/art/5-0-0/pictures).
                 tools/build_app_icon_assets.py checks size, alpha and the
                 safe circle

@@ -458,10 +458,10 @@ Lock UI atlas order before production.
     only reserved rows to be empty.
 - App icon: `app_icon_master.png` 1024 opaque iOS source,
   `app_icon_main.png` 192 opaque Android legacy, adaptive
-  `app_icon_foreground.png`·`app_icon_background.png` 432. The
-  Warden of the game with a raised sword before a paper moon and fire (since
-  5.3.0, `tools/shot_icon.tscn`); no letters. Foreground pixels above the
-  shoulders sit inside the official 66dp safe area, center radius 132px.
+  `app_icon_foreground.png`·`app_icon_background.png` 432. A
+  crescent moon with the beacon's fire burning in it (since 5.3.0,
+  `tools/cut_app_icon.py`); no letters. All foreground pixels sit inside the
+  official 66dp safe area, center radius 132px.
 
 Keep the painted art-approved original and Android split sources in
 `notes/release/store-assets/source/` and make per-platform production from the

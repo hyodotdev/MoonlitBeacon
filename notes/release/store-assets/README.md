@@ -4,11 +4,11 @@ Release originals built from the app icon and custom art for six heroes.
 Size and transparency contracts are locked so they can be uploaded to Google
 Play and IAPKit as-is.
 
-The app icon since 5.3.0 is the Warden as the game shows them, sword up, before a moon and a
-fire of cut paper: `source/icon-square.png`, and for Android `source/icon-back.png` and
-`source/icon-front.png`. `apps/game/tools/shot_icon.tscn` renders all three and
-`pack_storybook_pictures.py` puts them in place. The hood, the sword and the fire must read at 40
-pixels. The three `source/app-icon-*.png` are the icon before 5.0.0, kept as a record.
+The app icon since 5.3.0 is a crescent moon with the beacon's fire burning in it, before the title's
+paper sky: `source/icon-painted.webp`, and the sky alone in `source/icon-sky.webp`.
+`apps/game/tools/cut_app_icon.py` cuts them into `source/icon-square.png` and, for Android,
+`source/icon-back.png` and `source/icon-front.png`; `pack_storybook_pictures.py` puts them in place.
+Moon and fire must read at 40 pixels. The three `source/app-icon-*.png` are the icon before 5.0.0, kept as a record.
 iOS uses `apps/game/assets/custom/ui/app_icon_master.png`; Android uses the
 three legacy/adaptive files made from the same source.
 
