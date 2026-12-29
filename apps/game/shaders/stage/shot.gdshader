@@ -4,6 +4,8 @@ render_mode unshaded, shadows_disabled;
 // Everything that flies. The corners carry a recipe (`ShotShapes`): red is the shot's own colour,
 // green how white-hot, blue ink. What differs from shot to shot comes with it: its colour, and how
 // much of it is still there.
+#include "grade.gdshaderinc"
+
 varying flat vec4 own;
 // 1 for what hurts: white-hot in the middle and deep at the rim from wherever it is seen, the look a
 // bullet has had since the first shooting games.
@@ -29,5 +31,5 @@ void fragment() {
 	vec3 color = mix(tint, mix(own.rgb, vec3(1.0), 0.86), clamp(COLOR.g, 0.0, 1.0)) * clamp(COLOR.r + COLOR.g, 0.0, 1.0);
 	color = mix(color, vec3(1.0, 0.97, 0.98), heart * smoothstep(0.72, 0.9, NORMAL.z) * step(COLOR.g, 0.05));
 	color = mix(color, vec3(0.1, 0.07, 0.2), COLOR.b);
-	ALBEDO = color + vec3(shine * 0.75 * (1.0 - heart));
+	ALBEDO = graded(color + vec3(shine * 0.75 * (1.0 - heart)));
 }

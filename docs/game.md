@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.3.0 (iOS build 25 / Android versionCode 29) |
+| Project version | 5.3.1 (iOS build 26 / Android versionCode 30) |
 
 ### One-line pitch
 
@@ -905,9 +905,13 @@ On top of that the room is lit as one scene, with moonlight from the upper left:
 - the air moves: two banks of mist slide at different speeds so walking through a
   room shows its depth, slanted shafts of moonlight sway, and motes drift
   (`RoomAtmosphere`);
-- a colour grade over the world (`shaders/night_grade.gdshader`) deepens the shadows
-  with a cool cast, keeps warm light warm, and lets the far edge of the frame sink
-  into the dark; the HUD is drawn after it and is not graded;
+- a colour grade over the world (`shaders/stage/grade.gdshaderinc`) deepens the shadows
+  with a cool cast and keeps warm light warm. Every paint of the world does it to its own
+  colour, because a phone pays dearly for copying the finished screen; the far edge of the
+  frame sinks into the dark together with the vignette (`shaders/night_vignette.gdshader`).
+  The HUD is not graded;
+- where road, water and shadow lie is drawn once when a place opens (`StagePlan`), and the
+  floor only looks it up;
 - heroes, spirits and guardians wear one ink line and one soft light
   (`shaders/stage/`), so models made one at a time look like one family;
 - the light is worked out inside those shaders (`light.gdshaderinc`), not by the engine's lamps,

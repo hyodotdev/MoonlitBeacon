@@ -74,9 +74,11 @@ func _add(twin: GeometryInstance3D, kind: Kind, picture: Texture2D, where: Trans
 	twin.global_transform = where
 
 
-## Take the picture, then let go of everything that stood for it.
+## Take the picture, then let go of everything that stood for it. An app that is put away draws
+## nothing, so what counts is what was drawn: counted in steps of the game, the shadows of a place
+## that opened just then were missing for the whole night.
 func shoot() -> void:
 	render_target_update_mode = SubViewport.UPDATE_ONCE
 	for _i in 3:
-		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
 	_twins.queue_free()

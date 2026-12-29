@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/marsh_ground.png-fe0e5d8a275fd9e772051d15477a
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

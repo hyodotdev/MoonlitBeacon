@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.3.0 |
+| Version | 5.3.1 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.3.0.apk` |
+| File | `MoonlitBeacon-5.3.1.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -625,85 +625,60 @@ Source: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.3.0
+Moonlit Beacon 5.3.1
 
-- Gift cards no longer open twice in a row, and they come a little less often
-- The place to go blinks on the map, and your first night shows you how to read it
-- Moon flames are bigger, and whatever you touch is yours, even in a dash
-- Kinder to your battery, most of all on newer phones
-- Quit any time and go on exactly where you stopped
-- Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
-- A new app icon
+- Fights use less battery, on older phones too
+- The download is smaller
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.3.0
+달빛 봉화 5.3.1
 
-- 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
-- 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
-- 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
-- 배터리를 덜 써요. 화면이 빠른 최신 폰에서 차이가 커요
-- 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
-- 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
-- 앱 아이콘을 새로 만들었어요
+- 전투할 때 배터리를 덜 써요. 예전 폰에서도요
+- 앱 용량이 줄었어요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.3.0
+月明かりの烽火 5.3.1
 
-- 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
-- 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
-- 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
-- 電池の減りをおさえました。画面のなめらかな新しい機種ほど違います
-- いつやめても、立ち止まったその場所から続けられます
-- レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
-- アプリのアイコンを新しくしました
+- 戦っているときの電池の減りをおさえました。少し前の機種でも同じです
+- アプリの容量が小さくなりました
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.3.0
+月光烽火 5.3.1
 
-- 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
-- 要去的地方会在地图上闪烁，第一夜还会教你看地图
-- 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
-- 更省电了，高刷新率的新手机上最明显
-- 随时退出，都能从停下的地方原样继续
-- 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
-- 换了新的应用图标
+- 战斗时更省电了，旧手机也一样
+- 安装包变小了
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.3.0
+月光烽火 5.3.1
 
-- 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
-- 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
-- 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
-- 更省電了，高更新率的新手機上最明顯
-- 隨時退出，都能從停下的地方原樣繼續
-- 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
-- 換了新的應用程式圖示
+- 戰鬥時更省電了，舊手機也一樣
+- 安裝檔變小了
 ```
 
-5.2.0 was still waiting for App Review when 5.3.0 was made. The App Store therefore goes from 5.0.1
-to 5.3.0, and its text also names what came with 5.1.0 and 5.2.0.
+5.3.0 was still waiting for App Review when 5.3.1 was made, as 5.2.0 had been before it. The App Store
+therefore goes from 5.0.1 to 5.3.1, and its text also names what came with 5.1.0, 5.2.0 and 5.3.0.
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.3.0
+Moonlit Beacon 5.3.1
 
 - Gift cards no longer open twice in a row, and they come a little less often
 - The place to go blinks on the map, and your first night shows you how to read it
 - Moon flames are bigger, and whatever you touch is yours, even in a dash
-- Kinder to your battery, most of all on newer phones
+- Fights use less battery, on newer and older phones alike, and the download is smaller
 - Quit any time and go on exactly where you stopped
 - Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
 - A new app icon
@@ -717,12 +692,12 @@ Moonlit Beacon 5.3.0
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.3.0
+달빛 봉화 5.3.1
 
 - 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
 - 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
 - 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
-- 배터리를 덜 써요. 화면이 빠른 최신 폰에서 차이가 커요
+- 최신 폰이든 예전 폰이든 배터리를 덜 쓰고, 앱 용량도 줄었어요
 - 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
 - 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
 - 앱 아이콘을 새로 만들었어요
@@ -736,12 +711,12 @@ Moonlit Beacon 5.3.0
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.3.0
+月明かりの烽火 5.3.1
 
 - 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
 - 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
 - 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
-- 電池の減りをおさえました。画面のなめらかな新しい機種ほど違います
+- 新しい機種でも少し前の機種でも電池の減りをおさえ、アプリの容量も小さくしました
 - いつやめても、立ち止まったその場所から続けられます
 - レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
 - アプリのアイコンを新しくしました
@@ -755,12 +730,12 @@ Moonlit Beacon 5.3.0
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.3.0
+月光烽火 5.3.1
 
 - 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
 - 要去的地方会在地图上闪烁，第一夜还会教你看地图
 - 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
-- 更省电了，高刷新率的新手机上最明显
+- 新旧手机都更省电了，安装包也变小了
 - 随时退出，都能从停下的地方原样继续
 - 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
 - 换了新的应用图标
@@ -774,12 +749,12 @@ Moonlit Beacon 5.3.0
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.3.0
+月光烽火 5.3.1
 
 - 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
 - 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
 - 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
-- 更省電了，高更新率的新手機上最明顯
+- 新舊手機都更省電了，安裝檔也變小了
 - 隨時退出，都能從停下的地方原樣繼續
 - 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
 - 換了新的應用程式圖示

@@ -19,18 +19,25 @@ float met(vec3 normal, vec3 way, float soft) {
 	return mix(max(straight, 0.0), max((straight + 1.0) * 0.25, 0.0), soft);
 }
 
-// The light on a spot. `normal` and `at` are as the camera sees them.
-vec3 light_on(vec3 normal, vec3 at, mat4 view, float soft) {
-	vec3 light = stage_sky + stage_sun * met(normal, (view * vec4(stage_sun_way, 0.0)).xyz, soft);
-	if (stage_fire.r > 0.0) {
-		vec3 off = (view * vec4(stage_fire_at, 1.0)).xyz - at;
-		float far = length(off);
-		float near = far / FIRE_REACH;
-		near *= near;
-		near = max(1.0 - near * near, 0.0);
-		light += stage_fire * near * near * pow(max(far, 0.0001), -FIRE_FADE) * met(normal, off / max(far, 0.0001), soft);
+// The light of the fire on a spot. `normal` and `at` are as the camera sees them.
+vec3 fire_on(vec3 normal, vec3 at, mat4 view, float soft) {
+	if (stage_fire.r <= 0.0) {
+		return vec3(0.0);
 	}
-	return light;
+	vec3 off = (view * vec4(stage_fire_at, 1.0)).xyz - at;
+	float far = length(off);
+	if (far >= FIRE_REACH) {
+		return vec3(0.0);
+	}
+	float near = far / FIRE_REACH;
+	near *= near;
+	near = 1.0 - near * near;
+	return stage_fire * near * near * pow(max(far, 0.0001), -FIRE_FADE) * met(normal, off / max(far, 0.0001), soft);
+}
+
+// All the light on a spot.
+vec3 light_on(vec3 normal, vec3 at, mat4 view, float soft) {
+	return stage_sky + stage_sun * met(normal, (view * vec4(stage_sun_way, 0.0)).xyz, soft) + fire_on(normal, at, view, soft);
 }
 
 // Light adds up as light, colours are written as the screen shows them: there and back again, with

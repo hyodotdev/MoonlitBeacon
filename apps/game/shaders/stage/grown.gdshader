@@ -9,6 +9,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 //   sunlight. Seen only by the camera of `StageShade`.
 #include "veil.gdshaderinc"
 #include "light.gdshaderinc"
+#include "grade.gdshaderinc"
 
 uniform int kind = 0;
 uniform sampler2D leaves : filter_linear_mipmap, repeat_disable;
@@ -77,12 +78,12 @@ void fragment() {
 		if (veiled(FRAGCOORD.xy, one.y) || (part.r > 0.9 && leafy.a < 0.45)) {
 			discard;
 		}
-		ALBEDO = lit(grown(leafy, NORMAL, up), light_on(NORMAL, VERTEX, VIEW_MATRIX, 1.0), vec3(0.0));
+		ALBEDO = graded(lit(grown(leafy, NORMAL, up), light_on(NORMAL, VERTEX, VIEW_MATRIX, 1.0), vec3(0.0)));
 	} else if (kind == 1) {
 		if (card.a < 0.5 || veiled(FRAGCOORD.xy, part.a)) {
 			discard;
 		}
-		ALBEDO = lit(card.rgb * tone.rgb * part.r, light_on(up, VERTEX, VIEW_MATRIX, 0.0), vec3(0.0));
+		ALBEDO = graded(lit(card.rgb * tone.rgb * part.r, light_on(up, VERTEX, VIEW_MATRIX, 0.0), vec3(0.0)));
 	} else {
 		if ((kind == 3 && part.r > 0.9 && leafy.a < 0.45) || (kind == 4 && card.a < 0.45)) {
 			discard;

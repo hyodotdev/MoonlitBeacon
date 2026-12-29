@@ -37,7 +37,14 @@ const MOON_MISSILE = readFileSync(
   join(REPO_ROOT, 'apps/game/scripts/actors/moon_missile.gd'),
   'utf8',
 );
-const REQUIRED_DEV_EXCLUDES = ['tests/*', 'tools/*'];
+// The four launcher pictures are read from disk by the exporter. The game itself never shows them.
+const REQUIRED_EXCLUDES = [
+  'tests/*',
+  'tools/*',
+  ...['master', 'background', 'foreground', 'monochrome'].map(
+    (kind) => `assets/custom/ui/app_icon_${kind}.png`,
+  ),
+];
 
 function presetSection(name) {
   const section = PRESETS
@@ -63,8 +70,8 @@ function assertReleaseResourceContract(name) {
       .split(',')
       .map((value) => value.trim())
       .filter(Boolean),
-    REQUIRED_DEV_EXCLUDES,
-    `${name} must exclude only tests and production tools from export`,
+    REQUIRED_EXCLUDES,
+    `${name} must exclude only tests, production tools and launcher pictures from export`,
   );
 }
 

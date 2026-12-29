@@ -238,8 +238,8 @@ The Ninja Adventure pack alone is 89MB. **Copy only files the project
 actually uses** into `apps/game/assets/third_party/` and record them in
 `docs/assets/manifest.md`.
 What currently lives in `apps/game/assets/` is the third-party selection plus
-originals: 289 files, about 78MB (excluding `.import`). About 15MB of that
-is one Noto Sans CJK original so Korean, Chinese, and Japanese player names
+originals: 290 files, about 72MB (excluding `.import`). About 11MB of that
+is one Noto Sans CJK file so Korean, Chinese, and Japanese player names
 render without depending on the device font. Current numbers are whatever
 `pnpm check:assets` and the asset manifest say.
 

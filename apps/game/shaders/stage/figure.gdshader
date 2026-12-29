@@ -8,6 +8,7 @@ render_mode unshaded, shadows_disabled;
 #include "veil.gdshaderinc"
 #include "actor_move.gdshaderinc"
 #include "light.gdshaderinc"
+#include "grade.gdshaderinc"
 
 uniform bool many = false;
 // The clock of the fight, for a flock: wings stop with it.
@@ -42,5 +43,5 @@ void fragment() {
 	}
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.6) * rim;
 	vec3 shine = mix(color * edge * vec3(0.35, 0.45, 0.75) + color * glow, blow.rgb, blow.a);
-	ALBEDO = lit(color * (1.0 - blow.a), light_on(NORMAL, VERTEX, VIEW_MATRIX, 1.0), shine);
+	ALBEDO = graded(lit(color * (1.0 - blow.a), light_on(NORMAL, VERTEX, VIEW_MATRIX, 1.0), shine));
 }

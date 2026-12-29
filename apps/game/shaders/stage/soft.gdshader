@@ -7,6 +7,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 // far ridge of the title, 5 a rug, a lily pad or a paving slab that lies on the ground.
 #include "title_night.gdshaderinc"
 #include "light.gdshaderinc"
+#include "grade.gdshaderinc"
 
 uniform int kind = 0;
 uniform float shown = 1.0;
@@ -153,6 +154,7 @@ void fragment() {
 		seen.rgb = lit(seen.rgb * tone.r,
 			light_on((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, VERTEX, VIEW_MATRIX, 0.0), vec3(0.0));
 	}
-	ALBEDO = seen.rgb;
+	// A shadow only darkens what lies under it, and that is graded already.
+	ALBEDO = kind == 0 ? seen.rgb : graded(seen.rgb);
 	ALPHA = seen.a;
 }

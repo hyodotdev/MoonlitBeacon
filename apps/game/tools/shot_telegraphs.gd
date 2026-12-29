@@ -18,7 +18,6 @@ const ROOM: PackedScene = preload("res://scenes/gameplay/room.tscn")
 const PLAYER: PackedScene = preload("res://scenes/actors/player.tscn")
 const SPIRIT: PackedScene = preload("res://scenes/actors/spirit.tscn")
 const VIGNETTE: PackedScene = preload("res://scenes/ui/night_vignette.tscn")
-const GRADE: PackedScene = preload("res://scenes/ui/night_grade.tscn")
 const FOREST: String = "res://resources/rooms/forest.tres"
 const OUT: String = "res://../../builds/shots/telegraphs"
 const CENTRE: Vector2 = Vector2(950, 590)
@@ -71,7 +70,6 @@ func _ready() -> void:
 	_camera.make_current()
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	layer.add_child(GRADE.instantiate())
 	layer.add_child(VIGNETTE.instantiate())
 
 	var player: Node2D = PLAYER.instantiate() as Node2D

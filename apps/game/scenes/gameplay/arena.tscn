@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/objectives/beacon.tscn" id="beacon"]
 [ext_resource type="AudioStream" path="res://assets/custom/audio/music/arena_forest.wav" id="bgm"]
@@ -22,7 +22,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_scene.tscn" id="dialogue"]
 [ext_resource type="Script" path="res://scripts/dev/arena_tools.gd" id="arenatools"]
 [ext_resource type="PackedScene" path="res://scenes/ui/night_vignette.tscn" id="vignette"]
-[ext_resource type="PackedScene" path="res://scenes/ui/night_grade.tscn" id="grade"]
 [ext_resource type="Script" path="res://scripts/gameplay/kill_sparks.gd" id="sparks"]
 [ext_resource type="Script" path="res://scripts/gameplay/defeat_field.gd" id="defeats"]
 [ext_resource type="Script" path="res://scripts/gameplay/damage_numbers.gd" id="numbers"]
@@ -152,8 +151,6 @@ max_polyphony = 3
 bus = &"Sfx"
 
 [node name="Ui" type="CanvasLayer" parent="."]
-
-[node name="Grade" parent="Ui" instance=ExtResource("grade")]
 
 [node name="Vignette" parent="Ui" instance=ExtResource("vignette")]
 
