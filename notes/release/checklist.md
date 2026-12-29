@@ -474,3 +474,19 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | App Store | build 25 `VALID`. 5.2.0 was still waiting for review and was withdrawn; the same version record became 5.3.0 with new descriptions and notes in 5 languages. Submitted 2026-12-29T08:53:20Z, submission `8a06d356-28a0-4015-827c-e06ea5ae4c9b`, one item, released by itself after approval. 5.1.0 and 5.2.0 were never public there |
 | Store pictures | not taken again: 20 in each language, read back as complete. As in 5.2.0, they do not show the finisher button |
 | Support pages | deployed with the new icon; start page, privacy, Terms and support opened |
+
+## 5.3.1 release record (2026-12-30)
+
+| | |
+| --- | --- |
+| Why | players: the battery goes down fast, also after 5.3.0; the user asked for a smaller download with it |
+| What changed | the floor is worked out once when a place opens, every paint grades its own colour instead of a copy of the whole screen, pictures and fonts are packed smaller. Nothing looks or plays differently |
+| Versions | Android versionCode 30, iOS build 26, built from the branch of PR #23, `main` at `764fc5b` |
+| Measured | iPhone 13 mini, Power Profiler, old and new in turn: graphics chip 3.7 to 3.0, about a fifth less; processor the same. Android package 112.5 to 85.4 MB, iOS file 94.8 MB |
+| Checks | `verify-fast` 129 checks; the one that failed had run beside a second build of the same pages and passes alone. CI green on the merged commit; Apple's validation without errors |
+| Play check | the game data inside the uploaded bundle run on a Mac up to the title; a night of the same code on the Android 34 emulator and on the iPhone, from test builds under another name |
+| Not checked | battery on an Android phone (none attached), touch, sound, sign-in, purchases |
+| Google Play | uploaded to internal, then promoted to production at 100% with `gplay` on 2026-12-30 |
+| App Store | build 26 `VALID`. 5.3.0 was still waiting for review and was withdrawn; the same version record became 5.3.1 with new notes in 5 languages, read back as equal. Submitted 2026-12-29T19:34:41Z, submission `57b2a37c-3fa1-4b8d-be79-bef4be058263`, one item, released by itself after approval. 5.1.0 to 5.3.0 were never public there |
+| Store pictures | not taken again; the screens look the same |
+| Support pages | built with the new version in the footer, not deployed yet; the site says 5.3.0 |
