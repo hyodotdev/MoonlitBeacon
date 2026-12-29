@@ -3578,6 +3578,15 @@ func continue_run() -> bool:
 	if Journey.armed and Journey.is_ended(_journey_snapshot):
 		var revived: Dictionary = _journey_snapshot_now(
 			_journey_score_total())
+		# A coin paid for this same revive whose save then failed: the hour in it is part of what
+		# was paid for, so a later tap must not write a new one, or the coin counts for nothing.
+		var paid: Dictionary = Vault.scoped_continue_txn()
+		if paid.get("journey_id") == _journey_id \
+				and int(paid.get("checkpoint_id", -1)) == int(revived["checkpoint_id"]):
+			var seal: Variant = JSON.parse_string(str(paid.get("seal", "")))
+			if seal is Dictionary:
+				revived["saved_at_unix"] = int((seal as Dictionary).get(
+					"saved_at_unix", revived["saved_at_unix"]))
 		if not Vault.begin_continue_txn(_journey_id,
 				int(revived["checkpoint_id"]), JSON.stringify(revived)):
 			_journey_checkpoint_id -= 1
