@@ -189,5 +189,6 @@ Archive     Ninja Adventure Asset Pack — Pixel-Boy and AAA — CC0
 Fonts       Hakgyoansim Chilpanjiugae — KERIS — SIL Open Font License 1.1
             Noto Sans CJK SC — Google — SIL Open Font License 1.1
 Store SDK   godot-iap 3.6.1 — OpenIAP contributors — MIT License
+Updates     Godot Code Push 0.1.0 — hyochan — Apache License 2.0 (off in the store app)
 Made by     Hyo Dev
 ```

@@ -110,6 +110,20 @@ func _process(_delta: float) -> void:
 		var host: Node = _host()
 		if host != null:
 			host.note_first_paint()
+		_confirm_update()
+
+
+## Once the title is drawn, keep a running update, then look for the next one.
+## A new one applies at the next launch. The first fires come before the title:
+## an update whose paints crash the phone must not be kept.
+func _confirm_update() -> void:
+	if is_instance_valid(_fires):
+		await _fires.finished
+	await RenderingServer.frame_post_draw
+	var patch: Node = get_node_or_null("/root/CodePush")
+	if patch != null:
+		patch.notify_app_ready()
+		patch.sync()
 
 
 func _notification(what: int) -> void:
