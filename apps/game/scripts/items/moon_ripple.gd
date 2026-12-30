@@ -102,7 +102,7 @@ func _burst() -> void:
 		if body == null or not is_instance_valid(body) \
 				or not body.has_method("take_damage"):
 			continue
-		if not body.is_attackable():
+		if not Impact.can_hurt(body):
 			continue
 		var center: Vector2 = Impact.body_centre(body)
 		var reach: float = radius() + Impact.body_radius(body)

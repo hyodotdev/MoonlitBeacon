@@ -166,8 +166,10 @@ const ARROW_BASE_HIT: int = 5
 const AUX_BASE_HIT: int = 5
 ## What circles a hero without the relic for it is lighter.
 const FORGED_SHARE: float = 0.6
-## A saved piece that goes out for somebody, in the measure of a skill: about one good slash.
-const DART_DAMAGE: float = 5.0
+## A saved piece that somebody runs into, in the measure of a skill: enough for a spirit of the first nights.
+const BUMP_DAMAGE: float = 12.0
+## Whoever stands this near to the one that ran into it is thrown back too.
+const BUMP_REACH: float = 40.0
 
 ## Every place a run can visit. The table lives in `Expedition`; the index is the terrain id.
 ##
@@ -190,6 +192,9 @@ const FIELD_GUARDIAN_CAPTURE_MODELS: Array[String] = ["field", "field_storm"]
 ## summon onto the guardian node itself so capture neither treats an empty path as a real field
 ## guardian nor fails a valid boss proof.
 const GUARDIAN_NEAREST: float = 420.0
+## A guardian that can be seen is shot at: from its body to the edge of the picture is about this far.
+## Each weapon keeps its own reach for everything else, and a spray still loses most of itself on the way.
+const GUARDIAN_SIGHT: float = 320.0
 ## A living spirit within this distance is company. It is a little more than the way to the side
 ## edge of the picture, so a pack that is just walking in counts.
 const COMPANY_REACH: float = 440.0
@@ -457,6 +462,7 @@ enum ResultAction {
 	NONE,
 	RESTART,
 	SHRINE,
+	GO_ON,
 }
 
 ## The scenes a night puts out. They hang on arena.tscn and are not preloaded here: a script that
@@ -530,6 +536,9 @@ var _board_cycles: int = 0
 ## result submission keep the same hero.
 var _run_hero: Hero = null
 var _run_hero_path: String = ""
+## Whose run a saved journey is while that hero is not open on this phone: a new phone hears of a purchase
+## later than of the save. The Warden steps in, and the save keeps the name.
+var _away_hero_path: String = ""
 ## Remember the next action chosen on the result screen even while name entry runs.
 var _pending_result_action: ResultAction = ResultAction.NONE
 var _spawn_timer: float = SPAWN_INTERVAL_START
@@ -732,7 +741,6 @@ var _regular_cores_outstanding: int = 0
 ## the live threshold, so result/continue restore the exact escrow instead of recomputing.
 var _regular_core_progress_escrow: int = 0
 var _ejected_cores_outstanding: int = 0
-var _missile_core_help_shown: bool = false
 ## True only while debug store-capture state is live together with a real ejected core.
 ## Collect/expire signals immediately discard the proof file and the pinned banner together.
 var _debug_missile_capture_active: bool = false
@@ -780,8 +788,6 @@ var _moonfire_left: float = 0.0
 var _moonfire_on: bool = false
 ## After the third beacon lights, stays on until the guardian falls.
 var _moonfire_locked: bool = false
-## Brief tip for the first moon ember only. Once per run is enough to learn the loop.
-var _ember_help_shown: bool = false
 ## Embers to attach after leaving the physics callback. Multi-kills in one frame still count to the node cap.
 var _pending_embers: int = 0
 ## Do not instance dozens of Ember scenes from one physics tick's AoE kills — queue positions and
@@ -863,32 +869,16 @@ var _run_seed: int = 0
 ## Teach only the first run's three actions briefly. Do not block start behind a separate how-to screen.
 var _tutorial_step: int = 0
 var _tutorial_origin: Vector2 = Vector2.ZERO
-## First run? Show concept tips once, only for first-time players.
-##
-## Kept apart from `_tutorial_step`. That one is the linear move→dash→beacon ladder, and the
-## capture contract treats `>= 4` as "tips done." Adding steps here would break
-## that contract.
-## How long first-learn copy stays on screen. Combat banners at 1.5s vanish before they can be
-## read.
+## Holds on to notes that belong to a journey and not to a fight, long enough to be read.
+const ONBOARD_HOLD: float = 3.6
 const STORE_CAPTURE_BOOT: Script = preload(
 	"res://scripts/dev/store_capture_boot.gd")
-const ONBOARD_HOLD: float = 3.6
-const BEACON_HINT_RADIUS: float = 104.0
-## Guidance banners that are remembered once learned (`Onboarding`).
-const ONBOARD_JOURNEY_KEYS: Dictionary = {
-	"TUTORIAL_AUTO_ATTACK": "auto",
-	"TUTORIAL_HEART": "heart",
-	"TUTORIAL_CORE": "core",
-	"TUTORIAL_MOONSTEP": "moonstep",
-	"TUTORIAL_NOVA": "nova",
-	"TUTORIAL_BREAK": "break",
-	"TUTORIAL_GRAZE": "graze",
-	"TUTORIAL_SOLO": "solo",
-	"TUTORIAL_FINISHER": "unleash",
-	"TUTORIAL_TOSS": "toss",
-}
-var _onboarding: bool = false
-var _onboarded: Dictionary = {}
+const BEACON_HINT_RADIUS: float = 128.0
+## What is met for the first time is explained on the spot (`Lessons`).
+var _lessons: Lessons = null
+## Whether the night already stood still when a lesson came up, as it does while a gift is chosen.
+var _lesson_was_paused: bool = false
+var _lesson_book: LessonBook = null
 ## Single screen-shake state so stacked kills do not each spawn a Tween.
 var _shake_power: float = 0.0
 var _shake_left: float = 0.0
@@ -1055,6 +1045,7 @@ func _ready() -> void:
 		"res://resources/wisp.tres", 0.5)
 	_gate.close()
 	_result.restart_requested.connect(_on_result_dismissed.bind(ResultAction.RESTART))
+	_result.go_on_requested.connect(_on_result_dismissed.bind(ResultAction.GO_ON))
 	_result.shrine_requested.connect(_on_result_dismissed.bind(ResultAction.SHRINE))
 	_result.continue_requested.connect(_on_continue_requested)
 	_result.continue_purchase_requested.connect(_on_continue_purchase_requested)
@@ -1063,6 +1054,7 @@ func _ready() -> void:
 	_ladder.closed.connect(_on_ladder_closed)
 	_pause.restart_requested.connect(_restart)
 	_pause.settings_requested.connect(_open_settings)
+	_pause.lessons_requested.connect(_open_lesson_book)
 	_pause.title_requested.connect(_return_to_title)
 	_pause.pause_changed.connect(_hud.set_banner_suppressed)
 	_pause.pause_changed.connect(_on_pause_changed)
@@ -1105,6 +1097,10 @@ func _ready() -> void:
 	_camera.force_update_scroll()
 	_stage.refresh()
 	_tutorial_origin = _player.position
+	_lessons = Lessons.new()
+	_lessons.name = "Lessons"
+	_lessons.closed.connect(_on_lesson_closed)
+	add_child(_lessons)
 	_begin_tutorial.call_deferred()
 	if _journey_resuming:
 		_journey_go_on.call_deferred()
@@ -1209,9 +1205,10 @@ func _journey_apply_early(snapshot: Dictionary) -> void:
 	_route[1] = int(saved_route[1])
 	_route[2] = int(saved_route[2])
 	var hero_path: String = str(snapshot["hero_path"])
-	# A refund after the save can lock the saved hero. Fall back to the
-	# default rather than refusing the whole journey.
+	# A refund after the save can lock the saved hero, and so can a purchase that this phone has not
+	# heard of yet. Fall back to the default rather than refusing the whole journey.
 	if not Vault.hero_open(hero_path):
+		_away_hero_path = hero_path
 		hero_path = Vault.HEROES[0]
 	_run_hero_path = hero_path
 	_run_hero = load(hero_path) as Hero
@@ -1253,7 +1250,6 @@ func _journey_apply_early(snapshot: Dictionary) -> void:
 	_night_rain = NightRain.new()
 	_journey_opening_played = bool(snapshot.get("opening_played", true))
 	_tutorial_step = 4
-	_onboarding = false
 
 
 ## Rebuild the saved segment through production methods: reset growth to base,
@@ -1345,8 +1341,6 @@ func _journey_restore_segment() -> void:
 	_spawn_timer = 1.2
 	_raid_left = 8.0
 	_invulnerable = CONTINUE_GRACE
-	_missile_core_help_shown = true
-	_ember_help_shown = true
 
 
 # --- keeping the place ----------------------------------------------------------
@@ -1584,7 +1578,7 @@ func _journey_snapshot_now(total: int, bump_checkpoint: bool = true) -> Dictiona
 		"zone_index": _zone_index,
 		"route": [_route[0], _route[1], _route[2]],
 		"run_seed": _run_seed,
-		"hero_path": _hero_path_for_run(),
+		"hero_path": _hero_path_for_run() if _away_hero_path.is_empty() else _away_hero_path,
 		"relic_stacks": stacks,
 		"level": _level,
 		"to_next": _to_next,
@@ -2015,10 +2009,11 @@ func _finish_result_action() -> void:
 	match action:
 		ResultAction.SHRINE:
 			_return_to_title(true)
+		ResultAction.GO_ON:
+			_go_on()
 		_:
-			# Win or lose, Retry starts over: the sealed defeat stays sealed
-			# and the reloaded scene begins a new journey. The button says
-			# so on screen.
+			# Retry starts over: the sealed defeat stays sealed and the
+			# reloaded scene begins a new journey. The button says so on screen.
 			_restart()
 
 
@@ -3507,7 +3502,8 @@ func _finish(won: bool) -> void:
 	_play_event_sfx(SFX_WON if won else SFX_LOST)
 	_result.show_result(
 		won, score, is_best, Ladder.makes_board(_board_score),
-		_places_seen_run.size(), _run_hero_path, _story_night)
+		_places_seen_run.size(), _run_hero_path, _story_night,
+		won and Journey.armed and Journey.has_valid_checkpoint())
 
 
 func _on_continue_requested() -> void:
@@ -3713,6 +3709,16 @@ func _restart() -> void:
 	# earned by then is paid first.
 	_journey_leave()
 	Journey.begin_fresh()
+	_open_again()
+
+
+## Went home with the light and wants on: the saved run opens at the gate it waits at.
+func _go_on() -> void:
+	Journey.begin_resume()
+	_open_again()
+
+
+func _open_again() -> void:
 	RunEntry.mark_from_title()
 	_analytics_track_run_end(
 		_analytics_run_end_reason if not _analytics_run_end_reason.is_empty() else "restart")
@@ -3775,6 +3781,10 @@ func _notification(what: int) -> void:
 			_settings.close()
 	elif _over:
 		return                                   # Do nothing on the result screen
+	elif _lessons.is_open():
+		_lessons.card.put_away()
+	elif _lesson_book != null and is_instance_valid(_lesson_book):
+		_lesson_book.close()
 	elif _map_guide != null and is_instance_valid(_map_guide):
 		_map_guide.put_away()
 	elif _run_choice.visible:
@@ -3830,6 +3840,7 @@ func _process(delta: float) -> void:
 	_dew_drop_cooldown = maxf(_dew_drop_cooldown - delta, 0.0)
 	_player.set_move_input(_stick.get_value())
 	_tick_tutorial()
+	_tick_lessons(delta)
 	_tick_shake(delta)
 	_tick_moment(delta)
 	_tick_weave(delta)
@@ -4806,18 +4817,21 @@ func _wave_reach(melee: Dictionary) -> float:
 ## Nearest spirit between two distances. Null if the band is empty.
 func _nearest_in_band(inner: float, outer: float) -> Node2D:
 	var best: Node2D = null
-	var best_distance_sq: float = outer * outer
-	var inner_sq: float = inner * inner
+	var best_far: float = outer
+	var shielded: Node2D = null
 	for spirit in _spirits:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
-		var distance_sq: float = spirit.global_position.distance_squared_to(
-			_player.global_position)
-		if distance_sq < inner_sq or distance_sq > best_distance_sq:
+		var far: float = Impact.apart(spirit, _player.global_position)
+		# A guardian is too wide to stand in the hole.
+		if (far < inner and spirit != _guardian) or far > best_far:
+			continue
+		if not Impact.can_hurt(spirit):
+			shielded = spirit
 			continue
 		best = spirit
-		best_distance_sq = distance_sq
-	return best
+		best_far = far
+	return best if best != null else shielded
 
 
 ## Full-circle test for one swing: the full moon, the orbit ring, and any arc
@@ -4861,8 +4875,7 @@ func _swing_at(target: Node2D) -> void:
 		_taken, Relic.Family.FULL_MOON)
 	# A swing may start for the crescent alone. What was saved up for one great blow waits
 	# until the blade itself reaches.
-	var in_reach: bool = target.global_position.distance_to(
-		_player.global_position) <= _player.attack_range
+	var in_reach: bool = Impact.apart(target, _player.global_position) <= _player.attack_range
 	if in_reach and (full_moon_evolved or full_moon_resonant):
 		if full_moon_evolved:
 			_full_moon_swings += 1
@@ -4907,7 +4920,8 @@ func _swing_at(target: Node2D) -> void:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
 		var to_spirit: Vector2 = spirit.global_position - _player.global_position
-		if to_spirit.length() > reach or to_spirit.length() < inner:
+		var far: float = Impact.apart(spirit, _player.global_position)
+		if far > reach or (far < inner and spirit != _guardian):
 			continue
 		# Outside the fan is also outside the drawn slash. Visible range and hit range stay the same.
 		if not _swing_arc_hits(direction.angle_to(to_spirit), half_arc, full_circle):
@@ -5650,10 +5664,6 @@ func _try_drop_missile_core(at: Vector2) -> void:
 	_regular_cores_outstanding += 1
 	_regular_core_progress_escrow = needed
 	_spawn_missile_core(at, false)
-	if not _missile_core_help_shown:
-		_missile_core_help_shown = true
-		_hud.announce(
-			tr("MISSILE_CORE_HELP"), Color(0.58, 0.88, 1.0, 1))
 
 
 func _spawn_missile_core(at: Vector2, ejected: bool) -> void:
@@ -5724,10 +5734,7 @@ func _mount_ring(many: int) -> void:
 	_ring.set_candidates(_spirits)
 	_ring.position = Vector2.ZERO
 	_ring.away = _storm_blows()
-	if _hero_for_run().attack_profile == Hero.AttackProfile.SAGE:
-		_ring.dart_reach = MoonRing.DART_FAR
-	_ring.sent.connect(_on_piece_sent)
-	_ring.came_back.connect(_on_piece_back)
+	_ring.bumped.connect(_on_piece_bumped)
 	_player.add_child(_ring)
 
 
@@ -5839,7 +5846,6 @@ func _on_missile_core_collected(was_ejected: bool) -> void:
 		_regular_cores_outstanding = maxi(_regular_cores_outstanding - 1, 0)
 		_regular_core_progress_escrow = 0
 		_first_missile_core_collected = true
-		_onboard("TUTORIAL_CORE")
 		_analytics_tutorial_step("core")
 	if _over:
 		return
@@ -6031,18 +6037,12 @@ func _feed_ember(at: Vector2, worth: float) -> bool:
 func _on_ember_collected(charge: float, at: Vector2) -> void:
 	if _over or (OS.is_debug_build() and _debug_hero_direction_capture_active):
 		return
-	var shown_charge: int = mini(roundi(_moonfire_charge + charge), 10)
 	_gain_moonfire(charge)
 	if not _capture_progress_frozen:
 		var gold: bool = charge >= _ember_value(true)
 		_hud.take_ember(get_viewport().get_canvas_transform() * at, gold)
 		_sparks.contact(at, Vector2.UP, Color(1.0, 0.82, 0.42) if gold else Color(0.5, 0.86, 1.0),
 			Impact.Weight.SOLID)
-	# Nobody who is ablaze needs to hear how to get there. The line waits for the next ember.
-	if not _ember_help_shown and not _moonfire_on:
-		_ember_help_shown = true
-		_hud.announce(tr("EMBER_HELP") % shown_charge,
-			Color(0.48, 0.86, 1.0, 1))
 	_pickup_sfx.pitch_scale = 1.16 if charge > EMBER_CHARGE else 0.96 \
 		+ 0.025 * float(int(_moonfire_charge) % 5)
 	_pickup_sfx.play()
@@ -6059,7 +6059,11 @@ func _fire_arrows(delta: float) -> void:
 
 	var target: Node2D = _nearest_in(_ranged_range)
 	if target == null:
+		target = _guardian_in_sight()
+	if target == null:
 		return                                   # Save the shot if nobody is in range
+	var carry: float = maxf(_ranged_range,
+		_player.global_position.distance_to(target.global_position))
 
 	_arrow_timer = _arrow_cooldown
 
@@ -6124,7 +6128,7 @@ func _fire_arrows(delta: float) -> void:
 			else Impact.Weight.SOLID if primary and volley <= 2 \
 			else Impact.Weight.LIGHT
 		arrow.speed = _ranged_speed
-		arrow.flight_time = _ranged_range / maxf(_ranged_speed, 1.0) + 0.12
+		arrow.flight_time = carry / maxf(_ranged_speed, 1.0) + 0.12
 		arrow.blast_radius = _ranged_blast
 		arrow.upgrade_rank = _missile_power + invest
 		arrow.awakened = _moonfire_on
@@ -6270,7 +6274,7 @@ func _nearest_many(reach: float, want: int) -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	var reach_sq: float = reach * reach
 	for spirit in _spirits:
-		if not is_instance_valid(spirit) or not spirit.is_attackable():
+		if not is_instance_valid(spirit) or not Impact.can_hurt(spirit):
 			continue
 		if _player.global_position.distance_squared_to(spirit.global_position) <= reach_sq:
 			found.append(spirit)
@@ -6285,16 +6289,29 @@ func _nearest_many(reach: float, want: int) -> Array[Node2D]:
 ## Nearest spirit inside this distance.
 func _nearest_in(reach: float) -> Node2D:
 	var best: Node2D = null
-	var best_distance_sq: float = reach * reach
+	var best_far: float = reach
+	var shielded: Node2D = null
 	for spirit in _spirits:
 		if not is_instance_valid(spirit) or not spirit.is_attackable():
 			continue
-		var distance_sq: float = spirit.global_position.distance_squared_to(
-			_player.global_position)
-		if distance_sq <= best_distance_sq:
-			best = spirit
-			best_distance_sq = distance_sq
-	return best
+		var far: float = Impact.apart(spirit, _player.global_position)
+		if far > best_far:
+			continue
+		# A blow on a shield is wasted, but only while there is nothing better to strike.
+		if not Impact.can_hurt(spirit):
+			shielded = spirit
+			continue
+		best = spirit
+		best_far = far
+	return best if best != null else shielded
+
+
+## The guardian, if it stands where the hero can see it.
+func _guardian_in_sight() -> Node2D:
+	if _guardian == null or not is_instance_valid(_guardian) or not _guardian.is_attackable() \
+			or Impact.apart(_guardian, _player.global_position) > GUARDIAN_SIGHT:
+		return null
+	return _guardian
 
 
 ## Shake the screen briefly.
@@ -6446,7 +6463,7 @@ func _moonstep(from: Vector2) -> void:
 	_numbers.shout(tr("MOONSTEP"), at, MOON_MINT, _player)
 	_play_hero_sfx(SFX_MOONSTEP)
 	Haptics.play(Haptics.THUMP, 0.7)
-	_onboard("TUTORIAL_MOONSTEP")
+	_teach("moonstep")
 
 
 ## A bullet has brushed past. The hands quicken, the ring fills, and a full ring answers.
@@ -6465,7 +6482,7 @@ func _on_graze(at: Vector2, missile: bool) -> void:
 	if full:
 		_moonlit_return()
 	else:
-		_onboard("TUTORIAL_GRAZE")
+		_teach("graze")
 
 
 func _tick_weave(delta: float) -> void:
@@ -6493,7 +6510,7 @@ func _say_when_ready(ready_before: bool) -> void:
 	if _finisher.is_ready() and not ready_before:
 		_numbers.shout(tr("FINISHER_READY"), _player.global_position, Color(1.0, 0.84, 0.36), _player)
 		_play_reward_sfx(SFX_READY)
-		_onboard("TUTORIAL_FINISHER")
+		_teach("unleash", Callable(), _on_finisher_pressed)
 
 
 func _sync_finisher() -> void:
@@ -6513,20 +6530,20 @@ func _hero_seen() -> Rect2:
 	return Rect2(feet + Vector2(-20.0, -60.0), Vector2(40.0, 66.0))
 
 
-## A saved piece goes for somebody who came too near.
-func _on_piece_sent(dart: MoonRing.Dart) -> void:
-	dart.damage = skill_damage(DART_DAMAGE)
-	_finisher.send_one()
+## Somebody ran into a saved piece: it is used up, they fall or fly, and so does whoever stands by.
+func _on_piece_bumped(body: Node2D, at: Vector2) -> void:
+	_finisher.use_one()
 	_sync_finisher()
-	_play_world_sfx(SFX_IMPACT, 8.0, randf_range(1.25, 1.4))
-
-
-func _on_piece_back() -> void:
-	if not _storm_blows():
-		var ready_before: bool = _finisher.is_ready()
-		_finisher.take_back()
-		_sync_finisher()
-		_say_when_ready(ready_before)
+	var centre: Vector2 = Impact.body_centre(body)
+	var damage: int = skill_damage(BUMP_DAMAGE)
+	for spirit in _spirits.duplicate():
+		if is_instance_valid(spirit) and spirit.is_attackable() and (spirit == body or
+				Impact.body_centre(spirit).distance_to(centre) <= BUMP_REACH + Impact.body_radius(spirit)):
+			Impact.strike(spirit, damage, _player.global_position, Impact.Weight.HEAVY)
+	_sparks.ring(centre, BUMP_REACH + 8.0, _hero_for_run().projectile_primary, 0.26, 5.0)
+	_sparks.contact(at, _player.global_position.direction_to(centre), _hero_for_run().projectile_primary, Impact.Weight.HEAVY)
+	_shake(1.4)
+	_play_world_sfx(SFX_CUT, 3.0, randf_range(0.86, 1.0))
 
 
 func _storm_blows() -> bool:
@@ -6547,10 +6564,11 @@ func _can_unleash() -> bool:
 		or (_ring != null and is_instance_valid(_ring) and _ring.away))
 
 
-## The finisher's button. Nothing is wasted: too early, or with nobody in reach, everything goes on
-## circling and the button only shakes its head.
+## The finisher's button. Nothing is wasted: too early, or with nobody in reach who can be hurt,
+## everything goes on circling and the button only shakes its head.
 func _on_finisher_pressed() -> void:
-	if not _can_unleash() or _nearest_in(BladeStorm.reach_of(_hero_for_run().attack_profile)) == null:
+	var near: Node2D = _nearest_in(BladeStorm.reach_of(_hero_for_run().attack_profile)) if _can_unleash() else null
+	if near == null or not Impact.can_hurt(near):
 		_finisher_button.refuse()
 		return
 	_unleash()
@@ -6693,7 +6711,9 @@ func _tick_solo(delta: float) -> void:
 	best.play_solo(tune)
 	_solo_left = SpiritSolo.gap(_cycle) * randf_range(0.85, 1.2)
 	_play_world_sfx(SFX_BREATH, 9.0, 1.5)
-	_onboard("TUTORIAL_TOSS" if tune == SpiritSolo.Tune.TOSS else "TUTORIAL_SOLO")
+	var soloist: int = best.get_instance_id()
+	_teach("toss" if tune == SpiritSolo.Tune.TOSS else "solo", func() -> Array[Rect2]:
+		return _lit([instance_from_id(soloist)], 50.0, 66.0))
 
 
 func _on_solo_silenced(at: Vector2, bullets: int) -> void:
@@ -6757,7 +6777,7 @@ func _burst_nova() -> void:
 	Haptics.play(Haptics.THUMP, 1.0)
 	# A card that is due would wipe the words off at once. Then the next burst explains itself.
 	if _owed <= 0:
-		_onboard("TUTORIAL_NOVA")
+		_teach("nova")
 	_queue_combat_hud()
 
 
@@ -6772,7 +6792,7 @@ func _on_guardian_broken(at: Vector2) -> void:
 	_shake(4.0)
 	_play_reward_sfx(SFX_OVERCHARGE, 1.1)
 	Haptics.play(Haptics.THUMP, 1.0)
-	_onboard("TUTORIAL_BREAK")
+	_teach("break")
 
 
 ## Loop the whole BGM sample. The baked loops start and end at exact zero, so the
@@ -7337,6 +7357,8 @@ func _offer_relic() -> void:
 	_owed -= 1
 	_relic.cycle = _cycle
 	_relic.open()
+	if Journey.armed and _cycle <= Lessons.BASICS_UNTIL and not Onboarding.is_done("gift"):
+		_explain_gifts()
 
 
 func _try_open_cycle_reward() -> void:
@@ -7931,7 +7953,8 @@ func _draw_up_map() -> void:
 ## Once in a player's life: the map held up large, with the way to the first fire drawn on it. The
 ## night waits meanwhile. It comes when nothing else has the screen, and never to a machine.
 func _show_map_guide(delta: float) -> void:
-	if not Journey.armed or _over or _capture_progress_frozen or Onboarding.is_done("map"):
+	if not Journey.armed or _over or _capture_progress_frozen or Onboarding.is_done("map") \
+			or not Onboarding.is_done("move") or _lessons.is_open():
 		return
 	if _strip_blocked() or get_tree().paused or _guardian != null or _escape_active:
 		_map_guide_wait = MAP_GUIDE_WAIT
@@ -7949,12 +7972,14 @@ func _show_map_guide(delta: float) -> void:
 	_hud.set_banner_suppressed(true)
 	_map_guide = MapGuide.new()
 	_map_guide.finished.connect(_on_map_guide_finished)
-	_relic.add_sibling(_map_guide)
+	_dialogue.add_sibling(_map_guide)
 	_map_guide.open(_hud.minimap, _room, _hud.map_paper())
 
 
 func _on_map_guide_finished() -> void:
 	_map_guide = null
+	_lessons.rest()
+	_invulnerable = maxf(_invulnerable, 1.0)
 	_hud.set_banner_suppressed(false)
 	_stick.set_active(true)
 	_pause.set_available(true)
@@ -8313,7 +8338,6 @@ func _on_dash_pressed() -> void:
 		return
 	_analytics_tutorial_step("dash")
 	_journey_tip_learned("dash")
-	_advance_beacon_hint()
 	if _skills != null:
 		_skills.on_dash(from, from + direction.normalized() * Player.DASH_SPEED * Player.DASH_SECONDS)
 	if Relic.family_resonant(_taken, Relic.Family.STARFALL):
@@ -8365,20 +8389,10 @@ func _begin_tutorial() -> void:
 		# A journey continued deep in needs no lessons, but tonight still has something to say.
 		_open_run_story()
 		return
-	_tutorial_step = 1
-	_onboarding = true
+	# How far this run's first steps have come, for the numbers and the store pictures. What is explained
+	# to a player, and when, is up to `Lessons`.
+	_tutorial_step = 1 if _journey_should_teach("move") else 4
 	_open_run_story()
-	# Learned tips do not repeat on a later journey: enter at the first
-	# unlearned step instead. Tests and capture always enter at step 1.
-	if _journey_should_teach("move"):
-		_hud.announce(tr("TUTORIAL_MOVE"), Color(0.74, 0.9, 1.0, 1), ONBOARD_HOLD)
-		return
-	_tutorial_step = 2
-	if _journey_should_teach("dash"):
-		_hud.announce(tr("TUTORIAL_DASH"), Color(0.76, 0.88, 1.0, 1), ONBOARD_HOLD)
-		return
-	if not _journey_should_teach("beacon"):
-		_tutorial_step = 4
 
 
 ## Open the story of a run.
@@ -8411,63 +8425,186 @@ func _open_run_story() -> void:
 	_open_night()
 
 
-## Teach a first-seen concept once, on the spot.
-##
-## Do not show during capture — the banner would land in the store shot.
-func _onboard(key: String) -> void:
-	var learned_key: String = str(ONBOARD_JOURNEY_KEYS.get(key, ""))
-	# What is met in the middle of a fight is explained in a continued journey too.
-	var moment: bool = Journey.armed and learned_key in Onboarding.MOMENT_KEYS
-	if (not _onboarding and not moment) or _over or _capture_progress_frozen:
+# --- lessons --------------------------------------------------------------------
+
+## Ask for the lesson about something that has just been met. Only a player is taught: tests and store
+## pictures meet the night as it is. `spots` says what to light; without it `_lesson_spots()` knows.
+func _teach(key: String, spots: Callable = Callable(), press: Callable = Callable()) -> void:
+	if not Journey.armed or _over or _capture_progress_frozen or Onboarding.is_done(key):
 		return
-	if _onboarded.get(key, false):
+	# Whoever comes back deep into a journey knows how to walk, but not what is new in a fight.
+	if key in Onboarding.KEYS and key not in Lessons.FOR_ALL and _cycle > Lessons.BASICS_UNTIL:
 		return
-	if not learned_key.is_empty() and not _journey_should_teach(learned_key):
-		_onboarded[key] = true
+	if key in Lessons.LATER and _lit_count == 0 and _cycle == 1:
 		return
-	_onboarded[key] = true
-	if not learned_key.is_empty():
-		_journey_tip_learned(learned_key)
-	_hud.announce(tr(key), Color(0.82, 0.92, 1.0, 1), ONBOARD_HOLD)
+	# What circles comes first, then what all of it together can do. The six are kept until then.
+	if key == "unleash" and not Onboarding.is_done("blade"):
+		return
+	_lessons.want(key, spots if spots.is_valid() else _lesson_spots.bind(key), press)
 
 
-## Open the beacon tip once. Called from both dash and beacon approach.
-func _advance_beacon_hint() -> void:
-	if _tutorial_step != 2:
+## Where the bodies of `things` are on the screen, for a pool of light. Those out of sight are left out.
+func _lit(things: Array, wide: float, tall: float) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	var sight: Rect2 = get_viewport().get_visible_rect().grow(-26.0)
+	for thing: Variant in things:
+		if not is_instance_valid(thing) or (thing as Node).is_queued_for_deletion():
+			continue
+		var feet: Vector2 = get_viewport().get_canvas_transform() * (thing as Node2D).global_position
+		if sight.has_point(feet):
+			rects.append(Rect2(feet - Vector2(wide * 0.5, tall * 0.86), Vector2(wide, tall)))
+	return rects
+
+
+## What each lesson is about, where it is right now. An empty list says that it is gone.
+func _lesson_spots(key: String) -> Array[Rect2]:
+	var hero: Array[Rect2] = [_hero_seen()]
+	match key:
+		"auto":
+			return _lit([_nearest_in(200.0)], 46.0, 60.0)
+		"dash":
+			return [_dash_button.get_global_rect()]
+		"beacon":
+			return _lit([_nearest_dark_beacon()], 74.0, 96.0)
+		"gate":
+			return [_hud.map_paper()] if _escape_active else [] as Array[Rect2]
+		"heart":
+			return [_hud.hearts_seen()]
+		"ember":
+			var embers: Array[Rect2] = _lit([_nearest_of("moon_embers", 130.0)], 34.0, 40.0)
+			# Picked up before there was time for it: then it is in the gauge.
+			if not embers.is_empty() or _moonfire_charge > 0.0:
+				embers.append(_hud.embers_seen())
+			return embers
+		"core":
+			var cores: Array[Rect2] = _lit([_nearest_of("missile_cores", 170.0)], 40.0, 46.0)
+			if not cores.is_empty() or _missile_power > 0:
+				cores.append(_hud.fireworks_seen())
+			return cores
+		"blade":
+			if _ring == null or not is_instance_valid(_ring) or _ring.away or _ring.forged <= 0:
+				return []
+			return [_hero_seen().grow_individual(30.0, 6.0, 30.0, 12.0), _finisher_button.get_global_rect()]
+		"unleash":
+			return [_finisher_button.get_global_rect(), _hero_seen().grow_individual(30.0, 6.0, 30.0, 12.0)] \
+				if _finisher.is_ready() else [] as Array[Rect2]
+		"guardian", "break":
+			return _lit([_guardian], 116.0, 132.0) if _guardian != null else [] as Array[Rect2]
+	return hero
+
+
+func _nearest_of(group: StringName, reach: float) -> Node2D:
+	var best: Node2D = null
+	var least: float = reach
+	for thing: Node in get_tree().get_nodes_in_group(group):
+		var far: float = (thing as Node2D).global_position.distance_to(_player.global_position)
+		if far < least and not thing.is_queued_for_deletion():
+			least = far
+			best = thing
+	return best
+
+
+## What is learned by walking into it: the arena looks round for whatever has not been explained yet.
+func _look_for_lessons() -> void:
+	if not Journey.armed or Onboarding.all_tips_done():
 		return
-	_tutorial_step = 3
-	if not _onboarding or _over or _capture_progress_frozen:
+	if _finisher.pieces() > 0:
+		_teach("blade")
+	if _finisher.is_ready():
+		_teach("unleash", Callable(), _on_finisher_pressed)
+	if _cycle > Lessons.BASICS_UNTIL:
 		return
-	if _journey_should_teach("beacon"):
-		_hud.announce(tr("TUTORIAL_BEACON"), Color(1.0, 0.82, 0.48, 1), ONBOARD_HOLD)
+	_teach("move")
+	# One thing after the other: who is near, then how to get away from them.
+	if not Onboarding.is_done("auto"):
+		if _nearest_in(150.0) != null:
+			_teach("auto")
+	elif not Onboarding.is_done("dash") and _nearest_in(84.0) != null:
+		_teach("dash", Callable(), _on_dash_pressed)
+	if not Onboarding.is_done("beacon"):
+		var beacon: Node2D = _nearest_dark_beacon()
+		if beacon != null and beacon.position.distance_to(_player.position) < BEACON_HINT_RADIUS:
+			_teach("beacon")
+	if not Onboarding.is_done("ember") and _nearest_of("moon_embers", 110.0) != null:
+		_teach("ember")
+	if not Onboarding.is_done("core") and (_missile_power > 0 or _nearest_of("missile_cores", 150.0) != null):
+		_teach("core")
+	if _escape_active:
+		_teach("gate")
+
+
+func _tick_lessons(delta: float) -> void:
+	if _guardian != null and is_instance_valid(_guardian) and not Onboarding.is_done("guardian") \
+			and not _lit([_guardian], 1.0, 1.0).is_empty():
+		_teach("guardian")
+	_look_for_lessons()
+	var free: bool = not (_over or _strip_blocked() or get_tree().paused or _storm_blows()
+		or _capture_progress_frozen or _map_guide != null)
+	var key: String = _lessons.tick(delta, free)
+	if not key.is_empty():
+		_open_lesson(key)
+
+
+## The night stands still until the slip is put away, and goes on from the same moment.
+func _open_lesson(key: String) -> void:
+	if not STORE_CAPTURE_BOOT.read_request().is_empty():
+		_lessons.clear()
+		return
+	_lesson_was_paused = get_tree().paused
+	if not _lesson_was_paused:
+		_player.set_move_input(Vector2.ZERO)
+		_stick.set_active(false)
+		_pause.set_available(false)
+		_hud.set_banner_suppressed(true)
+		get_tree().paused = true
+	var hero: Hero = _hero_for_run()
+	var guard: String = StageShots.GUARDS[hero.attack_profile]
+	_lessons.show(key, _dialogue, guard, StageShots.GUARD_TONES.get(guard, hero.projectile_primary))
+
+
+## Over the cards, as soon as they lie where they belong.
+func _explain_gifts() -> void:
+	await get_tree().create_timer(0.35, true).timeout
+	if not _relic.visible or _over or _lessons.is_open():
+		return
+	_teach("gift", func() -> Array[Rect2]: return [_relic.cards_seen()])
+	if _lessons.is_waiting("gift"):
+		_open_lesson("gift")
+
+
+func _on_lesson_closed(key: String) -> void:
+	if _lesson_was_paused:
+		return
+	_hud.set_banner_suppressed(false)
+	_stick.set_active(true)
+	_pause.set_available(true)
+	get_tree().paused = false
+	# The thumb was off the glass. Nobody is hit while it finds its way back.
+	_invulnerable = maxf(_invulnerable, 1.0)
+	if key == "move":
+		# A few steps to try it, then where to.
+		_map_guide_wait = 2.0
+
+
+func _open_lesson_book() -> void:
+	_pause.set_overlay_visible(false)
+	_lesson_book = LessonBook.new()
+	var hero: Hero = _hero_for_run()
+	_lesson_book.guard = StageShots.GUARDS[hero.attack_profile]
+	_lesson_book.tone = StageShots.GUARD_TONES.get(_lesson_book.guard, hero.projectile_primary)
+	_lesson_book.closed.connect(func() -> void:
+		_lesson_book = null
+		_pause.set_overlay_visible(true))
+	_dialogue.add_sibling(_lesson_book)
 
 
 func _tick_tutorial() -> void:
-	# That attacks fire on their own is taught by **distance moved**, not by spawn.
-	# On spawn the banner pops at a timer-chosen random moment and collides with checks that watch
-	# whether leftover tips have cleared.
-	if _onboarding and _tutorial_step >= 2 \
-			and _player.position.distance_to(_tutorial_origin) > 96.0:
-		_onboard("TUTORIAL_AUTO_ATTACK")
-	# Beacon rules are this whole game. Teaching them only on dash-button press means anyone who never
-	# presses the button never sees them. Also open when a beacon is close enough to enter the screen —
-	# whichever comes first.
-	if _tutorial_step == 2:
-		for beacon in _beacons:
-			if not is_instance_valid(beacon) or not beacon.visible or beacon.lit:
-				continue
-			if _player.position.distance_to(beacon.position) < BEACON_HINT_RADIUS:
-				_advance_beacon_hint()
-				break
 	if _tutorial_step != 1:
 		return
 	if _player.position.distance_to(_tutorial_origin) < 28.0:
 		return
 	_tutorial_step = 2
 	_analytics_tutorial_step("move")
-	_journey_tip_learned("move")
-	if _journey_should_teach("dash"):
-		_hud.announce(tr("TUTORIAL_DASH"), Color(0.76, 0.88, 1.0, 1), ONBOARD_HOLD)
 
 
 ## Contact with a spirit. Screen flashes red and one heart drops.
@@ -8495,7 +8632,7 @@ func _on_player_hit(from_position: Vector2) -> void:
 		return
 	_play_hero_sfx(SFX_HURT)
 	_set_health(_health - Expedition.hit_weight(_cycle))
-	_onboard("TUTORIAL_HEART")
+	_teach("heart")
 	_eject_missile_power()
 	_weave.spill()
 	# One mistake is one heart: what flies near goes out with it, and the hero steps on in clear air.

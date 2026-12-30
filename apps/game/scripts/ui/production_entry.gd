@@ -417,6 +417,9 @@ func _begin_planned_entry(fresh: bool) -> void:
 		if str(plan.get("code", "")) == "needs_lodge":
 			_begin_lodge_visit(host)
 			return
+		# Something changed since the card was painted. A button that does nothing looks broken, so
+		# the card shows how things stand now.
+		_refresh_identity()
 		return
 	_fresh_confirmed = false
 	_load_fresh = fresh

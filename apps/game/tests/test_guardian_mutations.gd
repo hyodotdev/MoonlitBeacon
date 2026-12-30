@@ -227,7 +227,8 @@ func _test_aegis() -> void:
 			up = true
 			break
 	_expect_true(up, "a shield ring stands up")
-	_expect_true(not bool(spirit.call("is_attackable")), "nothing targets a shielded guardian")
+	_expect_true(bool(spirit.call("is_attackable")), "the hero goes on striking a shielded guardian")
+	_expect_true(not Impact.can_hurt(spirit), "what is used up by a hit waits for the shield to fall")
 	var before: int = int(spirit.get("_health"))
 	spirit.call("take_damage", 500, Vector2.ZERO)
 	_expect_equal(int(spirit.get("_health")), before, "a hit does nothing behind the ring")
@@ -242,7 +243,7 @@ func _test_aegis() -> void:
 			down = true
 			break
 	_expect_true(down, "the ring falls after a few seconds")
-	_expect_true(bool(spirit.call("is_attackable")), "attackable again")
+	_expect_true(Impact.can_hurt(spirit), "and it can be hurt again")
 	spirit.call("take_damage", 40, Vector2.ZERO)
 	_expect_true(int(spirit.get("_health")) < full, "damage lands once it is down")
 	spirit.free()

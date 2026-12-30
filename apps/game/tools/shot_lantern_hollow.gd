@@ -611,7 +611,6 @@ func _place_gate_rim(arena: Node2D, rim: String) -> void:
 	# hero, not the tutorial, so finish the ladder and clear its banner the
 	# way `_spend` quiets stray voice lines. Production behavior untouched.
 	arena.set("_tutorial_step", 4)
-	arena.set("_onboarding", false)
 	(arena.get("_hud") as Control).clear_banner()
 	var gate: Node2D = arena.get("_gate") as Node2D
 	var player: Node2D = arena.get("_player") as Node2D

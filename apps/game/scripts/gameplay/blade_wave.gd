@@ -58,12 +58,13 @@ func advance(delta: float, spirits: Array) -> int:
 		if _cut.has(spirit.get_instance_id()) or not spirit.call("is_attackable"):
 			continue
 		var offset: Vector2 = spirit.global_position - origin
-		if offset.length() > radius:
+		var far: float = Impact.apart(spirit, origin)
+		if far > radius:
 			continue
 		if not full_circle and absf(angle_difference(angle, offset.angle())) > half:
 			continue
 		# What stands behind the blade's own reach was missed by the blade: not the wave's to cut.
-		if offset.length() < start - 12.0:
+		if far < start - 12.0:
 			continue
 		spare(spirit)
 		Impact.strike(spirit, damage, origin, weight)

@@ -243,7 +243,7 @@ func on_card_chosen() -> void:
 	_burst_pop = 1.0
 	var damage: int = host.call("skill_damage", 4.0 + 2.0 * float(_burst_stacks))
 	for spirit in host.call("skill_targets"):
-		if is_instance_valid(spirit) and spirit.is_attackable() \
+		if is_instance_valid(spirit) and Impact.can_hurt(spirit) \
 				and spirit.global_position.distance_to(_burst_at) <= _burst_reach:
 			Impact.strike(spirit, damage, _burst_at, Impact.Weight.HEAVY)
 	host.call("skill_flash", Color(1.0, 0.86, 0.5, 0.2))
@@ -271,7 +271,7 @@ func _trail_lands(at: Vector2, damage: int) -> void:
 	if host == null or not is_inside_tree():
 		return
 	for spirit in host.call("skill_targets"):
-		if not is_instance_valid(spirit) or not spirit.is_attackable():
+		if not is_instance_valid(spirit) or not Impact.can_hurt(spirit):
 			continue
 		var offset: Vector2 = spirit.global_position - at
 		offset.y /= GroundBurst.SQUASH
@@ -354,7 +354,7 @@ func _nearest_target(from: Vector2, reach: float) -> Node2D:
 	var best: Node2D = null
 	var best_distance: float = reach * reach
 	for spirit in host.call("skill_targets"):
-		if not is_instance_valid(spirit) or not spirit.is_attackable():
+		if not is_instance_valid(spirit) or not Impact.can_hurt(spirit):
 			continue
 		var distance: float = spirit.global_position.distance_squared_to(from)
 		if distance < best_distance:
@@ -369,13 +369,13 @@ func _call_comet(player: Node2D) -> void:
 	var best_score: int = 0
 	var candidates: Array = host.call("skill_targets")
 	for spirit in candidates:
-		if not is_instance_valid(spirit) or not spirit.is_attackable():
+		if not is_instance_valid(spirit) or not Impact.can_hurt(spirit):
 			continue
 		if spirit.global_position.distance_to(player.global_position) > COMET_RANGE:
 			continue
 		var score: int = 0
 		for other in candidates:
-			if is_instance_valid(other) and other.is_attackable() \
+			if is_instance_valid(other) and Impact.can_hurt(other) \
 					and other.global_position.distance_to(spirit.global_position) <= COMET_RADIUS:
 				score += 1
 		if score > best_score:
@@ -398,7 +398,7 @@ func _comet_lands(at: Vector2, damage: int) -> void:
 	if host == null or not is_inside_tree():
 		return
 	for spirit in host.call("skill_targets"):
-		if not is_instance_valid(spirit) or not spirit.is_attackable():
+		if not is_instance_valid(spirit) or not Impact.can_hurt(spirit):
 			continue
 		var offset: Vector2 = spirit.global_position - at
 		offset.y /= GroundBurst.SQUASH

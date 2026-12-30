@@ -59,7 +59,6 @@ func _ready() -> void:
 
 func _embers() -> void:
 	var hero: Node2D = _arena.get_node("Player") as Node2D
-	_arena.set("_ember_help_shown", true)
 	for at: Vector2 in [Vector2(-90, -20), Vector2(-60, 34), Vector2(64, -34), Vector2(96, 16), Vector2(50, 44)]:
 		_arena.call("_drop_moon_ember", hero.position + at, at.x == 96.0)
 	await _wait(1.0)

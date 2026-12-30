@@ -379,7 +379,9 @@ func _push() -> void:
 			continue
 		var off: Vector2 = _on_floor(spirit) - _middle
 		off.y /= GroundBurst.SQUASH
-		if off.length() <= out + float(style["radius"]):
+		# A guardian is met at the edge of its body, not at its feet.
+		var inside: float = spirit.global_position.distance_to(_middle) - Impact.apart(spirit, _middle)
+		if off.length() - inside <= out + float(style["radius"]):
 			_struck[spirit.get_instance_id()] = age
 			_blow(spirit, _middle, Impact.Weight.HEAVY)
 	_clear_bullets(_middle, out)
@@ -447,8 +449,8 @@ static func _on_floor(body: Node2D) -> Vector2:
 func _near(at: Vector2, reach: float) -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for body in _spirits:
-		if is_instance_valid(body) and body.is_attackable() \
-				and body.global_position.distance_squared_to(at) <= reach * reach:
+		if is_instance_valid(body) and Impact.can_hurt(body) \
+				and Impact.apart(body, at) <= reach:
 			found.append(body)
 	return found
 

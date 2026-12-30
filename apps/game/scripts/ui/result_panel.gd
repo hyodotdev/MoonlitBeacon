@@ -6,6 +6,8 @@ extends Control
 ## Chapter 14: score lines count up one by one, then the rank stamp lands.
 
 signal restart_requested
+## Went home with the light: the run waits at the next gate, and this goes on from there.
+signal go_on_requested
 signal shrine_requested
 ## Spend a coin and continue in place.
 signal continue_requested
@@ -69,6 +71,8 @@ var _shown: Array[int] = []
 var _sum_shown: int = 0
 var _score: Score = null
 var _is_best: bool = false
+## Whether the run that ended here is still saved.
+var _goes_on: bool = false
 var _reveal: Tween = null
 var _reveal_finished: bool = false
 
@@ -83,7 +87,7 @@ func _ready() -> void:
 
 func show_result(
 	won: bool, score: Score, is_best: bool, can_record: bool = false,
-	places_restored: int = -1, hero_path: String = "", night: int = 0
+	places_restored: int = -1, hero_path: String = "", night: int = 0, goes_on: bool = false
 ) -> void:
 	_accepting = false
 	_reveal_finished = false
@@ -112,8 +116,13 @@ func show_result(
 	# continue then treats a win like a death, so it is only on a loss.
 	_continue.visible = not won
 	# A lost run is over: Retry starts over from the beginning, never from
-	# the defeated segment. A settled run keeps the plain fresh-run retry.
-	if not won:
+	# the defeated segment. A run that went home is saved, so the first button goes on with it:
+	# until 5.3.1 it read "Go again" and threw the saved run away without a word. Starting over
+	# is the title's, which asks first.
+	_goes_on = won and goes_on
+	if _goes_on:
+		_retry.text = tr("RESULT_GO_ON")
+	elif not won:
 		_retry.text = tr("RESULT_START_OVER")
 	else:
 		_retry.text = tr("RESULT_RETRY")
@@ -422,7 +431,10 @@ func _request_restart() -> void:
 	if not _accepting or _retry.disabled:
 		return
 	_accepting = false
-	restart_requested.emit()
+	if _goes_on:
+		go_on_requested.emit()
+	else:
+		restart_requested.emit()
 
 
 func _request_shrine() -> void:

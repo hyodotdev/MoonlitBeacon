@@ -387,14 +387,12 @@ func follow_guards(ring: MoonRing, hero: Vector2) -> void:
 		_glow(hero + off, 30.0 * size / GUARD_SIZE, Color(guard_tone, 0.3))
 		_glow(hero + before, 15.0, Color(guard_tone, 0.22))
 
-
-	for dart: MoonRing.Dart in ring.darts:
-		var at: Vector2 = dart.at + dart.way * MoonRing.DART_SPEED \
-			* Engine.get_physics_interpolation_fraction() / float(Engine.physics_ticks_per_second)
-		var spins: bool = guard in ["fan", "star", "dark_moon"]
-		put(guard, at, dart.way, size * 1.35, Color(guard_tone, 1.0), _clock * 19.0 if spins else 0.0)
-		_tail_of(at, dart.way, 62.0, 22.0, Color(guard_tone, 0.85))
-		_glow(at, 46.0, Color(guard_tone.lerp(Color.WHITE, 0.3), 0.6))
+	# One that was used up goes on through whoever ran into it, grows and is gone.
+	for shard: MoonRing.Shard in ring.shards:
+		var over: float = clampf(shard.age / MoonRing.SHARD_LIFE, 0.0, 1.0)
+		put(guard, shard.at, shard.way, size * (1.25 + 0.75 * over), Color(guard_tone, 1.0 - over * over), over * 9.0)
+		_tail_of(shard.at, shard.way, 54.0 * (1.0 - over), 24.0, Color(guard_tone, 0.9 * (1.0 - over)))
+		_glow(shard.at, 40.0 + 40.0 * over, Color(guard_tone.lerp(Color.WHITE, 0.45), 0.8 * (1.0 - over)))
 
 
 ## A finisher: what circled the hero, thrown. The dearer the hero, the more there is to see.

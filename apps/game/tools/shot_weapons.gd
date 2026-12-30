@@ -388,7 +388,6 @@ func _settle_arena(arena: Node2D) -> void:
 	if tools != null:
 		(tools as Control).visible = false
 	arena.set("_tutorial_step", 4)
-	arena.set("_onboarding", false)
 	arena.set("_capture_progress_frozen", true)
 	(arena.get_node("Ui/Hud") as Control).call("set_banner_suppressed", true)
 	var voice: Node = arena.get("_voice_panel") as Node

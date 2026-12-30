@@ -588,7 +588,7 @@ func _test_defeat_and_cashout_result_copy() -> void:
 		"a lost run seals its defeat")
 	arena.queue_free()
 	await get_tree().process_frame
-	# A cashout keeps the plain fresh-run retry and its alive checkpoint.
+	# A cashout keeps its alive checkpoint, and the first button goes on with it.
 	_begin_human_fresh()
 	var settled: Node2D = ARENA_SCENE.instantiate() as Node2D
 	add_child(settled)
@@ -598,8 +598,8 @@ func _test_defeat_and_cashout_result_copy() -> void:
 	await get_tree().process_frame
 	var retry_after_win: Button = settled.get_node(
 		"Ui/Result/Actions/Retry") as Button
-	_expect_equal(retry_after_win.text, tr("RESULT_RETRY"),
-		"a settled run keeps the fresh-run retry")
+	_expect_equal(retry_after_win.text, tr("RESULT_GO_ON"),
+		"a settled run goes on with what is saved")
 	_expect_false((settled.get_node(
 		"Ui/Result/Actions/Continue") as Button).visible,
 		"a settled run offers no paid continue")
@@ -713,14 +713,14 @@ func _test_opening_continuous_input() -> void:
 		"the fresh opening opens no dialogue")
 	_expect_equal(int(arena.get("_tutorial_step")), 1, "guidance starts at step 1")
 	var banner: Label = (arena.get_node("Ui/Hud") as Control).get("_banner") as Label
-	_expect_true(banner.visible and banner.text == tr("TUTORIAL_MOVE"),
-		"the first instruction shows while unpaused")
+	_expect_false(banner.visible, "no line runs across the opening")
+	_expect_true((arena.get("_lessons") as Lessons).is_waiting("move"), "how to walk is about to be explained")
 	var before: Vector2 = (arena.get_node("Player") as Node2D).position
 	(arena.get_node("Player") as Node2D).position = before + Vector2(100, 0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_expect_equal(int(arena.get("_tutorial_step")), 2,
-		"moving while the instruction shows advances guidance")
+		"moving advances guidance")
 	_expect_false(get_tree().paused, "guidance advances without pausing")
 	_expect_equal(int(arena.get("_story_night")), 1, "a new save opens on the first night")
 	_expect_false(Chronicle.has("night_1"), "a night is written down only once it is over")
@@ -739,7 +739,8 @@ func _test_opening_continuous_input() -> void:
 	_expect_equal(int(relaunched.get("_tutorial_step")), 4,
 		"learned guidance stays finished on relaunch")
 	var banner_after: Label = (relaunched.get_node("Ui/Hud") as Control).get("_banner") as Label
-	_expect_false(banner_after.visible, "no learned tip repeats on relaunch")
+	_expect_false(banner_after.visible, "no line on relaunch")
+	_expect_false((relaunched.get("_lessons") as Lessons).is_waiting("move"), "no learned tip repeats on relaunch")
 	_expect_true(relaunched.get_node_or_null("Ui/ActCard") == null,
 		"the relaunch builds no act card either")
 	relaunched.queue_free()

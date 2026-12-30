@@ -557,8 +557,30 @@ func _become_elite() -> void:
 ##
 ## Exclude materializing and perishing.
 ## Hitting something with no body only swings the blade through air.
+##
+## A shield ring does not count here: the hero goes on striking and the blows glance off. Until 5.3.1
+## the hands simply stopped for as long as the ring stood, and that read as a game that had broken.
 func is_attackable() -> bool:
-	return not _perishing and _materialized and _aegis_left <= 0.0
+	return not _perishing and _materialized
+
+
+## A shield ring stands round it and nothing hurts. What is used up by a hit waits (`Impact.can_hurt`).
+func is_shielded() -> bool:
+	return _aegis_left > 0.0
+
+
+## How far away it stands, for a weapon's reach. An ordinary spirit is measured from its feet. A guardian
+## is as wide as five of them and grows with every cycle, so it is measured from the edge of its body, as
+## if an ordinary spirit stood there: what looks near enough is near enough.
+func apart_from(at: Vector2) -> float:
+	var far: float = global_position.distance_to(at)
+	if kind == null or kind.behavior != SpiritKind.Behavior.GUARDIAN:
+		return far
+	var off: Vector2 = at - Impact.body_centre(self)
+	var deep: float = (off / Impact.body_reach(self)).length()
+	if deep <= 1.0:
+		return 0.0
+	return minf(far, off.length() * (1.0 - 1.0 / deep) + ORDINARY_BODY)
 
 
 ## Where a shot meets the body, from the root, and how far that body reaches (`Flight`).
@@ -841,6 +863,8 @@ const BODY_SCALE_GLOBAL: float = 0.612
 ## that exactly restores the pre-shrink ratio. Normal spirits are fine at current size,
 ## so only guardians get this.
 const GUARDIAN_BODY_SCALE: float = 1.25
+## Half the width of an ordinary spirit (`apart_from`).
+const ORDINARY_BODY: float = 10.0
 ## How large an ordinary spirit looks on its body circle. The body circle, the reach and the
 ## speed belong to the root; this only makes the little ones easy to see beside the hero.
 const SPIRIT_ART_SCALE: Vector2 = Vector2(1.22, 1.22)

@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.3.1 (iOS build 26 / Android versionCode 30) |
+| Project version | 5.4.0 (iOS build 27 / Android versionCode 31) |
 
 ### One-line pitch
 
@@ -47,9 +47,9 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
 2. Enter the night forest and scatter spirits with your hero's automatic
    primary weapon — wide sword cuts, twin blades, a piercing rifle, a
    lantern shotgun, a heavy cannon, or an orbiting scythe — backed by a
-   lighter sidearm on the other range. The first run teaches movement
-   with short banners over live combat that never pauses for them, and
-   a tip once learned never shows again.
+   lighter sidearm on the other range. Whatever is met for the first time
+   stops the night and is explained on a slip of paper, once
+   ([Lessons](#lessons)).
 3. Walk up to moonlight embers spirits leave behind and fill the
    **Moonfire gauge**. Ten pips raise every weapon's damage for 6.5
    seconds and speed up slash and Moon Disc.
@@ -76,7 +76,9 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    or enter the next cycle where region order and enemies change. An
    8-cycle return is the official win; you can keep going forever after
    that if you want. Cashing out banks the rewards and seals the next
-   gate, so Continue resumes at the next cycle with the build intact.
+   gate, so Continue resumes at the next cycle with the build intact. The
+   first button of the result goes on from there at once. Starting over is
+   the title's, which asks first; Restart in the pause asks once as well.
 9. Returning shows cycle, beacons, survival time, gifts taken, kill score, and
    rank. Moon shards and records carry into the next run. Hitting 0
    health seals the journey: the final score settles once into shards
@@ -100,6 +102,32 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    of the shop.
 
 ## 3. Exact shipping-version scope
+
+### Lessons
+
+The first time something is met, the night stands still and goes dark, the thing itself lies in a pool of
+light where it is, and a slip of paper beside it says what it does. A tap anywhere and the fight goes on from
+the same moment, with a second in which nobody can be hit. Each is shown once in a player's life
+(`Onboarding`), one at a time, with some play in between (`Lessons.GAP`).
+
+| When | What is explained |
+| --- | --- |
+| The night has opened | walking, then the map held up large (`MapGuide`) |
+| A spirit comes near | the attack that goes off by itself, then the dash |
+| The first piece circles the hero | what it does to whoever runs into it, and what six of them are for |
+| Six pieces | the finisher |
+| By the first beacon, the open gate, the first guardian | how to light it, where to run, when to strike |
+| The first gift, lost heart, ember, firework | what it is good for |
+| Later, when it first happens | a perfect dash, a near miss, a lone singer, something falling, a streak nova, a guardian that sits down |
+
+The basics are explained in the first two cycles, the finer points of a fight at any time. Every slip has a
+way out for those who know the game: after it nothing more is explained. **How to play** in the pause has all
+of them to read again (`LessonBook`). The order, the gaps and what is lit are in `scripts/gameplay/lessons.gd`
+and `arena.gd` (`_look_for_lessons`, `_lesson_spots`), the words in `LESSON_*`. To look at all of them:
+
+```bash
+node scripts/godot-run.mjs --windowed --timeout 60 res://tools/shot_lessons.tscn -- out=<absolute folder> locale=ko
+```
 
 ### Controls — one move stick and two buttons
 
@@ -157,6 +185,12 @@ virtual stick work from mouse drag alone.
   half the swing's damage (70% for the Dancer, whose blades are the
   lightest) and cuts each spirit once, and never one the blade itself has
   just cut, so standing close still pays best. Sidearms throw none.
+- **The hands never rest before a guardian.** Reach to a guardian counts from
+  the edge of its body, which is wider than most blades are long, not from
+  the middle of its feet. With nobody else in range every hero shoots at a
+  guardian that stands on the screen, up to 320 away. A shield does not stop
+  the hands either, but others are struck first, and skills, circling pieces
+  and the finisher wait until it is down.
 
 - Every attack is a visible body action, not just a flash: swords sweep
   through their cut with a carried grip and follow-through, twin blades
@@ -447,7 +481,7 @@ they stay under its health bar.
 | Spiral | the safe gap of each volley turns further round than the last |
 | Summoner | at two thirds and one third of its health it calls a pack, within the spirit cap |
 | Frenzy | everything it does runs 22% faster |
-| Aegis | its whole body shines pale blue for 2.4s and nothing lands; it never opens during the rest after a volley |
+| Aegis | its whole body shines pale blue for 2.4s and nothing lands, though the hero goes on striking; it never opens during the rest after a volley |
 | Meteors | while it rests, burning burrs fall on and around you, their shadows a second ahead of them |
 
 ### Guardians of the later places
@@ -499,13 +533,13 @@ harder blow. A press throws everything: the night slows down and goes dark, the 
 over the hero's head, and it comes down. With fewer than six, or with nobody in reach, the button
 shakes its head and nothing is lost. The finisher never goes off by itself.
 
-**What circles also fights.** Every 4.2 seconds at most, one of the saved pieces leaves the circle for
-somebody within 150 pixels, first for those still on the way here, strikes like a good slash and is
-spent. If its target falls before it arrives and nobody else is near, it comes back. The six the
-finisher needs are kept as soon as there are six, so "ready" never goes away again; only what is
-gathered on top goes out (`MoonRing.Dart`). The Sage kills from far away, so the stars fly 250 pixels.
-Played by the bot that is six to eight blows a minute and a finisher about every half minute, the first
-after some 45 seconds.
+**What circles also guards.** A spirit that runs into a saved piece uses it up: the piece breaks on them
+with a hard blow (12 times a skill's measure, enough for an ordinary spirit of the first nights) and throws
+them back, and whoever stands within 40 pixels too (`MoonRing.bumped`). At most one goes every 0.9 seconds,
+so a pack does not take the whole circle with it. The six the finisher needs are kept as soon as there are
+six, so "ready" never goes away again; only what is gathered on top is used up. Pieces from the Moon Ring
+relic strike as well and are never used up. Played by the bot that is three to five of them a minute and as
+many finishers as before.
 
 | Hero | Finisher | What it does |
 | --- | --- | --- |
@@ -741,6 +775,9 @@ result.
   saved run and spends no coins; a living journey still offers Resume
   against a confirmed fresh start afterwards, and finished accounts
   skip the lodge entirely. Local guests play straight through as before.
+- **A saved run keeps its hero.** A new phone knows the save before it knows
+  what was bought. Until then the Warden steps in, and the save goes on
+  naming the hero it belongs to.
 - **The Hall shows real ranks.** Rows carry the actual hero, score, and full
   player ID, each labeled live, cached, or offline. Equal scores share one
   standing, and the rank chip in the Arena agrees with the board. Local
@@ -858,7 +895,7 @@ blink, each in the colour and with the name of its place. A firework knocked out
 until it is picked up. A beacon that burns shrinks to a small flame. Over a dark beacon stands a
 pillar of light.
 
-Once in a player's life the map is held up large before the first walk (`MapGuide`): here you are,
+Once in a player's life the map is held up large after the first steps (`MapGuide`): here you are,
 there is the beacon, this is the way. The night waits, a tap puts the map away into its corner.
 
 **Places you can find your way in.** Every place is laid out before it is

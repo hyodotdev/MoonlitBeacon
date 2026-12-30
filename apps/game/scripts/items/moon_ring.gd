@@ -1,7 +1,8 @@
 class_name MoonRing
 extends Node2D
 
-## What circles the hero and strikes whoever comes near.
+## What circles the hero and strikes whoever comes near. What was saved up for the finisher (`forged`) is
+## used up by it: one for each spirit that runs into the circle.
 ##
 ## Every hero has something else going round: swords, fans, lanterns, shields, small black moons,
 ## stars. White orbs for all six said nothing about who was playing. The rules are here and the same
@@ -21,32 +22,19 @@ extends Node2D
 
 const GROUP: StringName = &"hero_guards"
 
-## One of the saved ones has left the circle for somebody who came near, and is spent.
-signal sent(dart: Dart)
-## It found nobody any more. Nothing is lost.
-signal came_back
+## Somebody has run into a saved piece. It is used up on them, and whoever holds the ring strikes the blow.
+signal bumped(body: Node2D, at: Vector2)
 
-## A saved piece on its way. Going round for nothing would be an ornament, so whoever comes within
-## `dart_reach` gets one of them, one every `DART_REST` seconds. As soon as there are enough for the
-## finisher those are kept, and only what is gathered on top goes out: ready stays ready.
-class Dart:
+## A used-up piece for the moment it is still seen: it goes on the way it struck and breaks.
+class Shard:
 	var at: Vector2 = Vector2.ZERO
 	var way: Vector2 = Vector2.RIGHT
-	var target: Node2D = null
-	var damage: int = 1
 	var age: float = 0.0
 
-const DART_REACH: float = 150.0
-## Hardly anybody gets that near to the Sage, whose stars fly out further instead of going round for nothing.
-const DART_FAR: float = 250.0
-## It goes for who is on the way here before who is here already: those the circle touches by itself, and
-## a piece that flies is seen to do something.
-const DART_LEAST: float = 66.0
-const DART_REST: float = 4.2
-const DART_SPEED: float = 400.0
-const DART_LIFE: float = 1.2
-## Where it strikes, whoever stands this near is struck too.
-const DART_BURST: float = 26.0
+const SHARD_LIFE: float = 0.3
+const SHARD_SPEED: float = 210.0
+## Between two of them. A pack that arrives at once does not take the whole circle with it.
+const BUMP_REST: float = 0.9
 
 ## Time before one orb can hit the same spirit again.
 ## Without it, contact would hit every frame and instakill.
@@ -128,9 +116,11 @@ var _apart_outer: float = TAU
 ## Each orb has its own cooldown. See the `REHIT_DELAY` comment above.
 var _cooldowns: Array[Dictionary] = []
 var _candidates: Array[Node2D] = []
-var darts: Array[Dart] = []
-var dart_reach: float = DART_REACH
-var _rest: float = DART_REST
+var shards: Array[Shard] = []
+var _rest: float = 0.0
+## Where the first of each circle is, apart from the turning: when one goes, the others stay where they are.
+var _shift: float = 0.0
+var _shift_outer: float = 0.0
 
 
 func _ready() -> void:
@@ -141,8 +131,8 @@ func _ready() -> void:
 ## Where one of them is, from the middle of the hero. `turned` looks a little ahead of the last tick.
 func spot(index: int, turned: float = 0.0) -> Vector2:
 	var outer: bool = index >= INNER
-	var angle: float = (_spin + turned) * OUTER_PACE + _apart_outer * float(index - INNER) if outer \
-		else _spin + turned + _apart * float(index)
+	var angle: float = (_spin + turned) * OUTER_PACE + _shift_outer + _apart_outer * float(index - INNER) if outer \
+		else _spin + turned + _shift + _apart * float(index)
 	return Vector2(cos(angle), sin(angle) * SLANT) * (orbit_radius() + (OUTER_MORE if outer else 0.0))
 
 
@@ -168,8 +158,10 @@ func set_candidates(candidates: Array[Node2D]) -> void:
 ## queries, while physics kept pairing them with forty spirits. Orbs only need
 ## to draw; hits are asked once when they fire.
 func _rebuild() -> void:
-	_cooldowns.clear()
-	for i in visible_count():
+	# Those that stay remember whom they have just struck: one more or one less must not strike again at once.
+	while _cooldowns.size() > visible_count():
+		_cooldowns.pop_back()
+	while _cooldowns.size() < visible_count():
 		_cooldowns.append({})
 
 
@@ -200,66 +192,41 @@ func _physics_process(delta: float) -> void:
 	# Skip a 30Hz physics tick and a 300px/s charging spirit tunnels between
 	# two samples. This is at most 40×14 distance checks instead of a physics
 	# server query, so check every tick.
-	_probe_hits()
-	_send(delta)
-	_fly(delta)
-
-
-func _send(delta: float) -> void:
 	_rest = maxf(_rest - delta, 0.0)
-	if _rest > 0.0 or away or forged <= 0 or forged == Finisher.READY:
-		return
-	var target: Node2D = _closest(global_position, dart_reach, DART_LEAST)
-	if target == null:
-		target = _closest(global_position, DART_LEAST)
-	if target == null:
-		return
-	_rest = DART_REST
-	# The last one leaves: the others only close up and none of them jumps.
-	var dart := Dart.new()
-	dart.at = global_position + spot(visible_count() - 1)
-	dart.target = target
-	dart.way = dart.at.direction_to(Impact.body_centre(target))
-	dart.damage = damage
-	darts.append(dart)
-	sent.emit(dart)
+	_probe_hits()
+	for index in range(shards.size() - 1, -1, -1):
+		shards[index].age += delta
+		shards[index].at += shards[index].way * SHARD_SPEED * delta
+		if shards[index].age >= SHARD_LIFE:
+			shards.remove_at(index)
 
 
-func _fly(delta: float) -> void:
-	for index in range(darts.size() - 1, -1, -1):
-		var dart: Dart = darts[index]
-		dart.age += delta
-		if not is_instance_valid(dart.target) or not dart.target.is_attackable():
-			dart.target = _closest(dart.at, DART_REACH)
-		if dart.target == null or dart.age > DART_LIFE:
-			darts.remove_at(index)
-			came_back.emit()
-			continue
-		var goal: Vector2 = Impact.body_centre(dart.target)
-		var step: float = DART_SPEED * delta
-		if dart.at.distance_to(goal) > step + Impact.body_radius(dart.target):
-			dart.way = dart.at.direction_to(goal)
-			dart.at += dart.way * step
-			continue
-		darts.remove_at(index)
-		for body in _candidates.duplicate():
-			if is_instance_valid(body) and body.is_attackable() and (body == dart.target
-					or Impact.body_centre(body).distance_to(goal) <= DART_BURST + Impact.body_radius(body)):
-				Impact.strike(body, dart.damage, dart.at, Impact.Weight.SOLID)
-		get_tree().call_group(KillSparks.GROUP, "ring", goal, DART_BURST, Color.WHITE, 0.24, 4.0)
+## Whether a saved piece is used up when somebody runs into it. As soon as there are enough for the
+## finisher those are kept, and only what is gathered on top is used up: ready stays ready.
+func spends() -> bool:
+	return forged > 0 and forged != Finisher.READY and not away and _rest <= 0.0
 
 
-func _closest(from: Vector2, reach: float, beyond: float = 0.0) -> Node2D:
-	var best: Node2D = null
-	var least: float = reach
-	for body in _candidates:
-		if not is_instance_valid(body) or not body.is_attackable():
-			continue
-		var far: float = from.distance_to(body.global_position)
-		if far >= beyond and far < least:
-			least = far
-			best = body
-	return best
+## The piece with this number, or the nearest of the outer circle while there is one, is gone. The rest go
+## on from where they are and only then close up.
+func _use_up(index: int, body: Node2D) -> void:
+	_rest = BUMP_REST
+	var centre: Vector2 = Impact.body_centre(body)
+	var leaves: int = index
+	if visible_count() > INNER and index < INNER:
+		for other in range(INNER, visible_count()):
+			if leaves < INNER or (global_position + spot(other)).distance_squared_to(centre) \
+					< (global_position + spot(leaves)).distance_squared_to(centre):
+				leaves = other
+	var shard := Shard.new()
+	shard.at = global_position + spot(leaves)
+	shard.way = global_position.direction_to(centre)
+	shards.append(shard)
+	if leaves >= INNER:
+		_shift_outer = fposmod(_shift_outer + _apart_outer * float(leaves - INNER + 1), TAU)
+	else:
+		_shift = fposmod(_shift + _apart * float(leaves + 1), TAU)
+	bumped.emit(body, shard.at)
 
 
 ## Sweep once around the player and hit only spirits near a real orb.
@@ -274,7 +241,7 @@ func _probe_hits() -> void:
 		orbs.append(global_position + spot(i))
 
 	for body in _candidates:
-		if not is_instance_valid(body) or not body.is_attackable():
+		if not is_instance_valid(body) or not Impact.can_hurt(body):
 			continue
 		var center: Vector2 = Impact.body_centre(body)
 		var contact: float = orb_size() + PROBE_PADDING \
@@ -289,13 +256,16 @@ func _probe_hits() -> void:
 		for i in orbs.size():
 			var at: Vector2 = orbs[i]
 			if at.distance_squared_to(center) <= contact * contact:
+				if spends():
+					_use_up(i, body)
+					return
 				_strike(i, body, at, now)
 
 
 func _strike(orb: int, spirit: Object, at: Vector2, now: float) -> void:
 	if spirit == null or not spirit.has_method("take_damage"):
 		return
-	if not spirit.is_attackable():
+	if not Impact.can_hurt(spirit):
 		return
 	if orb >= _cooldowns.size():
 		return
