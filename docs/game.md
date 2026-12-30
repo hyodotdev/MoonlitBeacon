@@ -424,7 +424,8 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 
 Now and then a small chest hops out of the ground near the hero: the first about 16 seconds into a run, then one
 every 32 to 46 seconds of fighting, and soon after a gate. Stand beside it for half a second and the lid swings up
-(`StageChest` cuts the model along its rim). It wakes nobody. Two at most wait at once, and what is left behind at a gate is gone.
+(`StageChest` cuts the model along its rim). What is inside flies out in a bow and can be taken once it lies on the ground
+(`ChestToss`); circling pieces fly to their places round the hero (`MoonRing.bring`). It wakes nobody. Two at most wait at once, and what is left behind at a gate is gone.
 
 What is inside is picked by what would help just then, so it is never something the hero cannot use:
 

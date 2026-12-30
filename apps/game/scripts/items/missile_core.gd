@@ -56,7 +56,7 @@ func _ready() -> void:
 		_sprite.modulate = RECOVERY_TINT
 		_fling()
 		get_tree().create_timer(ARM_DELAY, false).timeout.connect(_arm)
-	else:
+	elif not ChestToss.is_flying(self):
 		scale = Vector2(0.35, 0.35)
 		var appear: Tween = create_tween()
 		appear.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

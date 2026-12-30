@@ -27,6 +27,7 @@ func _run() -> void:
 	await _test_not_now()
 	await _test_opening()
 	await _test_each_thing()
+	await _test_flying_out()
 	await _test_a_gate()
 	await _test_result()
 	await _test_kept()
@@ -250,6 +251,62 @@ func _test_each_thing() -> void:
 		arena.call("_on_treasure_opened", far)
 	_check(finisher.pieces() == 0 and count > 0, "nothing is given after a run is over")
 	arena.set("_over", false)
+	await _drop(arena)
+
+
+## What is inside comes out in a bow, cannot be had in the air, and lies where it should afterwards.
+func _test_flying_out() -> void:
+	var arena: Node2D = await _new_arena()
+	arena.set_process(false)
+	var player: Node2D = arena.get("_player") as Node2D
+	var chest: Vector2 = player.position + Vector2(300.0, 160.0)
+	var lands: Vector2 = chest + Vector2(18.0, 16.0)
+	_check(ChestToss.way(chest, lands, 0.0).is_equal_approx(Vector3(chest.x, chest.y, ChestToss.RIM)), "it starts in the box")
+	_check(ChestToss.way(chest, lands, ChestToss.FLIGHT * 0.5).z > ChestToss.RIM + 10.0, "goes up")
+	var down: Vector3 = ChestToss.way(chest, lands, ChestToss.FLIGHT + ChestToss.HOP)
+	_check(down.is_equal_approx(Vector3(lands.x, lands.y, 0.0)), "and comes down where it should")
+
+	arena.call("_set_health", 1)
+	var dew: Area2D = arena.call("_new_dew", lands, chest) as Area2D
+	arena.add_child(dew)
+	arena.call("_spawn_missile_core", lands, false, chest)
+	arena.call("_drop_moon_ember", lands, true, chest)
+	arena.call("_flush_ember_drops")
+	await get_tree().process_frame
+	var core: Node2D = get_tree().get_nodes_in_group("missile_cores")[0] as Node2D
+	var ember: Node2D = get_tree().get_nodes_in_group("moon_embers")[0] as Node2D
+	var things: Array[Node2D] = [dew, core, ember]
+	player.position = lands
+	await _pass(0.3)
+	for thing in things:
+		_check(is_instance_valid(thing) and ChestToss.is_flying(thing) and not thing.get("_taken"), "nobody takes it out of the air")
+	player.position = lands + Vector2(-260.0, 0.0)
+	# A gate on the way moves it along with everything else.
+	var gate := Vector2(-40.0, 10.0)
+	dew.call("shift_for_transition", gate, Room.PLAY)
+	await _pass(1.0)
+	_check(not ChestToss.is_flying(dew) and dew.position.distance_to(lands + gate) < 1.0, "it lies where the gate took it: %s" % dew.position)
+	_check(core.position.distance_to(arena.get("_room").nearest_clear(lands, 12.0)) < 1.0, "the firework lies beside the chest")
+	_check(ember.position.distance_to(lands) < 2.0, "and so does the ember: %s" % ember.position)
+	for thing in things:
+		_check(thing.visible and thing.scale.is_equal_approx(Vector2.ONE), "in its full size")
+	player.position = dew.position
+	await _pass(0.4)
+	_check(int(arena.get("_health")) == 2, "and now it can be taken")
+
+	arena.call("_set_health", int(arena.get("_max_health")))
+	(arena.get("_finisher") as Finisher).filled = 0.0
+	arena.call("_sync_finisher")
+	(arena.get("_finisher") as Finisher).give(3)
+	arena.call("_sync_finisher")
+	var ring: MoonRing = arena.get("_ring") as MoonRing
+	ring.bring(3, chest)
+	var last: int = ring.visible_count() - 1
+	_check(is_zero_approx(ring.arrived(last)), "blades start in the box")
+	await _pass(0.35)
+	_check(ring.arrived(last - 2) > ring.arrived(last), "and come one after the other")
+	await _pass(0.6)
+	_check(is_equal_approx(ring.arrived(last - 2), 1.0) and is_equal_approx(ring.arrived(last), 1.0), "until all go round the hero")
 	await _drop(arena)
 
 

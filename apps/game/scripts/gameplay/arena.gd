@@ -803,6 +803,8 @@ var _pending_embers: int = 0
 ## attach four per render frame.
 var _ember_positions: Array[Vector2] = []
 var _ember_elites: Array[bool] = []
+## The chest each of them comes out of, or `Vector2.INF`.
+var _ember_sources: Array[Vector2] = []
 ## Flag to show the next-cycle guide after the guardian loot pick.
 var _cycle_reward_pending: bool = false
 var _cycle_reward_queued: bool = false
@@ -1278,6 +1280,7 @@ func _journey_restore_segment() -> void:
 	# pay for progress the checkpoint never sealed.
 	_ember_positions.clear()
 	_ember_elites.clear()
+	_ember_sources.clear()
 	_pending_embers = 0
 	_taken.clear()
 	_relic.sync_owned(_taken)
@@ -2566,6 +2569,7 @@ func _debug_hold_hero_direction_capture() -> void:
 	_pending_embers = 0
 	_ember_positions.clear()
 	_ember_elites.clear()
+	_ember_sources.clear()
 	_cycle_reward_pending = false
 	_cycle_reward_queued = false
 	_relic_offer_queued = false
@@ -4682,6 +4686,7 @@ func _bank_transition_embers() -> void:
 		_gain_moonfire(_ember_value(_ember_elites[i]))
 	_ember_positions.clear()
 	_ember_elites.clear()
+	_ember_sources.clear()
 	_pending_embers = 0
 	for ember in get_tree().get_nodes_in_group("moon_embers"):
 		if not is_instance_valid(ember):
@@ -5692,13 +5697,15 @@ func _try_drop_missile_core(at: Vector2) -> void:
 	_spawn_missile_core(at, false)
 
 
-func _spawn_missile_core(at: Vector2, ejected: bool) -> void:
+func _spawn_missile_core(at: Vector2, ejected: bool, out_of: Vector2 = Vector2.INF) -> void:
 	var core: Area2D = missile_core_scene.instantiate() as Area2D
 	core.ejected = ejected
 	core.target = _player
 	core.bounds = Room.PLAY
 	core.terrain_room = _room
 	core.position = _room.nearest_clear(at, 12.0)
+	if out_of.is_finite():
+		ChestToss.throw(core, out_of)
 	core.collected.connect(_on_missile_core_collected)
 	core.expired.connect(_on_missile_core_expired)
 	_attach_missile_core.call_deferred(core)
@@ -6003,7 +6010,7 @@ func _ember_value(was_elite: bool) -> float:
 ##
 ## Level progress still rises immediately as before. Embers are not XP stolen from that progress;
 ## they are separate loot for a short power burst, so missing them does not block growth.
-func _drop_moon_ember(at: Vector2, was_elite: bool) -> void:
+func _drop_moon_ember(at: Vector2, was_elite: bool, out_of: Vector2 = Vector2.INF) -> void:
 	var charge: float = _ember_value(was_elite)
 	if get_tree().get_node_count_in_group("moon_embers") + _pending_embers >= EMBER_LIMIT:
 		_gain_moonfire(charge)
@@ -6012,6 +6019,7 @@ func _drop_moon_ember(at: Vector2, was_elite: bool) -> void:
 	_pending_embers += 1
 	_ember_positions.append(at)
 	_ember_elites.append(was_elite)
+	_ember_sources.append(out_of)
 
 
 ## Build chain-kill loot across several render frames. Count, charge, and position stay the same;
@@ -6020,6 +6028,7 @@ func _flush_ember_drops() -> void:
 	if OS.is_debug_build() and _debug_hero_direction_capture_active:
 		_ember_positions.clear()
 		_ember_elites.clear()
+		_ember_sources.clear()
 		_pending_embers = 0
 		return
 	if _ember_positions.is_empty():
@@ -6027,12 +6036,14 @@ func _flush_ember_drops() -> void:
 	if _over:
 		_ember_positions.clear()
 		_ember_elites.clear()
+		_ember_sources.clear()
 		_pending_embers = 0
 		return
 	var many: int = mini(_ember_positions.size(), 4)
 	for i in many:
 		var at: Vector2 = _ember_positions.pop_front()
 		var was_elite: bool = _ember_elites.pop_front()
+		var out_of: Vector2 = _ember_sources.pop_front()
 		_pending_embers = maxi(_pending_embers - 1, 0)
 		if _feed_ember(at, _ember_value(was_elite)):
 			continue
@@ -6042,6 +6053,8 @@ func _flush_ember_drops() -> void:
 		ember.target = _player
 		ember.position = at
 		ember.collected.connect(_on_ember_collected)
+		if out_of.is_finite():
+			ChestToss.throw(ember, out_of, randf() * 0.16)
 		add_child(ember)
 
 
@@ -7568,9 +7581,11 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 	_attach_dew.call_deferred(dew)
 
 
-func _new_dew(at: Vector2) -> Area2D:
+func _new_dew(at: Vector2, out_of: Vector2 = Vector2.INF) -> Area2D:
 	var dew: Area2D = dew_scene.instantiate()
 	dew.position = at
+	if out_of.is_finite():
+		ChestToss.throw(dew, out_of)
 	dew.set("target", _player)
 	dew.set_meta(&"zone_serial", _zone_serial)
 	dew.collected.connect(_on_dew_collected)
@@ -7946,25 +7961,26 @@ func _on_treasure_opened(at: Vector2) -> void:
 	if _over:
 		return
 	var inside: Treasures.Inside = _treasures.choose(_treasure_wants())
-	var before: Vector2 = at + Vector2(0.0, 16.0)
+	var before: Vector2 = at + Vector2(18.0 if _player.position.x < at.x else -18.0, 16.0)
 	var word: String = tr(TREASURE_WORDS[inside])
 	match inside:
 		Treasures.Inside.HEART:
 			_pending_dews += 1
-			_attach_dew.call_deferred(_new_dew(before))
+			_attach_dew.call_deferred(_new_dew(before, at))
 		Treasures.Inside.FIREWORK:
 			_regular_cores_outstanding += 1
 			_regular_core_progress_escrow = MissileProgression.threshold(_missile_power)
-			_spawn_missile_core(before, false)
+			_spawn_missile_core(before, false, at)
 		Treasures.Inside.BLADES:
 			var ready_before: bool = _finisher.is_ready()
 			_finisher.give(TREASURE_BLADES)
 			_sync_finisher()
+			_ring.bring(TREASURE_BLADES, at)
 			_say_when_ready(ready_before)
 			word = word % [tr("GUARD_" + StageShots.GUARDS[_hero_for_run().attack_profile].to_upper()), TREASURE_BLADES]
 		Treasures.Inside.GOLD:
 			for index in 3:
-				_drop_moon_ember(at + Vector2.from_angle(PI * (0.2 + 0.3 * float(index))) * 24.0, true)
+				_drop_moon_ember(at + Vector2.from_angle(PI * (0.2 + 0.3 * float(index))) * 24.0, true, at)
 		Treasures.Inside.BURST:
 			_moonburst(at, NOVA_RADIUS)
 	# Over the head, not across the face.
@@ -7993,7 +8009,7 @@ func _scatter_embers(at: Vector2, many: int) -> void:
 	for index in many:
 		_drop_moon_ember(
 			at + Vector2.from_angle(TAU * float(index) / float(many)) \
-				* randf_range(16.0, 46.0), false)
+				* randf_range(20.0, 46.0), false, at)
 
 
 ## Growth without a kill. The cards wait for the end of it, however many levels it was.

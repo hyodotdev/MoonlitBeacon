@@ -265,6 +265,7 @@ func _run() -> void:
 	arena.set("_pending_embers", 1)
 	(arena.get("_ember_positions") as Array).append(player.position)
 	(arena.get("_ember_elites") as Array).append(false)
+	(arena.get("_ember_sources") as Array).append(Vector2.INF)
 	(arena.get("_raid_queue") as Array).append({"fixture": true})
 	var hud: Control = arena.get_node("Ui/Hud") as Control
 	hud.call("debug_lock_capture_banner", "fixture", Color.WHITE)

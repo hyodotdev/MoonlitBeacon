@@ -382,6 +382,11 @@ func follow_guards(ring: MoonRing, hero: Vector2) -> void:
 			"lantern", "dark_moon":
 				way = Vector2.DOWN
 				spin = 0.16 * sin(_clock * 5.0 + float(index) * 2.0)
+		var come: float = ring.arrived(index)
+		if come < 1.0:
+			if come > 0.0:
+				_bring_guard(ring.gift_from, hero + off, come, way, size, spin)
+			continue
 		var grown: float = ring.grown(index)
 		put(guard, hero + off, way, size * (grown + 0.7 * sin(PI * grown)), Color(guard_tone, 1.0), spin)
 		_glow(hero + off, 30.0 * size / GUARD_SIZE, Color(guard_tone, 0.3))
@@ -393,6 +398,17 @@ func follow_guards(ring: MoonRing, hero: Vector2) -> void:
 		put(guard, shard.at, shard.way, size * (1.25 + 0.75 * over), Color(guard_tone, 1.0 - over * over), over * 9.0)
 		_tail_of(shard.at, shard.way, 54.0 * (1.0 - over), 24.0, Color(guard_tone, 0.9 * (1.0 - over)))
 		_glow(shard.at, 40.0 + 40.0 * over, Color(guard_tone.lerp(Color.WHITE, 0.45), 0.8 * (1.0 - over)))
+
+
+## One on its way from a chest to its place in the circle: up in a bow, turning over, with a tail of light.
+func _bring_guard(from: Vector2, to: Vector2, come: float, way: Vector2, size: float, spin: float) -> void:
+	var over: float = come * come * (3.0 - 2.0 * come)
+	var at: Vector2 = from.lerp(to, over)
+	var up: float = lerpf(ChestToss.RIM, Flight.HEIGHT, over) + ChestToss.BOW * 4.0 * over * (1.0 - over)
+	var large: float = size * lerpf(0.55, 1.0, minf(come * 2.0, 1.0)) * (1.0 + 0.35 * sin(PI * come))
+	put(guard, at, way, large, Color(guard_tone, 1.0), spin + TAU * (1.0 - over), up)
+	_glow(at, 40.0, Color(guard_tone, 0.55), up)
+	_glow(from.lerp(to, maxf(over - 0.12, 0.0)), 24.0, Color(guard_tone, 0.35), up)
 
 
 ## A finisher: what circled the hero, thrown. The dearer the hero, the more there is to see.
