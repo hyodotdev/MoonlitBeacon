@@ -11,7 +11,8 @@ extends Node
 ## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
 ## sends the bullets back at that frame. `finish=60` throws a full finisher at that frame, `toss=1` has things thrown. `high=1212` makes
 ## the window taller, as on a tablet, `save=9` saves up nine pieces and lets them go out quickly, and `png=1` saves without loss. `chest=0..4` lets a small
-## chest turn up beside the hero, who opens it from frame 60 on; the number is what is in it (`Treasures.Inside`). Lives in `tools/`, so it is never exported.
+## chest turn up beside the hero, who opens it from frame 60 on; the number is what is in it (`Treasures.Inside`), 5 is the big
+## moon chest and 6 the false one, whose first look is on frame 60. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -213,6 +214,9 @@ func _frames(count: int) -> void:
 
 ## It turns up, the hero goes there, and it holds what was asked for.
 func _open_chest(frame: int, inside: int) -> void:
+	if inside > Treasures.Inside.BURST:
+		_open_moon_chest(frame, Detour.Kind.CHEST if inside == 5 else Detour.Kind.MIMIC)
+		return
 	var treasures: Treasures = _arena.get("_treasures") as Treasures
 	if frame == 20:
 		if inside == Treasures.Inside.HEART:
@@ -231,3 +235,14 @@ func _open_chest(frame: int, inside: int) -> void:
 		if treasures.choose(_arena.call("_treasure_wants")) == inside:
 			treasures.dice.seed = start
 			break
+
+
+## The big chest of a detour, or the one with teeth: the hero goes up to it and after it.
+func _open_moon_chest(frame: int, kind: Detour.Kind) -> void:
+	var find: Detour = _arena.get("_detour") as Detour
+	if frame == 20:
+		find.stand(kind, (_arena.get("_room") as Room).nearest_clear(_player.position + Vector2(96.0, 22.0), 24.0), _player)
+	if frame < 60:
+		return
+	var way: Vector2 = find.position + Vector2(-30.0, 2.0) - _player.position
+	(_arena.get("_stick") as Node).set("_value", way.normalized() if way.length() > 4.0 else Vector2.ZERO)

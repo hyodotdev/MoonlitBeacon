@@ -17,7 +17,8 @@ fifth; spirits beaten 64 and 67, 157 and 151; finishers 1.5 and 1.8, 2.8 and 2.6
 
 **Worth knowing.** Every test passed while the chest did not open at all: it faded away on the spot, because the model is one lump and what
 stands before the hero is thinned out. Only a row of pictures a few frames apart showed it. The lump is now cut along the rim when the game starts
-(`StageChest`), which gives any one-piece model a lid without a new model.
+(`StageChest`), which gives any one-piece model a lid without a new model. What was inside
+then lay before it from one picture to the next; now it flies out, and so do the embers of the big moon chest.
 
 **Films.** `tools/film_play.tscn` films a night for vertical clips. macOS stops drawing a window that lies behind another one, and the film then
 repeats its last picture: the tool draws by itself in that case.

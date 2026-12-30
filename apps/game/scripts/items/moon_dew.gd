@@ -43,7 +43,9 @@ func _ready() -> void:
 	add_to_group("moon_dews")
 	# Mask is layer 2 (player) only, so a spirit stepping on this does nothing.
 	body_entered.connect(_on_body_entered)
-	_pop()
+	# Out of a chest it comes in a bow of its own (`ChestToss`).
+	if not ChestToss.is_flying(self):
+		_pop()
 	_bob()
 
 

@@ -114,6 +114,14 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+## It has come down beside the chest it flew out of (`ChestToss`) and lies still.
+func landed() -> void:
+	_floating_position = global_position
+	_velocity = Vector2.ZERO
+	_hero_was = Vector2.INF
+	_age = maxf(_age, POP_SECONDS)
+
+
 func _is_touched() -> bool:
 	if target == null or not is_instance_valid(target) or not target.is_inside_tree():
 		return false

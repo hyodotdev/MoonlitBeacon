@@ -35,6 +35,9 @@ const SHARD_LIFE: float = 0.3
 const SHARD_SPEED: float = 210.0
 ## Between two of them. A pack that arrives at once does not take the whole circle with it.
 const BUMP_REST: float = 0.9
+## Those a chest gave fly from it to their places, one after the other.
+const GIFT_SECONDS: float = 0.44
+const GIFT_APART: float = 0.09
 
 ## Time before one orb can hit the same spirit again.
 ## Without it, contact would hit every frame and instakill.
@@ -118,6 +121,9 @@ var _cooldowns: Array[Dictionary] = []
 var _candidates: Array[Node2D] = []
 var shards: Array[Shard] = []
 var _rest: float = 0.0
+var gift_from: Vector2 = Vector2.ZERO
+var _gifts: int = 0
+var _gift_age: float = 0.0
 ## Where the first of each circle is, apart from the turning: when one goes, the others stay where they are.
 var _shift: float = 0.0
 var _shift_outer: float = 0.0
@@ -145,6 +151,21 @@ func pace() -> float:
 ## How far the one with this number has come into being, 0 to 1. Only the newest is still growing.
 func grown(index: int) -> float:
 	return clampf(_newest / 0.3, 0.0, 1.0) if away == false and index == visible_count() - 1 else 1.0
+
+
+## The last `many` of them have just come out of a chest there.
+func bring(many: int, from: Vector2) -> void:
+	_gifts = mini(many, visible_count())
+	_gift_age = 0.0
+	gift_from = from
+
+
+## How far the one with this number has flown from the chest to its place, 0 to 1. Until then it strikes nobody.
+func arrived(index: int) -> float:
+	var turn: int = index - (visible_count() - _gifts)
+	if _gifts == 0 or turn < 0:
+		return 1.0
+	return clampf((_gift_age - ChestToss.LID - GIFT_APART * float(turn)) / GIFT_SECONDS, 0.0, 1.0)
 
 
 func set_candidates(candidates: Array[Node2D]) -> void:
@@ -185,6 +206,9 @@ func orb_size() -> float:
 func _physics_process(delta: float) -> void:
 	_spin += delta * pace()
 	_newest += delta
+	_gift_age += delta
+	if _gifts > 0 and arrived(visible_count() - 1) >= 1.0:
+		_gifts = 0
 	if visible_count() > 0:
 		var outer: int = visible_count() - INNER
 		_apart = lerpf(_apart, TAU / float(mini(visible_count(), INNER)), minf(delta * 7.0, 1.0))
@@ -254,6 +278,8 @@ func _probe_hits() -> void:
 		if center_distance_sq < inner * inner or center_distance_sq > outer * outer:
 			continue
 		for i in orbs.size():
+			if arrived(i) < 1.0:
+				continue
 			var at: Vector2 = orbs[i]
 			if at.distance_squared_to(center) <= contact * contact:
 				if spends():
