@@ -677,25 +677,26 @@ Moonlit Beacon 5.4.0
 - 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
 ```
 
-5.4.0 went to Google Play only. 5.3.1 was still waiting for App Review then, so the App Store texts below are those of 5.3.1.
-
-5.3.0 was still waiting for App Review when 5.3.1 was made, as 5.2.0 had been before it. The App Store
-therefore goes from 5.0.1 to 5.3.1, and its text also names what came with 5.1.0, 5.2.0 and 5.3.0.
+5.3.1 was still waiting for App Review when 5.4.0 was made, as 5.2.0 and 5.3.0 had been before it. The App Store
+therefore goes from 5.0.1 to 5.4.0, and its text also names what came with 5.1.0 to 5.3.1.
 
 ## App Store What's New — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.3.1
+Moonlit Beacon 5.4.0
 
 - Gift cards no longer open twice in a row, and they come a little less often
-- The place to go blinks on the map, and your first night shows you how to read it
+- Your first night explains walking, the map, beacons, gifts and items, one at a time. Read it again under How to play in the pause
+- The place to go blinks on the map
 - Moon flames are bigger, and whatever you touch is yours, even in a dash
 - Fights use less battery, on newer and older phones alike, and the download is smaller
 - Quit any time and go on exactly where you stopped
+- Fixed: a button on the result screen erased your saved run. After heading home you can now keep walking from there
+- Heroes no longer stop attacking in front of a Guardian
 - Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
 - A new app icon
-- Swords, fans and stars that circle you now strike whoever comes near
-- Gather six and throw them all with the new finisher button
+- Spirits that bump into the swords, fans and stars that circle you are sent flying
+- Save up six and throw them all with the new finisher button
 - Six heroes, six new finishers
 - No more empty waiting in a new place
 - The game asks once whether it may collect anonymous play statistics. Say no and nothing is sent; change it any time in Settings
@@ -704,16 +705,19 @@ Moonlit Beacon 5.3.1
 ## App Store What's New — Korean (`ko`)
 
 ```text
-달빛 봉화 5.3.1
+달빛 봉화 5.4.0
 
 - 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
-- 가야 할 곳이 지도에서 깜빡여요. 첫날 밤에 지도 보는 법도 알려 줘요
+- 첫날 밤에 걷기, 지도, 봉화, 선물, 아이템을 하나씩 알려 줘요. 일시정지의 '노는 법'에서 다시 볼 수 있어요
+- 가야 할 곳이 지도에서 깜빡여요
 - 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
 - 최신 폰이든 예전 폰이든 배터리를 덜 쓰고, 앱 용량도 줄었어요
 - 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
+- 결과 화면의 버튼이 저장한 판을 지우던 문제를 고쳤어요. 이제 집에 간 뒤에도 바로 이어서 갈 수 있어요
+- 수호자 앞에서 공격을 멈추던 문제를 고쳤어요
 - 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
 - 앱 아이콘을 새로 만들었어요
-- 곁을 도는 칼, 부채, 별이 다가온 적을 직접 공격해요
+- 곁을 도는 칼, 부채, 별에 부딪친 정령은 날아가요
 - 여섯 개를 모으면 필살기 버튼으로 한꺼번에 날려요
 - 영웅 여섯 명의 필살기가 모두 새로워졌어요
 - 새로운 곳에 가면 기다림 없이 바로 싸워요
@@ -723,16 +727,19 @@ Moonlit Beacon 5.3.1
 ## App Store What's New — Japanese (`ja`)
 
 ```text
-月明かりの烽火 5.3.1
+月明かりの烽火 5.4.0
 
 - 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
-- 行き先が地図の上で点滅します。最初の夜に地図の見方も案内します
+- 最初の夜に、歩き方、地図、烽火、贈り物、アイテムを一つずつ案内します。一時停止の「あそびかた」でまた読めます
+- 行き先が地図の上で点滅します
 - 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
 - 新しい機種でも少し前の機種でも電池の減りをおさえ、アプリの容量も小さくしました
 - いつやめても、立ち止まったその場所から続けられます
+- 結果画面のボタンで保存した冒険が消える不具合を直しました。家に帰ったあとも、そのまま続けられます
+- 守護者の前で攻撃が止まる不具合を直しました
 - レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
 - アプリのアイコンを新しくしました
-- まわりを回る剣や扇、星が、近づいた敵を攻撃します
+- まわりを回る剣や扇、星にぶつかった精霊はふっとびます
 - 六つ集めたら、必殺技ボタンでまとめて飛ばせます
 - 六人のヒーローの必殺技がすべて新しくなりました
 - 新しい場所でも待たずにすぐ戦えます
@@ -742,16 +749,19 @@ Moonlit Beacon 5.3.1
 ## App Store What's New — Simplified Chinese (`zh-Hans`)
 
 ```text
-月光烽火 5.3.1
+月光烽火 5.4.0
 
 - 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
-- 要去的地方会在地图上闪烁，第一夜还会教你看地图
+- 第一夜会逐一教你走路、看地图、点烽火、选礼物和捡道具，暂停时点“怎么玩”可以再看
+- 要去的地方会在地图上闪烁
 - 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
 - 新旧手机都更省电了，安装包也变小了
 - 随时退出，都能从停下的地方原样继续
+- 修复了结算画面的按钮会删掉存档的问题，回家之后也能直接接着走
+- 修复了在守护者面前停止攻击的问题
 - 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
 - 换了新的应用图标
-- 环绕身边的剑、扇子和星星会主动攻击靠近的敌人
+- 撞上环绕身边的剑、扇子和星星的精灵会被打飞
 - 集齐六个后，按必杀技按钮一口气扔出去
 - 六位英雄的必杀技全部焕然一新
 - 到了新地点，不用等待就能开打
@@ -761,16 +771,19 @@ Moonlit Beacon 5.3.1
 ## App Store What's New — Traditional Chinese (`zh-Hant`)
 
 ```text
-月光烽火 5.3.1
+月光烽火 5.4.0
 
 - 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
-- 要去的地方會在地圖上閃爍，第一夜還會教你看地圖
+- 第一夜會逐一教你走路、看地圖、點烽火、選禮物和撿道具，暫停時點「怎麼玩」可以再看
+- 要去的地方會在地圖上閃爍
 - 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
 - 新舊手機都更省電了，安裝檔也變小了
 - 隨時退出，都能從停下的地方原樣繼續
+- 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
+- 修正了在守護者面前停止攻擊的問題
 - 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
 - 換了新的應用程式圖示
-- 環繞身邊的劍、扇子和星星會主動攻擊靠近的敵人
+- 撞上環繞身邊的劍、扇子和星星的精靈會被打飛
 - 集齊六個後，按必殺技按鈕一口氣丟出去
 - 六位英雄的必殺技全部煥然一新
 - 到了新地點，不用等待就能開打
