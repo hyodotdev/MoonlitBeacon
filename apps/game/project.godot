@@ -34,6 +34,7 @@ config/support_contact="https://moonlitbeacon.hyo.dev/{locale}/support"
 
 [autoload]
 
+CodePush="*res://addons/code_push/code_push.gd"
 GodotIapPlugin="*uid://d0h0i4cgnbewn"
 Records="*res://scripts/gameplay/records.gd"
 Settings="*res://scripts/gameplay/settings.gd"
@@ -45,6 +46,14 @@ GlobalLadder="*res://scripts/gameplay/global_ladder.gd"
 Shop="*res://scripts/iap/iap_store.gd"
 MoonlitIdentity="*res://addons/moonlit-identity/moonlit_identity.gd"
 ProductionHost="*res://scripts/net/production_host.gd"
+
+[code_push]
+
+deployment_key=""
+deployment_key.ios=""
+deployment_key.android=""
+download_base_url=""
+public_key=""
 
 [display]
 
@@ -58,7 +67,7 @@ window/handheld/orientation=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot-iap/plugin.cfg", "res://addons/moonlit-identity/plugin.cfg")
+enabled=PackedStringArray("res://addons/code_push/plugin.cfg", "res://addons/godot-iap/plugin.cfg", "res://addons/moonlit-identity/plugin.cfg")
 
 [input_devices]
 
