@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.4.0 (iOS build 27 / Android versionCode 31) |
+| Project version | 5.4.0 (iOS build 28 / Android versionCode 32) |
 
 ### One-line pitch
 
@@ -775,6 +775,8 @@ result.
   saved run and spends no coins; a living journey still offers Resume
   against a confirmed fresh start afterwards, and finished accounts
   skip the lodge entirely. Local guests play straight through as before.
+  While the phone's keyboard is up the name field and its button lie side by
+  side above it. The game never closes the keyboard by itself.
 - **A saved run keeps its hero.** A new phone knows the save before it knows
   what was bought. Until then the Warden steps in, and the save goes on
   naming the hero it belongs to.

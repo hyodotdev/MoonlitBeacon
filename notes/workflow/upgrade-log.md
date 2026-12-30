@@ -5,6 +5,16 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-31 — a keyboard that stays
+
+**Changed.** A player could not type a name: the keyboard left each time it came up. The form measured whether it fits above the keyboard and
+sent the keyboard away when it did not, "once per height"; the memory of that once was wiped as soon as the keyboard was gone. It hit phones whose
+keyboard takes more than 63% of the height. The form never closes the keyboard now, and is one row high while it is up, which fits above 74%.
+A tap on the button no longer takes the focus, which had moved the button away under the finger.
+
+**Worth knowing.** The old test asked for exactly this behaviour and called it honest. A rule that acts against the player needs a reason in
+the player's words, not only a test.
+
 ## 2026-12-30 — hands that never rest before a guardian, and a run that is still there after going home
 
 **Changed.**

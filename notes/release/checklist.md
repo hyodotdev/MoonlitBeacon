@@ -12,7 +12,7 @@ out of scope.
 | Package name | `com.crossplatformkorea.moonlitbeacon` |
 | App name | Moonlit Beacon |
 | Architecture | arm64-v8a |
-| Version | 5.4.0 (iOS build 27 / Android versionCode 31) |
+| Version | 5.4.0 (iOS build 28 / Android versionCode 32) |
 | Reference devices | iPad + Android phone, 7-inch, 10-inch tablet |
 | Orientation | landscape locked (Sensor Landscape) |
 

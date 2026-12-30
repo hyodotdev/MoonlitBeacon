@@ -631,6 +631,7 @@ Moonlit Beacon 5.4.0
 - Spirits that bump into what circles you are sent flying. Save up six for your finisher
 - Heroes no longer stop attacking in front of a Guardian
 - Fixed: a button on the result screen erased your saved run. After heading home you can now keep walking from there
+- Fixed: the keyboard no longer closes while you type your name
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
@@ -642,6 +643,7 @@ Moonlit Beacon 5.4.0
 - 곁을 도는 칼과 별에 부딪친 정령은 날아가요. 여섯 개를 모으면 필살기를 쓸 수 있어요
 - 수호자 앞에서 공격을 멈추던 문제를 고쳤어요
 - 결과 화면의 버튼이 저장한 판을 지우던 문제를 고쳤어요. 이제 집에 간 뒤에도 바로 이어서 갈 수 있어요
+- 이름을 적을 때 자판이 자꾸 닫히던 문제를 고쳤어요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
@@ -653,6 +655,7 @@ Moonlit Beacon 5.4.0
 - まわりを回る剣や星にぶつかった精霊はふっとびます。六つためると必殺技が使えます
 - 守護者の前で攻撃が止まる不具合を直しました
 - 結果画面のボタンで保存した冒険が消える不具合を直しました。家に帰ったあとも、そのまま続けられます
+- 名前の入力中にキーボードが閉じる不具合を直しました
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
@@ -664,6 +667,7 @@ Moonlit Beacon 5.4.0
 - 撞上环绕身边的剑和星星的精灵会被打飞，攒够六个就能放必杀技
 - 修复了在守护者面前停止攻击的问题
 - 修复了结算画面的按钮会删掉存档的问题，回家之后也能直接接着走
+- 修复了输入名字时键盘自动收起的问题
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
@@ -675,6 +679,7 @@ Moonlit Beacon 5.4.0
 - 撞上環繞身邊的劍和星星的精靈會被打飛，攢夠六個就能放必殺技
 - 修正了在守護者面前停止攻擊的問題
 - 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
+- 修正了輸入名字時鍵盤自動收起的問題
 ```
 
 5.3.1 was still waiting for App Review when 5.4.0 was made, as 5.2.0 and 5.3.0 had been before it. The App Store
@@ -693,6 +698,7 @@ Moonlit Beacon 5.4.0
 - Quit any time and go on exactly where you stopped
 - Fixed: a button on the result screen erased your saved run. After heading home you can now keep walking from there
 - Heroes no longer stop attacking in front of a Guardian
+- Fixed: the keyboard no longer closes while you type your name
 - Each hero has their own level now. It stays after a run and rises 3 to 4 times in the first hour
 - A new app icon
 - Spirits that bump into the swords, fans and stars that circle you are sent flying
@@ -715,6 +721,7 @@ Moonlit Beacon 5.4.0
 - 언제 꺼도 멈춘 그 자리에서 그대로 이어져요
 - 결과 화면의 버튼이 저장한 판을 지우던 문제를 고쳤어요. 이제 집에 간 뒤에도 바로 이어서 갈 수 있어요
 - 수호자 앞에서 공격을 멈추던 문제를 고쳤어요
+- 이름을 적을 때 자판이 자꾸 닫히던 문제를 고쳤어요
 - 레벨이 영웅마다 따로 있고 판이 끝나도 남아요. 처음 1시간에 3~4레벨쯤 올라요
 - 앱 아이콘을 새로 만들었어요
 - 곁을 도는 칼, 부채, 별에 부딪친 정령은 날아가요
@@ -737,6 +744,7 @@ Moonlit Beacon 5.4.0
 - いつやめても、立ち止まったその場所から続けられます
 - 結果画面のボタンで保存した冒険が消える不具合を直しました。家に帰ったあとも、そのまま続けられます
 - 守護者の前で攻撃が止まる不具合を直しました
+- 名前の入力中にキーボードが閉じる不具合を直しました
 - レベルはヒーローごとになり、終わっても残ります。最初の1時間で3〜4ほど上がります
 - アプリのアイコンを新しくしました
 - まわりを回る剣や扇、星にぶつかった精霊はふっとびます
@@ -759,6 +767,7 @@ Moonlit Beacon 5.4.0
 - 随时退出，都能从停下的地方原样继续
 - 修复了结算画面的按钮会删掉存档的问题，回家之后也能直接接着走
 - 修复了在守护者面前停止攻击的问题
+- 修复了输入名字时键盘自动收起的问题
 - 每位英雄都有自己的等级，一局结束也会保留，第一个小时大约升3到4级
 - 换了新的应用图标
 - 撞上环绕身边的剑、扇子和星星的精灵会被打飞
@@ -781,6 +790,7 @@ Moonlit Beacon 5.4.0
 - 隨時退出，都能從停下的地方原樣繼續
 - 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
 - 修正了在守護者面前停止攻擊的問題
+- 修正了輸入名字時鍵盤自動收起的問題
 - 每位英雄都有自己的等級，一局結束也會保留，第一個小時大約升3到4級
 - 換了新的應用程式圖示
 - 撞上環繞身邊的劍、扇子和星星的精靈會被打飛

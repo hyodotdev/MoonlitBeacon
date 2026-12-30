@@ -136,6 +136,7 @@ var _name_panel: PanelContainer = null
 var _name_bust: TextureRect = null
 var _name_head: HBoxContainer = null
 var _name_hint: Label = null
+var _name_row: HBoxContainer = null
 var _name_field: LineEdit = null
 var _name_status: Label = null
 var _name_confirm: Button = null
@@ -146,12 +147,10 @@ var _name_base_y: float = 0.0
 var _name_shifted: bool = false
 ## Tall-keyboard adaptation: the full card height while uncompacted
 ## (the mode decision measures against it even after compacting, so
-## the compact rect cannot feed back and oscillate), whether the
-## optional bust/header/copy currently hides, and which viewport
-## occlusion already asked for one keyboard dismissal.
+## the compact rect cannot feed back and oscillate), and whether the
+## optional bust/header/copy currently hides.
 var _name_full_h: float = 0.0
 var _name_compact: bool = false
-var _dismissed_occlusion: float = -1.0
 var _depart_panel: PanelContainer = null
 var _depart_saved: Label = null
 var _depart_status: Label = null
@@ -356,7 +355,13 @@ func _build_name_form() -> void:
 		240, GateEntryStyle.TOUCH_HEIGHT)
 	GateEntryStyle.apply_field(_name_field)
 	_name_field.text_submitted.connect(_on_name_submitted)
-	box.add_child(_name_field)
+	_name_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_row = HBoxContainer.new()
+	_name_row.name = &"Row"
+	_name_row.add_theme_constant_override(&"separation", 8)
+	_name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_name_row)
+	_name_row.add_child(_name_field)
 	_name_hint = GateEntryStyle.make_label(
 		"gate.lodge.name_hint", GateEntryStyle.FONT_SMALL,
 		GateEntryStyle.TEXT_FAINT)
@@ -369,6 +374,9 @@ func _build_name_form() -> void:
 	_name_confirm = GateEntryStyle.make_button(
 		"gate.lodge.name_confirm", "primary")
 	_name_confirm.name = &"Confirm"
+	# It must not take the focus from the field: the keyboard would leave, the card would settle back
+	# and the button would be gone from under the finger before the tap is over.
+	_name_confirm.focus_mode = Control.FOCUS_NONE
 	_name_confirm.pressed.connect(_on_name_confirm)
 	box.add_child(_name_confirm)
 
@@ -632,11 +640,12 @@ static func keyboard_lift_for(confirm_bottom: float,
 ## at all, so the tests stage the window they resized to.
 ## A plain lift cannot fit the full card above a tall keyboard, so when
 ## the lift runs out the optional bust/header/explanatory copy hides,
-## the card shrinks to its live minimum, and the short form (field,
-## error feedback, confirm) lifts instead. An all-screen keyboard that
-## still covers the short form is dismissed once per height instead of
-## promising impossible UI; the focused field keeps its typed value
-## and the keyboard's own submit still files the claim. Returns the
+## the card shrinks to its live minimum, and the short form (field with
+## the confirm beside it, error feedback) lifts instead. The keyboard
+## itself is never sent away: until 5.4.0 a tall one was, each time it
+## came up, and nobody could type a name on such a phone. If it covers
+## even the short form, the field stays at the top of the screen and
+## the keyboard's own submit still files the claim. Returns the
 ## measured outcome for QA. Idempotent: every frame assigns absolute
 ## geometry from the unshifted seat, never from last frame's rect.
 func _apply_keyboard_shift(height_device_px := -1.0,
@@ -657,7 +666,6 @@ func _apply_keyboard_shift(height_device_px := -1.0,
 			_set_name_compact(false)
 			_name_panel.position.y = _name_base_y
 			_name_shifted = false
-			_dismissed_occlusion = -1.0
 			# Refresh the seat for the current view: a rotation
 			# while shifted kept the old seat, and the hide
 			# restores to it.
@@ -704,6 +712,7 @@ func _apply_keyboard_shift(height_device_px := -1.0,
 		return {"mode": "lifted", "occlusion": occluded,
 			"lift": lift}
 	_set_name_compact(true)
+	_name_status.visible = not _name_status.text.is_empty()
 	var compact_h: float = \
 		_name_panel.get_combined_minimum_size().y
 	_name_panel.size.y = compact_h
@@ -714,19 +723,13 @@ func _apply_keyboard_shift(height_device_px := -1.0,
 	_name_panel.position.y = _name_base_y - lift_c
 	var clears: bool = _name_base_y - lift_c + compact_h \
 		- card_bottom <= kb_top - KEYBOARD_ACTION_MARGIN
-	var dismissed: bool = false
-	if not clears and occluded != _dismissed_occlusion:
-		if DisplayServer.has_feature(
-				DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
-			DisplayServer.virtual_keyboard_hide()
-		_dismissed_occlusion = occluded
-		dismissed = true
 	return {"mode": "compact", "occlusion": occluded,
-		"lift": lift_c, "clears": clears, "dismissed": dismissed}
+		"lift": lift_c, "clears": clears}
 
 
-## Hide or restore the optional name-form chrome (bust, header, hint)
-## and resize the card to its live minimum, full or short. The field
+## Hide or restore the optional name-form chrome (bust, header, hint),
+## put the confirm beside the field or back under it, and resize the
+## card to its live minimum, full or short. The field
 ## keeps focus and its typed value; only siblings toggle.
 func _set_name_compact(compact: bool) -> void:
 	if _name_panel == null or compact == _name_compact:
@@ -734,6 +737,9 @@ func _set_name_compact(compact: bool) -> void:
 	_name_compact = compact
 	_name_head.visible = not compact
 	_name_hint.visible = not compact
+	_name_status.visible = true
+	_name_confirm.reparent(
+		_name_row if compact else _name_row.get_parent(), false)
 	_name_panel.size.y = _name_panel.get_combined_minimum_size().y
 
 
@@ -952,6 +958,7 @@ func _on_name_confirm() -> void:
 	if _state != State.NAME or _claim_busy or not _ticket_same():
 		return
 	_claim_busy = true
+	_name_field.release_focus()
 	_name_confirm.disabled = true
 	_name_status.text = GateEntryStrings.text("gate.lodge.name_checking")
 	var reply: Dictionary = await _host.claim_adventurer_name(
