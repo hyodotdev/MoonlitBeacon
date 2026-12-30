@@ -123,12 +123,13 @@ func _test_held_touch_release() -> void:
 	_expect_true(_button("Left").disabled, "left locked during in-flight touch")
 	_expect_true(_button("Right").disabled, "right locked during in-flight touch")
 
+	# The thumb may stay where it is. The window is ready for another finger all the same.
+	await _until_awake()
+	_expect_true(not _button("Left").disabled, "left is ready with a finger still down")
+	_expect_true(not _button("Right").disabled, "right is ready with a finger still down")
 	_push_touch(3, center, false)
 	await get_tree().process_frame
 	_expect_equal(_emissions.size(), before, "an in-flight touch release does not choose")
-	await get_tree().process_frame
-	_expect_true(not _button("Left").disabled, "left enables the frame after touch release")
-	_expect_true(not _button("Right").disabled, "right enables the frame after touch release")
 	_panel.call("close_without_choice")
 	beacon.queue_free()
 	await get_tree().process_frame
@@ -144,20 +145,26 @@ func _test_held_mouse_release() -> void:
 	_expect_true(_button("Left").disabled, "left locked during in-flight mouse")
 	_expect_true(_button("Right").disabled, "right locked during in-flight mouse")
 
+	await _until_awake()
+	_expect_true(not _button("Left").disabled, "left is ready with the mouse still held")
+	_expect_true(not _button("Right").disabled, "right is ready with the mouse still held")
 	_push_mouse(center, false)
 	await get_tree().process_frame
 	_expect_equal(_emissions.size(), before, "an in-flight mouse release does not choose")
-	await get_tree().process_frame
-	_expect_true(not _button("Left").disabled, "left enables the frame after mouse release")
-	_expect_true(not _button("Right").disabled, "right enables the frame after mouse release")
 	_panel.call("close_without_choice")
+	await get_tree().process_frame
+
+
+## A window takes nothing before it could be seen (`FingerButtons`).
+func _until_awake() -> void:
+	await get_tree().create_timer(FingerButtons.UNSEEN + 0.1, true, false, true).timeout
 	await get_tree().process_frame
 
 
 func _test_keyboard_and_gamepad_focus() -> void:
 	var before: int = _emissions.size()
 	_panel.call("open_cycle", 3)
-	await _settle_layout()
+	await _until_awake()
 	_expect_true(
 		get_viewport().gui_get_focus_owner() == _button("Left"),
 		"keyboard/gamepad default focus is the safe left choice")
@@ -184,7 +191,7 @@ func _test_keyboard_and_gamepad_focus() -> void:
 func _test_double_press() -> void:
 	var before: int = _emissions.size()
 	_panel.call("open_cycle", 4)
-	await _settle_layout()
+	await _until_awake()
 	_button("Right").emit_signal(&"pressed")
 	_button("Right").emit_signal(&"pressed")
 	_expect_equal(_emissions.size(), before + 1, "held pressed chooses only once")
@@ -199,7 +206,7 @@ func _test_double_press() -> void:
 	add_child(beacon)
 	before = _emissions.size()
 	_panel.call("open_beacon", beacon, 0)
-	await _settle_layout()
+	await _until_awake()
 	_button("Left").emit_signal(&"pressed")
 	_expect_equal(_emissions.size(), before + 1, "beacon choice emitted once")
 	emission = _emissions.back()

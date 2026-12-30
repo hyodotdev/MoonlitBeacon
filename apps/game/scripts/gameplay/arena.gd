@@ -5368,6 +5368,8 @@ func _on_relic_picked(
 	if cycle_reward:
 		_cycle_reward_pending = false
 		_cycle_decision_queued = true
+		# A card owed from before waits its time after this one too.
+		_last_offer = _survived
 		if not feedback:
 			_hud.announce(
 				tr("CYCLE_CLEARED") % _completed_cycle,
@@ -5380,13 +5382,6 @@ func _on_relic_picked(
 
 	if feedback and source != "opening":
 		_journey_keep_place(true)
-
-	# The cycle is settled only after every owed card is taken, so there the next one follows at once.
-	# It goes through the shared pause check: a direct `open.call_deferred()` could stack two modals if
-	# the pause menu opened first in the same frame. In a fight `_process()` offers it after the gap.
-	if _owed > 0 and _cycle_decision_queued:
-		_queue_relic_offer()
-		return
 
 	# After guardian rewards are cleared, choose whether to cash this run's gains or stake the next
 	# cycle. A normal relic pick just continues any queued story.
@@ -5959,7 +5954,7 @@ func _on_spirit_perished(kind: SpiritKind, at: Vector2, was_elite: bool) -> void
 	_drop_moon_ember(at, was_elite)
 	_maybe_drop_dew(at, was_elite)
 	# Even when a guardian kill overlaps a level threshold, a normal card must not open first.
-	# `_on_relic_picked()` continues owed picks after the guardian loot is chosen.
+	# What is owed is offered in the fight after the guardian loot is chosen.
 	var was_guardian: bool = _guardian != null \
 		and is_instance_valid(_guardian) and kind == _guardian.kind
 	if was_guardian:
@@ -7363,8 +7358,8 @@ func _gain_progress(offer_now: bool = true) -> void:
 ##
 ## At heat, ten kills a second once meant a panel every second. Then the owed ones opened in a row in
 ## one pause, and a choice that comes back the moment it is made looks as if it had not been taken.
-## So each has the fight between it and the last one. Only at the end of a cycle, with nothing left to
-## fight, do they still follow each other.
+## So each has the fight between it and the last one. What is still owed when a cycle is settled comes in
+## the next one; until then they followed each other there.
 const OFFER_GAP: float = 10.0
 
 
@@ -7391,10 +7386,7 @@ func _offer_relic() -> void:
 			or get_tree().paused \
 			or (_guardian != null and is_instance_valid(_guardian)):
 		return
-	# When a guardian kill overlaps level-up, settle only after all owed normal relics are taken.
-	# Waiting the usual gap lets the new cycle's combat run first; blocking the decision wait forever
-	# deadlocks relic and settlement on each other — so this path alone continues immediately.
-	if not _cycle_decision_queued and _survived - _last_offer < OFFER_GAP:
+	if _cycle_decision_queued or _survived - _last_offer < OFFER_GAP:
 		return
 	_last_offer = _survived
 	_owed -= 1
@@ -7425,7 +7417,7 @@ func _try_open_cycle_decision() -> void:
 	if not _cycle_decision_queued or _over or _transitioning \
 			or _relic.visible or _result.visible or _run_choice.visible \
 			or _pending_beacon_choice != null or _overcharge_beacon != null \
-			or _owed > 0 or _story_playing or get_tree().paused:
+			or _story_playing or get_tree().paused:
 		return
 	if _story_end_due > 0:
 		_play_night_end()

@@ -5,6 +5,16 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-31 — one tap for a card
+
+**Changed.** Players had to tap a card twice. The window waited until every finger had left the glass, so the thumb that steers kept it shut and the
+first tap was lost; and a button only ever hears the first finger, because the engine makes a mouse of that one alone. Now each button listens to
+every finger (`FingerButtons`). The second card in a row, which came after a guardian when one was still owed, waits for the next cycle.
+
+**Worth knowing.** `test_card_touch` sends real touches with two fingers. Without the change six of its thirteen cases fail; a test that presses a
+button by its signal could never have seen this. On a Pixel 2 with Android 11 the very first tap after the app starts only brings
+up the system's buttons and never reaches the game. That is Android; hiding the buttons again makes the next tap disappear too, so leave them alone.
+
 ## 2026-12-31 — small chests that open now and then
 
 **Changed.** The user wished for treasure chests to open during a night. There was one find in a place and only some of them were chests, so a

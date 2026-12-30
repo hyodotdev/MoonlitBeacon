@@ -4,9 +4,7 @@ extends Control
 ## Shared choice modal that splits a run into two paths.
 ##
 ## Beacon and end-of-cycle choices share the same input safety and visual
-## language. The panel lives in the scene from the start and must receive
-## `_input` even while hidden, so a movement finger's release cannot pick a
-## freshly opened button.
+## language (`FingerButtons`).
 
 enum Mode { BEACON, CYCLE }
 enum Choice { LEFT, RIGHT }
@@ -43,37 +41,23 @@ var _score_now: int = -1
 var _next_bonus: int = 0
 var _completed_cycle: int = 0
 var _beacon_core_available: bool = true
-var _active_touches: Dictionary = {}
-var _mouse_left_down: bool = false
-var _choice_armed: bool = false
-var _open_generation: int = 0
+var _fingers: FingerButtons = null
+var _choice_armed: bool = false:
+	set(value):
+		_choice_armed = value
+		if _fingers != null:
+			_fingers.armed = value
 var _paused_before_open: bool = false
 var _open_tween: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_process_input(true)
 	visible = false
-	_left_button.pressed.connect(_choose.bind(Choice.LEFT))
-	_right_button.pressed.connect(_choose.bind(Choice.RIGHT))
-	_set_buttons_enabled(false)
-
-
-func _input(event: InputEvent) -> void:
-	# Remember currently pressed pointers even while hidden. Keep it in the
-	# arena scene from the start instead of spawning it dynamically, so a
-	# press from before open can still be observed.
-	if event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			_active_touches[touch.index] = true
-		else:
-			_active_touches.erase(touch.index)
-	elif event is InputEventMouseButton:
-		var mouse := event as InputEventMouseButton
-		if mouse.button_index == MOUSE_BUTTON_LEFT:
-			_mouse_left_down = mouse.pressed
+	var buttons: Array[Button] = [_left_button, _right_button]
+	_fingers = FingerButtons.new(buttons)
+	_fingers.tapped.connect(func(index: int) -> void: _choose(Choice.LEFT if index == 0 else Choice.RIGHT))
+	_fingers.sleep()
 
 
 ## At a fully charged beacon, pick safe lighting or overcharge.
@@ -118,13 +102,7 @@ func close_without_choice() -> void:
 func _open() -> void:
 	if not visible:
 		_paused_before_open = get_tree().paused
-	_open_generation += 1
-	var generation: int = _open_generation
 	_choice_armed = false
-	_set_buttons_enabled(false)
-	# Catch the mouse press that opened the window even if `_input` has not seen it yet.
-	_mouse_left_down = _mouse_left_down \
-		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	visible = true
 	modulate.a = 0.0
 	get_tree().paused = true
@@ -133,21 +111,13 @@ func _open() -> void:
 	_open_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_open_tween.tween_property(self, "modulate:a", 1.0, 0.18) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_arm_after_release(generation)
+	_arm()
 
 
-func _arm_after_release(generation: int) -> void:
-	# After receiving even the input that opened the modal this frame, wait
-	# until every existing pointer is up. On the release frame the buttons are
-	# still disabled, so there is no mis-pick.
-	await get_tree().process_frame
-	while visible and generation == _open_generation \
-			and (not _active_touches.is_empty() or _mouse_left_down):
-		await get_tree().process_frame
-	if not visible or generation != _open_generation:
+func _arm() -> void:
+	if not await _fingers.wake():
 		return
 	_choice_armed = true
-	_set_buttons_enabled(true)
 	# A required choice must also proceed immediately from keyboard or gamepad,
 	# not only touch. Default focus is the safe left option, not the dangerous
 	# overcharge/continue.
@@ -163,8 +133,7 @@ func _choose(choice: Choice) -> void:
 func _close(emit_choice: bool, choice: Choice) -> void:
 	# Lock first so a second pressed in the same frame and a signal callback cannot re-enter.
 	_choice_armed = false
-	_open_generation += 1
-	_set_buttons_enabled(false)
+	_fingers.sleep()
 	if _open_tween != null and _open_tween.is_valid():
 		_open_tween.kill()
 	visible = false
@@ -176,11 +145,6 @@ func _close(emit_choice: bool, choice: Choice) -> void:
 	_context = null
 	if emit_choice:
 		chosen.emit(selected_mode, choice, selected_context)
-
-
-func _set_buttons_enabled(enabled: bool) -> void:
-	_left_button.disabled = not enabled
-	_right_button.disabled = not enabled
 
 
 func _refresh_copy() -> void:

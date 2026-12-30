@@ -12,7 +12,7 @@ out of scope.
 | Package name | `com.crossplatformkorea.moonlitbeacon` |
 | App name | Moonlit Beacon |
 | Architecture | arm64-v8a |
-| Version | 5.4.0 (iOS build 28 / Android versionCode 32) |
+| Version | 5.4.0 (iOS build 29 / Android versionCode 33) |
 | Reference devices | iPad + Android phone, 7-inch, 10-inch tablet |
 | Orientation | landscape locked (Sensor Landscape) |
 
@@ -54,7 +54,8 @@ P3: minor visual issues
 - [ ] 10 consecutive restarts
 - [ ] Guardian kill and loot choice, then next cycle
 - [ ] After Guardian kill/loot, cash out 5 times and continue 5 times
-- [ ] Lifting the move finger does not auto-select beacon/cycle choice windows
+- [ ] Lifting the move finger does not auto-select a gift card or a beacon/cycle choice
+- [ ] With the move finger still down, one tap of another finger takes a gift card
 - [ ] After death during overcharge, coin continue, or region switch, charge/reserved enemies/HUD state does not linger
 - [ ] After resonance fires, only the next attack once changes, and it does not stack-explode even overlapping a final evolution's always-on effect
 - [ ] Progress 3 cycles with different start regions

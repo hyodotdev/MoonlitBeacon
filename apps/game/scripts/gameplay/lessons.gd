@@ -28,7 +28,7 @@ const GAP: Dictionary = {
 ## Someone deep in a run knows how to walk. Until this cycle the basics are explained as well.
 const BASICS_UNTIL: int = 2
 ## Basics that are told to those deep in a run as well: they are new to them (blades since 5.4.0, chests
-## since 5.5.0).
+## since 5.4.0).
 const FOR_ALL: Array[String] = ["blade", "chest"]
 ## The finer points wait until the first beacon burns: before that there is enough to take in.
 const LATER: Array[String] = ["graze", "solo", "nova", "moonstep"]

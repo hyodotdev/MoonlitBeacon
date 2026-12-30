@@ -595,35 +595,20 @@ func _test_arena_choice_and_overcharge_flow() -> void:
 		int(arena.get("_regular_cores_outstanding")), 0,
 		"true max power has no extra cores")
 
-	# Even if a guardian-kill level-up queues a regular relic, that card must be taken first
-	# and then continue to the settlement choice. Walk the regression where the two queues blocked each other, on a live panel.
+	# A card that is owed when a cycle is settled waits for the next cycle. It used to come first, right
+	# after the guardian's own cards, and looked as if the choice had not been taken.
 	_prepare_arena_choice(arena)
 	arena.set("_cycle_decision_queued", true)
 	arena.set("_completed_cycle", 8)
 	arena.set("_completed_cycle_overcharges", 3)
 	arena.set("_owed", 1)
-	arena.set("_last_offer", float(arena.get("_survived")))
+	arena.set("_last_offer", -99.0)
 	var relic_panel: Control = arena.get_node("Ui/Relic") as Control
 	arena.call("_offer_relic")
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_expect_true(relic_panel.visible, "queued regular relic opens immediately while a cycle decision waits")
-	_expect_equal(int(arena.get("_owed")), 0, "one queued regular relic consumed")
-	var first_relic: Button = relic_panel.get_node("Center/Rows/Cards/C0") as Button
-	_expect_false(first_relic.disabled, "queued regular relic ready to pick")
-	_expect_true(
-		get_viewport().gui_get_focus_owner() == first_relic,
-		"relic pick defaults keyboard/gamepad focus to the first card")
-	var accept_relic: InputEventKey = InputEventKey.new()
-	accept_relic.keycode = KEY_ENTER
-	accept_relic.physical_keycode = KEY_ENTER
-	accept_relic.pressed = true
-	Input.parse_input_event(accept_relic)
-	await get_tree().process_frame
-	accept_relic.pressed = false
-	Input.parse_input_event(accept_relic)
-	await get_tree().process_frame
+	_expect_false(relic_panel.visible, "an owed card does not come before the cycle is settled")
+	arena.call("_try_open_cycle_decision")
 	await _settle_choice_panel(panel)
+	_expect_equal(int(arena.get("_owed")), 1, "and is not lost by it")
 	# Return (left) opens the whole result/save route, so here only pin the state boundary
 	# with the side-effect-free right choice.
 	_expect_true(panel.visible, "cycle-choice panel opens after the guardian reward")
@@ -655,8 +640,19 @@ func _test_gifts_keep_apart(arena: Node2D, panel: Control) -> void:
 	arena.set("_last_offer", -99.0)
 	arena.call("_offer_relic")
 	_expect_true(panel.visible, "the first of two gifts opens")
-	panel.set("_choice_armed", true)
-	panel.call("_on_card_pressed", 0)
+	await _until_awake(panel)
+	var first: Button = panel.get_node("Center/Rows/Cards/C0") as Button
+	_expect_false(first.disabled, "its cards can be taken")
+	_expect_true(get_viewport().gui_get_focus_owner() == first, "keyboard and gamepad begin on the first card")
+	var accept := InputEventKey.new()
+	accept.keycode = KEY_ENTER
+	accept.physical_keycode = KEY_ENTER
+	accept.pressed = true
+	Input.parse_input_event(accept)
+	await get_tree().process_frame
+	accept.pressed = false
+	Input.parse_input_event(accept)
+	await get_tree().process_frame
 	for frame in 4:
 		await get_tree().process_frame
 	_expect_false(panel.visible, "the second waits")
@@ -700,10 +696,17 @@ func _prepare_arena_choice(arena: Node2D) -> void:
 
 
 func _settle_choice_panel(panel: Control) -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
+	await _until_awake(panel)
 	_expect_false(_choice_button(panel, "Left").disabled, "choice-panel left input ready")
 	_expect_false(_choice_button(panel, "Right").disabled, "choice-panel right input ready")
+
+
+## A window takes nothing before it could be seen (`FingerButtons`).
+func _until_awake(panel: Control) -> void:
+	for frame in 4:
+		await get_tree().process_frame
+	await get_tree().create_timer(FingerButtons.UNSEEN + 0.1, true, false, true).timeout
+	await get_tree().process_frame
 
 
 func _press_choice(panel: Control, side: String) -> void:

@@ -153,37 +153,20 @@ var _focus: Relic.Family = Relic.Family.NONE
 ## Survivors are the opposite. **Keep stacking the same thing** and damage
 ## goes from 1 to 6. Stacking is allowed now, and the count sits beside the name.
 var _stacks: Dictionary = {}
-## A movement finger releasing over a card is not a pick.
-##
-## On mobile a level-up can open in the middle of a move touch. If the new
-## card takes that release, an unseen relic is chosen. After the panel opens,
-## lock briefly until every existing pointer is up so **only a fresh press**
-## reaches a card.
-var _active_touches: Dictionary = {}
-var _mouse_left_down: bool = false
-var _choice_armed: bool = false
-var _offer_generation: int = 0
+var _fingers: FingerButtons = null
+## Closed to everything until the cards can be seen, and again from the moment one is taken.
+var _choice_armed: bool = false:
+	set(value):
+		_choice_armed = value
+		if _fingers != null:
+			_fingers.armed = value
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	set_process_input(true)
 	visible = false
-	for i in _cards.size():
-		_cards[i].pressed.connect(_on_card_pressed.bind(i))
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			_active_touches[touch.index] = true
-		else:
-			_active_touches.erase(touch.index)
-	elif event is InputEventMouseButton:
-		var mouse := event as InputEventMouseButton
-		if mouse.button_index == MOUSE_BUTTON_LEFT:
-			_mouse_left_down = mouse.pressed
+	_fingers = FingerButtons.new(_cards)
+	_fingers.tapped.connect(_on_card_pressed)
 
 
 ## Where the cards are on the screen, for the lesson about them.
@@ -238,35 +221,23 @@ func _open_offer(offer: Array[Relic], title: String) -> void:
 		_set_route_label(i, _offer[i])
 
 	banner_cleared.emit()
-	_offer_generation += 1
-	var generation: int = _offer_generation
 	_choice_armed = false
-	for card in _cards:
-		card.disabled = true
 	visible = true
 	modulate.a = 0.0
 	get_tree().paused = true
 	create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS) \
 		.tween_property(self, "modulate:a", 1.0, 0.25)
-	_arm_choices_after_release(generation)
+	_arm()
 
 
-func _arm_choices_after_release(generation: int) -> void:
-	# Observe even the input that opened the panel this frame, then wait for pointers up.
-	await get_tree().process_frame
-	while visible and generation == _offer_generation \
-			and (not _active_touches.is_empty() or _mouse_left_down):
-		await get_tree().process_frame
-	if not visible or generation != _offer_generation:
+func _arm() -> void:
+	if not await _fingers.wake():
 		return
-	var first_card: Button = null
-	for card in _cards:
-		card.disabled = false
-		if first_card == null and card.visible:
-			first_card = card
 	_choice_armed = true
-	if first_card != null:
-		first_card.grab_focus()
+	for card in _cards:
+		if card.visible:
+			card.grab_focus()
+			return
 
 
 ## Shrink type only within one line so a long English name does not spill onto a neighbor card.
@@ -586,6 +557,7 @@ func _on_card_pressed(index: int) -> void:
 	if family != Relic.Family.NONE:
 		_focus = family
 
+	_fingers.sleep()
 	visible = false
 	get_tree().paused = false
 	picked.emit(chosen)
