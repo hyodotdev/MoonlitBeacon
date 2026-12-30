@@ -505,4 +505,4 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Google Play | uploaded to internal, then promoted to production at 100% with `gplay` on 2026-12-31. The internal upload answered with error 503 and had gone through all the same: read back with `inspect` before trying again |
 | App Store | build 28 `VALID` after 18 minutes, 27 after 34. 5.3.1 was still waiting for review and was withdrawn only then; the same version record became 5.4.0 with new notes in 5 languages, read back as equal. Submitted 2026-12-30T16:36:12Z, submission `78faf04f-baad-454d-abf9-d558e0423b5d`, one item, released by itself after approval. 5.1.0 to 5.3.1 were never public there |
 | Store pictures | not taken again: 20 in each language, read back as complete |
-| Support pages | not deployed; the pages online still carry 5.3.1 in the footer |
+| Support pages | deployed on 2026-12-31 with the new version in the footer; all 48 pages opened, and privacy, Terms and support in the five languages |
