@@ -1389,8 +1389,8 @@ LESSON_GIFT,선물 하나를 골라요,Pick one gift,贈り物を一つ選んで
 LESSON_GIFT_TEXT,고른 선물은 이번 모험이 끝날 때까지 힘이 돼 줘요. 같은 걸 또 고르면 더 세져요.,It helps you until this adventure is over. Pick the same one again and it grows stronger.,選んだ贈り物は、この冒険が終わるまで力をくれるよ。同じものをまた選ぶともっと強くなる。,选好的礼物会一直帮你到这次冒险结束。再选到同样的会更强。,選好的禮物會一直幫你到這次冒險結束。再選到同樣的會更強。
 LESSON_HEART,하트가 하나 줄었어요,You lost a heart,ハートが一つ減ったよ,掉了一颗心,掉了一顆心
 LESSON_HEART_TEXT,왼쪽 위 등불이 내 하트예요. 다 꺼지면 이번 모험은 끝나요. 정령이 가끔 떨어뜨리는 이슬을 주우면 하나 돌아와요.,"The lanterns at the top left are your hearts. When all go out, the adventure ends. Dew that spirits sometimes drop brings one back.",左上のちょうちんがハートだよ。全部消えたら冒険はおしまい。精霊がたまに落とすしずくを拾うと一つ戻るよ。,左上角的灯笼就是你的心，全灭了冒险就结束。捡起精灵偶尔掉的露珠，能找回一颗。,左上角的燈籠就是你的心，全滅了冒險就結束。撿起精靈偶爾掉的露珠，能找回一顆。
-LESSON_EMBER,파란 불씨를 주워요,Pick up the blue embers,青い火種を拾おう,捡起蓝色火种,撿起藍色火種
-LESSON_EMBER_TEXT,쓰러진 정령이 남긴 거예요. 열 개를 모으면 잠깐 온몸이 활활 타올라서 공격이 훨씬 세져요.,Fallen spirits leave them behind. Gather ten and you blaze up for a while and hit much harder.,たおれた精霊が残したものだよ。十個集めると、しばらく全身が燃え上がって攻撃がぐんと強くなる。,这是倒下的精灵留下的。集齐十个，全身会燃烧一阵子，攻击强得多。,這是倒下的精靈留下的。集齊十個，全身會燃燒一陣子，攻擊強得多。
+LESSON_EMBER,불씨를 주워요,Pick up the embers,火種を拾おう,捡起火种,撿起火種
+LESSON_EMBER_TEXT,쓰러진 정령이 남긴 거예요. 열 개를 모으면 잠깐 온몸이 활활 타올라서 공격이 훨씬 세져요. 노란 불씨는 하나가 네 개 몫이에요.,Fallen spirits leave them behind. Gather ten and you blaze up for a while and hit much harder. A golden one counts as four.,たおれた精霊が残したものだよ。十個集めると、しばらく全身が燃え上がって攻撃がぐんと強くなる。金色の火種は一つで四個分だよ。,这是倒下的精灵留下的。集齐十个，全身会燃烧一阵子，攻击强得多。金色的一个顶四个。,這是倒下的精靈留下的。集齊十個，全身會燃燒一陣子，攻擊強得多。金色的一個抵四個。
 LESSON_CORE,폭죽을 주워요,Pick up the fireworks,花火を拾おう,捡起烟花,撿起煙花
 LESSON_CORE_TEXT,주울 때마다 한 번에 쏘는 폭죽이 늘어요. 여덟 발까지요. 맞으면 하나를 떨어뜨리니 얼른 다시 주워요.,"Each one lets you fire one more at once, up to eight. A hit makes you drop one, so grab it back quickly.",拾うたびに一度に撃てる花火が増えるよ。八発まで。当たると一つ落とすから、すぐ拾い直して。,每捡一个，一次能放的烟花就多一发，最多八发。挨打会掉一个，赶快捡回来。,每撿一個，一次能放的煙花就多一發，最多八發。挨打會掉一個，趕快撿回來。
 LESSON_BLADE,곁을 도는 %s,%s at your side,まわりを回る%s,绕着你转的%s,繞著你轉的%s
