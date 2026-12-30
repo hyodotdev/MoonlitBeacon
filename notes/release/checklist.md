@@ -492,6 +492,21 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | Store pictures | not taken again; the screens look the same |
 | Support pages | deployed on 2026-12-30 with the new version in the footer; start page, privacy, Terms and support opened |
 
+## 5.4.0 again, build 29 and versionCode 33 (2026-12-31)
+
+| | |
+| --- | --- |
+| Why | a gift card had to be tapped twice; the small chests were finished; the user wanted both in 5.4.0 and not in a 5.4.1 |
+| What changed | a tap of any finger takes a card while the thumb steers (`FingerButtons`); a card still owed after a guardian waits for the next cycle; small treasure chests |
+| Versions | Android versionCode 33, iOS build 29, both built from `b60bf5b`, which is the commit on `main` |
+| Checks | `verify-fast` 133 checks, none failed; CI and Android packages green on `b60bf5b`; Apple's validation without errors; the data inside the bundle starts on a Mac without an error |
+| On phones | test copies under other names. iPhone 13 mini: a second finger takes a card while the first stays down, all seven kinds of chest at 60 frames a second, the keyboard of the name form comes once and stays. Pixel 2 with Android 11: single taps through `adb` and the second finger take cards, a name was typed and accepted, chests at 44 to 59 frames a second in a debug build |
+| Known | on Android 11 the very first tap after the app starts only brings up the system's buttons. It never reaches the game |
+| Not checked | the store builds themselves on a phone, sign-in, purchases, sound |
+| Google Play | 33 to internal, then production at 100% with `gplay` on 2026-12-31, read back as `completed`. It replaces 32 |
+| App Store | the waiting submission of build 28 was withdrawn once build 29 was `VALID` (about half an hour after the upload; Apple answered 404 once while the old one was being canceled, and going on from a fresh read worked). Same version record, texts in 5 languages read back as equal. Submitted 2026-12-30T20:12:10Z, submission `1279ff6a-c521-4ea9-a951-3e11734d964b`, released by itself after approval |
+| Store pictures | not taken again: 20 in each language, read back as complete |
+
 ## 5.4.0 release record (2026-12-31)
 
 | | |
