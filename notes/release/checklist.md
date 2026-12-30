@@ -490,3 +490,19 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | App Store | build 26 `VALID`. 5.3.0 was still waiting for review and was withdrawn; the same version record became 5.3.1 with new notes in 5 languages, read back as equal. Submitted 2026-12-29T19:34:41Z, submission `57b2a37c-3fa1-4b8d-be79-bef4be058263`, one item, released by itself after approval. 5.1.0 to 5.3.0 were never public there |
 | Store pictures | not taken again; the screens look the same |
 | Support pages | deployed on 2026-12-30 with the new version in the footer; start page, privacy, Terms and support opened |
+
+## 5.4.0 release record (2026-12-31)
+
+| | |
+| --- | --- |
+| Why | players started without understanding the game; a hero hardly attacked a guardian from the sixth round on; "one more round" on the result screen erased the saved run; on many phones a name could not be typed, because the keyboard closed each time |
+| What changed | the first night explains each thing once, on a paused slip, and the pause keeps them to read again; circling pieces are used up on contact and saved for the finisher; heroes keep attacking a guardian; a saved run stays; the name form never closes the keyboard and is one row high above it |
+| Versions | Android versionCode 32, iOS build 28, both built from `7e4eb63`, which is the commit on `main`. 31 and 27 had no keyboard fix; 31 only reached internal testing, 27 only App Store Connect |
+| Keyboard | Google's keyboard on the Android 34 emulator takes 775 of 1080 pixels lying down. With the old form the button lay under it, which is where the old code closed it. With the new one five letters were typed and the button was tapped. The emulator ignores the engine's own calls to open and close a keyboard, because it counts as having one, so the test build opened it through Android and the closing itself was not seen, only its cause |
+| Checks | `verify-fast` 131 checks, none failed; CI green on the merged commit; Apple's validation without errors |
+| Play check | the game data inside the uploaded bundle run on a Mac without script errors; the name form on the emulator from a test build under another name |
+| Not checked | the final build on a phone (none attached), the keyboard on an iPhone, touch, sound, sign-in, purchases |
+| Google Play | uploaded to internal, then promoted to production at 100% with `gplay` on 2026-12-31. The internal upload answered with error 503 and had gone through all the same: read back with `inspect` before trying again |
+| App Store | build 28 `VALID` after 18 minutes, 27 after 34. 5.3.1 was still waiting for review and was withdrawn only then; the same version record became 5.4.0 with new notes in 5 languages, read back as equal. Submitted 2026-12-30T16:36:12Z, submission `78faf04f-baad-454d-abf9-d558e0423b5d`, one item, released by itself after approval. 5.1.0 to 5.3.1 were never public there |
+| Store pictures | not taken again: 20 in each language, read back as complete |
+| Support pages | not deployed; the pages online still carry 5.3.1 in the footer |
