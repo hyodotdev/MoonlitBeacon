@@ -7,12 +7,17 @@ extends Control
 
 signal restart_requested
 signal settings_requested
+## "How to play" once more.
+signal lessons_requested
 signal title_requested
 signal pause_changed(paused: bool)
 
 @onready var _overlay: ColorRect = $Overlay
 @onready var _card: Panel = $Overlay/Card
 @onready var _objective: Label = $Overlay/Objective
+@onready var _retry: Button = $Overlay/Retry
+## The first tap on Restart only asks. The run it throws away may be hours long.
+var _asked: bool = false
 
 
 func _ready() -> void:
@@ -22,7 +27,8 @@ func _ready() -> void:
 	_overlay.visible = false
 	$Button.pressed.connect(_pause)
 	$Overlay/Resume.pressed.connect(_resume)
-	$Overlay/Retry.pressed.connect(_on_retry)
+	_retry.pressed.connect(_on_retry)
+	$Overlay/HowTo.pressed.connect(lessons_requested.emit)
 	$Overlay/Settings.pressed.connect(settings_requested.emit)
 	$Overlay/ToTitle.pressed.connect(_on_to_title)
 
@@ -67,6 +73,8 @@ func _pause() -> void:
 	if get_tree().paused:
 		return
 	get_tree().paused = true
+	_asked = false
+	_retry.text = "PAUSE_RESTART"
 	_overlay.visible = true
 	pause_changed.emit(true)
 
@@ -78,6 +86,10 @@ func _resume() -> void:
 
 
 func _on_retry() -> void:
+	if not _asked:
+		_asked = true
+		_retry.text = "PAUSE_RESTART_SURE"
+		return
 	get_tree().paused = false
 	_overlay.visible = false
 	restart_requested.emit()

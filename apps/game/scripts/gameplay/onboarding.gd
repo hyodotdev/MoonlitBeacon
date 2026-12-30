@@ -3,8 +3,8 @@ extends RefCounted
 
 ## What the player has already learned, kept apart from purchases.
 ##
-## Movement tips are taught once. Without a record of that, every fresh run
-## repeats "touch anywhere to move" and every resume replays guidance the
+## Lessons (`Lessons`) are given once. Without a record of that, every fresh run
+## repeats "press and drag to walk" and every resume replays guidance the
 ## player already finished. This file remembers the learned keys so a
 ## relaunch or a new journey stays quiet about them.
 ##
@@ -23,11 +23,15 @@ extends RefCounted
 const DEFAULT_PATH: String = "user://onboarding.json"
 const SCHEMA_VERSION: int = 1
 
-## Learned tip keys. `opening` is the first story strip; the rest match the
-## `TUTORIAL_*` guidance moments.
+## Learned tip keys. `opening` is the first story strip; the rest are the basics of `Lessons.ORDER`.
 const KEYS: Array[String] = [
 	"opening", "map", "move", "dash", "beacon", "auto", "heart", "core",
+	"ember", "blade", "gift", "gate", "guardian",
 ]
+## Taught since 5.4.0. Whoever had already been told about the beacon has long met these and is not stopped
+## for them. What circles the hero works differently now, so that one is told to everybody.
+const EDITION: int = 2
+const KNOWN_BEFORE: Array[String] = ["ember", "gift", "gate", "guardian"]
 
 ## Things met in the middle of a fight, each explained the first time it happens. They are
 ## remembered like the rest and never hold up "every tip is learned": a player may go a long
@@ -98,6 +102,9 @@ static func _ensure_loaded() -> void:
 	for key: Variant in done as Array:
 		if key is String and ((key as String) in KEYS or (key as String) in MOMENT_KEYS):
 			_done[key] = true
+	if int((data as Dictionary).get("edition", 1)) < EDITION and _done.get("beacon", false):
+		for key: String in KNOWN_BEFORE:
+			_done[key] = true
 
 
 static func _save(force: bool = false) -> void:
@@ -111,7 +118,7 @@ static func _save(force: bool = false) -> void:
 		if bool(_done.get(key, false)):
 			learned.append(key)
 	var text: String = JSON.stringify(
-		{"schema_version": SCHEMA_VERSION, "done": learned})
+		{"schema_version": SCHEMA_VERSION, "edition": EDITION, "done": learned})
 	var temp: String = path + ".tmp"
 	var handle: FileAccess = FileAccess.open(temp, FileAccess.WRITE)
 	if handle == null:

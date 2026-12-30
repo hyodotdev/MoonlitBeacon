@@ -48,6 +48,7 @@ const SETTLE_OVERRIDES: Dictionary = {
 	"title": 3.0,
 	"result_lose": 3.6,
 	"result_win": 3.6,
+	"result_home": 3.6,
 	"dialogue": 2.4,
 }
 
@@ -56,12 +57,14 @@ const SCREENS: Dictionary = {
 	"title": "res://scenes/menus/title_menu.tscn",
 	"hud": "res://scenes/ui/hud.tscn",
 	"pause": "res://scenes/ui/pause_panel.tscn",
+	"pause_sure": "res://scenes/ui/pause_panel.tscn",
 	"settings": "res://scenes/ui/settings_panel.tscn",
 	"relic": "res://scenes/ui/relic_panel.tscn",
 	"choice_beacon": "res://scenes/ui/run_choice_panel.tscn",
 	"choice_cycle": "res://scenes/ui/run_choice_panel.tscn",
 	"result_lose": "res://scenes/ui/result_panel.tscn",
 	"result_win": "res://scenes/ui/result_panel.tscn",
+	"result_home": "res://scenes/ui/result_panel.tscn",
 	"shrine": "res://scenes/ui/shrine_panel.tscn",
 	"shop": "res://scenes/ui/iap_shop_panel.tscn",
 	"ladder": "res://scenes/ui/ladder_panel.tscn",
@@ -297,6 +300,9 @@ func _open(id: String, node: Node) -> void:
 			# The pause button lives inside the panel; the panel itself is what
 			# a paused player sees.
 			node.call("set_overlay_visible", true)
+		"pause_sure":
+			node.call("set_overlay_visible", true)
+			node.call("_on_retry")
 		"settings", "shrine", "shop", "credits", "quit":
 			node.call("open")
 		"consent":
@@ -319,7 +325,11 @@ func _open(id: String, node: Node) -> void:
 		"result_win":
 			_stage_chronicle()
 			node.call("show_result", true, _sample_score(9), true, false,
-				3, KEEPER, 24)
+				3, KEEPER, 24, true)
+		"result_home":
+			_stage_chronicle()
+			node.call("show_result", true, _sample_score(1), true, true,
+				3, WARDEN, 3, true)
 		"ladder":
 			node.call("view")
 		"hero":

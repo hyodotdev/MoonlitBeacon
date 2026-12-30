@@ -84,7 +84,7 @@ picture anything, so a night can be played by a bot without a window, and that i
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Screen | 808 × 360 landscape, a third of a Pixel 10, `canvas_items` + `expand` |
 | Purchases | [godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap) 3.6.1 with [IAPKit](https://kit.openiap.dev); one-time products, no subscription |
-| Version | 5.3.1 |
+| Version | 5.4.0 |
 
 ```text
 apps/game/           the Godot project

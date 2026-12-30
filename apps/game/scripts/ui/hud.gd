@@ -162,6 +162,20 @@ func map_paper() -> Rect2:
 	return _sheet.get_global_rect()
 
 
+## Where the parts a lesson talks about are on the screen.
+func hearts_seen() -> Rect2:
+	# The tag reaches far to the right for the longest name; the face and the lanterns are its left part.
+	return Rect2(hero_tag.get_global_rect().position, Vector2(158.0, 62.0))
+
+
+func embers_seen() -> Rect2:
+	return _moonfire_gauge.get_global_rect()
+
+
+func fireworks_seen() -> Rect2:
+	return _missile_fuse.get_global_rect()
+
+
 ## The camera stops at the edge of the map and the hero walks on, right under the paper in a corner.
 ## Whoever stands there has to be seen, and what comes at them too. `body` is the hero on the screen.
 func make_way(body: Rect2, delta: float, buttons: Array[Control] = []) -> void:

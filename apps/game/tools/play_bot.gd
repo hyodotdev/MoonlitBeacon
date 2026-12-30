@@ -19,7 +19,8 @@ extends Node
 ## Arguments (`-- key=value`): runs seed speed loops tag shots verbose overcharge react trace echo farm first heroes
 ## starts (the cycle each run begins at; above 1 it uses the debug boost) sturdy guardians (the place each
 ## run's guardian is fought in: 0 forest 1 field 2 camp 3 frost 4 marsh 5 ruins) gauntlet (one guardian fight
-## a run) stand shield story (1 tells the story as a saved journey does) night (the night it stands at).
+## a run) stand shield said story (1 tells the story as a saved journey does) night (the night it stands at)
+## quits (a phone that closes the game every so many seconds).
 ##
 ## What it writes down is what a person would feel: where the hits came from, how long a beacon took to
 ## light under pressure, whether it ever got stuck, how a guardian fight went, how the frame time held.
@@ -79,6 +80,11 @@ var _clock_seen: float = -1.0
 var _clock_since: int = 0
 var _tag: String = "play"
 var _shots: bool = false
+## `said=1` prints every banner with the seconds it could be read: what a newcomer is told, and what is cut off.
+var _said: bool = false
+var _said_text: String = ""
+var _told: String = ""
+var _said_at: float = 0.0
 ## `film=<second>,<frames between pictures>,<how many>`: a strip of the fight as a player sees it.
 var _film: PackedInt32Array = PackedInt32Array()
 var _film_dir: String = ""
@@ -118,6 +124,12 @@ var _guardian_places: Array[int] = []
 ## Off by default: a conversation costs the bot nothing, but the story also leaves small gifts, and a run
 ## that measures difficulty must not have them.
 var _story: bool = false
+## `quits=<seconds>`: a phone that closes the game that often. The run is saved the way the phone gives it time
+## for, thrown away and gone on with from the file, and whatever came back otherwise is written down. Twice a
+## second, too, the place as it stands is held against what the game takes for a save.
+var _quits: float = 0.0
+var _quit_at: float = 0.0
+var _save_checked: float = 0.0
 var _night: int = 1
 var _goal_name: String = ""
 
@@ -154,6 +166,13 @@ var _guardian_seen: bool = false
 var _guardian_started: float = -1.0
 var _guardian_hits: int = 0
 var _guardian_hp_before: int = 0
+## Whether the hero's weapons are at work in a guardian fight: seconds since the last blow or shot, the longest
+## such stretch, and how long the hands lay still for more than a second and a half, by reason.
+const STILL_HANDS: float = 1.5
+var _hands_still: float = 0.0
+var _hands_worst: float = 0.0
+var _hands_lost: Dictionary = {}
+var _hands_clocks: Vector2 = Vector2.ZERO
 var _last_progress_t: float = 0.0
 var _progress_key: String = ""
 var _dash_ready_seen: bool = true
@@ -226,6 +245,7 @@ func _ready() -> void:
 					_film.append(int(value))
 			"out": _film_dir = parts[1]
 			"verbose": _verbose = parts[1] == "1"
+			"said": _said = parts[1] == "1"
 			"overcharge": _overcharge_share = float(parts[1])
 			"react": _react = maxf(float(parts[1]), 0.0)
 			"trace": _trace = parts[1] == "1"
@@ -245,6 +265,7 @@ func _ready() -> void:
 			"stand": _stand = parts[1] == "1"
 			"shield": _shield = parts[1] == "1"
 			"story": _story = parts[1] == "1"
+			"quits": _quits = float(parts[1])
 			"night": _night = maxi(int(parts[1]), 1)
 			"heroes":
 				_heroes.clear()
@@ -277,7 +298,7 @@ func _start_run() -> void:
 	request.close()
 	# Started like a player starts one, from the title: forks and the opening story are on.
 	RunEntry.mark_from_title()
-	if _story:
+	if _story or _quits > 0.0:
 		Journey.begin_fresh()
 		while Chronicle.tonight() < _night:
 			Chronicle.finish_night()
@@ -287,6 +308,8 @@ func _start_run() -> void:
 		var boost_level: int = clampi(4 + 6 * _start_cycle, 10, 90)
 		get_tree().root.set_meta("moonlit_test_boost", [boost_level, _start_cycle])
 	_arena = ARENA.instantiate() as Node2D
+	# The bot goes on while a slip or a card holds the night still. The night itself must not.
+	_arena.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_arena)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -371,6 +394,7 @@ func _end_run(reason: String) -> void:
 			"cycle": int(_arena.get("_cycle")), "kind": str(_run.get("current_guardian", "")),
 			"mutations": int(_run.get("current_mutations", 0)), "mutation_ids": _run.get("current_mutation_ids", []),
 			"seconds": snappedf(_t - _guardian_started, 0.1), "hits": _guardian_hits,
+			"hands_worst": snappedf(_hands_worst, 0.1), "hands_lost": _hands_lost.duplicate(),
 			"hp_before": _guardian_hp_before, "hp_after": int(_arena.get("_health")),
 			"level": int(_arena.get("_level")), "died": true,
 		})
@@ -406,7 +430,7 @@ func _end_run(reason: String) -> void:
 		"silenced": int(_run.get("silenced", 0)),
 		"novas": int(_run.get("novas", 0)),
 		"finishers": int(_run.get("finishers", 0)),
-		"darts": int(_run.get("darts", 0)),
+		"bumps": int(_run.get("bumps", 0)),
 		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
 	_run["stats"] = stats
@@ -456,6 +480,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_watch_pace()
+	if _quits > 0.0 and _watch_save():
+		return
 	if _first_seconds > 0.0 and _t >= _first_seconds:
 		_end_run("first")
 		return
@@ -502,11 +528,75 @@ func _watch_pace() -> void:
 	_run["returns"] = weave.returns
 	_run["silenced"] = int(_arena.get("_solos_silenced"))
 	_run["finishers"] = (_arena.get("_finisher") as Finisher).spent
-	_run["darts"] = (_arena.get("_finisher") as Finisher).sent
+	_run["bumps"] = (_arena.get("_finisher") as Finisher).bumped
 	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
 		var value: Variant = _arena.get(key)
 		if value != null:
 			_run[key.trim_prefix("_")] = int(value)
+
+
+func _watch_save() -> bool:
+	if _t - _save_checked < 0.5:
+		return false
+	_save_checked = _t
+	var now: Dictionary = _arena.call("_journey_snapshot_now", int(_arena.get("_journey_settled_score")), false)
+	var again: Variant = JSON.parse_string(JSON.stringify(now))
+	if not Journey.validate(now) or not Journey.validate(again):
+		print("SAVE REFUSED %s" % JSON.stringify(now))
+		_record_event("save_refused", now)
+	if _t < _quit_at + _quits or bool(_arena.get("_transitioning")):
+		return false
+	_quit_at = _t
+	_quit_and_go_on()
+	return true
+
+
+func _quit_and_go_on() -> void:
+	_active = false
+	_arena.notification(NOTIFICATION_APPLICATION_PAUSED)
+	var before: Dictionary = _what_counts()
+	remove_child(_arena)
+	_arena.queue_free()
+	await get_tree().process_frame
+	if not Journey.has_valid_checkpoint():
+		print("SAVE LOST %s, error: %s" % [before, Journey.last_error])
+	Journey.disarm()
+	Journey.begin_resume()
+	RunEntry.mark_from_title()
+	_arena = ARENA.instantiate() as Node2D
+	_arena.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_arena)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_player = _arena.get("_player") as CharacterBody2D
+	_stick = _arena.get("_stick") as Control
+	_room = _arena.get("_room") as Room
+	if _shield:
+		_arena.call("debug_shield")
+	var after: Dictionary = _what_counts()
+	if before != after:
+		print("SAVE DIFFERS %s -> %s" % [before, after])
+	else:
+		print("SAVE KEPT %s" % after)
+	_health_seen = int(_arena.get("_health"))
+	_guardian_seen = false
+	_prev_spirits.clear()
+	_prev_bolts.clear()
+	_prev_marks.clear()
+	_field_pos = PackedVector2Array()
+	_prev_field_pos = PackedVector2Array()
+	_clock_seen = -1.0
+	_active = true
+
+
+func _what_counts() -> Dictionary:
+	var kept: Dictionary = {}
+	for key: String in ["_cycle", "_zone_index", "_lit_count", "_level", "_level_progress", "_health", "_max_health",
+			"_missile_power", "_kills", "_run_hero_path", "_run_seed"]:
+		kept[key] = _arena.get(key)
+	kept["cards"] = (_arena.get("_taken") as Array).size()
+	kept["survived"] = int(_arena.get("_survived"))
+	return kept
 
 
 ## A boosted start drops three raids on the player at once, which is a stress test and not a night. Once
@@ -575,6 +665,16 @@ func _serve_panels() -> void:
 			"lines": (dialogue.get("_lines") as Array).size()})
 		dialogue.call("_close")
 		return
+	var slip: LessonCard = (_arena.get("_lessons") as Lessons).card
+	if slip != null:
+		if _look_first(slip):
+			return
+		if _told != slip.key:
+			_told = slip.key
+			_record_event("lesson", {"key": slip.key})
+			print("LESSON %6.1f  %s" % [_t, slip.key])
+		slip.put_away()
+		return
 	var guide: MapGuide = _arena.get("_map_guide") as MapGuide
 	if guide != null:
 		if _look_first(guide):
@@ -594,6 +694,8 @@ func _serve_panels() -> void:
 		card.call("_try_dismiss", tap)
 		return
 	var relic: Control = _arena.get("_relic") as Control
+	if relic != null and relic.visible and Journey.armed and not Onboarding.is_done("gift") and int(_arena.get("_cycle")) == 1:
+		return
 	if relic != null and relic.visible:
 		relic.set("_choice_armed", true)
 		var offer: Array = relic.get("_offer")
@@ -782,8 +884,13 @@ func _watch_guardian() -> void:
 	var alive: bool = guardian != null and is_instance_valid(guardian)
 	if alive:
 		_track_volleys(guardian)
+		if _guardian_seen:
+			_watch_hands(guardian)
 	if alive and not _guardian_seen:
 		_guardian_seen = true
+		_hands_still = 0.0
+		_hands_worst = 0.0
+		_hands_lost = {}
 		_guardian_started = _t
 		_guardian_hits = 0
 		if _sturdy > 1.0:
@@ -804,9 +911,36 @@ func _watch_guardian() -> void:
 			"cycle": int(_arena.get("_cycle")) - 1, "kind": str(_run.get("current_guardian", "")),
 			"mutations": int(_run.get("current_mutations", 0)), "mutation_ids": _run.get("current_mutation_ids", []),
 			"seconds": snappedf(_t - _guardian_started, 0.1), "hits": _guardian_hits,
+			"hands_worst": snappedf(_hands_worst, 0.1), "hands_lost": _hands_lost.duplicate(),
 			"hp_before": _guardian_hp_before, "hp_after": int(_arena.get("_health")),
 			"level": int(_arena.get("_level")), "died": false,
 		})
+
+
+## A clock that was wound up again is a blow or a shot.
+func _watch_hands(guardian: Node2D) -> void:
+	var clocks: Vector2 = Vector2(float(_player.get("_attack_cooldown")), float(_arena.get("_arrow_timer")))
+	var struck: bool = clocks.x > _hands_clocks.x or clocks.y > _hands_clocks.y
+	_hands_clocks = clocks
+	if struck:
+		_hands_still = 0.0
+		return
+	var step: float = get_physics_process_delta_time()
+	_hands_still += step
+	_hands_worst = maxf(_hands_worst, _hands_still)
+	if _hands_still < STILL_HANDS:
+		return
+	var why: String = "far"
+	if float(guardian.get("_aegis_left")) > 0.0:
+		why = "aegis"
+	elif not bool(guardian.get("_materialized")):
+		why = "arriving"
+	_hands_lost[why] = snappedf(float(_hands_lost.get(why, 0.0)) + step, 0.01)
+	if _trace and why == "far" and Engine.get_physics_frames() % 15 == 0:
+		var off: Vector2 = (guardian.global_position - _me).abs()
+		print("HANDS %s range %d reach %d off %d %d body %d %d move %d" % [_run.get("hero", ""),
+			_arena.get("_ranged_range"), _player.get("attack_range"), off.x, off.y,
+			guardian.call("hit_reach").x, guardian.call("hit_reach").y, guardian.get("_guardian_move")])
 
 
 func _sample(delta: float) -> void:
@@ -875,7 +1009,7 @@ func _look_first(screen: Control) -> bool:
 		return true
 	_looking = null
 	_last_shot_t = -10.0
-	_snap("story_%d" % Chronicle.tonight())
+	_snap("lesson_%s" % (screen as LessonCard).key if screen is LessonCard else "story_%d" % Chronicle.tonight())
 	return false
 
 
@@ -901,6 +1035,8 @@ func _picture() -> Image:
 func _process(_delta: float) -> void:
 	if _active and is_instance_valid(_arena):
 		_watch_clock()
+		if _said:
+			_listen()
 	if _film.size() < 3 or not _active or _t < float(_film[0]):
 		return
 	_film_frame += 1
@@ -910,6 +1046,18 @@ func _process(_delta: float) -> void:
 	_picture().save_jpg("%s/%s_%03d.jpg" % [_film_dir, _tag, index], 0.9)
 	if index + 1 >= _film[2]:
 		get_tree().quit()
+
+
+## One line a banner: when it came up and how long it stayed.
+func _listen() -> void:
+	var banner: Label = (_arena.get("_hud") as Node).get("_banner") as Label
+	var now: String = banner.text if banner.is_visible_in_tree() and banner.modulate.a > 0.5 else ""
+	if now == _said_text:
+		return
+	if not _said_text.is_empty():
+		print("SAID %6.1f  %4.1fs  %s" % [_said_at, _t - _said_at, _said_text])
+	_said_text = now
+	_said_at = _t
 
 
 # --- Deciding where to go ---------------------------------------------------------------------

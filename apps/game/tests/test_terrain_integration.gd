@@ -728,6 +728,9 @@ func _test_pause_banner_suppression(arena: Node2D) -> void:
 		detached_pause.call("request_pause")
 		_expect_true(not banner.visible, "%s hides center notice beforehand" % method)
 		detached_pause.call(method)
+		if method == "_on_retry":
+			_expect_true(get_tree().paused, "the first tap on Restart only asks")
+			detached_pause.call(method)
 		_expect_true(not get_tree().paused, "%s tree unpaused" % method)
 		_expect_true(not banner.visible, "%s notice not restored before leaving the scene" % method)
 		hud.call("set_banner_suppressed", false)

@@ -54,6 +54,19 @@ static func body_reach(body: Node2D) -> Vector2:
 	return Vector2.ONE * body_radius(body)
 
 
+## Whether a hit would do anything right now. For what is used up by a hit: a saved blade, a skill.
+static func can_hurt(body: Node) -> bool:
+	return body.call(&"is_attackable") \
+		and not (body.has_method(&"is_shielded") and body.call(&"is_shielded"))
+
+
+## How far a body stands from here, for a weapon's reach.
+static func apart(body: Node2D, from: Vector2) -> float:
+	if body.has_method(&"apart_from"):
+		return body.call(&"apart_from", from)
+	return body.global_position.distance_to(from)
+
+
 static func strike(
 		target: Node, damage: int, from: Vector2, weight: Weight = Weight.SOLID) -> void:
 	# A blow may set off another before it is done (a chain, a burst): each gets its own weight

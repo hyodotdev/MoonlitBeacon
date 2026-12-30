@@ -42,7 +42,6 @@ func _run() -> void:
 	await _test_every_place_raids(arena)
 	_test_arriving_is_not_a_raid(arena)
 	_test_first_relic_is_not_another(arena)
-	_test_ember_help_waits_for_the_fire_to_end(arena)
 	_test_traits_stand_clear_of_the_break_gauge(arena)
 	await _test_squall(arena)
 	await _test_tide(arena)
@@ -127,19 +126,6 @@ func _test_first_relic_is_not_another(arena: Node2D) -> void:
 		_expect_true(second.contains("Moon Ward") and second.contains("2"),
 			"the second one is in %s (%s)" % [locale, second])
 	TranslationServer.set_locale(before)
-
-
-func _test_ember_help_waits_for_the_fire_to_end(arena: Node2D) -> void:
-	var banner: Label = (arena.get("_hud") as Control).get("_banner") as Label
-	arena.set("_ember_help_shown", false)
-	arena.set("_moonfire_on", true)
-	banner.text = ""
-	arena.call("_on_ember_collected", 1.0, CENTER)
-	_expect_equal(banner.text, "", "nobody ablaze is told how to get ablaze")
-	arena.set("_moonfire_on", false)
-	arena.set("_moonfire_charge", 0.0)
-	arena.call("_on_ember_collected", 1.0, CENTER)
-	_expect_equal(banner.text, tr("EMBER_HELP") % 1, "the first ember after it explains itself")
 
 
 func _test_traits_stand_clear_of_the_break_gauge(arena: Node2D) -> void:

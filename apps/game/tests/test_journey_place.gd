@@ -35,9 +35,11 @@ func _run() -> void:
 	await _test_a_reward_still_lying_there()
 	await _test_sent_to_the_background()
 	await _test_leaving_pays_once()
+	await _test_going_home_and_on_again()
 	await _test_a_save_from_before()
 	await _test_a_late_run_is_never_refused()
 	await _test_damaged_places_never_load()
+	await _test_a_hero_not_bought_here_yet()
 	_test_levels_take_an_hour_for_three_or_four()
 	await _test_every_hero_has_their_own_level()
 	await _test_a_guest_run_comes_along()
@@ -139,6 +141,37 @@ func _test_leaving_pays_once() -> void:
 	await _drop(arena)
 
 
+## Going home after a round saves the next one. The first button of the result used to throw that save
+## away and begin anew, and the player who came back found nothing to go on with.
+func _test_going_home_and_on_again() -> void:
+	var arena: Node2D = await _fresh()
+	_far_into_a_run(arena)
+	arena.set("_cycle", 2)
+	arena.set("_completed_cycle", 1)
+	arena.set("_cycle_decision_queued", true)
+	arena.call("_on_run_choice_made", RunChoicePanel.Mode.CYCLE, RunChoicePanel.Choice.LEFT, 1)
+	await get_tree().process_frame
+	_true(Journey.has_valid_checkpoint(), "home with the light, and the run is saved")
+	var result := arena.get_node("Ui/Result") as Control
+	var first := result.get_node("Actions/Retry") as Button
+	_same(first.text, tr("RESULT_GO_ON"), "the first button goes on with it")
+	result.set("_accepting", true)
+	result.call("_set_actions_enabled", true)
+	first.pressed.emit()
+	_same(Journey.pending, Journey.Pending.RESUME, "and opens the saved run, not a new one")
+	# Out of the tree before the scene is loaded anew, which would load this test.
+	remove_child(arena)
+	arena.queue_free()
+	for frame in 3:
+		await get_tree().process_frame
+	get_tree().paused = false
+	var again: Node2D = await _open()
+	_same(int(again.get("_cycle")), 2, "in the second round")
+	_same(int(again.get("_level")), 9, "with every gift")
+	_same(int(again.get("_kills")), 120, "and every spirit counted")
+	await _drop(again)
+
+
 func _test_a_save_from_before() -> void:
 	var arena: Node2D = await _fresh()
 	_far_into_a_run(arena)
@@ -193,6 +226,25 @@ func _test_a_late_run_is_never_refused() -> void:
 	_same(refused, 0, "%d late saves, none refused" % written)
 	_true(FileAccess.get_file_as_bytes(PATH).size() < 32768, "and small enough for the cloud")
 	await _drop(arena)
+
+
+## A new phone knows the save before it knows what was bought. Going on as the Warden must not make the
+## run the Warden's for good.
+func _test_a_hero_not_bought_here_yet() -> void:
+	var knight: String = "res://resources/heroes/knight.tres"
+	_true(not Vault.hero_open(knight), "the knight is not open here")
+	var arena: Node2D = await _fresh()
+	_far_into_a_run(arena)
+	arena.call("_journey_keep_place")
+	var saved: Dictionary = Journey.read_checkpoint()
+	saved["hero_path"] = knight
+	_same(Journey.write_checkpoint(saved), OK, "a knight's save arrives")
+	var again: Node2D = await _leave_and_return(arena)
+	_same(str(again.call("_hero_path_for_run")), str(Vault.HEROES[0]), "the Warden steps in")
+	again.set("_journey_kept_frame", -1)
+	again.call("_journey_keep_place")
+	_same(str(Journey.read_checkpoint().get("hero_path", "")), knight, "and the run is still the knight's")
+	await _drop(again)
 
 
 func _test_damaged_places_never_load() -> void:

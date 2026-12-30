@@ -186,6 +186,15 @@ func _input(event: InputEvent) -> void:
 			_mouse_left_down = mouse.pressed
 
 
+## Where the cards are on the screen, for the lesson about them.
+func cards_seen() -> Rect2:
+	var seen: Rect2 = _cards[0].get_global_rect()
+	for card: Button in _cards:
+		if card.visible:
+			seen = seen.merge(card.get_global_rect())
+	return seen
+
+
 ## Draw three relics and show them. The game pauses.
 func open(title: String = "") -> void:
 	var offer: Array[Relic] = _draw_offer()

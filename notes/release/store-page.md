@@ -16,9 +16,9 @@ store-review submit.
 | Item | Value |
 | --- | --- |
 | Title | 달빛 봉화 (Moonlit Beacon) |
-| Version | 5.3.1 |
+| Version | 5.4.0 |
 | Platform | Android (arm64-v8a, Android 7.0+) |
-| File | `MoonlitBeacon-5.3.1.apk` |
+| File | `MoonlitBeacon-5.4.0.apk` |
 | Category | Action · Arcade |
 | Tags | `3d`, `top-down`, `survivor`, `roguelite`, `mobile`, `godot` |
 | Price | Free |
@@ -625,47 +625,59 @@ Source: https://github.com/hyodotdev/MoonlitBeacon
 ## Google Play release notes — English (`en-US`)
 
 ```text
-Moonlit Beacon 5.3.1
+Moonlit Beacon 5.4.0
 
-- Fights use less battery, on older phones too
-- The download is smaller
+- Your first night explains walking, the map, beacons, gifts and items, one at a time. Read it again under How to play in the pause
+- Spirits that bump into what circles you are sent flying. Save up six for your finisher
+- Heroes no longer stop attacking in front of a Guardian
+- Fixed: a button on the result screen erased your saved run. After heading home you can now keep walking from there
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
 
 ```text
-달빛 봉화 5.3.1
+달빛 봉화 5.4.0
 
-- 전투할 때 배터리를 덜 써요. 예전 폰에서도요
-- 앱 용량이 줄었어요
+- 첫날 밤에 걷기, 지도, 봉화, 선물, 아이템을 하나씩 알려 줘요. 일시정지의 '노는 법'에서 다시 볼 수 있어요
+- 곁을 도는 칼과 별에 부딪친 정령은 날아가요. 여섯 개를 모으면 필살기를 쓸 수 있어요
+- 수호자 앞에서 공격을 멈추던 문제를 고쳤어요
+- 결과 화면의 버튼이 저장한 판을 지우던 문제를 고쳤어요. 이제 집에 간 뒤에도 바로 이어서 갈 수 있어요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
 
 ```text
-月明かりの烽火 5.3.1
+月明かりの烽火 5.4.0
 
-- 戦っているときの電池の減りをおさえました。少し前の機種でも同じです
-- アプリの容量が小さくなりました
+- 最初の夜に、歩き方、地図、烽火、贈り物、アイテムを一つずつ案内します。一時停止の「あそびかた」でまた読めます
+- まわりを回る剣や星にぶつかった精霊はふっとびます。六つためると必殺技が使えます
+- 守護者の前で攻撃が止まる不具合を直しました
+- 結果画面のボタンで保存した冒険が消える不具合を直しました。家に帰ったあとも、そのまま続けられます
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
 
 ```text
-月光烽火 5.3.1
+月光烽火 5.4.0
 
-- 战斗时更省电了，旧手机也一样
-- 安装包变小了
+- 第一夜会逐一教你走路、看地图、点烽火、选礼物和捡道具，暂停时点“怎么玩”可以再看
+- 撞上环绕身边的剑和星星的精灵会被打飞，攒够六个就能放必杀技
+- 修复了在守护者面前停止攻击的问题
+- 修复了结算画面的按钮会删掉存档的问题，回家之后也能直接接着走
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
 
 ```text
-月光烽火 5.3.1
+月光烽火 5.4.0
 
-- 戰鬥時更省電了，舊手機也一樣
-- 安裝檔變小了
+- 第一夜會逐一教你走路、看地圖、點烽火、選禮物和撿道具，暫停時點「怎麼玩」可以再看
+- 撞上環繞身邊的劍和星星的精靈會被打飛，攢夠六個就能放必殺技
+- 修正了在守護者面前停止攻擊的問題
+- 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
 ```
+
+5.4.0 went to Google Play only. 5.3.1 was still waiting for App Review then, so the App Store texts below are those of 5.3.1.
 
 5.3.0 was still waiting for App Review when 5.3.1 was made, as 5.2.0 had been before it. The App Store
 therefore goes from 5.0.1 to 5.3.1, and its text also names what came with 5.1.0, 5.2.0 and 5.3.0.

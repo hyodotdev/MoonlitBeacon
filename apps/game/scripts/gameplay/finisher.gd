@@ -6,8 +6,8 @@ extends RefCounted
 ## Fighting forges what circles the hero, one piece after another. From the sixth on the player may
 ## throw all of it at the night at once (`BladeStorm`), or go on gathering: up to twelve circle, and
 ## the more there are the harder the blow. What goes round is not a decoration but a blow that is
-## being saved up. On the way there single pieces go out at whoever comes near (`MoonRing.Dart`), and
-## each of those is one less. Once all are thrown it starts again from nothing.
+## being saved up. On the way there whoever runs into the circle uses one of them up (`MoonRing.bumped`).
+## Once all are thrown it starts again from nothing.
 
 const PIECES: int = 12
 ## With this many it can be thrown.
@@ -26,8 +26,8 @@ const FULL_MOST: float = 80.0
 var filled: float = 0.0
 ## How many have gone off tonight, for the play bot and the tests.
 var spent: int = 0
-## How many single pieces have gone out.
-var sent: int = 0
+## How many were used up on somebody who ran into them.
+var bumped: int = 0
 
 
 static func full_at(cycle: int) -> float:
@@ -58,16 +58,10 @@ func part() -> float:
 	return 0.0 if is_full() else fposmod(filled * float(PIECES), 1.0)
 
 
-## One piece has left the circle by itself.
-func send_one() -> void:
+## One piece has struck somebody and is gone.
+func use_one() -> void:
 	filled = maxf(filled - 1.0 / float(PIECES), 0.0)
-	sent += 1
-
-
-## It found nobody and is back.
-func take_back() -> void:
-	filled = minf(filled + 1.0 / float(PIECES), 1.0)
-	sent -= 1
+	bumped += 1
 
 
 func spend() -> void:

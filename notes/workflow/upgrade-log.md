@@ -5,6 +5,49 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-30 — hands that never rest before a guardian, and a run that is still there after going home
+
+**Changed.**
+
+- Two reports from players: from the sixth round on the hero hardly attacks a guardian, and a run cannot be gone on with.
+- Reach was measured to the middle of a guardian's feet. Its body is wider than most blades are long and grows with the rounds, so short
+  weapons stood beside it and did nothing; a shield made it no target at all. Now reach counts from the edge of the body
+  (`Spirit.apart_from`), every hero shoots at a guardian on the screen, and a shield is struck but costs no skill or circling piece.
+- The finisher picks its targets the same way. Its button could be pressed at a guardian whose feet were too far for the blow itself.
+- The run that could not be gone on with: a second picture from the same player showed the result after "Head home". The next gate was
+  saved, and then the red button under it, "Go again", threw that save away without asking. It goes on with the saved run now, the choice
+  before it says that the run is saved, and Restart in the pause asks once.
+- A run saved with a bought hero became the Warden's for good when it was opened before the phone had heard of the purchase. The save keeps
+  the hero's name now. A refused "Resume" did nothing at all; the card now shows how things stand.
+
+**Measured** with the bot, the same 24 guardian fights of rounds five to eight before and after: hands at rest 28.8% of the time, then 0.1%;
+the longest rest 35.5 seconds, then 3.1; a fight 54 seconds, then 41; hits 37, then 28; deaths 3, then 1.
+Ordinary nights stay as they were: hits a minute 0.31 and 0.29 before, 0.32 and 0.29 after (first cycle, fifth cycle).
+The game closed about 190 times in rounds one to twelve (`quits=19`): no save refused, none lost.
+
+**Worth knowing.** A bot that only counts hits and deaths does not see a hero who stands idle. It counts the idle hands now. And 190 kept
+saves said nothing about the button that deletes one: ask a player for the last screen they saw.
+
+## 2026-12-30 — a first night that explains itself, and circling pieces that are used up
+
+**Changed.**
+
+- The user: people start without understanding anything; map, attack, beacon and items need explaining, and then the game has to go on.
+  A filmed first run said why: 37 lines ran across the first 95 seconds, each wiping out the one before. "Touch anywhere and drag to walk"
+  could be read for 0.7 seconds, the line about fireworks for 0.4.
+- Now the night stands still at the first meeting, the thing itself lies in a pool of light, and a slip of paper beside it says what it does
+  (`Lessons`, `LessonCard`). Nineteen of them, one at a time, once in a life; "How to play" in the pause has them all (`LessonBook`).
+- The user: whoever bumps into a circling sword should use it up and be thrown back, and saved up they become the finisher. The pieces no
+  longer fly out by a clock; contact uses one (`MoonRing.bumped`). At six they are kept.
+
+**Measured** with the bot, the same twelve runs before and after: hits a minute 0.35 and 0.29 before, 0.31 and 0.29 after (first cycle, fifth
+cycle); finishers 1.43 and 2.38, then 1.51 and 2.56; kills 67 and 149, then 63 and 149.
+
+**Thrown away.** Lines across a fight as a way to teach. Pieces that fly out every 4.2 seconds: nobody could see why.
+
+**Worth knowing.** What hangs under a node that always runs never pauses. The bot is such a node, so its hero walked on while a slip was up,
+and the light seemed to fall beside the beacon. The bot and the test now make the arena pausable.
+
 ## 2026-12-30 — what a night costs a phone, and what the game weighs
 
 **Changed.**

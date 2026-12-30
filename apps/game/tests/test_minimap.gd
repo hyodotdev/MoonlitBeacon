@@ -102,6 +102,10 @@ func _test_guide(arena: Node2D, map: Minimap) -> void:
 	arena.call("_show_map_guide", 5.0)
 	_expect(arena.get("_map_guide") == null, "nobody but a player is shown the map")
 	Journey.armed = true
+	arena.call("_show_map_guide", 5.0)
+	_expect(arena.get("_map_guide") == null, "who cannot walk yet is not sent anywhere")
+	Onboarding.mark_done("move")
+	arena.set("_map_guide_wait", 0.8)
 	arena.call("_show_map_guide", 0.1)
 	_expect(arena.get("_map_guide") == null, "the night opens first")
 	arena.call("_show_map_guide", 5.0)

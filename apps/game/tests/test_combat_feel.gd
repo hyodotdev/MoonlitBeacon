@@ -500,12 +500,15 @@ func _test_tips_on_a_continued_journey() -> void:
 	Onboarding.forget_cache()
 	var armed: bool = Journey.armed
 	Journey.armed = true
-	_arena.set("_onboarding", false)
-	(_arena.get("_onboarded") as Dictionary).clear()
-	_arena.call("_onboard", "TUTORIAL_HEART")
-	_true(not Onboarding.is_done("heart"), "a continued journey teaches no basics")
-	_arena.call("_onboard", "TUTORIAL_NOVA")
-	_true(Onboarding.is_done("nova"), "but it does explain a first nova")
+	var lessons: Lessons = _arena.get("_lessons") as Lessons
+	var cycle: int = _arena.get("_cycle")
+	_arena.set("_cycle", Lessons.BASICS_UNTIL + 1)
+	_arena.call("_teach", "heart")
+	_true(not lessons.is_waiting("heart"), "a continued journey teaches no basics")
+	_arena.call("_teach", "nova")
+	_true(lessons.is_waiting("nova"), "but it does explain a first nova")
+	lessons.clear()
+	_arena.set("_cycle", cycle)
 	Journey.armed = armed
 	DirAccess.remove_absolute(Onboarding.path)
 	Onboarding.path = Onboarding.DEFAULT_PATH

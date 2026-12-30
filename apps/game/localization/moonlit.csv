@@ -7,6 +7,7 @@ HUD_KILLS_INIT,처치 0,Defeated 0,撃破 0,击败 0,擊敗 0
 HUD_DASH,대시,Dash,ダッシュ,冲刺,衝刺
 PAUSE_TITLE,잠시 멈춤,Paused,一時停止,已暂停,已暫停
 PAUSE_RESUME,이어서,Resume,再開,继续,繼續
+PAUSE_RESTART_SURE,정말 처음부터?,Lose this run?,本当に最初から？,真的重来？,真的重來？
 PAUSE_RESTART,처음부터,Restart,最初から,重新开始,重新開始
 PAUSE_SETTINGS,설정,Settings,設定,设置,設定
 PAUSE_TO_TITLE,타이틀로,To title,タイトルへ,回标题,回標題
@@ -21,6 +22,7 @@ RESULT_GOAL_COMPLETE,제단의 축복을 모두 모았어요!,You have every ble
 RESULT_GOAL_READY,"%s, 이제 살 수 있어요! 제단에 들러 봐요",%s is within reach! Drop by the Shrine,%s、もう手に入るよ！祭壇へどうぞ,%s可以买了！去祭坛看看吧,%s可以買了！去祭壇看看吧
 RESULT_GOAL_PROGRESS,%s까지 조각 %d개,%s in %d more shards,%sまであと%d個,%s还差%d个碎片,%s還差%d個碎片
 RESULT_RETRY,한 판 더,Go again,もう一回,再来一局,再來一局
+RESULT_GO_ON,이어서 가기,Keep walking,つづきから,接着走,接著走
 RESULT_START_OVER,처음부터 시작,Start over,はじめから始める,重新开始,重新開始
 RESULT_SHRINE,제단 가기,To the Shrine,祭壇へ,去祭坛,去祭壇
 RESULT_RECORD,기록 남기기,Record,記録を残す,留下记录,留下紀錄
@@ -165,8 +167,6 @@ TIME_SUNRISE,여명,Sunrise,暁,破晓,破曉
 TIME_DAY,낮,Day,昼,白昼,白晝
 BEACON_KINDLED,"봉화 %d/3, 불이 붙었다! 불씨도 듬뿍",Beacon %d/3 is lit! Embers pour in,烽火 %d/3、火がついた！火種もたっぷり,第%d/3座烽火点亮！火种也涨了不少,第%d/3座烽火點亮！火種也漲了不少
 BEACON_KINDLED_EXTENDED,"봉화 %d/3, 불이 붙었다! 더 오래 타오른다",Beacon %d/3 is lit! You burn a little longer,烽火 %d/3、火がついた！もう少し燃えていられる,第%d/3座烽火点亮！火焰烧得更久了,第%d/3座烽火點亮！火焰燒得更久了
-EMBER_HELP,불씨 %d/10. 열 개면 온몸이 활활 타올라!,Embers %d/10. Ten sets you ablaze!,火種 %d/10。十個そろうと燃え上がる！,火种 %d/10，集齐十个就会燃起来！,火種 %d/10，集齊十個就會燃起來！
-MISSILE_CORE_HELP,폭죽이다! 주우면 한 발 더 쏠 수 있어,Fireworks! Pick them up to fire more,花火だ！拾うともっと撃てる,是烟花！捡起来就能多放一发,是煙花！撿起來就能多放一發
 MISSILE_POWER_UP,폭죽이 늘었다! %d/%d,More fireworks! %d/%d,花火が増えた！%d/%d,烟花变多了！%d/%d,煙花變多了！%d/%d
 MISSILE_HOMING,폭죽 %d/%d! 활활 탈 때는 알아서 쫓아간다,Fireworks %d/%d! They chase foes while you are ablaze,花火 %d/%d！燃えている間は敵を追いかける,烟花 %d/%d！燃起来时会自己追敌人,煙花 %d/%d！燃起來時會自己追敵人
 MISSILE_COMPLETE,폭죽 가득! %d/%d,Fireworks full! %d/%d,花火まんたん！%d/%d,烟花满了！%d/%d,煙花滿了！%d/%d
@@ -211,7 +211,7 @@ BEACON_CHOICE_RIGHT_DESC_MAX,몰려오는 정령을 6.5초 막으면 유물을 �
 CYCLE_CHOICE_TITLE,%d바퀴를 지켜 냈다!,YOU HELD WAVE %d!,%d巡を守りきった！,守住了第%d轮！,守住了第%d輪！
 CYCLE_CHOICE_SUBTITLE,"여기서 집에 갈까, 더 가 볼까?","Head home now, or keep walking?",ここで帰る？それとももっと進む？,现在回家，还是继续走？,現在回家，還是繼續走？
 CYCLE_CHOICE_LEFT_TITLE,집에 가기,HEAD HOME,家に帰る,回家,回家
-CYCLE_CHOICE_LEFT_DESC,지금까지 모은 걸 모두 챙겨 간다,Keep everything you have gathered,集めたものをぜんぶ持って帰る,把收集到的都带回去,把收集到的都帶回去
+CYCLE_CHOICE_LEFT_DESC,여기까지 저장하고 쉰다. 다음에 이어서 간다,Save here and rest. Go on from here next time,ここまで保存して休む。次はここから,在这里保存休息，下次接着走,在這裡儲存休息，下次接著走
 CYCLE_CHOICE_RIGHT_TITLE,더 가 보기,KEEP GOING,もっと進む,继续走,繼續走
 CYCLE_CHOICE_RIGHT_DESC,하트 하나를 채우고 다음 길로,Take a heart and walk on,ハートを一つ回復して次の道へ,恢复一颗心，走向下一段路,恢復一顆心，走向下一段路
 CYCLE_CHOICE_MAP_BEYOND_TITLE,여덟 바퀴를 쉬지 않고 걸었다,EIGHT WAVES WITHOUT A STOP,休まず八巡を歩いた,一口气走完了八轮,一口氣走完了八輪
@@ -242,12 +242,6 @@ RECLAIMED,되찾았다,Reclaimed,取り戻した,已找回,已找回
 RELIC_DROPPED,%s 떨어뜨렸어! 9초 안에 주워!,You dropped %s! Grab it in 9 seconds!,%sを落とした！9秒以内に拾って！,%s掉了！9秒内捡回来！,%s掉了！9秒內撿回來！
 RELIC_RECLAIMED,%s 되찾았다!,Got %s back!,%sを取り戻した！,%s找回来了！,%s找回來了！
 RELIC_LOST,%s 사라졌다…,%s is gone…,%sが消えてしまった…,%s消失了……,%s消失了……
-TUTORIAL_MOVE,아무 데나 누르고 밀면 걸어요. 지도에서 깜빡이는 곳으로 가요,Touch anywhere and drag to walk. Go where the map blinks,どこでも押して動かすと歩けるよ。地図で光る場所へ行こう,按住任意处拖动就能走，去地图上闪烁的地方,按住任意處拖動就能走，去地圖上閃爍的地方
-TUTORIAL_DASH,오른쪽 달 버튼을 누르면 휙 피해요,Tap the moon on the right to dash,右の月のボタンでさっとよける,点右边的月亮按钮就能闪开,點右邊的月亮按鈕就能閃開
-TUTORIAL_BEACON,봉화 곁에 가만히 서면 불이 붙어요. 세 개를 켜면 수호자가 나와요,Stand by a beacon to light it. Light all three and a Guardian comes,烽火のそばに立つと火がつくよ。三つともすと守護者が出る,站在烽火旁就会点燃，点亮三座守护者就会出现,站在烽火旁就會點燃，點亮三座守護者就會出現
-TUTORIAL_AUTO_ATTACK,공격은 알아서 나가요. 분홍색 탄만 잘 피해요,You attack by yourself. Just dodge what is pink,攻撃は自動だよ。ピンクの弾だけよけよう,攻击会自动进行，只要躲开粉色的子弹,攻擊會自動進行，只要躲開粉色的子彈
-TUTORIAL_HEART,맞으면 하트가 줄어요. 다 떨어지면 밤이 끝나요,A hit costs a heart. Lose them all and the night is over,当たるとハートが減るよ。なくなると夜はおしまい,被打中会掉一颗心，掉光夜晚就结束了,被打中會掉一顆心，掉光夜晚就結束了
-TUTORIAL_CORE,떨어진 폭죽을 주우면 한 번에 더 많이 쏴요,Pick up fireworks to shoot more at once,落ちた花火を拾うと一度にたくさん撃てるよ,捡起掉落的烟花，一次能放更多,撿起掉落的煙花，一次能放更多
 MAP_BEACON,봉화,Beacon,烽火,烽火,烽火
 MAP_ME,나,Me,自分,我,我
 MAP_GUIDE_TITLE,깜빡이는 봉화까지 걸어가요,Walk to the beacon that blinks,ちかちか光る烽火まで歩こう,走到一闪一闪的烽火那里,走到一閃一閃的烽火那裡
@@ -581,13 +575,6 @@ JOURNEY_RESUME_FAILED,저장된 여정을 읽지 못해서 처음부터 시작�
 JOURNEY_RESUMED,멈춘 곳이다. %d바퀴째!,Right where you left off. Wave %d!,立ち止まった所だ。%d巡目！,回到停下的地方，第%d轮！,回到停下的地方，第%d輪！
 MOONSTEP,달걸음!,Moonstep!,月渡り!,踏月!,踏月!
 GUARDIAN_BROKEN,무너졌다!,Broken!,崩れた!,破防!,破防!
-TUTORIAL_MOONSTEP,맞기 바로 전에 달 버튼! 밤이 느려져요,Dash just before a hit and the night slows down,当たる寸前に月のボタン！夜がゆっくりになるよ,快被打中时按月亮按钮！夜晚会变慢,快被打中時按月亮按鈕！夜晚會變慢
-TUTORIAL_NOVA,쉬지 않고 쓰러뜨리면 달빛이 펑 터져요,Keep knocking them down and moonlight goes boom,続けて倒すと月の光がどかんとはじけるよ,连着打倒敌人，月光就会砰地炸开,連著打倒敵人，月光就會砰地炸開
-TUTORIAL_BREAK,수호자가 숨을 고를 때 마구 때리면 쓰러져요,Hit a Guardian hard while it rests and it topples,守護者が休んでいるときにたたくとひっくり返るよ,趁守护者喘气时猛打，它就会倒下,趁守護者喘氣時猛打，它就會倒下
-TUTORIAL_GRAZE,탄을 아슬아슬하게 피할수록 발밑 고리가 차올라요,"The closer you dodge, the more the ring at your feet fills",ぎりぎりでよけるほど足もとの輪がたまるよ,躲得越惊险，脚下的光环涨得越快,躲得越驚險，腳下的光環漲得越快
-TUTORIAL_SOLO,혼자 멈춰 선 정령을 쓰러뜨리면 탄도 같이 사라져요,Knock down the spirit standing still and its bullets go too,立ち止まった精霊を倒すと弾も消えるよ,打倒站着不动的精灵，子弹也会一起消失,打倒站著不動的精靈，子彈也會一起消失
-TUTORIAL_FINISHER,여섯 개가 모이면 필살기 버튼을 눌러 한꺼번에 날려요. 열둘까지 모을수록 세져요,Six gathered! Press the finisher button to throw them all. Up to twelve make it stronger,六つ集まったら必殺技ボタンでまとめて飛ばそう。十二まで集めるほど強くなるよ,集齐六个就按必杀技按钮一口气扔出去。最多十二个，越多越强,集齊六個就按必殺技按鈕一口氣丟出去。最多十二個，越多越強
-TUTORIAL_TOSS,바닥에 그림자가 지면 얼른 비켜요. 위에서 떨어져요!,A shadow on the floor? Step out. Something is coming down!,地面に影が落ちたらすぐどいて。上から落ちてくるよ！,地上出现影子就快让开，上面有东西掉下来！,地上出現影子就快讓開，上面有東西掉下來！
 FINISHER_READY,필살기 준비!,Finisher ready!,必殺技いける！,必杀技准备好了！,必殺技準備好了！
 HUD_FINISHER,필살기,Finisher,必殺技,必杀技,必殺技
 FINISHER_WARDEN,칼비 내려라!,Raining swords!,剣の雨だ！,下剑雨啦！,下劍雨啦！
@@ -1382,3 +1369,51 @@ N14_END_1_KNIGHT,"나리가 나를 재우고, 제 발로 나갔군",So Nari put 
 N17_START_1_DANCER,나는 매듭을 하나 묶어 식탁에 올려 두었다,I tied a knot and left it on the table,結び目をひとつ作って、食卓に置いておいた,我打了一个绳结，放在饭桌上,我打了一個繩結，放在飯桌上
 N26_END_1_SAGE,내 이름이… 뭐였지? 방금까지 알았는데,My name… what was it? I knew it a moment ago,私の名は…何だった？今の今まで、覚えていたのに,我的名字……是什么来着？刚才还记得的,我的名字……是什麼來著？剛才還記得的
 DIALOGUE_SKIP,건너뛰기,Skip,スキップ,跳过,跳過
+LESSON_GO_ON,화면을 누르면 이어져요,Tap to go on,タップで続ける,点一下继续,點一下繼續
+LESSON_ENOUGH,설명은 그만 볼래요,I know how to play,説明はもういいよ,不用再教我啦,不用再教我啦
+LESSON_BOOK,노는 법,How to play,あそびかた,怎么玩,怎麼玩
+LESSON_BOOK_CLOSE,덮기,Close,とじる,合上,闔上
+LESSON_MOVE,이렇게 걸어요,This is how you walk,こうやって歩くよ,这样走路,這樣走路
+LESSON_MOVE_TEXT,화면 아무 데나 누른 채로 가고 싶은 쪽으로 밀어요. 손을 떼면 멈춰요.,Press anywhere on the screen and drag the way you want to go. Let go to stop.,画面のどこでも押したまま、行きたいほうへ動かしてね。はなすと止まるよ。,按住屏幕任意位置，往想去的方向拖。松手就停下。,按住螢幕任意位置，往想去的方向拖。鬆手就停下。
+LESSON_MAP,지도를 보고 찾아가요,The map shows the way,地図を見て進もう,看地图找路,看地圖找路
+LESSON_MAP_TEXT,오른쪽 위 지도에서 깜빡이는 곳이 다음에 갈 곳이에요. 빨간 점은 정령이에요.,Your next stop blinks on the map at the top right. Red dots are spirits.,右上の地図でちかちかしている所が次の行き先。赤い点は精霊だよ。,右上角地图上闪烁的地方就是下一站。红点是精灵。,右上角地圖上閃爍的地方就是下一站。紅點是精靈。
+LESSON_AUTO,공격은 저절로 나가요,You attack on your own,攻撃は勝手に出るよ,攻击会自己打出去,攻擊會自己打出去
+LESSON_AUTO_TEXT,가까이 온 정령을 알아서 때려요. 움직이면서 피하기만 하면 돼요. 분홍빛 탄에 닿으면 아파요!,You hit any spirit that comes near. All you do is move and dodge. Pink shots hurt!,近くの精霊を自動でたたくよ。動いてよけるだけで大丈夫。ピンクの弾は痛いよ！,靠近的精灵会自动挨打，你只管走位躲开。粉色的子弹碰到会疼！,靠近的精靈會自動挨打，你只管走位躲開。粉色的子彈碰到會痛！
+LESSON_DASH,위험하면 달 버튼!,In trouble? Tap the moon!,あぶない時は月のボタン！,危险就按月亮按钮！,危險就按月亮按鈕！
+LESSON_DASH_TEXT,누르면 가던 쪽으로 휙 달려 나가요. 달이 다시 차오르면 또 쓸 수 있어요.,It shoots you forward the way you are going. Once the moon fills up you can do it again.,押すと進んでいるほうへさっと飛び出すよ。月がまた満ちたら、もう一度使えるよ。,一按就朝前进方向猛冲出去。月亮重新变圆后又能用了。,一按就朝前進方向猛衝出去。月亮重新變圓後又能用了。
+LESSON_BEACON,이게 봉화예요,This is a beacon,これが烽火だよ,这就是烽火,這就是烽火
+LESSON_BEACON_TEXT,바로 옆에 서서 잠깐 기다리면 불이 붙어요. 멀어지면 꺼지니 곁에 있어요. 세 개를 켜면 수호자가 나와요.,Stand right beside it for a moment and it catches fire. Walk off and it dies down. Light three and a Guardian comes.,すぐそばで少し待つと火がつくよ。はなれると消えちゃう。三つともすと守護者が出てくるよ。,紧挨着它站一会儿就会点着，走远了火会灭。点亮三座，守护者就会出现。,緊挨著它站一會兒就會點著，走遠了火會滅。點亮三座，守護者就會出現。
+LESSON_GATE,다음 곳으로 가는 문이 열렸어요,The gate to the next place is open,次の場所への門がひらいたよ,通往下一处的门开了,通往下一處的門開了
+LESSON_GATE_TEXT,이제 지도에서 문이 깜빡여요. 그 안으로 뛰어들면 다음 봉화가 있는 곳이에요. 정령이 뒤쫓아 오니 서둘러요!,"Now the gate blinks on the map. Run through it to reach the next beacon. Spirits are after you, so hurry!",今度は地図で門がちかちかするよ。飛びこめば次の烽火がある場所。精霊が追ってくるから急いで！,现在地图上闪的是门。冲进去就到下一座烽火那里。精灵在后面追，快跑！,現在地圖上閃的是門。衝進去就到下一座烽火那裡。精靈在後面追，快跑！
+LESSON_GIFT,선물 하나를 골라요,Pick one gift,贈り物を一つ選んでね,选一份礼物,選一份禮物
+LESSON_GIFT_TEXT,고른 선물은 이번 모험이 끝날 때까지 힘이 돼 줘요. 같은 걸 또 고르면 더 세져요.,It helps you until this adventure is over. Pick the same one again and it grows stronger.,選んだ贈り物は、この冒険が終わるまで力をくれるよ。同じものをまた選ぶともっと強くなる。,选好的礼物会一直帮你到这次冒险结束。再选到同样的会更强。,選好的禮物會一直幫你到這次冒險結束。再選到同樣的會更強。
+LESSON_HEART,하트가 하나 줄었어요,You lost a heart,ハートが一つ減ったよ,掉了一颗心,掉了一顆心
+LESSON_HEART_TEXT,왼쪽 위 등불이 내 하트예요. 다 꺼지면 이번 모험은 끝나요. 정령이 가끔 떨어뜨리는 이슬을 주우면 하나 돌아와요.,"The lanterns at the top left are your hearts. When all go out, the adventure ends. Dew that spirits sometimes drop brings one back.",左上のちょうちんがハートだよ。全部消えたら冒険はおしまい。精霊がたまに落とすしずくを拾うと一つ戻るよ。,左上角的灯笼就是你的心，全灭了冒险就结束。捡起精灵偶尔掉的露珠，能找回一颗。,左上角的燈籠就是你的心，全滅了冒險就結束。撿起精靈偶爾掉的露珠，能找回一顆。
+LESSON_EMBER,파란 불씨를 주워요,Pick up the blue embers,青い火種を拾おう,捡起蓝色火种,撿起藍色火種
+LESSON_EMBER_TEXT,쓰러진 정령이 남긴 거예요. 열 개를 모으면 잠깐 온몸이 활활 타올라서 공격이 훨씬 세져요.,Fallen spirits leave them behind. Gather ten and you blaze up for a while and hit much harder.,たおれた精霊が残したものだよ。十個集めると、しばらく全身が燃え上がって攻撃がぐんと強くなる。,这是倒下的精灵留下的。集齐十个，全身会燃烧一阵子，攻击强得多。,這是倒下的精靈留下的。集齊十個，全身會燃燒一陣子，攻擊強得多。
+LESSON_CORE,폭죽을 주워요,Pick up the fireworks,花火を拾おう,捡起烟花,撿起煙花
+LESSON_CORE_TEXT,주울 때마다 한 번에 쏘는 폭죽이 늘어요. 여덟 발까지요. 맞으면 하나를 떨어뜨리니 얼른 다시 주워요.,"Each one lets you fire one more at once, up to eight. A hit makes you drop one, so grab it back quickly.",拾うたびに一度に撃てる花火が増えるよ。八発まで。当たると一つ落とすから、すぐ拾い直して。,每捡一个，一次能放的烟花就多一发，最多八发。挨打会掉一个，赶快捡回来。,每撿一個，一次能放的煙花就多一發，最多八發。挨打會掉一個，趕快撿回來。
+LESSON_BLADE,곁을 도는 %s,%s at your side,まわりを回る%s,绕着你转的%s,繞著你轉的%s
+LESSON_BLADE_TEXT,다가온 정령과 부딪치면 하나를 쓰면서 그 정령을 날려 버려요. 정령을 쓰러뜨리면 또 생겨요. 아껴서 여섯 개를 모으면 필살기를 쓸 수 있어요!,"When a spirit bumps into one, it is used up and sends that spirit flying. Defeat spirits to get more. Save up six and you can use your finisher!",近づいた精霊にぶつかると、一つ使ってその精霊をふっとばすよ。精霊をたおすとまた増える。六つためると必殺技が使える！,精灵撞上来时会用掉一个，把它打飞。打倒精灵又会多出来。省着攒到六个，就能放必杀技！,精靈撞上來時會用掉一個，把它打飛。打倒精靈又會多出來。省著攢到六個，就能放必殺技！
+LESSON_UNLEASH,"여섯 개 모았어요, 필살기!",That makes six. Finisher time!,六つたまった、必殺技だ！,攒够六个，必杀技！,攢夠六個，必殺技！
+LESSON_UNLEASH_TEXT,빨간 버튼을 누르면 모은 걸 한꺼번에 퍼부어요. 이제 여섯 개는 부딪쳐도 줄지 않아요. 열두 개까지 더 모으면 더 세요.,"Press the red button to throw them all at once. These six are safe now, even when spirits bump into them. Save up to twelve for a stronger blow.",赤いボタンでためた分を一気にぶつけるよ。もう六つは、ぶつかっても減らない。十二までためるともっと強い。,按红色按钮，一口气全砸出去。现在这六个被撞也不会少。攒到十二个会更强。,按紅色按鈕，一口氣全砸出去。現在這六個被撞也不會少。攢到十二個會更強。
+LESSON_GUARDIAN,수호자가 나왔어요!,Here comes the Guardian!,守護者が出たよ！,守护者来了！,守護者來了！
+LESSON_GUARDIAN_TEXT,"탄을 쏟아 낼 때는 피하고, 숨을 고를 때 다가가서 때려요. 많이 때리면 주저앉아요. 이기면 큰 선물을 받아요.","Dodge while it lets loose, and go in when it stops for breath. Hit it enough and it sits down. Beat it for a big gift.",弾をばらまく間はよけて、息をついたら近づいてたたこう。たくさんたたくとへたりこむよ。勝つと大きな贈り物がもらえるよ。,它乱射时就躲，喘气时再靠近打。打得多它会瘫坐下。打赢了有大礼物。,它亂射時就躲，喘氣時再靠近打。打得多它會癱坐下。打贏了有大禮物。
+LESSON_MOONSTEP,딱 맞춰 피했어요!,Perfect timing!,ぴったりよけた！,躲得正是时候！,躲得正是時候！
+LESSON_MOONSTEP_TEXT,맞기 바로 전에 달 버튼을 누르면 다치지 않아요. 잠깐 밤이 느려지고 다음 공격은 더 세요.,Tap the moon just before a hit and it does not hurt you. The night slows down and your next blow is stronger.,当たる寸前に月のボタンを押すとけがをしないよ。少しの間夜がゆっくりになって、次の一撃が強くなる。,快被打中时按月亮按钮就不会受伤。夜晚会慢下来一会儿，下一击也更强。,快被打中時按月亮按鈕就不會受傷。夜晚會慢下來一會兒，下一擊也更強。
+LESSON_GRAZE,아슬아슬하게 피했어요!,That was close!,ぎりぎりセーフ！,好险！,好險！
+LESSON_GRAZE_TEXT,탄이 스칠 때마다 발밑 고리가 차올라요. 다 차면 둘레의 탄이 정령에게 되돌아가요.,"Every near miss fills the ring at your feet. When it is full, the shots around you fly back at the spirits.",弾がかすめるたびに足もとの輪がたまるよ。いっぱいになると、まわりの弾が精霊に返っていく。,每次与子弹擦身而过，脚下的光环就会涨。涨满后，周围的子弹会飞回去打精灵。,每次與子彈擦身而過，腳下的光環就會漲。漲滿後，周圍的子彈會飛回去打精靈。
+LESSON_SOLO,혼자 멈춰 선 정령을 봐요,See the one standing still?,立ち止まった精霊を見て,看那只站着不动的精灵,看那隻站著不動的精靈
+LESSON_SOLO_TEXT,곧 탄을 잔뜩 쏠 거예요. 먼저 쓰러뜨리면 쏜 탄도 같이 사라져요.,It is about to fire a lot of shots. Take it down and its shots vanish with it.,もうすぐ弾をたくさん撃つよ。先にたおせば、撃った弾もいっしょに消える。,它马上要射出一大堆子弹。先打倒它，子弹也会一起消失。,它馬上要射出一大堆子彈。先打倒它，子彈也會一起消失。
+LESSON_TOSS,위에서 떨어져요!,Something is coming down!,上から落ちてくるよ！,上面有东西掉下来！,上面有東西掉下來！
+LESSON_TOSS_TEXT,바닥에 그림자가 보이면 그 자리에서 얼른 비켜요.,"When you see a shadow on the ground, step out of it right away.",地面に影が見えたら、すぐにそこからどいてね。,看到地上有影子，就赶快离开那里。,看到地上有影子，就趕快離開那裡。
+LESSON_NOVA,쉬지 않고 쓰러뜨렸어요!,One after another!,続けてたおした！,连着打倒一串！,連著打倒一串！
+LESSON_NOVA_TEXT,끊기지 않게 계속 쓰러뜨리면 달빛이 펑 터져서 둘레를 한 번에 쓸어버려요.,Keep defeating spirits without a break and moonlight bursts out and sweeps everything around you.,とぎれずにたおし続けると、月の光がはじけてまわりを一気に片づけるよ。,不停地打倒精灵，月光就会砰地炸开，把周围一扫而空。,不停地打倒精靈，月光就會砰地炸開，把周圍一掃而空。
+LESSON_BREAK,수호자가 주저앉았어요!,The Guardian is down!,守護者がへたりこんだ！,守护者瘫坐下了！,守護者癱坐下了！
+LESSON_BREAK_TEXT,숨을 고를 때 많이 때리면 이렇게 잠깐 꼼짝 못 해요. 지금 실컷 때려요!,Hit it a lot while it rests and it cannot move for a moment. Give it all you have now!,休んでいる間にたくさんたたくと、少しの間動けなくなるよ。今のうちにたたこう！,趁它喘气时多打几下，它就会有一会儿动不了。现在尽情打吧！,趁它喘氣時多打幾下，它就會有一會兒動不了。現在盡情打吧！
+GUARD_SWORD,칼,Swords,剣,剑,劍
+GUARD_FAN,부채,Fans,扇,扇子,扇子
+GUARD_LANTERN,등불,Lanterns,ちょうちん,灯笼,燈籠
+GUARD_SHIELD,방패,Shields,盾,盾牌,盾牌
+GUARD_DARK_MOON,검은 달,Dark moons,黒い月,黑月亮,黑月亮
+GUARD_STAR,별,Stars,星,星星,星星
