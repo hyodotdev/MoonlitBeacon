@@ -1,0 +1,6 @@
+# Added to codemagic-patch's docker-compose.dev.yml: release files get an address a phone can reach.
+# `ota.mjs serve` answers there and passes on published release files only. The server stays on this Mac.
+services:
+  server:
+    environment:
+      PUBLIC_BASE_URL: ${OTA_PUBLIC_BASE_URL:?set by ota.mjs}

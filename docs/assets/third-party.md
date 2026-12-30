@@ -36,6 +36,20 @@ The Android AAR is taken byte-for-byte from the official 3.6.1 release.
 Provenance, hashes, and the small GDScript integration patch are recorded in
 `vendor/godot-iap-android/README.md` and `vendor/godot-iap/README.md`.
 
+## Updates over the air
+
+| Item | Detail |
+| --- | --- |
+| Name | Godot Code Push 0.1.0 |
+| Author | hyochan |
+| License | Apache License 2.0 |
+| Source | https://github.com/hyodotdev/godot-code-push (not public yet) |
+| Scope | Downloads, checks and runs a newer game pack |
+| Status | Off in the store app: `[code_push]` in `project.godot` is empty. Used by the test app in [`scripts/ota/`](../../scripts/ota/README.md) |
+
+The addon's license is kept with `apps/game/addons/code_push/LICENSE`. It is not an art asset, so it is not in
+the asset manifest.
+
 ## Graphics · music · SFX
 
 | Item | Detail |
