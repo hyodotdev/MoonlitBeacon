@@ -16,7 +16,7 @@
 | Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
-| Project version | 5.4.0 (iOS build 28 / Android versionCode 32) |
+| Project version | 5.4.0 (iOS build 29 / Android versionCode 33) |
 
 ### One-line pitch
 
@@ -58,8 +58,11 @@ How that first game was taken apart and rebuilt is in [the rebuild](./rebuild.md
    from 1 shot to 8. On screen the volley is called the **fireworks**.
 5. Kills bring gifts: you pick one of three relics. You can
    pick the same relic again and keep stacking the main weapon. The first
-   costs six kills, each next one 17% more, up to 38, and in a fight at
-   least ten seconds lie between two choices.
+   costs six kills, each next one 17% more, up to 38, and at least ten
+   seconds of fighting lie between two choices. One that is still owed when
+   a cycle ends comes in the next. A tap takes a card, whichever finger it
+   is and wherever the thumb rests (`FingerButtons`); nothing can be taken
+   in the first 0.2 seconds, before the cards are seen.
 6. After filling a region's beacon, choose **Safe Kindle** or
    **Overcharge**. Safe Kindle lights the flame right away with no bonus
    and you move on. Overcharge defends the beacon within 88px for
@@ -420,7 +423,7 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
   decides, so a restored journey finds the same thing in the same place.
 - The small map marks it with a star that does not blink.
 
-### Small chests (5.5.0)
+### Small chests (5.4.0)
 
 Now and then a small chest hops out of the ground near the hero: the first about 16 seconds into a run, then one
 every 32 to 46 seconds of fighting, and soon after a gate. Stand beside it for half a second and the lid swings up

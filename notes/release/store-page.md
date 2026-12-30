@@ -627,11 +627,9 @@ Source: https://github.com/hyodotdev/MoonlitBeacon
 ```text
 Moonlit Beacon 5.4.0
 
-- Your first night explains walking, the map, beacons, gifts and items, one at a time. Read it again under How to play in the pause
-- Spirits that bump into what circles you are sent flying. Save up six for your finisher
-- Heroes no longer stop attacking in front of a Guardian
-- Fixed: a button on the result screen erased your saved run. After heading home you can now keep walking from there
-- Fixed: the keyboard no longer closes while you type your name
+- One tap picks a gift card now, even while your other thumb keeps steering
+- Little treasure chests turn up at night. Stand beside one and out fly hearts, fireworks, embers or pieces for your finisher
+- Gift cards no longer come one right after another when a Guardian falls
 ```
 
 ## Google Play release notes — Korean (`ko-KR`)
@@ -639,11 +637,9 @@ Moonlit Beacon 5.4.0
 ```text
 달빛 봉화 5.4.0
 
-- 첫날 밤에 걷기, 지도, 봉화, 선물, 아이템을 하나씩 알려 줘요. 일시정지의 '노는 법'에서 다시 볼 수 있어요
-- 곁을 도는 칼과 별에 부딪친 정령은 날아가요. 여섯 개를 모으면 필살기를 쓸 수 있어요
-- 수호자 앞에서 공격을 멈추던 문제를 고쳤어요
-- 결과 화면의 버튼이 저장한 판을 지우던 문제를 고쳤어요. 이제 집에 간 뒤에도 바로 이어서 갈 수 있어요
-- 이름을 적을 때 자판이 자꾸 닫히던 문제를 고쳤어요
+- 선물 카드를 두 번 눌러야 하던 문제를 고쳤어요. 이동하던 엄지를 떼지 않아도 한 번에 골라져요
+- 밤길에 작은 보물 상자가 나타나요. 곁에 서 있으면 뚜껑이 열리고 하트, 폭죽, 불씨, 필살기 조각이 튀어나와요
+- 수호자를 쓰러뜨린 뒤에 선물 카드가 연달아 뜨지 않아요
 ```
 
 ## Google Play release notes — Japanese (`ja-JP`)
@@ -651,11 +647,9 @@ Moonlit Beacon 5.4.0
 ```text
 月明かりの烽火 5.4.0
 
-- 最初の夜に、歩き方、地図、烽火、贈り物、アイテムを一つずつ案内します。一時停止の「あそびかた」でまた読めます
-- まわりを回る剣や星にぶつかった精霊はふっとびます。六つためると必殺技が使えます
-- 守護者の前で攻撃が止まる不具合を直しました
-- 結果画面のボタンで保存した冒険が消える不具合を直しました。家に帰ったあとも、そのまま続けられます
-- 名前の入力中にキーボードが閉じる不具合を直しました
+- 贈り物カードを二度押さないと選べない不具合を直しました。移動の親指を置いたままでも、一度で選べます
+- 夜道に小さな宝箱が現れます。そばに立つとふたが開いて、ハートや花火、火種、必殺技のかけらが飛び出します
+- 守護者を倒したあと、贈り物カードが続けて出なくなりました
 ```
 
 ## Google Play release notes — Simplified Chinese (`zh-CN`)
@@ -663,11 +657,9 @@ Moonlit Beacon 5.4.0
 ```text
 月光烽火 5.4.0
 
-- 第一夜会逐一教你走路、看地图、点烽火、选礼物和捡道具，暂停时点“怎么玩”可以再看
-- 撞上环绕身边的剑和星星的精灵会被打飞，攒够六个就能放必杀技
-- 修复了在守护者面前停止攻击的问题
-- 修复了结算画面的按钮会删掉存档的问题，回家之后也能直接接着走
-- 修复了输入名字时键盘自动收起的问题
+- 修复了礼物卡片要点两次才能选中的问题，移动的拇指不用松开，点一下就能选
+- 夜路上会出现小宝箱，站在旁边盖子就会打开，飞出爱心、烟花、火种或必杀技碎片
+- 打倒守护者之后，礼物卡片不会再接连弹出
 ```
 
 ## Google Play release notes — Traditional Chinese (`zh-TW`)
@@ -675,22 +667,22 @@ Moonlit Beacon 5.4.0
 ```text
 月光烽火 5.4.0
 
-- 第一夜會逐一教你走路、看地圖、點烽火、選禮物和撿道具，暫停時點「怎麼玩」可以再看
-- 撞上環繞身邊的劍和星星的精靈會被打飛，攢夠六個就能放必殺技
-- 修正了在守護者面前停止攻擊的問題
-- 修正了結算畫面的按鈕會刪掉存檔的問題，回家之後也能直接接著走
-- 修正了輸入名字時鍵盤自動收起的問題
+- 修正了禮物卡片要點兩次才能選中的問題，移動的拇指不用放開，點一下就能選
+- 夜路上會出現小寶箱，站在旁邊蓋子就會打開，飛出愛心、煙花、火種或必殺技碎片
+- 打倒守護者之後，禮物卡片不會再接連跳出
 ```
 
-5.3.1 was still waiting for App Review when 5.4.0 was made, as 5.2.0 and 5.3.0 had been before it. The App Store
-therefore goes from 5.0.1 to 5.4.0, and its text also names what came with 5.1.0 to 5.3.1.
+5.4.0 went out twice. Android versionCode 32 was public on Google Play for a day; 33 adds what is named above. On the App
+Store build 28 was still waiting for review and was replaced by 29. The App Store goes from 5.0.1 to 5.4.0, so its
+text also names what came with 5.1.0 to 5.3.1.
 
 ## App Store What's New — English (`en-US`)
 
 ```text
 Moonlit Beacon 5.4.0
 
-- Gift cards no longer open twice in a row, and they come a little less often
+- One tap picks a gift card, even while your other thumb keeps steering. Cards no longer open twice in a row either
+- Little treasure chests turn up at night. Stand beside one and out fly hearts, fireworks, embers or pieces for your finisher
 - Your first night explains walking, the map, beacons, gifts and items, one at a time. Read it again under How to play in the pause
 - The place to go blinks on the map
 - Moon flames are bigger, and whatever you touch is yours, even in a dash
@@ -713,7 +705,8 @@ Moonlit Beacon 5.4.0
 ```text
 달빛 봉화 5.4.0
 
-- 선물 카드가 연달아 두 번 뜨던 문제를 고치고, 나오는 간격도 조금 늘렸어요
+- 선물 카드를 두 번 눌러야 하던 문제를 고쳤어요. 이동하던 엄지를 떼지 않아도 한 번에 골라지고, 연달아 뜨지도 않아요
+- 밤길에 작은 보물 상자가 나타나요. 곁에 서 있으면 뚜껑이 열리고 하트, 폭죽, 불씨, 필살기 조각이 튀어나와요
 - 첫날 밤에 걷기, 지도, 봉화, 선물, 아이템을 하나씩 알려 줘요. 일시정지의 '노는 법'에서 다시 볼 수 있어요
 - 가야 할 곳이 지도에서 깜빡여요
 - 달빛 불꽃이 커졌고, 별이든 불꽃이든 몸에 닿으면 바로 주워요. 돌진하며 스쳐도요
@@ -736,7 +729,8 @@ Moonlit Beacon 5.4.0
 ```text
 月明かりの烽火 5.4.0
 
-- 贈り物カードが続けて二度開く不具合を直し、出る間隔も少し長くしました
+- 贈り物カードを二度押さないと選べない不具合を直しました。移動の親指を置いたままでも一度で選べて、続けて出ることもありません
+- 夜道に小さな宝箱が現れます。そばに立つとふたが開いて、ハートや花火、火種、必殺技のかけらが飛び出します
 - 最初の夜に、歩き方、地図、烽火、贈り物、アイテムを一つずつ案内します。一時停止の「あそびかた」でまた読めます
 - 行き先が地図の上で点滅します
 - 月の炎が大きくなり、星も炎も体に触れればすぐ拾えます。ダッシュで通り抜けても大丈夫です
@@ -759,7 +753,8 @@ Moonlit Beacon 5.4.0
 ```text
 月光烽火 5.4.0
 
-- 修复了礼物卡片连续弹出两次的问题，出现间隔也稍微拉长了
+- 修复了礼物卡片要点两次才能选中的问题，移动的拇指不用松开，点一下就能选，也不会再接连弹出
+- 夜路上会出现小宝箱，站在旁边盖子就会打开，飞出爱心、烟花、火种或必杀技碎片
 - 第一夜会逐一教你走路、看地图、点烽火、选礼物和捡道具，暂停时点“怎么玩”可以再看
 - 要去的地方会在地图上闪烁
 - 月光火焰变大了，星星和火焰碰到身体就能捡起，冲刺掠过也算
@@ -782,7 +777,8 @@ Moonlit Beacon 5.4.0
 ```text
 月光烽火 5.4.0
 
-- 修正了禮物卡片連續跳出兩次的問題，出現間隔也稍微拉長了
+- 修正了禮物卡片要點兩次才能選中的問題，移動的拇指不用放開，點一下就能選，也不會再接連跳出
+- 夜路上會出現小寶箱，站在旁邊蓋子就會打開，飛出愛心、煙花、火種或必殺技碎片
 - 第一夜會逐一教你走路、看地圖、點烽火、選禮物和撿道具，暫停時點「怎麼玩」可以再看
 - 要去的地方會在地圖上閃爍
 - 月光火焰變大了，星星和火焰碰到身體就能撿起，衝刺掠過也算
