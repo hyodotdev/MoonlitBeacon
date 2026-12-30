@@ -144,7 +144,7 @@ func _run() -> void:
 	_test_strings_resolve()
 	_test_name_keyboard_math()
 	await _test_name_keyboard_compact()
-	await _test_name_keyboard_dismiss()
+	await _test_name_keyboard_stays()
 	await _test_greeting_keeps_hero_visible()
 	await _test_contact_board_audit()
 	await _test_boot_completed_departs()
@@ -372,7 +372,7 @@ func _check_keyboard_form(tag: String, locale: String) -> void:
 	var small: float = 40.0
 	var mids: Array = [200.0] if tag == "808x606" else []
 	var talls: Array = [400.0] if tag == "808x606" \
-		else [144.0, 180.0]
+		else [144.0, 180.0, 230.0, 250.0]
 	for key in ["", "gate.lodge.name_taken",
 		"gate.lodge.name_offline", "gate.lodge.name_invalid"]:
 		var feedback: String = "clean" if key.is_empty() else key
@@ -458,7 +458,11 @@ func _check_keyboard_compact_case(lodge: Node, case: String,
 	var top: float = lodge._name_panel.position.y
 	_expect_true(top >= -0.5,
 		"%s tall %.0f: the card stays onscreen" % [case, height])
+	_expect_equal(lodge._name_status.visible, not lodge._name_status.text.is_empty(),
+		"%s tall %.0f: an empty line takes no room" % [case, height])
 	for path in ["_name_field", "_name_status", "_name_confirm"]:
+		if not (lodge.get(path) as Control).visible:
+			continue
 		var rect: Rect2 = (lodge.get(path) as Control
 			).get_global_rect()
 		_expect_true(rect.position.y >= top - 0.5
@@ -475,10 +479,10 @@ func _check_keyboard_compact_case(lodge: Node, case: String,
 		"%s tall %.0f: the layout holds still" % [case, height])
 
 
-## An all-screen keyboard cannot fit even the short card: production
-## asks for one dismissal per height (never a repeat storm), a new
-## height re-arms, and hiding resets the bound honestly.
-func _test_name_keyboard_dismiss() -> void:
+## A player could not type a name: a tall keyboard left again each time it came up, because the form
+## sent it away. It stays now, however tall it is, and the field stays in sight and keeps the focus
+## while the keyboard rises, changes its height and is tapped beside.
+func _test_name_keyboard_stays() -> void:
 	var original_size: Vector2i = get_tree().root.size
 	var original_scale: Vector2i = (
 		get_tree().root.content_scale_size)
@@ -494,26 +498,33 @@ func _test_name_keyboard_dismiss() -> void:
 	_tap_speech(lodge)
 	await _frames(5)
 	lodge.set_process(false)
+	_expect_false((lodge.get_script() as GDScript).source_code.contains("virtual_keyboard_hide"),
+		"stays: the lodge never sends the keyboard away")
+	_expect_true(lodge._name_field.has_focus(), "stays: the field is ready to type in")
+	lodge._name_field.text = "Wanderer"
 	var staged: Vector2 = get_viewport().get_visible_rect().size
-	var out: Dictionary = lodge._apply_keyboard_shift(330.0, staged)
-	_expect_equal(str(out.get("mode", "")), "compact",
-		"dismiss: an all-screen keyboard compacts")
-	_expect_false(bool(out.get("clears", true)),
-		"dismiss: the short card cannot clear it")
-	_expect_true(bool(out.get("dismissed", false)),
-		"dismiss: production asks once")
-	out = lodge._apply_keyboard_shift(330.0, staged)
-	_expect_false(bool(out.get("dismissed", true)),
-		"dismiss: the same height never re-asks")
-	out = lodge._apply_keyboard_shift(335.0, staged)
-	_expect_true(bool(out.get("dismissed", false)),
-		"dismiss: a new height re-arms")
-	out = lodge._apply_keyboard_shift(0.0, staged)
-	_expect_equal(str(out.get("mode", "")), "restored",
-		"dismiss: hiding restores")
-	out = lodge._apply_keyboard_shift(330.0, staged)
-	_expect_true(bool(out.get("dismissed", false)),
-		"dismiss: hiding resets the bound")
+	for height: float in [30.0, 90.0, 160.0, 220.0, 265.0, 250.0, 265.0, 290.0]:
+		lodge._apply_keyboard_shift(height, staged)
+		await _frames(2)
+		_expect_true(lodge._name_field.has_focus(),
+			"stays %.0f: the field keeps the focus" % height)
+		var field: Rect2 = lodge._name_field.get_global_rect()
+		_expect_true(field.position.y >= 0.0 and field.end.y <= staged.y - height,
+			"stays %.0f: what is typed can be seen (%.1f-%.1f)" % [
+				height, field.position.y, field.end.y])
+		if height <= 265.0:
+			var confirm: Rect2 = lodge._name_confirm.get_global_rect()
+			_expect_true(confirm.end.y <= staged.y - height,
+				"stays %.0f: the confirm can be tapped (%.1f)" % [height, confirm.end.y])
+	_expect_equal(lodge._name_confirm.focus_mode, Control.FOCUS_NONE,
+		"stays: a tap on the confirm leaves the keyboard until the tap is over")
+	_expect_equal(str(lodge._apply_keyboard_shift(0.0, staged).get("mode", "")), "restored",
+		"stays: the full card is back when the player closes the keyboard")
+	await _frames(3)
+	_expect_true(lodge._name_confirm.get_global_rect().position.y
+		> lodge._name_field.get_global_rect().end.y, "stays: the confirm is back under the field")
+	_expect_true(lodge._name_status.visible, "stays: the line for errors is back")
+	_expect_equal(lodge._name_field.text, "Wanderer", "stays: the typed name is kept")
 	lodge.set_process(true)
 	await _free_lodge(lodge, fake)
 	get_tree().root.size = original_size
