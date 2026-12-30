@@ -12,13 +12,6 @@ const THIN: float = 0.42
 const GOLD: Color = Color(1.0, 0.72, 0.16)
 const BEACON_SIZE: float = 2.6
 const GATE_SIZE: float = 3.5
-## Seconds from one jump of the running rabbit to the next.
-const RABBIT_HOP: float = 0.46
-const FINDS: Dictionary = {
-	Detour.Kind.CHEST: ["props/chest", 1.35], Detour.Kind.MIMIC: ["props/chest", 1.35],
-	Detour.Kind.TABLE: ["props/altar", 1.7], Detour.Kind.CART: ["props/cart", 2.1],
-	Detour.Kind.RABBIT: ["props/rabbit", 1.15],
-}
 
 var shadows: StageSpots = null
 var glows: StageSpots = null
@@ -29,20 +22,9 @@ var hero_at: Vector2 = Vector2.INF
 var _motif: PlaceMotif = null
 var _card: MultiMeshInstance3D = null
 var _warming: Array[Node3D] = []
-## How far an emptied chest has gone.
-var _spent: float = 0.0
-var _found_thin: Dictionary = {}
 var _hearths: Array[Dictionary] = []
 var _gates: Array[Dictionary] = []
-var _find: Detour = null
-var _found: StageModel = null
-var _found_model: String = ""
-var _found_flame: MeshInstance3D = null
-var _found_yaw: float = 0.0
-var _found_leap: float = 0.0
-var _found_up: float = 0.0
-var _found_before: Vector2 = Vector2.ZERO
-var _found_now: Vector2 = Vector2.ZERO
+var _finds: Array[StageFind] = []
 
 
 func add_beacon(beacon: Node2D) -> void:
@@ -50,7 +32,7 @@ func add_beacon(beacon: Node2D) -> void:
 		{"lift": 1.12, "rim": 0.6}, LINE)
 	figure.lean_back = 0.1
 	add_child(figure)
-	var flame: MeshInstance3D = _flame(1.5)
+	var flame: MeshInstance3D = kindle(1.5)
 	add_child(flame)
 	StageFloor.lay(beacon.get_node("Ground") as CanvasItem)
 	var beam: MeshInstance3D = _beam()
@@ -104,7 +86,7 @@ func warm_up(left: int, at: Vector2) -> void:
 		_warming.clear()
 		return
 	if _warming.is_empty():
-		var flame: MeshInstance3D = _flame(0.001)
+		var flame: MeshInstance3D = kindle(0.001)
 		flame.visible = true
 		var portal: MeshInstance3D = _portal(0.001)
 		_warming = [flame, portal]
@@ -115,10 +97,9 @@ func warm_up(left: int, at: Vector2) -> void:
 
 
 func add_find(find: Detour) -> void:
-	_find = find
-	StageFloor.lay(find)
-	_found_flame = _flame(0.9)
-	add_child(_found_flame)
+	var one: StageFind = StageFind.of(find, self)
+	_finds.append(one)
+	add_child(one)
 
 
 func _portal(size: float) -> MeshInstance3D:
@@ -149,7 +130,7 @@ func _beam() -> MeshInstance3D:
 	return beam
 
 
-func _flame(size: float) -> MeshInstance3D:
+func kindle(size: float) -> MeshInstance3D:
 	var flame := MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size, size * 1.3)
@@ -165,11 +146,9 @@ func _flame(size: float) -> MeshInstance3D:
 
 
 func tick() -> void:
-	if _find == null:
-		return
-	var at: Vector2 = _find.global_position
-	_found_before = at if at.distance_squared_to(_found_now) > 1936.0 else _found_now
-	_found_now = at
+	for one: StageFind in _finds:
+		if is_instance_valid(one.find):
+			one.tick()
 
 
 func follow(delta: float) -> void:
@@ -181,14 +160,18 @@ func follow(delta: float) -> void:
 			_gates.remove_at(index)
 			continue
 		_follow_gate(_gates[index], delta)
-	if _find != null:
-		_follow_find(delta)
+	for index in range(_finds.size() - 1, -1, -1):
+		if is_instance_valid(_finds[index].find) and not _finds[index].find.is_queued_for_deletion():
+			_finds[index].follow(delta)
+			continue
+		_finds[index].queue_free()
+		_finds.remove_at(index)
 	if _motif != null:
 		_follow_motif()
 
 
 ## How much of a thing at `at` is left while the hero stands in it or right behind it.
-func _thin(one: Dictionary, at: Vector2, wide: float, tall: float, delta: float) -> float:
+func faded(one: Dictionary, at: Vector2, wide: float, tall: float, delta: float) -> float:
 	var off: Vector2 = hero_at - at
 	var hides: bool = absf(off.x) < wide and off.y > -tall and off.y < 12.0
 	one["thin"] = move_toward(float(one.get("thin", 1.0)), THIN if hides else 1.0, delta * 5.0)
@@ -220,7 +203,7 @@ func _follow_beacon(one: Dictionary, delta: float) -> void:
 	figure.position = StageSpace.place(beacon.global_position)
 	figure.scale = Vector3.ONE * large
 	figure.settle_lean()
-	var thin: float = _thin(one, beacon.global_position, 30.0 * large, 58.0 * large, delta)
+	var thin: float = faded(one, beacon.global_position, 30.0 * large, 58.0 * large, delta)
 	figure.set_shown(beacon.modulate.a * thin if beacon.is_visible_in_tree() else 0.0)
 	var kindled: float = beacon.get("kindled")
 	var lit: bool = beacon.get("lit")
@@ -255,59 +238,10 @@ func _follow_gate(one: Dictionary, delta: float) -> void:
 	var open: float = gate.modulate.a if gate.is_visible_in_tree() else 0.0
 	figure.position = StageSpace.place(gate.global_position)
 	figure.settle_lean()
-	figure.set_shown(open * lerpf(1.0, _thin(one, gate.global_position, 46.0, 84.0, delta), 0.8))
+	figure.set_shown(open * lerpf(1.0, faded(one, gate.global_position, 46.0, 84.0, delta), 0.8))
 	var color: Color = gate.get("accent_color")
 	var paint: ShaderMaterial = one["paint"]
 	paint.set_shader_parameter("open", open)
 	paint.set_shader_parameter("color", color)
 	figure.cast_shade(shadows)
 	glows.put(figure.position + Vector3(0.0, 0.0, 0.8), Vector2(10.0, 10.0), Color(color, 0.7 * open))
-
-
-func _follow_find(delta: float) -> void:
-	var pose: Node2D = _find._pose
-	var look: Detour.Look = _find.look
-	var entry: Array = FINDS[_find.kind]
-	var model: String = entry[0]
-	if _find.kind == Detour.Kind.MIMIC and look == Detour.Look.CHEST_MIMIC:
-		model = "props/mimic"
-	if model != _found_model:
-		if _found != null:
-			_found.queue_free()
-		_found = StageModel.make(model, entry[1], 0.0, {"lift": 1.2, "rim": 0.8}, LINE)
-		_found.lean_back = 0.25
-		add_child(_found)
-		_found_model = model
-	var shown: bool = _find.is_visible_in_tree()
-	# A chest that has given everything away sinks out of the night.
-	var empty: bool = _find.kind in [Detour.Kind.CHEST, Detour.Kind.MIMIC] \
-		and look in [Detour.Look.CHEST_OPEN, Detour.Look.CHEST_EMPTY]
-	_spent = move_toward(_spent, 1.0, delta * 1.6) if empty else 0.0
-	var thin: float = _thin(_found_thin, _find.global_position, 24.0, 34.0, delta) \
-		if _find.kind != Detour.Kind.RABBIT else 1.0
-	_found.set_shown(_find.modulate.a * thin * (1.0 - _spent) if shown else 0.0)
-	_found_flame.visible = shown and _find.kind == Detour.Kind.TABLE and look == Detour.Look.TABLE_BURNING
-	if not shown:
-		return
-	var at: Vector2 = _found_before.lerp(_found_now, Engine.get_physics_interpolation_fraction())
-	var shape: Vector2 = pose.scale
-	_found.scale = Vector3(shape.x, shape.y, shape.x) * (1.0 + 0.25 * sin(minf(_spent * 2.0, 1.0) * PI))
-	if _find.stage == Detour.Stage.RUNNING:
-		_found_yaw = StageSpace.turn(_find._heading)
-	elif _find.stage == Detour.Stage.WAITING:
-		_found_yaw = 0.0
-	_found.face(_found_yaw, delta * 12.0)
-	var up: float = maxf(Detour.FEET - pose.position.y, 0.0)
-	if _found.has_joints():
-		if _find.stage == Detour.Stage.RUNNING:
-			_found_leap = fposmod(_found_leap + delta / RABBIT_HOP, 1.0)
-			up = StageModel.leap_height(_found_leap) * 12.0
-			_found.leap(_found_leap)
-		else:
-			_found_leap = 0.0
-			_found.leap_after(up - _found_up, up > 2.0, delta)
-		_found_up = up
-	_found.position = StageSpace.place(at, up)
-	_found.settle_lean(pose.rotation)
-	_found.cast_shade(shadows)
-	_found_flame.position = _found.position + Vector3(0.0, 0.8, 0.2)

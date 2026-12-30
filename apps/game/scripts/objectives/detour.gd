@@ -184,11 +184,11 @@ func _wait(delta: float, gap: float) -> void:
 		if gap < NOTICE * 0.62:
 			_startle(Look.STARTLED)
 		return
-	var seconds: float = TABLE_SECONDS if kind == Kind.TABLE else HOLD_SECONDS
+	var seconds: float = _seconds()
 	var before: float = _hold
-	if gap > REACH * 1.4:
+	if gap > _reach() * 1.4:
 		_refused = false
-	_hold = clampf(_hold + (delta if gap < REACH and not _refused else -delta * 2.0) / seconds, 0.0, 1.0)
+	_hold = clampf(_hold + (delta if gap < _reach() and not _refused else -delta * 2.0) / seconds, 0.0, 1.0)
 	if not is_equal_approx(before, _hold) or fmod(_clock, 0.1) < delta:
 		queue_redraw()
 	# It rattles harder and harder until it gives in.
@@ -196,6 +196,15 @@ func _wait(delta: float, gap: float) -> void:
 	_pose.position.y = FEET - 5.0 * _hold * absf(sin(_clock * 17.0))
 	if _hold >= 1.0:
 		_open()
+
+
+## How near one has to stand, and for how long.
+func _reach() -> float:
+	return REACH
+
+
+func _seconds() -> float:
+	return TABLE_SECONDS if kind == Kind.TABLE else HOLD_SECONDS
 
 
 func _open() -> void:
@@ -329,5 +338,5 @@ func _squash() -> void:
 func _draw() -> void:
 	if kind == Kind.RABBIT or stage != Stage.WAITING:
 		return
-	MoonLight.glow(self, Vector2(0.0, FEET - 4.0), REACH * (1.15 + 0.35 * _hold),
+	MoonLight.glow(self, Vector2(0.0, FEET - 4.0), _reach() * (1.15 + 0.35 * _hold),
 		Color(tint(), 0.16 + 0.04 * sin(_clock * 3.0) + 0.6 * _hold), 0.62)

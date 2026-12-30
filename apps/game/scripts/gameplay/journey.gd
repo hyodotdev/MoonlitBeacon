@@ -94,6 +94,8 @@ const MAX_FILE_BYTES: int = 65536
 const MAX_CYCLE: int = 99999
 const MAX_LEVEL: int = 9999
 const MAX_STACKS: int = 999
+## Small chests that can wait in one place (`Treasures.MOST`), with room to spare.
+const MAX_CHESTS: int = 8
 const MAX_STACK_ENTRIES: int = 64
 ## Largest integer JSON carries exactly: 2^53 - 1. In-memory ints compare
 ## against it exactly, so 2^53 already fails. A parsed integral float at or
@@ -720,6 +722,11 @@ static func _is_here(value: Variant) -> bool:
 	for key: String in ["find_taken", "reward_due"]:
 		if here.has(key) and not here[key] is bool:
 			return false
+	var chests: Variant = here.get("chests", [])
+	if not chests is Array or (chests as Array).size() > MAX_CHESTS \
+			or not (chests as Array).all(func(spot: Variant) -> bool: return _is_point(spot)) \
+			or not _is_number_in(here.get("chest_wait", 0.0), 0, MAX_STACKS):
+		return false
 	return _is_int_in(here.get("reward_grants", 1), 1, 9) \
 		and _is_int_in(here.get("done_cycle", 1), 1, MAX_CYCLE) \
 		and _is_int_in(here.get("done_overcharges", 0), 0, 3) \

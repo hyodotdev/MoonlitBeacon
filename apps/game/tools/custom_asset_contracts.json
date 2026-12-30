@@ -606,9 +606,9 @@
       "status": "final",
       "path": "assets/custom/world/storybook/camp.png",
       "width": 1024,
-      "height": 1574,
+      "height": 1565,
       "alpha_mode": "graded",
-      "max_visible_rgb_colors": 355474,
+      "max_visible_rgb_colors": 354295,
       "max_alpha_levels": 251
     },
     {

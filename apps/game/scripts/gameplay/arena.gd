@@ -398,6 +398,13 @@ const NOVA_EVERY: int = 40
 const MOON_MINT: Color = Color(0.6, 1.0, 0.8, 1.0)
 const NOVA_RADIUS: float = 118.0
 const NOVA_DAMAGE: float = 6.0
+## Pieces for the finisher in a small chest, and what is called out over it.
+const TREASURE_BLADES: int = 3
+const TREASURE_WORDS: Dictionary = {
+	Treasures.Inside.HEART: "TREASURE_HEART", Treasures.Inside.FIREWORK: "TREASURE_FIREWORK",
+	Treasures.Inside.BLADES: "TREASURE_BLADES", Treasures.Inside.GOLD: "TREASURE_GOLD",
+	Treasures.Inside.BURST: "TREASURE_BURST",
+}
 
 ## A dash is a moonstep when the attack would have landed this soon after it began.
 const MOONSTEP_WINDOW: float = 0.16
@@ -596,6 +603,8 @@ var _motif: PlaceMotif = null
 ## The 3D view of the place and of everyone in it.
 var _stage: StageView = null
 var _detour: Detour = null
+## The small chests that turn up while the night goes on.
+var _treasures: Treasures = null
 ## The firework a hit knocked away and that is gone soonest.
 var _dropped_core: Node2D = null
 const DROPPED_CORE_TINT: Color = Color(1.0, 0.56, 0.2)
@@ -1027,6 +1036,13 @@ func _ready() -> void:
 	_detour.escaped.connect(_on_detour_escaped)
 	add_child(_detour)
 	move_child(_detour, _player.get_index())
+	_treasures = Treasures.new()
+	_treasures.name = &"Treasures"
+	_treasures.start(_run_seed)
+	_treasures.turned_up.connect(_on_treasure_turned_up)
+	_treasures.opened.connect(_on_treasure_opened)
+	add_child(_treasures)
+	move_child(_treasures, _player.get_index())
 	_place_beacons()
 	_open_stage()
 	_gate.entered.connect(_on_gate_entered)
@@ -1383,6 +1399,9 @@ func _journey_here() -> Dictionary:
 	here["at"] = [_player.position.x, _player.position.y]
 	here["beacon"] = [beacon.position.x, beacon.position.y]
 	here["find_taken"] = _detour.stage == Detour.Stage.SPENT
+	var chests: Dictionary = _treasures.kept()
+	here["chests"] = chests["at"]
+	here["chest_wait"] = chests["left"]
 	return here
 
 
@@ -1430,6 +1449,9 @@ func _journey_stand_here(here: Dictionary) -> void:
 		_place_detour(beacon.position)
 	if bool(here.get("find_taken", false)):
 		_detour.clear_away()
+	for spot: Array in here.get("chests", []):
+		_show_treasure(_treasures.put(_room.nearest_clear(_point_in(spot), 20.0), _player))
+	_treasures.left = float(here.get("chest_wait", _treasures.left))
 	if here.has("at"):
 		_player.position = _room.nearest_clear(_room.clamp_to_play(_point_in(here["at"])), 4.0)
 
@@ -3437,6 +3459,7 @@ func _finish(won: bool) -> void:
 		beacon.freeze()
 	# So does a detour: a chest would open, or a rabbit run off, with nobody there to take it.
 	_detour.hold_still(true)
+	_treasures.hold_still(true)
 	_hud.set_boss(false)
 	_prepare_missile_cores_for_result()
 	# Loot moves on its own physics tick. Turning off only the arena's `_process()` still lets it chase
@@ -3631,6 +3654,7 @@ func continue_run() -> bool:
 	for beacon in _beacons:
 		beacon.thaw()
 	_detour.hold_still(false)
+	_treasures.hold_still(false)
 
 	# Side weapons were freed as nodes by `_finish()`. Rebuild them from relics held now.
 	_rebuild_aux_weapons()
@@ -3851,6 +3875,7 @@ func _process(delta: float) -> void:
 	_tick_overcharge(delta)
 	_tick_guardian_call()
 	_tick_night_rain(delta)
+	_tick_treasures(delta)
 
 	_dash_button.set_ratio(_player.get_dash_ratio())
 	_draw_up_map()
@@ -4548,6 +4573,7 @@ func _on_gate_entered(which: int = 0) -> void:
 	_end_moment()
 	_escape_active = false
 	_detour.hold_still(true)
+	_treasures.hold_still(true)
 	_gate.close()
 	_stick.set_active(false)
 	_pause.set_available(false)
@@ -6750,35 +6776,39 @@ func _burst_nova() -> void:
 		return
 	_novas_in_streak += 1
 	_novas += 1
+	_moonburst(_player.global_position, NOVA_RADIUS)
+	# A card that is due would wipe the words off at once. Then the next burst explains itself.
+	if _owed <= 0:
+		_teach("nova")
+	_queue_combat_hud()
+
+
+## Moonlight goes off at `at`: it hurts whoever stands in it and takes the shots out of the air.
+func _moonburst(at: Vector2, reach: float) -> void:
 	_nova_bursting = true
-	var at: Vector2 = _player.global_position
 	var damage: int = skill_damage(NOVA_DAMAGE)
 	for spirit in _spirits.duplicate():
 		if not is_instance_valid(spirit) or not spirit.is_attackable() or spirit == _guardian:
 			continue
-		if spirit.global_position.distance_to(at) <= NOVA_RADIUS:
+		if spirit.global_position.distance_to(at) <= reach:
 			Impact.strike(spirit, damage, at, Impact.Weight.HEAVY)
 	_nova_bursting = false
 	if _bullets != null and is_instance_valid(_bullets):
-		_bullets.dissolve_near(at, NOVA_RADIUS)
+		_bullets.dissolve_near(at, reach)
 	# A guardian's volley flies as nodes of its own.
 	for bolt in get_tree().get_nodes_in_group("hostile_projectiles"):
-		if bolt is Node2D and bolt.global_position.distance_to(at) <= NOVA_RADIUS:
+		if bolt is Node2D and bolt.global_position.distance_to(at) <= reach:
 			_sparks.contact(bolt.global_position - Vector2(0.0, Flight.HEIGHT), bolt.global_position - at,
 				Color(1.0, 0.86, 0.5), Impact.Weight.LIGHT)
 			bolt.set_physics_process(false)
 			bolt.queue_free()
-	_sparks.ring(at, NOVA_RADIUS, Color(1.0, 0.86, 0.5), 0.5, 9.0)
-	_sparks.ring(at, NOVA_RADIUS * 0.7, Color.WHITE, 0.36, 5.0)
+	_sparks.ring(at, reach, Color(1.0, 0.86, 0.5), 0.5, 9.0)
+	_sparks.ring(at, reach * 0.7, Color.WHITE, 0.36, 5.0)
 	_sparks.burst(at, Color(1.0, 0.86, 0.5), true)
 	_hold(0.05)
 	_shake(3.6)
 	_play_reward_sfx(SFX_LEVEL, 1.2)
 	Haptics.play(Haptics.THUMP, 1.0)
-	# A card that is due would wipe the words off at once. Then the next burst explains itself.
-	if _owed <= 0:
-		_teach("nova")
-	_queue_combat_hud()
 
 
 func _on_guardian_broken(at: Vector2) -> void:
@@ -7530,16 +7560,21 @@ func _maybe_drop_dew(at: Vector2, was_elite: bool = false) -> void:
 		return
 
 	_dew_drop_cooldown = DEW_DROP_COOLDOWN
-	var dew: Area2D = dew_scene.instantiate()
-	dew.position = at
-	dew.set("target", _player)
-	dew.set_meta(&"zone_serial", _zone_serial)
-	dew.collected.connect(_on_dew_collected)
+	var dew: Area2D = _new_dew(at)
 	# A spirit scattering is mid physics — a missile hits via `body_entered` and
 	# `_perish` runs inside that. Attaching an `Area2D` there dies with
 	# `Can't change this state while flushing queries`.
 	_pending_dews += 1
 	_attach_dew.call_deferred(dew)
+
+
+func _new_dew(at: Vector2) -> Area2D:
+	var dew: Area2D = dew_scene.instantiate()
+	dew.position = at
+	dew.set("target", _player)
+	dew.set_meta(&"zone_serial", _zone_serial)
+	dew.collected.connect(_on_dew_collected)
+	return dew
 
 
 func _attach_dew(dew: Area2D) -> void:
@@ -7777,6 +7812,7 @@ func _place_current_beacon() -> void:
 	_beacons[index].reset_physics_interpolation()
 	_place_motif(_beacons[index].position)
 	_place_detour(_beacons[index].position)
+	_treasures.clear()
 
 
 ## Stand this zone's memory motif beside its beacon clearing, dim.
@@ -7862,6 +7898,83 @@ func _on_detour_escaped(_kind: Detour.Kind) -> void:
 		_hud.announce(tr("DETOUR_GONE"), _detour.tint(), 1.6)
 
 
+## A small chest now and then, while there is a pack to fight and nothing else to run to.
+func _tick_treasures(delta: float) -> void:
+	if _capture_progress_frozen or _escape_active or _fall_left > 0.0 or _overcharge_beacon != null \
+			or (_guardian != null and is_instance_valid(_guardian)):
+		return
+	var taken: Array[Vector2] = []
+	for beacon in _beacons:
+		if beacon.visible:
+			taken.append(beacon.position)
+	if _detour.beckons():
+		taken.append(_detour.position)
+	_treasures.tick(delta, _room, _player, taken)
+
+
+func _on_treasure_turned_up(chest: Treasure) -> void:
+	_show_treasure(chest)
+	_sparks.burst(chest.position, Detour.GOLD, false)
+	_play_world_sfx(SFX_CORE, 7.0, 0.8)
+
+
+func _show_treasure(chest: Treasure) -> void:
+	if _stage != null:
+		_stage.props().add_find(chest)
+
+
+## How much each thing a chest can hold would help just now. Nothing that would be lost on the hero.
+func _treasure_wants() -> Dictionary:
+	var hurt: float = float(_max_health - _health) / float(maxi(_max_health, 1))
+	var near: int = 0
+	for spirit in _spirits:
+		if is_instance_valid(spirit) and spirit.position.distance_to(_player.position) < NOVA_RADIUS:
+			near += 1
+	var power: int = _missile_power + _regular_cores_outstanding + _ejected_cores_outstanding
+	return {
+		Treasures.Inside.HEART: (0.4 + 2.2 * hurt) * Expedition.dew_scale(_cycle) if _health < _max_health else 0.0,
+		Treasures.Inside.FIREWORK: 1.2 if power < MissileProgression.MAX_POWER and _regular_cores_outstanding == 0 \
+			else 0.0,
+		Treasures.Inside.BLADES: 1.0 if not _finisher.is_full() and not _storm_blows() else 0.0,
+		Treasures.Inside.GOLD: 0.8 if not _moonfire_on else 0.3,
+		Treasures.Inside.BURST: 0.0 if near < 3 else 0.35 * float(mini(near, 6)),
+	}
+
+
+## The lid flies open and out it comes: things to pick up lie at its feet, the rest happens at once.
+func _on_treasure_opened(at: Vector2) -> void:
+	if _over:
+		return
+	var inside: Treasures.Inside = _treasures.choose(_treasure_wants())
+	var before: Vector2 = at + Vector2(0.0, 16.0)
+	var word: String = tr(TREASURE_WORDS[inside])
+	match inside:
+		Treasures.Inside.HEART:
+			_pending_dews += 1
+			_attach_dew.call_deferred(_new_dew(before))
+		Treasures.Inside.FIREWORK:
+			_regular_cores_outstanding += 1
+			_regular_core_progress_escrow = MissileProgression.threshold(_missile_power)
+			_spawn_missile_core(before, false)
+		Treasures.Inside.BLADES:
+			var ready_before: bool = _finisher.is_ready()
+			_finisher.give(TREASURE_BLADES)
+			_sync_finisher()
+			_say_when_ready(ready_before)
+			word = word % [tr("GUARD_" + StageShots.GUARDS[_hero_for_run().attack_profile].to_upper()), TREASURE_BLADES]
+		Treasures.Inside.GOLD:
+			for index in 3:
+				_drop_moon_ember(at + Vector2.from_angle(PI * (0.2 + 0.3 * float(index))) * 24.0, true)
+		Treasures.Inside.BURST:
+			_moonburst(at, NOVA_RADIUS)
+	# Over the head, not across the face.
+	_numbers.shout(word, _player.global_position + Vector2(0.0, -24.0), Detour.GOLD, _player)
+	_sparks.burst(at, Detour.GOLD, true)
+	_play_world_sfx(SFX_CHEST)
+	_shake(1.6)
+	Haptics.play(Haptics.THUMP, 0.5)
+
+
 ## One potion of the cart: a heart for the hurt, otherwise moonfire or growth.
 func _drink_potion() -> void:
 	if _health < _max_health:
@@ -7923,6 +8036,8 @@ func _draw_up_map() -> void:
 				"done": beacon.lit and beacon != next, "tint": WaySigns.BEACON_COLOR, "wanted": beacon == next})
 	if _detour != null and _detour.beckons():
 		marks.append({"at": _detour.position, "sign": WaySigns.Mark.FIND, "tint": _detour.tint()})
+	for chest: Treasure in _treasures.shut():
+		marks.append({"at": chest.position, "sign": WaySigns.Mark.CHEST, "tint": Detour.GOLD})
 	if _dropped_core != null and is_instance_valid(_dropped_core):
 		marks.append({"at": _dropped_core.position, "sign": WaySigns.Mark.FIND, "tint": DROPPED_CORE_TINT,
 			"wanted": true})
@@ -8481,6 +8596,8 @@ func _lesson_spots(key: String) -> Array[Rect2]:
 			if not cores.is_empty() or _missile_power > 0:
 				cores.append(_hud.fireworks_seen())
 			return cores
+		"chest":
+			return _lit([_nearest_chest(230.0)], 52.0, 50.0)
 		"blade":
 			if _ring == null or not is_instance_valid(_ring) or _ring.away or _ring.forged <= 0:
 				return []
@@ -8491,6 +8608,19 @@ func _lesson_spots(key: String) -> Array[Rect2]:
 		"guardian", "break":
 			return _lit([_guardian], 116.0, 132.0) if _guardian != null else [] as Array[Rect2]
 	return hero
+
+
+## The nearest chest that is still shut, small or large.
+func _nearest_chest(reach: float) -> Node2D:
+	var chest: Node2D = null
+	for one: Treasure in _treasures.shut():
+		if one.position.distance_to(_player.position) < reach:
+			reach = one.position.distance_to(_player.position)
+			chest = one
+	if _detour.beckons() and _detour.kind == Detour.Kind.CHEST \
+			and _detour.position.distance_to(_player.position) < reach:
+		chest = _detour
+	return chest
 
 
 func _nearest_of(group: StringName, reach: float) -> Node2D:
@@ -8512,6 +8642,8 @@ func _look_for_lessons() -> void:
 		_teach("blade")
 	if _finisher.is_ready():
 		_teach("unleash", Callable(), _on_finisher_pressed)
+	if not Onboarding.is_done("chest") and _nearest_chest(190.0) != null:
+		_teach("chest")
 	if _cycle > Lessons.BASICS_UNTIL:
 		return
 	_teach("move")

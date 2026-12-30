@@ -431,6 +431,7 @@ func _end_run(reason: String) -> void:
 		"novas": int(_run.get("novas", 0)),
 		"finishers": int(_run.get("finishers", 0)),
 		"bumps": int(_run.get("bumps", 0)),
+		"chests": int(_run.get("chests", 0)),
 		"guardian_breaks": int(_run.get("guardian_breaks", 0)),
 	}
 	_run["stats"] = stats
@@ -529,6 +530,8 @@ func _watch_pace() -> void:
 	_run["silenced"] = int(_arena.get("_solos_silenced"))
 	_run["finishers"] = (_arena.get("_finisher") as Finisher).spent
 	_run["bumps"] = (_arena.get("_finisher") as Finisher).bumped
+	if _arena.get("_treasures") != null:
+		_run["chests"] = (_arena.get("_treasures") as Treasures).count
 	for key: String in ["_moonsteps", "_novas", "_guardian_breaks"]:
 		var value: Variant = _arena.get(key)
 		if value != null:
@@ -1222,6 +1225,9 @@ func _goal() -> Dictionary:
 	var pickup: Dictionary = _pickup_goal()
 	if not pickup.is_empty():
 		return pickup
+	var chest: Dictionary = _chest_goal()
+	if not chest.is_empty():
+		return chest
 	var detour: Dictionary = _detour_goal()
 	if not detour.is_empty():
 		return detour
@@ -1328,6 +1334,17 @@ func _detour_goal() -> Dictionary:
 	return {"pos": detour.position, "has": true,
 		"hold": detour.stage == Detour.Stage.WAITING and _me.distance_to(detour.position) < 26.0,
 		"name": "detour"}
+
+
+## A small chest in the picture is worth going to as long as nothing is about to bite.
+func _chest_goal() -> Dictionary:
+	if _arena.get("_overcharge_beacon") != null or _arena.get("_treasures") == null or _threat_near(46.0):
+		return {}
+	for chest: Treasure in (_arena.get("_treasures") as Treasures).shut():
+		var far: float = _me.distance_to(chest.position)
+		if far < 280.0:
+			return {"pos": chest.position, "has": true, "hold": far < 22.0, "name": "chest"}
+	return {}
 
 
 func _pickup_goal() -> Dictionary:

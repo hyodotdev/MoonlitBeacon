@@ -15,7 +15,7 @@ extends Node
 ## The order of the book, and of those that wait equally long.
 const ORDER: Array[String] = [
 	"move", "map", "auto", "blade", "unleash", "dash", "beacon", "gate", "guardian", "gift", "heart", "ember",
-	"core", "moonstep", "graze", "solo", "toss", "nova", "break",
+	"core", "chest", "moonstep", "graze", "solo", "toss", "nova", "break",
 ]
 ## Seconds of play between one and the next. What helps only now does not wait as long as the rest, and goes
 ## first when several are waiting.
@@ -23,12 +23,13 @@ const REST: float = 6.5
 const GAP: Dictionary = {
 	"move": 0.0, "break": 0.5, "beacon": 1.2, "gate": 1.2, "guardian": 1.2, "toss": 1.2, "auto": 2.5, "heart": 2.5,
 	"blade": 3.5, "unleash": 3.5, "dash": 4.5,
-	"core": 5.0, "ember": 5.0,
+	"chest": 2.5, "core": 5.0, "ember": 5.0,
 }
 ## Someone deep in a run knows how to walk. Until this cycle the basics are explained as well.
 const BASICS_UNTIL: int = 2
-## Basics that are told to those deep in a run as well: it works differently since 5.4.0.
-const FOR_ALL: Array[String] = ["blade"]
+## Basics that are told to those deep in a run as well: they are new to them (blades since 5.4.0, chests
+## since 5.5.0).
+const FOR_ALL: Array[String] = ["blade", "chest"]
 ## The finer points wait until the first beacon burns: before that there is enough to take in.
 const LATER: Array[String] = ["graze", "solo", "nova", "moonstep"]
 

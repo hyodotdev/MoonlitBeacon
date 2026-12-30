@@ -98,7 +98,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(4, 1516, 66, 54),
+"region": Rect2(921, 1410, 66, 54),
 "role": "plant"
 },
 "reeds": {
@@ -114,7 +114,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(766, 1410, 80, 60),
+"region": Rect2(691, 1410, 80, 60),
 "role": "stone"
 },
 "pebbles": {
@@ -122,7 +122,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(137, 1516, 67, 36),
+"region": Rect2(67, 1516, 67, 36),
 "role": "flat"
 },
 "oranges": {
@@ -130,7 +130,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(607, 1410, 71, 66),
+"region": Rect2(532, 1410, 71, 66),
 "role": "thing"
 },
 "barrel": {
@@ -146,7 +146,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(850, 1410, 53, 60),
+"region": Rect2(775, 1410, 53, 60),
 "role": "thing"
 },
 "sacks": {
@@ -154,7 +154,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(682, 1410, 80, 66),
+"region": Rect2(607, 1410, 80, 66),
 "role": "thing"
 },
 "rolled_rug": {
@@ -162,7 +162,7 @@ pieces = {
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(907, 1410, 85, 60),
+"region": Rect2(832, 1410, 85, 60),
 "role": "thing"
 },
 "orange_rug": {
@@ -197,20 +197,12 @@ pieces = {
 "region": Rect2(308, 1262, 78, 120),
 "role": "sign"
 },
-"chest": {
-"foot": Vector2(9.5, 22.1),
-"light": Vector3(0, 0, 0),
-"grow": 1.0,
-"radius": 0.0,
-"region": Rect2(532, 1410, 71, 72),
-"role": "thing"
-},
 "cushion": {
 "foot": Vector2(9.7, 13.8),
 "light": Vector3(0, 0, 0),
 "grow": 1.0,
 "radius": 0.0,
-"region": Rect2(74, 1516, 59, 45),
+"region": Rect2(4, 1516, 59, 45),
 "role": "thing"
 },
 "lanterns": {

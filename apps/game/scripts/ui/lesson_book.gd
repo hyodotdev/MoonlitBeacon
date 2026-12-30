@@ -7,8 +7,8 @@ extends Control
 signal closed
 
 const FONT: Font = preload("res://assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres")
-## A guardian that sits down is told with the guardian: three full pages.
-static var LESSONS: Array[String] = Lessons.ORDER.filter(func(key: String) -> bool: return key != "break")
+## A guardian that sits down is told with the guardian, and whoever opens this has walked: three full pages.
+static var LESSONS: Array[String] = Lessons.ORDER.filter(func(key: String) -> bool: return key not in ["move", "break"])
 const COLUMNS: int = 2
 const ROWS: int = 3
 const SHEET: Vector2 = Vector2(748.0, 332.0)

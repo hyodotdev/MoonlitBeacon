@@ -117,12 +117,12 @@ the same moment, with a second in which nobody can be hit. Each is shown once in
 | The first piece circles the hero | what it does to whoever runs into it, and what six of them are for |
 | Six pieces | the finisher |
 | By the first beacon, the open gate, the first guardian | how to light it, where to run, when to strike |
-| The first gift, lost heart, ember, firework | what it is good for |
+| The first gift, lost heart, ember, firework, chest | what it is good for |
 | Later, when it first happens | a perfect dash, a near miss, a lone singer, something falling, a streak nova, a guardian that sits down |
 
 The basics are explained in the first two cycles, the finer points of a fight at any time. Every slip has a
-way out for those who know the game: after it nothing more is explained. **How to play** in the pause has all
-of them to read again (`LessonBook`). The order, the gaps and what is lit are in `scripts/gameplay/lessons.gd`
+way out for those who know the game: after it nothing more is explained. **How to play** in the pause has
+them to read again (`LessonBook`). The order, the gaps and what is lit are in `scripts/gameplay/lessons.gd`
 and `arena.gd` (`_look_for_lessons`, `_lesson_spots`), the words in `LESSON_*`. To look at all of them:
 
 ```bash
@@ -419,6 +419,30 @@ the entrance and the beacon. None is needed to go on, and none can hurt you.
 - The first region of a run always has the plain chest. After that the run seed
   decides, so a restored journey finds the same thing in the same place.
 - The small map marks it with a star that does not blink.
+
+### Small chests (5.5.0)
+
+Now and then a small chest hops out of the ground near the hero: the first about 16 seconds into a run, then one
+every 32 to 46 seconds of fighting, and soon after a gate. Stand beside it for half a second and the lid swings up
+(`StageChest` cuts the model along its rim). It wakes nobody. Two at most wait at once, and what is left behind at a gate is gone.
+
+What is inside is picked by what would help just then, so it is never something the hero cannot use:
+
+| Inside | When |
+| --- | --- |
+| Moon Dew, one heart | only when hurt, and the likelier the more hearts are missing |
+| A firework | while there are fewer than eight and none lies on the ground |
+| Three pieces for the finisher | while the circle is not full |
+| Three golden embers, enough to blaze up | always possible |
+| A moonburst that throws back whoever is near and clears the shots | when at least three spirits stand close |
+
+- None turns up during a guardian, an open gate or a beacon that is being held.
+- It lies in a pool of warm light and the small map shows a little chest.
+- A saved journey remembers the ones that stand there and the time until the next.
+- Chests that were only scenery in the Abandoned Camp are gone: every chest there is can be opened.
+
+The clock and the draw are in `scripts/objectives/treasures.gd`, what each thing does in `arena.gd`
+(`_treasure_wants`, `_on_treasure_opened`). To see one: `tools/shot_stage.tscn -- chest=0..4`.
 
 ### The endless stretch: Depth
 

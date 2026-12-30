@@ -41,6 +41,11 @@ func gain(worth: float, cycle: int) -> bool:
 	return pieces() > before
 
 
+## So many pieces at once, out of a chest.
+func give(many: int) -> void:
+	filled = minf(filled + float(many) / float(PIECES), 1.0)
+
+
 func pieces() -> int:
 	return int(floor(filled * float(PIECES) + 0.001))
 

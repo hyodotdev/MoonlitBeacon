@@ -26,7 +26,7 @@ const SCHEMA_VERSION: int = 1
 ## Learned tip keys. `opening` is the first story strip; the rest are the basics of `Lessons.ORDER`.
 const KEYS: Array[String] = [
 	"opening", "map", "move", "dash", "beacon", "auto", "heart", "core",
-	"ember", "blade", "gift", "gate", "guardian",
+	"ember", "blade", "gift", "gate", "guardian", "chest",
 ]
 ## Taught since 5.4.0. Whoever had already been told about the beacon has long met these and is not stopped
 ## for them. What circles the hero works differently now, so that one is told to everybody.
