@@ -373,3 +373,14 @@ are not authoritative over the current user instructions or newer observations.
   is kept outside the repository. Commit ids in older entries point there. `main` is not rewritten again.
 - E04 stays closed, no experiment is running. Community posts begin when 5.2.0 is public in both stores.
 - Budget 0 KRW, no message or post sent.
+
+## 2026-12-31 — Posts and clips prepared, nothing sent
+
+- At the user's word: drafts for Ruliweb, GeekNews, the DCInside indie developer gallery and, only if wanted after all, r/playmygame
+  ([community-posts.md](community-posts.md)). Each says that it is the poster's own game and that AI tools were used, and asks one question.
+- Rules read today: GeekNews (own work under Show only, no YouTube link, no quick second time) and Ruliweb (no written posting rules found).
+  DCInside and Reddit refused to be read; their rules have to be read by a person before a post.
+- Each place has its own Google Play link with a `referrer`, so the console can tell them apart. The App Store has none of that yet.
+- Three vertical clips of 15 seconds, filmed from 5.4.0. The only trailers so far are wide ones.
+- Order: 5.4.0 public on the App Store first, then one place at a time, two days apart. No experiment is running.
+- Budget 0 KRW, no message or post sent, no store change.
