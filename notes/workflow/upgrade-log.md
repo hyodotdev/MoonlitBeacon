@@ -5,6 +5,23 @@ before it starts and adds its own before it ends. Keep an entry to what the next
 what was thrown away and why, what is left.
 
 
+## 2026-12-31 — small chests that open now and then
+
+**Changed.** The user wished for treasure chests to open during a night. There was one find in a place and only some of them were chests, so a
+night could pass without any. Now a small one hops out of the ground every 32 to 46 seconds of fighting, close to the hero. It gives what would
+help just then: dew, a firework, three circling pieces, golden embers or a moonburst. The scenery chests of the camp, which looked the same and could
+not be opened, are gone. A lesson explains the first one, the small map shows them, a save keeps them.
+
+**Measured** with the bot, twelve nights with the same seeds, 5.4.0 and then this: hits a minute 0.37 and 0.40 in the first round, 0.29 and 0.25 in the
+fifth; spirits beaten 64 and 67, 157 and 151; finishers 1.5 and 1.8, 2.8 and 2.6. A chest was opened 1.4 times a minute. The night is as hard as before.
+
+**Worth knowing.** Every test passed while the chest did not open at all: it faded away on the spot, because the model is one lump and what
+stands before the hero is thinned out. Only a row of pictures a few frames apart showed it. The lump is now cut along the rim when the game starts
+(`StageChest`), which gives any one-piece model a lid without a new model.
+
+**Films.** `tools/film_play.tscn` films a night for vertical clips. macOS stops drawing a window that lies behind another one, and the film then
+repeats its last picture: the tool draws by itself in that case.
+
 ## 2026-12-31 — a keyboard that stays
 
 **Changed.** A player could not type a name: the keyboard left each time it came up. The form measured whether it fits above the keyboard and

@@ -22,7 +22,6 @@ const MODELS: Dictionary = {
 	"caravan": ["props/caravan", Color.WHITE],
 	"tent_orange": ["props/tent", Color.WHITE],
 	"tent_blue": ["props/tent", Color(0.68, 0.86, 1.25)],
-	"chest": ["props/chest", Color.WHITE],
 	"inn": ["props/inn", Color.WHITE],
 	"stone_lantern": ["props/lantern_stone", Color.WHITE],
 	"lantern_post": ["props/lantern_stone", Color.WHITE],

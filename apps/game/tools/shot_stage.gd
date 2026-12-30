@@ -10,7 +10,8 @@ extends Node
 ## `gate=1` beside a lit beacon or an open gate. `hits=1` draws what a shot can hit over the picture,
 ## `rain=1` throws one of everything the night can throw, `solo=0..3` has a spirit play that tune and `answer=120`
 ## sends the bullets back at that frame. `finish=60` throws a full finisher at that frame, `toss=1` has things thrown. `high=1212` makes
-## the window taller, as on a tablet, `save=9` saves up nine pieces and lets them go out quickly, and `png=1` saves without loss. Lives in `tools/`, so it is never exported.
+## the window taller, as on a tablet, `save=9` saves up nine pieces and lets them go out quickly, and `png=1` saves without loss. `chest=0..4` lets a small
+## chest turn up beside the hero, who opens it from frame 60 on; the number is what is in it (`Treasures.Inside`). Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -21,7 +22,7 @@ var _args: Dictionary = {
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
 	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
-	"finish": "0", "toss": "0", "high": "0", "png": "0", "save": "0",
+	"finish": "0", "toss": "0", "high": "0", "png": "0", "save": "0", "chest": "",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -106,6 +107,8 @@ func _run() -> void:
 					spirit.call("play_solo", int(_args["solo"]))
 					_args["solo"] = ""
 					break
+		if _args["chest"] != "":
+			_open_chest(frame, int(_args["chest"]))
 		if frame == int(_args["answer"]) and frame > 0:
 			_arena.call("_moonlit_return")
 		if frame == maxi(int(_args["finish"]) - 40, 1) and int(_args["finish"]) > 0:
@@ -206,3 +209,25 @@ func _ring(count: int) -> void:
 func _frames(count: int) -> void:
 	for _i in count:
 		await get_tree().process_frame
+
+
+## It turns up, the hero goes there, and it holds what was asked for.
+func _open_chest(frame: int, inside: int) -> void:
+	var treasures: Treasures = _arena.get("_treasures") as Treasures
+	if frame == 20:
+		if inside == Treasures.Inside.HEART:
+			_arena.call("_set_health", 1)
+		var chest: Treasure = treasures.put(
+			(_arena.get("_room") as Room).nearest_clear(_player.position + Vector2(78.0, 22.0), 20.0), _player)
+		chest.pop_up()
+		_arena.call("_on_treasure_turned_up", chest)
+	if frame < 60 or treasures.shut().is_empty():
+		return
+	var chest: Treasure = treasures.shut()[0]
+	var way: Vector2 = chest.position + Vector2(-27.0, 2.0) - _player.position
+	(_arena.get("_stick") as Node).set("_value", way.normalized() if way.length() > 4.0 else Vector2.ZERO)
+	for start in 2000:
+		treasures.dice.seed = start
+		if treasures.choose(_arena.call("_treasure_wants")) == inside:
+			treasures.dice.seed = start
+			break

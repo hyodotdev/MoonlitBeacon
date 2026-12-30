@@ -158,7 +158,7 @@ SMALL: dict[str, list[Piece]] = {
         ("pot", "thing", 20, None), ("sacks", "thing", 22, None),
         ("rolled_rug", "thing", 20, None), ("orange_rug", "flat", 34, None),
         ("blue_rug", "flat", 34, None), ("tea_table", "thing", 24, None),
-        ("sign", "sign", 40, None), ("chest", "thing", 24, None),
+        ("sign", "sign", 40, None), ("chest", "skip", 24, None),
         ("cushion", "thing", 15, None), ("lanterns", "lamp", 40, (0, 22, 66)),
     ],
     "frost": [

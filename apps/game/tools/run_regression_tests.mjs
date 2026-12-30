@@ -107,6 +107,7 @@ const checks = [
   ['Moon gate loading: first paint, cancel, honest errors', ['res://tests/test_gate_loading.tscn'], true, false],
   ['Moon gate exported translations in every locale', ['--script', 'res://tests/test_gate_entry_exported_locales.gd'], true, false],
   ['Detours: what each is worth, where it stands, and Korean line breaks', ['res://tests/test_detours.tscn'], true, false],
+  ['Small chests: when they turn up, what is inside, and what a save keeps', ['res://tests/test_treasures.tscn'], true, false],
   ['Place memories, fork clues, and the road home', ['res://tests/test_place_memories.tscn'], true, false],
   ['Beacon choice and overcharge state transitions', ['res://tests/test_beacon_choice.tscn'], true, false],
   ['Small map: what it names, where it lies and the one time it is held up', ['res://tests/test_minimap.tscn'], true, false],

@@ -133,6 +133,10 @@ func _draw_mark(mark: Dictionary) -> void:
 		_marks.draw_circle(at, 3.2, INK)
 		_marks.draw_circle(at, 2.2, LIT)
 		return
+	if mark["sign"] == WaySigns.Mark.CHEST:
+		# The chest itself, on no coin: it is something to take, not somewhere to go.
+		WaySigns.stamp(_marks, mark["sign"], at, 15.0)
+		return
 	var large: float = 5.2
 	if mark.get("wanted", false):
 		# On, then off: a swell and a ring that leaves it, then a rest with a pale face.

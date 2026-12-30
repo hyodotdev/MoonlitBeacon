@@ -9,6 +9,7 @@ const CELL: float = 62.0
 const PINK: Color = Color(1.0, 0.32, 0.62)
 const SKIN: Color = Color(1.0, 0.86, 0.7)
 const STONE: Color = Color(0.5, 0.47, 0.55)
+const WOOD: Color = Color(0.62, 0.38, 0.24)
 const MOON: Color = Color(1.0, 0.93, 0.7)
 const HARE_BLUE: Color = Color(0.36, 0.42, 0.72)
 
@@ -45,6 +46,8 @@ static func paint(on: CanvasItem, key: String, at: Vector2, clock: float, guard:
 				var turn: float = clock * 1.4 + TAU * float(step) / 5.0
 				RenderingServer.canvas_item_add_circle(to, at + Vector2.from_angle(turn) * 25.0, 1.9, Paper.OCHRE, true)
 			_large_rocket(to, at)
+		"chest":
+			_chest(to, at, clock)
 		"blade":
 			for step in 4:
 				var turn: float = clock * 1.5 + TAU * float(step) / 4.0
@@ -126,6 +129,23 @@ static func _beacon(to: RID, at: Vector2, beat: int, burning: float) -> void:
 	for mark: Array in [[-13.0, 9.0, 11.0], [2.0, 8.6, 10.0], [-8.0, 16.4, 14.0]]:
 		RenderingServer.canvas_item_add_line(to, at + Vector2(mark[0], mark[1]),
 			at + Vector2(float(mark[0]) + float(mark[2]), mark[1]), Color(Paper.INK, 0.45), 1.1, true)
+
+
+## A chest that cannot keep its lid down, and what is in it.
+static func _chest(to: RID, at: Vector2, clock: float) -> void:
+	var up: float = 3.0 + 3.0 * absf(sin(clock * 3.0))
+	Paper.piece(to, Cutout.round_piece(at + Vector2(0.0, 1.0), 19.0, 4), Color(MOON, 0.5), 0.0)
+	_star(to, at + Vector2(-9.0, -4.0 - up), 6.0, Paper.OCHRE)
+	Cutout.flame(to, at + Vector2(9.0, 1.0 - up), 15.0, 11.0, int(clock * 6.0))
+	Paper.piece(to, PackedVector2Array([at + Vector2(-22.0, 3.0), at + Vector2(22.4, 2.6), at + Vector2(20.0, 23.0),
+		at + Vector2(-19.6, 23.4)]), WOOD, 2.0)
+	var lid := Transform2D(-0.12, at + Vector2(0.0, -12.0 - up))
+	Paper.piece(to, lid * PackedVector2Array([Vector2(-22.0, 5.0), Vector2(-19.0, -5.0), Vector2(-9.0, -9.6),
+		Vector2(9.6, -9.4), Vector2(19.4, -4.6), Vector2(22.0, 5.4)]), WOOD.lightened(0.12), 2.0)
+	for side: float in [-1.0, 1.0]:
+		Paper.piece(to, PackedVector2Array([at + Vector2(side * 14.0 - 2.4, 2.8), at + Vector2(side * 14.0 + 2.4, 2.8),
+			at + Vector2(side * 13.0 + 2.2, 23.0), at + Vector2(side * 13.0 - 2.2, 23.0)]), Paper.OCHRE, 0.0)
+	Paper.piece(to, Cutout.round_piece(at + Vector2(0.0, 8.0), 4.4, 2), Paper.OCHRE, 1.0)
 
 
 ## Whoever plays: a round head with a tuft, and no face.

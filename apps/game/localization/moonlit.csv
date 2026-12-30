@@ -591,8 +591,8 @@ SETTINGS_VIBRATION,진동,Vibration,振動,振动,震動
 SETTINGS_ON,켜짐,On,オン,开,開
 SETTINGS_OFF,꺼짐,Off,オフ,关,關
 DETOUR_CHEST,달 상자,Moon chest,月の箱,月亮宝箱,月亮寶箱
-DETOUR_CHEST_HINT,달 상자다! 곁에 서면 열려,A moon chest! Stand by it to open it,月の箱だ！そばに立つと開くよ,是月亮宝箱！站到旁边就会打开,是月亮寶箱！站到旁邊就會打開
-DETOUR_CHEST_OPEN,열렸다! 잠든 정령도 깨어난다,Open! The sleepers wake too,開いた！眠っていた精霊も起きる,打开了！沉睡的精灵也醒了,打開了！沉睡的精靈也醒了
+DETOUR_CHEST_HINT,커다란 달 상자다! 열면 잠든 정령도 깨어나,A big moon chest! Opening it wakes the sleepers,大きな月の箱だ！開けると眠る精霊も起きるよ,是大大的月亮宝箱！打开会吵醒沉睡的精灵,是大大的月亮寶箱！打開會吵醒沉睡的精靈
+DETOUR_CHEST_OPEN,열렸다! 정령들이 깨어난다,Open! Here come the sleepers,開いた！精霊たちが起きてきた,打开了！精灵们醒过来了,打開了！精靈們醒過來了
 DETOUR_TABLE,하트 제단,Heart altar,ハートの祭壇,献心祭坛,獻心祭壇
 DETOUR_TABLE_HINT,하트 하나를 올리면 유물 하나를 준대,Offer one heart and it gives you a relic,ハートを一つ供えると遺物を一つくれるって,献上一颗心，就给你一件遗物,獻上一顆心，就給你一件遺物
 DETOUR_TABLE_WEAK,지금은 바칠 하트가 모자라다,You have no heart to spare,今は捧げるハートが足りない,现在没有多余的心可以献上,現在沒有多餘的心可以獻上
@@ -605,6 +605,11 @@ DETOUR_GONE,놓쳤다! 다음엔 꼭 잡자,It got away! Next time for sure,逃�
 DETOUR_POTION_HEART,빨간 물약! 하트가 하나 찼어,The red one! You got a heart back,赤い薬！ハートが一つ戻った,红色药水！恢复了一颗心,紅色藥水！恢復了一顆心
 DETOUR_POTION_MOON,파란 물약! 온몸이 활활!,The blue one! You are ablaze!,青い薬！全身が燃え上がる！,蓝色药水！全身燃起来了！,藍色藥水！全身燃起來了！
 DETOUR_POTION_GROWTH,초록 물약! 쑥 자랐어,The green one! You shot right up,緑の薬！ぐんと育った,绿色药水！一下子长大了,綠色藥水！一下子長大了
+TREASURE_HEART,이슬이다!,A drop of dew!,しずくだ！,是露珠！,是露珠！
+TREASURE_FIREWORK,폭죽이다!,A firework!,花火だ！,是烟花！,是煙花！
+TREASURE_BLADES,%s +%d,%s +%d,%s +%d,%s +%d,%s +%d
+TREASURE_GOLD,황금 불씨!,Golden embers!,金の火種！,金色火种！,金色火種！
+TREASURE_BURST,달빛이 펑!,Moonburst!,月の光がドン！,月光炸开！,月光炸開！
 DEPTH_RAIN,밤비가 온다! 바닥의 그림자를 피해,Night rain! Keep out of the shadows,夜の雨だ！地面の影をよけて,下夜雨了！避开地上的影子,下夜雨了！避開地上的影子
 DEPTH_HIT_WEIGHT,밤이 무거워졌다. 이제 한 번에 하트 %d칸이야,The night grows heavy. A hit now costs %d hearts,夜が重くなった。一度にハート%dつ減る,夜更沉了，现在被打中一次掉%d颗心,夜更沉了，現在被打中一次掉%d顆心
 CYCLE_CHOICE_SCORE,지금 %s점. 한 바퀴 더 돌면 +%s점,%s points now. One more wave adds %s,今 %s点。もう一巡で +%s点,现在%s分，再走一轮 +%s分,現在%s分，再走一輪 +%s分
@@ -1393,6 +1398,8 @@ LESSON_EMBER,불씨를 주워요,Pick up the embers,火種を拾おう,捡起火
 LESSON_EMBER_TEXT,쓰러진 정령이 남긴 거예요. 열 개를 모으면 잠깐 온몸이 활활 타올라서 공격이 훨씬 세져요. 노란 불씨는 하나가 네 개 몫이에요.,Fallen spirits leave them behind. Gather ten and you blaze up for a while and hit much harder. A golden one counts as four.,たおれた精霊が残したものだよ。十個集めると、しばらく全身が燃え上がって攻撃がぐんと強くなる。金色の火種は一つで四個分だよ。,这是倒下的精灵留下的。集齐十个，全身会燃烧一阵子，攻击强得多。金色的一个顶四个。,這是倒下的精靈留下的。集齊十個，全身會燃燒一陣子，攻擊強得多。金色的一個抵四個。
 LESSON_CORE,폭죽을 주워요,Pick up the fireworks,花火を拾おう,捡起烟花,撿起煙花
 LESSON_CORE_TEXT,주울 때마다 한 번에 쏘는 폭죽이 늘어요. 여덟 발까지요. 맞으면 하나를 떨어뜨리니 얼른 다시 주워요.,"Each one lets you fire one more at once, up to eight. A hit makes you drop one, so grab it back quickly.",拾うたびに一度に撃てる花火が増えるよ。八発まで。当たると一つ落とすから、すぐ拾い直して。,每捡一个，一次能放的烟花就多一发，最多八发。挨打会掉一个，赶快捡回来。,每撿一個，一次能放的煙花就多一發，最多八發。挨打會掉一個，趕快撿回來。
+LESSON_CHEST,보물 상자예요!,A treasure chest!,宝箱だよ！,是宝箱！,是寶箱！
+LESSON_CHEST_TEXT,곁에 잠깐 서 있으면 열려요. 하트를 채워 줄 이슬이나 폭죽 같은 게 나와요. 싸우다 보면 가끔 나타나고 지도에도 보여요.,Stand beside it for a moment and it opens. You may find dew for your hearts or a firework. One turns up now and then and shows on the map.,そばに少し立つと開くよ。ハートを戻すしずくや花火などが入っているよ。戦っているとたまに現れて、地図にも出るよ。,在旁边站一会儿就会打开，里面有能补心的露珠、烟花之类的东西。战斗中偶尔会出现，地图上也看得到。,在旁邊站一會兒就會打開，裡面有能補心的露珠、煙花之類的東西。戰鬥中偶爾會出現，地圖上也看得到。
 LESSON_BLADE,곁을 도는 %s,%s at your side,まわりを回る%s,绕着你转的%s,繞著你轉的%s
 LESSON_BLADE_TEXT,다가온 정령과 부딪치면 하나를 쓰면서 그 정령을 날려 버려요. 정령을 쓰러뜨리면 또 생겨요. 아껴서 여섯 개를 모으면 필살기를 쓸 수 있어요!,"When a spirit bumps into one, it is used up and sends that spirit flying. Defeat spirits to get more. Save up six and you can use your finisher!",近づいた精霊にぶつかると、一つ使ってその精霊をふっとばすよ。精霊をたおすとまた増える。六つためると必殺技が使える！,精灵撞上来时会用掉一个，把它打飞。打倒精灵又会多出来。省着攒到六个，就能放必杀技！,精靈撞上來時會用掉一個，把它打飛。打倒精靈又會多出來。省著攢到六個，就能放必殺技！
 LESSON_UNLEASH,"여섯 개 모았어요, 필살기!",That makes six. Finisher time!,六つたまった、必殺技だ！,攒够六个，必杀技！,攢夠六個，必殺技！
