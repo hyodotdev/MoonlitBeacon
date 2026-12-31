@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { resolveGodot } from '../godot.mjs';
+import { reportGodotNotFound, resolveGodot, runEnvironment } from '../godot.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
@@ -89,12 +89,12 @@ function replaceOnce(text, from, to) {
 }
 
 /** Runs a slow tool with its output in a log file. */
-function logged(step, name, command, args, isFailure = () => false) {
+function logged(step, name, command, args, isFailure = () => false, env = process.env) {
   console.log(`· ${step}`);
   const started = Date.now();
   const log = path.join(OUT, `${name}.log`);
   const file = fs.openSync(log, 'w');
-  const result = spawnSync(command, args, { stdio: ['ignore', file, file] });
+  const result = spawnSync(command, args, { env, stdio: ['ignore', file, file] });
   fs.closeSync(file);
   if (result.status !== 0 || isFailure(read(log))) fail(`${step} failed (${result.status}). Log: ${log}`);
   console.log(`  ${((Date.now() - started) / 1000).toFixed(0)} s`);
@@ -102,8 +102,9 @@ function logged(step, name, command, args, isFailure = () => false) {
 
 function godot(step, name, args) {
   // Godot exits with 0 even when a script does not compile.
-  logged(step, name, GODOT, ['--headless', '--path', STAGE, ...args],
-    log => /SCRIPT ERROR|Failed to load script|Project export for preset .* failed/.test(log));
+  const all = ['--headless', '--path', STAGE, ...args];
+  logged(step, name, GODOT, all,
+    log => /SCRIPT ERROR|Failed to load script|Project export for preset .* failed/.test(log), runEnvironment(all));
 }
 
 const appName = id => `moonlit-ota-${id}`;
@@ -338,5 +339,8 @@ const commands = {
 
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) fail(`Usage: node scripts/ota/ota.mjs <${Object.keys(commands).join('|')}> [ios|android] ...`);
-if (!GODOT) fail('Godot was not found. Set GODOT_BIN');
+if (!GODOT) {
+  reportGodotNotFound(resolveGodot());
+  process.exit(1);
+}
 commands[name](...args);

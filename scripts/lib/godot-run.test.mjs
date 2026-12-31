@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 
 import { buildGodotArguments, isNoise, isolatedEnvironment, parseGodotRun } from './godot-run.mjs';
+import { GODOT_VERSION, resolveGodot } from '../godot.mjs';
 
 test('wrapper options come first and everything else is for Godot', () => {
   const parsed = parseGodotRun(['--timeout', '150', 'res://tools/play_bot.tscn', '--', 'tag=x', 'runs=3']);
@@ -44,4 +48,33 @@ test('only the known engine noise is filtered', () => {
   assert.ok(isNoise('   GDScript backtrace (most recent call first):'));
   assert.ok(!isNoise('ERROR: Failed to load resource'));
   assert.ok(!isNoise('bullet-field test passed — 46 case(s)'));
+});
+
+test('only the pinned engine is used, whatever else is installed', { skip: process.platform === 'win32' }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'moonlit-godot-version-'));
+  const engine = (folder, version) => {
+    mkdirSync(join(root, folder), { recursive: true });
+    const file = join(root, folder, 'Godot');
+    writeFileSync(file, `#!/bin/sh\necho ${version}\n`);
+    chmodSync(file, 0o755);
+    return file;
+  };
+  try {
+    const old = engine('old', '4.7.2.stable.official.ed1daf0bf');
+    const patch = engine('patch', `${GODOT_VERSION}.1.stable.official.0`);
+    const right = engine('right', `${GODOT_VERSION}.stable.official.6b1d9928d`);
+    const folders = ['old', 'patch', 'right'].map((name) => join(root, name));
+    const env = { GODOT_BIN: '' };
+    assert.equal(resolveGodot({ env: { GODOT_BIN: right }, folders }).bin, right);
+    // A GODOT_BIN of another version is an error, so that nobody works with an engine they did not mean.
+    const refused = resolveGodot({ env: { GODOT_BIN: old }, folders });
+    assert.equal(refused.bin, null);
+    assert.match(refused.tried.join(), /4\.7\.2\.stable/);
+    const found = resolveGodot({ env, folders });
+    // A CI machine has the pinned engine on PATH, which comes first.
+    assert.ok([right, 'godot', 'godot4'].includes(found.bin), found.bin);
+    if (found.bin === right) assert.ok(found.tried.some((line) => line.startsWith(old)) && found.tried.some((line) => line.startsWith(patch)));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -16,7 +16,7 @@ signal closed
 ## Person names and pack names stay as-is in every language. Translate
 ## `Pixel-Boy` and the author can no longer be found.
 const ROWS: Array = [
-	["CREDITS_ENGINE", "Godot Engine 4.7\nMIT License"],
+	["CREDITS_ENGINE", "Godot Engine 4.8\nMIT License"],
 	["CREDITS_ART", "Moonlit Beacon · Original assets\n3D models created with Meshy"],
 	["CREDITS_SOUND", "Moonlit Beacon · Original music and sounds"],
 	[

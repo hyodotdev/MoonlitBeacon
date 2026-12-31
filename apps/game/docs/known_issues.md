@@ -55,3 +55,11 @@ stopping while frames remain is clean. The condition is not "wait time" but
 This log appears only from the recording convenience path. Device (Android),
 desktop, and automated `--headless` all exit cleanly. If these two lines show
 up in a video-capture log, ignore them.
+
+## iPhone log starts with `Parameter "wd" is null` (4.8)
+
+Godot 4.8 prints this once at every start on iOS, from `set_window_focused` in
+`accessibility_server_accesskit.cpp`: the window gets the focus before the
+screen reader part knows it. The game does not cause it, and starts and runs
+normally (iPhone 13 mini, January 1, 2027). Ignore that one line at the top of
+the log.

@@ -1,15 +1,17 @@
-// Find the Godot binary and forward every argument unchanged.
+// Find the project's Godot and forward every argument unchanged.
 //
-// `godot` is often missing from PATH. A winget install names the binary
-// `Godot_v4.7.1-stable_win64.exe`, so a bare `godot` lookup fails.
-// package.json scripts therefore go through this wrapper.
+// `GODOT_VERSION` below is the one place that pins the engine. Any other version is refused, a newer
+// one included: opening the project with it rewrites scenes and `.import` files, and an export needs
+// templates of exactly the same version. `check-hygiene.mjs` holds AGENTS.md, project.godot, CI and
+// the documents to this number.
 //
 // Search order
-//   1. GODOT_BIN environment variable (explicit path)
+//   1. GODOT_BIN environment variable (explicit path; a wrong version is an error, not a fallback)
 //   2. PATH entries godot / godot4
-//   3. Common per-platform install locations
+//   3. Common per-platform install locations. On a Mac `Godot_<version>.app` comes before `Godot.app`,
+//      so another project can keep its own version there
 //
-// If nothing matches, print every place that was searched and exit.
+// If nothing matches, print every place that was searched, what version was there, and exit.
 
 import './lib/load-env.mjs';
 
@@ -19,88 +21,99 @@ import { homedir, platform } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-function onPath(name, isWin) {
-  const probe = spawnSync(name, ['--version'], { stdio: 'ignore', shell: isWin });
-  return probe.status === 0;
+export const GODOT_VERSION = '4.8';
+
+/** What `--version` prints, such as `4.8.stable.official.6b1d9928d`, or '' when it does not run. */
+function versionOf(bin, isWin) {
+  const byName = !/[\\/]/.test(bin);
+  const probe = spawnSync(bin, ['--version'], { encoding: 'utf8', shell: isWin && byName });
+  return probe.status === 0 ? probe.stdout.trim().split('\n').at(-1).trim() : '';
 }
 
-// Look for matching binaries in a directory. Prefer `_console.exe` so
-// headless stdout is complete.
+export const isProjectGodot = (version) => version.startsWith(`${GODOT_VERSION}.stable`);
+
+// Matching binaries in a directory, `_console.exe` first so headless stdout is complete.
 function findIn(dir, re) {
-  if (!existsSync(dir)) return null;
+  if (!existsSync(dir)) return [];
   let names;
   try {
     names = readdirSync(dir);
   } catch {
-    return null;
+    return [];
   }
-  const hits = names.filter((n) => re.test(n));
-  hits.sort((a, b) => Number(b.includes('console')) - Number(a.includes('console')));
-  return hits.length ? join(dir, hits[0]) : null;
+  return names.filter((n) => re.test(n))
+    .sort((a, b) => Number(b.includes('console')) - Number(a.includes('console')))
+    .map((n) => join(dir, n));
 }
 
-function findGodot(isWin, tried) {
-  if (process.env.GODOT_BIN) {
-    tried.push(`GODOT_BIN=${process.env.GODOT_BIN}`);
-    if (existsSync(process.env.GODOT_BIN)) return process.env.GODOT_BIN;
-  }
-
-  for (const name of ['godot', 'godot4']) {
-    tried.push(`PATH ${name}`);
-    if (onPath(name, isWin)) return name;
-  }
-
-  const candidates = isWin
+function installFolders(isWin) {
+  return isWin
     ? [
         join(homedir(), 'AppData/Local/Microsoft/WinGet/Packages'),
         'C:/Program Files/Godot',
         join(homedir(), 'scoop/apps/godot/current'),
       ]
     : [
+        `/Applications/Godot_${GODOT_VERSION}.app/Contents/MacOS`,
         '/Applications/Godot.app/Contents/MacOS',
         '/usr/local/bin',
         '/opt/godot',
         join(homedir(), '.local/bin'),
       ];
+}
+
+function findGodot(isWin, tried, env, folders) {
+  const accept = (bin, label) => {
+    const version = versionOf(bin, isWin);
+    tried.push(version ? `${label} (${version})` : label);
+    return isProjectGodot(version);
+  };
+
+  if (env.GODOT_BIN) {
+    return accept(env.GODOT_BIN, `GODOT_BIN=${env.GODOT_BIN}`) ? env.GODOT_BIN : null;
+  }
+
+  for (const name of ['godot', 'godot4']) {
+    if (accept(name, `PATH ${name}`)) return name;
+  }
 
   const re = isWin ? /^Godot.*\.exe$/i : /^Godot/;
-  for (const base of candidates) {
-    tried.push(base);
-    const direct = findIn(base, re);
-    if (direct) return direct;
+  for (const base of folders) {
+    const found = findIn(base, re);
     // winget nests one extra folder per package
     if (existsSync(base)) {
       for (const sub of readdirSync(base)) {
-        if (!/godot/i.test(sub)) continue;
-        const nested = findIn(join(base, sub), re);
-        if (nested) return nested;
+        if (/godot/i.test(sub)) found.push(...findIn(join(base, sub), re));
       }
     }
+    if (found.length === 0) tried.push(base);
+    for (const bin of found) if (accept(bin, bin)) return bin;
   }
   return null;
 }
 
 // Other launchers reuse the same per-platform lookup. Callers can resolve
 // the real binary before they overwrite HOME for isolation.
-export function resolveGodot() {
+export function resolveGodot({ env = process.env, folders } = {}) {
   const isWin = platform() === 'win32';
   const tried = [];
   return {
-    bin: findGodot(isWin, tried),
+    bin: findGodot(isWin, tried, env, folders ?? installFolders(isWin)),
     isWin,
     tried,
   };
 }
 
 export function reportGodotNotFound({ isWin, tried }) {
-  console.error('Could not find a Godot binary. Searched:');
+  console.error(`This project needs Godot ${GODOT_VERSION} stable, and no other version. Searched:`);
   for (const t of tried) console.error('  ' + t);
   console.error('');
-  console.error('Set GODOT_BIN to the full path:');
+  console.error(`Install it from https://godotengine.org/download/archive/${GODOT_VERSION}-stable/ and, if it is`);
+  console.error('somewhere else, set GODOT_BIN (also in .env) to the full path:');
   console.error(
     isWin
-      ? '  set GODOT_BIN=C:\\...\\Godot_v4.7.1-stable_win64_console.exe'
-      : '  export GODOT_BIN=/path/to/godot',
+      ? `  set GODOT_BIN=C:\\...\\Godot_v${GODOT_VERSION}-stable_win64_console.exe`
+      : `  export GODOT_BIN=/Applications/Godot_${GODOT_VERSION}.app/Contents/MacOS/Godot`,
   );
 }
 
@@ -109,7 +122,7 @@ export function reportGodotNotFound({ isWin, tried }) {
  * talking to a phone or an emulator. A run without a window never needs a device, so it is given
  * a port where nobody listens. `pnpm game:editor` keeps the real one for one-click deploy.
  */
-function runEnvironment(args) {
+export function runEnvironment(args) {
   if (!args.includes('--headless')) return process.env;
   return { ...process.env, ANDROID_ADB_SERVER_PORT: '5999' };
 }

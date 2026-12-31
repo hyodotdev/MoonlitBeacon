@@ -32,6 +32,7 @@ import {
   publishAndroidBuildOutput,
   publishAndroidReleaseCopy,
   readAndroidReleaseMetadata,
+  removeStaleAndroidTemplate,
   resolveAndroidAapt2Path,
   resolveAndroidApkSignerPath,
   resolveAndroidJavaToolInvocation,
@@ -1103,4 +1104,25 @@ test('a child told to leave .env alone does not get the release key back', () =>
   }
   const build = readFileSync(new URL('../android-build.mjs', import.meta.url), 'utf8');
   assert.match(build, /--export-debug'\) \{\s+godotExportEnv = \{ \.\.\.buildEnv, MOONLIT_DOTENV: 'off' \}/);
+});
+
+test('a Gradle template of another engine version is removed, the right one stays', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'moonlit-android-template-'));
+  const install = (version) => {
+    mkdirSync(join(folder, 'build/res'), { recursive: true });
+    if (version) writeFileSync(join(folder, '.build_version'), `${version}\n`);
+  };
+  try {
+    assert.equal(removeStaleAndroidTemplate(folder, '4.8.stable'), false, 'nothing is installed yet');
+    install('4.8.stable');
+    assert.equal(removeStaleAndroidTemplate(folder, '4.8.stable'), false);
+    assert.ok(existsSync(join(folder, 'build/res')));
+    install('4.7.2.stable');
+    assert.equal(removeStaleAndroidTemplate(folder, '4.8.stable'), true);
+    assert.ok(!existsSync(join(folder, 'build')) && !existsSync(join(folder, '.build_version')));
+    install('');
+    assert.equal(removeStaleAndroidTemplate(folder, '4.8.stable'), true, 'a template without a version is not trusted');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

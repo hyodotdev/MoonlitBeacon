@@ -1,12 +1,12 @@
 # Contributing
 
-Moonlit Beacon is a shipping Godot 4.7 game and a worked example of
+Moonlit Beacon is a shipping Godot 4.8 game and a worked example of
 [godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap)
 plus [IAPKit](https://kit.openiap.dev) on Android and iOS.
 
 ## Setup
 
-1. Install [Godot 4.7.1 Standard](https://godotengine.org/download).
+1. Install [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/), exactly this version.
 2. Install Node.js 20+ and `pnpm`.
 3. Clone this repository and run `pnpm install` from the repo root.
 4. Open `apps/game/project.godot` in Godot.

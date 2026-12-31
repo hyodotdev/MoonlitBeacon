@@ -22,7 +22,7 @@ config/description="봉화를 밝히고 정령의 불씨와 유물로 무기를 
 config/version="5.4.0"
 run/main_scene="res://scenes/menus/production_entry.tscn"
 config/quit_on_go_back=false
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.027451, 0.062745, 0.121569, 1)
 boot_splash/stretch_mode=4
 boot_splash/image="res://assets/custom/ui/boot_splash.png"
@@ -35,7 +35,7 @@ config/support_contact="https://moonlitbeacon.hyo.dev/{locale}/support"
 [autoload]
 
 CodePush="*res://addons/code_push/code_push.gd"
-GodotIapPlugin="*uid://d0h0i4cgnbewn"
+GodotIapPlugin="*res://addons/godot-iap/godot_iap.gd"
 Records="*res://scripts/gameplay/records.gd"
 Settings="*res://scripts/gameplay/settings.gd"
 Thrift="*res://scripts/gameplay/thrift.gd"

@@ -15,6 +15,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { GODOT_VERSION } from '../../scripts/godot.mjs';
 import { agentSkillSyncProblems } from '../../scripts/lib/agent-skill-sync.mjs';
 import { containsForbiddenPhaseTerm } from '../../scripts/lib/hygiene-terms.mjs';
 
@@ -142,6 +143,28 @@ for (const locked of LOCKED) {
     const actual = project.find((l) => l.startsWith(key + '=')) ?? 'missing';
     problems.push(`apps/game/project.godot: expected ${locked}, got ${actual}`);
   }
+}
+
+// --- 7b. One engine version everywhere ---------------------------------------
+// `scripts/godot.mjs` pins it and refuses any other. A document or CI file that still names the old one sends
+// the next person, or the next agent, to an engine that rewrites scenes and `.import` files.
+const [major, minor] = GODOT_VERSION.split('.');
+const ENGINE_LINES = [
+  ['apps/game/project.godot', `config/features=PackedStringArray("${major}.${minor}", "GL Compatibility")`],
+  ['.github/workflows/ci.yml', `GODOT_VERSION: "${GODOT_VERSION}"`],
+  ['.github/workflows/android.yml', `GODOT_VERSION: "${GODOT_VERSION}"`],
+  ['.github/workflows/android.yml', `editor_settings-${major}.${minor}.tres`],
+  ['AGENTS.md', `| Engine | Godot ${GODOT_VERSION} Standard, GDScript, Compatibility renderer |`],
+  ['README.md', `| Engine | Godot ${GODOT_VERSION} Standard, GDScript, Compatibility renderer |`],
+  ['docs/game.md', `| Engine | Godot ${GODOT_VERSION} Standard, GDScript, Compatibility renderer |`],
+  ['docs/setup.md', `| Engine | Godot ${GODOT_VERSION} Standard`],
+  ['CONTRIBUTING.md', `Godot ${GODOT_VERSION} Standard`],
+  ['.claude/skills/moonlit-workflows/SKILL.md', `| Engine | Godot ${GODOT_VERSION} Standard`],
+  ['apps/game/scripts/ui/credits_panel.gd', `Godot Engine ${major}.${minor}\\n`],
+];
+for (const [file, line] of ENGINE_LINES) {
+  if (!readFileSync(file, 'utf8').includes(line))
+    problems.push(`${file}: does not name the engine of scripts/godot.mjs — expected: ${line}`);
 }
 
 // --- 8. iOS release uses the App Store method --------------------------------

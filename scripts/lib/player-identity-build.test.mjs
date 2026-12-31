@@ -58,6 +58,7 @@ import {
   verifyIosExportInputs,
   writeIosStagingImportExclusion,
 } from './player-identity-build.mjs';
+import { resolveGodot } from '../godot.mjs';
 import {
   IOS_IDENTITY_BRIDGE_PATH,
   REVOKE_PROBE_SCENARIOS,
@@ -2130,31 +2131,7 @@ function iosRegistrationToolchainAvailable() {
     && shellToolAvailable('nm', ['--version']);
 }
 
-function resolveGodotBinary() {
-  if (process.env.GODOT_BIN) return process.env.GODOT_BIN;
-  for (const name of ['godot', 'godot4']) {
-    try {
-      execFileSync('which', [name], { stdio: ['ignore', 'pipe', 'pipe'] });
-      return name;
-    } catch {
-      // Try the next candidate.
-    }
-  }
-  for (const base of ['/Applications/Godot.app/Contents/MacOS', '/usr/local/bin']) {
-    for (const entry of readdirOrEmpty(base)) {
-      if (/^Godot/.test(entry)) return join(base, entry);
-    }
-  }
-  return null;
-}
-
-function readdirOrEmpty(dir) {
-  try {
-    return readdirSync(dir);
-  } catch {
-    return [];
-  }
-}
+const resolveGodotBinary = () => resolveGodot().bin;
 
 // The export template places the emitted C++ at namespace scope in
 // dummy.cpp. This test dumps the exact manifest bytes through the real

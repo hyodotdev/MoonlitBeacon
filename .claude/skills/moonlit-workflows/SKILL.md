@@ -1,6 +1,6 @@
 ---
 name: moonlit-workflows
-description: Use when a MoonlitBeacon repo request for commit/push/PR, a full check, Android device confirmation, all-direction E2E visual review of characters/monsters/items/graphics arrives in natural language without a slash command. Holds the rules, terminology and device-verification procedure for this Godot 4.7 game and its player pages.
+description: Use when a MoonlitBeacon repo request for commit/push/PR, a full check, Android device confirmation, all-direction E2E visual review of characters/monsters/items/graphics arrives in natural language without a slash command. Holds the rules, terminology and device-verification procedure for this Godot 4.8 game and its player pages.
 ---
 
 # Moonlit Beacon workflows
@@ -29,7 +29,7 @@ summary.
 
 ## What this repo is
 
-The top-down action game **Moonlit Beacon** built in Godot 4.7.1 (2D rules under a 3D picture).
+The top-down action game **Moonlit Beacon** built in Godot 4.8 (2D rules under a 3D picture).
 
 ```text
 apps/game/      Godot project (res:// root)
@@ -91,7 +91,7 @@ Read it only as a reference for sprite-frame layout.
 
 | Item | Value |
 | --- | --- |
-| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Engine | Godot 4.8 Standard, GDScript, Compatibility renderer |
 | Target | Android first. Pixel 10 (2424×1080, arm64-v8a) |
 | Screen | Landscape locked (`orientation=4`) |
 | Internal resolution | 808×360 — 1/3 of Pixel 10 landscape, integer 3× |
@@ -107,8 +107,8 @@ Read it only as a reference for sprite-frame layout.
 
 ### `godot` is not on PATH
 
-The winget folder is on PATH, but the binary is named
-`Godot_v4.7.1-stable_win64.exe`. Use the full path or `_console.exe`.
+Use `pnpm godot`, or any other `pnpm` script. `scripts/godot.mjs` finds Godot 4.8 and refuses every other version.
+On this Mac it is `/Applications/Godot_4.8.app`; `/Applications/Godot.app` is an older one for other projects.
 
 ### Relative paths are relative to the `--path` folder
 
