@@ -122,7 +122,7 @@ export function reportGodotNotFound({ isWin, tried }) {
  * talking to a phone or an emulator. A run without a window never needs a device, so it is given
  * a port where nobody listens. `pnpm game:editor` keeps the real one for one-click deploy.
  */
-function runEnvironment(args) {
+export function runEnvironment(args) {
   if (!args.includes('--headless')) return process.env;
   return { ...process.env, ANDROID_ADB_SERVER_PORT: '5999' };
 }

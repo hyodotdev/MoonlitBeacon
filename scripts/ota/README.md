@@ -19,7 +19,8 @@ outside the repository, a look at the privacy page (the server sees each player'
 ## Try it
 
 You need Godot with its export templates, Xcode, Docker, and a clone of `codemagic-patch` with its dependencies
-installed. Android also needs the SDK.
+installed and `@codemagic/patch-shared` built. Android also needs the SDK, and `OTA_HOST=127.0.0.1` in front of every
+command. For an iPhone that cannot find this Mac by name, put the Mac's Wi-Fi address in `OTA_HOST`.
 
 ```bash
 export CODEMAGIC_PATCH_DIR=../codemagic-patch
@@ -34,7 +35,9 @@ node scripts/ota/ota.mjs server down                      # keeps the server's d
 
 Start the app to receive an update, close it fully, and start it again to run it. The line at the top of the
 screen says which update runs. An iPhone must be on the same Wi-Fi as this Mac and asks once to use the local
-network. Android goes through `adb reverse`, which `install` sets up; run `install` again after a reconnect.
+network. Until someone presses Allow on the phone every check fails at once with `result 9` or `result 13`, and
+nothing reaches `serve`; the switch is in Settings, Privacy & Security, Local Network. Android goes
+through `adb reverse`, which `install` sets up; run `install` again after a reconnect.
 
 The server has no real sign-in, so it only listens on this Mac. `serve` passes on published release files to the
 phone and nothing else. The dashboard is at `http://localhost:8080`. The server names releases itself (v1, v2, ...),
@@ -59,6 +62,7 @@ store app would ignore it.
 
 Scripts, scenes, art, sound, shaders and translations. The engine, native plugins, permissions,
 `project.godot` and the addon itself need a store update. Make an update with the same Godot version as the
-app it is for.
+app it is for. The server remembers the engine of each app version and refuses an update from another one
+("Fingerprint disagreement"), so a store build made with a new Godot needs a new version number.
 
 Everything goes to `builds/ota/`, which is not in git, including the test signing key.
