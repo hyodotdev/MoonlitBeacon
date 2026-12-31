@@ -51,7 +51,7 @@ guardian that shows every attack before it lands. The whole rule book is in [The
 
 ## Run it
 
-You need [Godot 4.7.1 Standard](https://godotengine.org/download/archive/4.7.1-stable/), Node.js 20+ and `pnpm`. The
+You need [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/) (exactly this version), Node.js 20+ and `pnpm`. The
 clone holds every model, picture and sound.
 
 ```bash
@@ -68,7 +68,7 @@ pnpm game          # play; the mouse is your thumb
 | --- | --- |
 | `pnpm verify` | every check that CI runs |
 | `pnpm android:build`, then `pnpm android:run` | APK, installed and started on a phone or emulator |
-| `pnpm ios:devices`, then `pnpm ios:run` | an attached iPhone or iPad; the simulator cannot run Godot 4.7.1 |
+| `pnpm ios:devices`, then `pnpm ios:run` | an attached iPhone or iPad; the simulator cannot run the game |
 
 Build Android with these commands, not with `godot --export-debug`: they install the export template and keep Play
 Billing out of the APK that is not for the store. More in [Setup](docs/setup.md).
@@ -81,7 +81,7 @@ picture anything, so a night can be played by a bot without a window, and that i
 
 | | |
 | --- | --- |
-| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Engine | Godot 4.8 Standard, GDScript, Compatibility renderer |
 | Screen | 808 × 360 landscape, a third of a Pixel 10, `canvas_items` + `expand` |
 | Purchases | [godot-iap](https://github.com/hyodotdev/openiap/tree/main/libraries/godot-iap) 3.6.1 with [IAPKit](https://kit.openiap.dev); one-time products, no subscription |
 | Version | 5.4.0 |
@@ -159,7 +159,7 @@ How the pieces fit:
   patches, documented in [`vendor/godot-iap/README.md`](vendor/godot-iap/README.md).
   `pnpm test:godot-iap-vendor` checks them against the release.
 - The iOS frameworks live in `vendor/godot-iap-ios/bin/`, outside `res://`,
-  because desktop Godot 4.7 logs errors for an iOS-only extension. Every
+  because desktop Godot logs errors for an iOS-only extension. Every
   `pnpm ios:*` export copies them into the addon, puts the descriptor in the
   PCK, runs `fix_ios_embed.sh` to embed the frameworks in Xcode, and removes
   the copy again.
@@ -180,7 +180,7 @@ The code is [AGPL-3.0](LICENSE), © 2026 Hyo Dev: use it, change it, share it, a
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [third-party assets](docs/assets/third-party.md).
 
 ```text
-Engine      Godot Engine 4.7.1 — MIT License
+Engine      Godot Engine 4.8 — MIT License
 Art         Moonlit Beacon — original
 Music       Moonlit Beacon — original
 Sound       Moonlit Beacon — original

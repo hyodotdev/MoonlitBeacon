@@ -6,7 +6,7 @@ Start here to run the game yourself.
 
 | | |
 | --- | --- |
-| Engine | Godot — minimum 4.7.1 Standard, recommended 4.7.2 (see [Godot version](#godot-version)) |
+| Engine | Godot 4.8 Standard, exactly this version ([why](#godot-version)) |
 | Language | GDScript (no extra install) |
 | Clone tools | Git, plus Node.js 20+ and `pnpm` for the repository's shortcut commands |
 | Assets | Already in the clone. [Where they come from](./assets/third-party.md) |
@@ -16,8 +16,7 @@ Start here to run the game yourself.
 
 These steps run the **complete game from a clone**:
 
-1. Install Godot for your OS ([Godot version](#godot-version): minimum
-   4.7.1 Standard, recommended 4.7.2).
+1. Install Godot 4.8 Standard for your OS ([Godot version](#godot-version)).
 2. Install Node.js 20+ and `pnpm`, then clone the repository:
 
    ```bash
@@ -35,15 +34,19 @@ These steps run the **complete game from a clone**:
 
 ## Godot version
 
-| | |
-| --- | --- |
-| Minimum | Godot 4.7.1 Standard — the version the game is built and shipped with ([exact 4.7.1 archive](https://godotengine.org/download/archive/4.7.1-stable/)) |
-| Recommended (latest stable as of 2026-10-13) | Godot 4.7.2 Standard ([exact 4.7.2 archive](https://godotengine.org/download/archive/4.7.2-stable/)) |
-| Export templates | Must match the editor exactly — a 4.7.2 editor needs 4.7.2 templates, from the same archive page |
+Godot 4.8 Standard, and no other version: [exact 4.8 archive](https://godotengine.org/download/archive/4.8-stable/).
 
-The production engine stays 4.7.1. A newer version was only started on a
-computer (October 13, 2026); phones, exports and purchases were not checked
-with it.
+- A newer or older editor rewrites scenes and `.import` files as soon as it opens the project, so `scripts/godot.mjs`
+  pins the version and every `pnpm` command refuses another one. It says which versions it found and where.
+- Several versions on one Mac: name the app `/Applications/Godot_4.8.app`. The scripts look there before
+  `/Applications/Godot.app`, which may belong to another project.
+- Export templates must match the editor exactly: 4.8 templates, from the same archive page.
+- After switching from an older version run `pnpm godot --headless --path apps/game --import` once. The Android build
+  template is replaced by itself with the next `pnpm android:build`.
+
+To change the version, change `GODOT_VERSION` in `scripts/godot.mjs`, run `pnpm check:hygiene`, and follow its list:
+it names every document, CI file and setting that still has the old one. The whole order is in
+[AGENTS.md](../AGENTS.md#changing-the-godot-version).
 
 To run from the command line (inside the clone):
 
@@ -56,16 +59,16 @@ pnpm game
 >
 > Installing Godot often does not give you a command named `godot`.
 > The executable in the install folder is named with a version, like
-> `Godot_v4.7.1-stable_win64.exe`.
+> `Godot_v4.8-stable_win64.exe`.
 >
 > `pnpm game` above finds the executable for you. If it cannot, it tells
 > you where it looked, and you can set `GODOT_BIN` to the full path.
 >
 > ```bash
 > # Windows
-> set GODOT_BIN=C:\...\Godot_v4.7.1-stable_win64_console.exe
+> set GODOT_BIN=C:\...\Godot_v4.8-stable_win64_console.exe
 > # macOS / Linux
-> export GODOT_BIN=/path/to/godot
+> export GODOT_BIN=/Applications/Godot_4.8.app/Contents/MacOS/Godot
 > ```
 
 ## Running on a phone

@@ -30,6 +30,7 @@ import {
 import {
   androidReleasePartialPath,
   androidV4SignatureSidecarPath,
+  removeStaleAndroidTemplate,
   assertAndroidDistributionFeatureContract,
   assertAndroidReleaseMetadata,
   invalidateAndroidBuildOutput,
@@ -45,7 +46,6 @@ import {
   verifyAndroidLocalizedAppNames,
   verifyAndroidReleaseSigner,
 } from './lib/android-build.mjs';
-import { ensureGodotAgpCompatibleAndroidx } from './lib/android-gradle-compat.mjs';
 import { resolveAndroidReleaseSigning } from './lib/android-release-signing.mjs';
 import {
   cleanupIdentityExport,
@@ -53,6 +53,7 @@ import {
   prepareIdentityExport,
 } from './lib/identity-export.mjs';
 import { redactIdentitySecrets } from './lib/player-identity-build.mjs';
+import { GODOT_VERSION } from './godot.mjs';
 import { runGodotExportPreflight } from './lib/godot-export-preflight.mjs';
 import { credentialFreeChildEnvironment } from './lib/release-environment.mjs';
 
@@ -275,14 +276,6 @@ const godotArgs = [
   '--path',
   'apps/game',
 ];
-if (!existsSync(templateMarker)) {
-  godotArgs.push('--install-android-build-template');
-}
-godotArgs.push(
-  exportMode,
-  preset,
-  `../../builds/android/${candidateOutputName}`,
-);
 
 let stagedDirectPlugin = false;
 let stagedDirectIapKitConfig = false;
@@ -291,6 +284,17 @@ let stagedIdentityConfig = false;
 let result = { status: 1 };
 acquireBuildLock();
 try {
+  if (removeStaleAndroidTemplate(join(root, 'apps/game/android'), `${GODOT_VERSION}.stable`)) {
+    console.log(`Removed the Android build template of another Godot version; ${GODOT_VERSION} installs its own.`);
+  }
+  if (!existsSync(templateMarker)) {
+    godotArgs.push('--install-android-build-template');
+  }
+  godotArgs.push(
+    exportMode,
+    preset,
+    `../../builds/android/${candidateOutputName}`,
+  );
   const projectSource = readFileSync(
     join(root, 'apps/game/project.godot'),
     'utf8',
@@ -375,11 +379,6 @@ try {
   }
   // Alternating direct APK and Play AAB on the same Gradle template can leave the previous
   // channel's manifest and DEX in incremental output, so clean before every export.
-  if (existsSync(templateMarker)) {
-    // Play AAB pulls openiap-google:3.6.1 / androidx.core 1.18.0.
-    // Godot 4.7.1's template still pins AGP 8.6.1; bump it to 8.9.1.
-    ensureGodotAgpCompatibleAndroidx(gradleProject);
-  }
   if (existsSync(templateMarker) && existsSync(gradleWrapper)) {
     result = spawnSync(gradleWrapper, ['clean', '--no-daemon'], {
       cwd: gradleProject,
@@ -390,7 +389,7 @@ try {
     });
   }
   if (result.status === 0 || !existsSync(templateMarker) || !existsSync(gradleWrapper)) {
-    // Godot 4.7 Gradle export sometimes re-merges metadata from a disabled plugin.
+    // The Gradle export sometimes re-merges metadata from a disabled plugin.
     // Direct APK moves the descriptor/AAR itself out of the project.
     if (!bundle) {
       renameSync(iapAndroidSource, iapAndroidStage);

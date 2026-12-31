@@ -13,7 +13,7 @@
 | Internal resolution | 808 × 360 — exactly 1/3 of Pixel 10 landscape, integer 3× scale |
 | Stretch | mode `canvas_items` / aspect `expand` |
 | Controls | full-screen floating move stick / dash and finisher buttons at the bottom right / auto-attack |
-| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Engine | Godot 4.8 Standard, GDScript, Compatibility renderer |
 | Picture | the rules run in 2D; the night is drawn in 3D from a distant, slanted camera (5.0.0) |
 | Run length | you can cash out after each guardian — keep going after an 8-cycle official win |
 | Project version | 5.4.0 (iOS build 29 / Android versionCode 33) |

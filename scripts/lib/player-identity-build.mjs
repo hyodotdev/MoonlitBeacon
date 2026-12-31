@@ -459,6 +459,7 @@ export const IDENTITY_PINS = {
   java: 17,
   compileSdk: 34,
   minSdk: 23,
+  // Compile-only. An AAR built against 4.7.1 loads in the 4.8 engine; move it with the next build of the AAR.
   godotAndroidLib: '4.7.1.stable',
   playServicesGamesV2: '20.1.2',
   firebaseAuthAndroid: '24.0.0',

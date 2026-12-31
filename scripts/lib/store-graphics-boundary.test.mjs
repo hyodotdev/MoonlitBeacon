@@ -812,7 +812,7 @@ expected_android_inputs = {
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.jar",
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.properties",
     "apps/game/android/build/libs/debug/godot-lib.template_debug.aar",
-    "apps/game/android/build/res/values/themes.xml",
+    "apps/game/android/build/dataLib/src/main/res/values/themes.xml",
 }
 if set(module.ANDROID_DEBUG_CAPTURE_INPUTS) != expected_android_inputs:
     raise RuntimeError("Android debug capture fingerprint inputs are incomplete")

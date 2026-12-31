@@ -54,7 +54,7 @@
     "analytics:report": "node scripts/analyze-game-analytics.mjs",
     "store:contact": "node scripts/configure-store-contact.mjs",
     "test:game": "node --test apps/game/tools/godot_error_filter.test.mjs && node apps/game/tools/run_regression_tests.mjs",
-    "test:android-build": "node --test scripts/lib/android-build.test.mjs scripts/lib/android-gradle-compat.test.mjs scripts/lib/android-release-signing.test.mjs scripts/lib/release-environment.test.mjs scripts/lib/player-identity-build.test.mjs scripts/lib/identity-export.test.mjs scripts/lib/reminder-export.test.mjs",
+    "test:android-build": "node --test scripts/lib/android-build.test.mjs scripts/lib/android-release-signing.test.mjs scripts/lib/release-environment.test.mjs scripts/lib/player-identity-build.test.mjs scripts/lib/identity-export.test.mjs scripts/lib/reminder-export.test.mjs",
     "test:iapkit-config": "node --test scripts/lib/iapkit-config.test.mjs",
     "test:godot-iap-vendor": "node --test scripts/lib/godot-iap-vendor.test.mjs",
     "test:play-release-package": "node --test scripts/lib/play-release-package.test.mjs scripts/lib/capture-run-state.test.mjs scripts/lib/android-capture-persistence.test.mjs scripts/lib/android-capture-signing.test.mjs scripts/lib/android-tablet-evidence.test.mjs scripts/lib/ios-device-evidence.test.mjs scripts/lib/store-graphics-boundary.test.mjs",

@@ -8,7 +8,7 @@ When you add an asset, update this document and the
 
 | Item | Detail |
 | --- | --- |
-| Name | Godot Engine 4.7.1 |
+| Name | Godot Engine 4.8 |
 | Author | Juan Linietsky, Ariel Manzur, Godot Engine contributors |
 | License | MIT License |
 | Link | https://godotengine.org |
@@ -124,7 +124,7 @@ the asset manifest.
 
 ```text
 Engine
-  Godot Engine 4.7
+  Godot Engine 4.8
   MIT License
 
 Art and UI

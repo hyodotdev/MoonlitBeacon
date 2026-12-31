@@ -20,9 +20,9 @@ godot-iap 3.6 adds the `openiap/android_store` export option. Its default,
 `auto`, links the store of the one connected device in a debug export, so the
 `Android Play` preset pins `play`.
 
-Play AAB export bumps the generated Godot Gradle template from AGP 8.6.1 to
-8.9.1. `openiap-google:3.6.1` depends on `androidx.core:1.18.0`, which needs
-that plugin version, and Godot 4.7.1 already ships Gradle 8.11.1.
+`openiap-google:3.6.1` depends on `androidx.core:1.18.0`, which needs AGP 8.9.1
+or newer. The Gradle template of Godot 4.8 has 8.13.2, so nothing is patched
+any more; the template of 4.7 (8.6.1) had to be bumped during the export.
 Direct-distribution APKs do not pull the Maven artifact.
 
 Purchase queries and restore go through the public

@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GODOT_VERSION: 4.7.1
+  # scripts/godot.mjs pins the engine; the repo rules fail when the two differ.
+  GODOT_VERSION: "4.8"
 
 jobs:
   services:

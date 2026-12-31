@@ -1,6 +1,6 @@
 # AI agent guide
 
-This repo holds a top-down action game built in Godot 4.7.1 (2D rules, since 5.0.0 a
+This repo holds a top-down action game built in Godot 4.8 (2D rules, since 5.0.0 a
 3D view of them). These rules apply in every agent tool.
 
 **The agent that talks to the user does the work itself**: it understands the request, changes the files, runs the
@@ -35,7 +35,7 @@ byte-identical with `pnpm check:skills`. Never edit `.agents/skills/` directly.
 
 ## Short summary
 
-- This repo is a **Godot 4.7.1 game**. There is no course and no docs site; the user had them removed on 2026-12-26.
+- This repo is a **Godot 4.8 game**, and `scripts/godot.mjs` refuses every other version. There is no course and no docs site; the user had them removed on 2026-12-26.
 - **Do not write "Phase."** Say step, part or version. CI checks it.
 - **Build it yourself, then prove it.** Measure before, change, test, look at what a player would see.
 - **Do not push without user confirmation.**
@@ -84,7 +84,7 @@ builds/         Build and footage output (not in git)
 
 | Item | Value |
 | --- | --- |
-| Engine | Godot 4.7.1 Standard, GDScript, Compatibility renderer |
+| Engine | Godot 4.8 Standard, GDScript, Compatibility renderer |
 | Target | Android first. Pixel 10 (2424 × 1080, arm64-v8a) |
 | Screen | Landscape locked (`window/handheld/orientation=4`) |
 | Internal resolution | 808 × 360 — exactly 1/3 of Pixel 10 landscape, integer 3× scale |
@@ -95,6 +95,28 @@ builds/         Build and footage output (not in git)
 | Release | Direct-distribution Android APK + itch.io; Google Play and App Store after store review |
 | Public site | `moonlitbeacon.hyo.dev` — start page, privacy, Terms, support |
 | Credits | Author credited as `Hyo Dev` |
+
+---
+
+### Changing the Godot version
+
+`GODOT_VERSION` in `scripts/godot.mjs` is the one pin. The launcher refuses any other version, and `pnpm check:hygiene`
+(also in CI) fails while a document, a workflow or `project.godot` names another one. Change it only when the user asks
+for it, on a branch of its own, in this order:
+
+1. Read the migration page of the new version, and install the editor as `/Applications/Godot_<version>.app` with its
+   export templates. Leave `/Applications/Godot.app` alone.
+2. Work in a second worktree. Change the pin, run `pnpm check:hygiene`, and fix every file it names.
+3. `pnpm godot --headless --path apps/game --import`, twice: the first run prints missing-translation messages, the
+   second must be silent. Commit the `.import` files and the `project.godot` lines it rewrites, and nothing else of
+   `project.godot`: read that diff line by line.
+4. Run `pnpm verify`, compare pictures of the title and a night with the old version, then build Android (APK and AAB)
+   and iOS. `pnpm android:build` replaces the Android template of the old version by itself. When the layout of the
+   template changed, the lists of template files in `scripts/capture-*.mjs` and `build_store_graphics.py` change too.
+5. `GODOT_BIN` in `.env` and in the shell must name the new editor or be empty.
+
+Every other checkout has to run the import once after it pulls such a change. A code push update (`addons/code_push`)
+only fits a store build made with the same engine version.
 
 ---
 
@@ -261,15 +283,15 @@ The working machine moved from a Windows PC to a Mac. The section
 
 ### Export templates are downloaded separately from the editor
 
-`Godot_v4.7.1-stable_macos.universal.zip` is **only the editor**.
-Export needs `Godot_v4.7.1-stable_export_templates.tpz` (1,221 MiB), unpacked
-into `~/Library/Application Support/Godot/export_templates/4.7.1.stable/`.
+`Godot_v4.8-stable_macos.universal.zip` is **only the editor**.
+Export needs `Godot_v4.8-stable_export_templates.tpz`, unpacked
+into `~/Library/Application Support/Godot/export_templates/4.8.stable/`.
 
-**Engine and template versions must match exactly.** A 4.6.2 template will
-not satisfy a 4.7.1 editor. That was the first blocker after moving to Mac.
+**Engine and template versions must match exactly.** A 4.7.2 template will
+not satisfy a 4.8 editor.
 
 ```bash
-ls ~/Library/Application\ Support/Godot/export_templates/   # 4.7.1.stable must be listed
+ls ~/Library/Application\ Support/Godot/export_templates/   # 4.8.stable must be listed
 ```
 
 ### Verify Android emulator first, then iOS
@@ -320,7 +342,7 @@ There are three walls, all upstream.
 
 | | |
 | --- | --- |
-| Godot | The iOS template has **no arm64 simulator slice.** 4.7.1's `libgodot.a` has 2,292 x86_64 members and 0 arm64 (`ar t` confirmed). godotengine/godot#118161 is open |
+| Godot | The iOS template has **no arm64 simulator slice.** The folder is called `ios-arm64_x86_64-simulator`, but 4.8's `libgodot.a` in it is x86_64 only (`lipo -info`, checked 2027-01-01), as 4.7.1's and 4.7.2's were. godotengine/godot#118161 |
 | Apple | OpenGL ES on Apple Silicon simulators is broken in runtimes after iOS 15.4. The 18.5 / 26.x runtimes installed here are all affected |
 | Godot | PR #102179 (4.4+) **strips Metal and Vulkan at compile time** for simulator builds. There is no renderer to pick besides gl_compatibility |
 
@@ -335,7 +357,7 @@ it is the only correct answer.
 
 **No device at hand? Run the iOS build on this Mac.** An Apple Silicon Mac runs the same arm64 app a
 phone gets, with Apple's own OpenGL ES driver, and this Mac is in the development profile. Checked with
-5.0.1 on 2026-12-24; Godot 4.7.2 still has no arm64 simulator slice.
+5.0.1 on 2026-12-24.
 
 1. Copy `builds/ios` (left there by `pnpm ios:archive`) to a DevLogs folder and build the copy with
    `xcodebuild -destination "platform=macOS,arch=arm64,variant=Designed for iPad"`, automatic signing and
@@ -368,11 +390,12 @@ PowerShell `>` subsections apply **only on Windows.**
 
 ### `godot` is not on PATH
 
-A winget install names the binary `Godot_v4.7.1-stable_win64.exe`, so
-`godot` does not resolve.
+A winget install names the binary `Godot_v4.8-stable_win64.exe`, so
+`godot` does not resolve. On this Mac the engine is `/Applications/Godot_4.8.app`.
+**`/Applications/Godot.app` is an older version that other projects use; never open this project with it.**
 
 **You do not have to care if you use the `pnpm` scripts.** `scripts/godot.mjs`
-searches `GODOT_BIN` → PATH → per-platform install locations.
+searches `GODOT_BIN` → PATH → per-platform install locations, and takes only the version it pins.
 For headless it prefers the `_console.exe` that actually emits stdout.
 
 ```bash

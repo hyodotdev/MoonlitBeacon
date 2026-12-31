@@ -611,7 +611,7 @@ are used.
 ## Credits (page footer)
 
 ```text
-Engine         Godot Engine 4.7.1 — MIT License
+Engine         Godot Engine 4.8 — MIT License
 Art and UI     Moonlit Beacon — Original assets
 3D models      Created with Meshy (https://www.meshy.ai/) from our own paintings
 Music, sound   Moonlit Beacon — Original music and sounds

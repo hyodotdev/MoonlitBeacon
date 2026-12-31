@@ -175,7 +175,7 @@ StoreKit 2 and Android Play Billing with one API. MIT.
 | Repo | `libraries/godot-iap` in `hyodotdev/openiap` |
 | Docs | [Godot setup](https://openiap.dev/docs/setup/godot) · `llms-full.txt` fetches the whole API at once |
 
-Moonlit Beacon is Godot 4.7.1, so it meets the requirement.
+Moonlit Beacon is Godot 4.8, so it meets the requirement.
 
 ### Install
 

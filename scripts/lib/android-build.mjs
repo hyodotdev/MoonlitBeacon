@@ -6,6 +6,7 @@ import {
 import {
   copyFileSync,
   existsSync,
+  readFileSync,
   renameSync,
   readdirSync,
   rmSync,
@@ -787,6 +788,19 @@ export function verifyAndroidArchiveBillingBoundary(
   if (!store && (hasBillingPermission || hasBillingClient)) {
     throw new Error('Direct-distribution Android app contains the Billing SDK.');
   }
+  return true;
+}
+
+/**
+ * Removes the generated Gradle template in `folder` (`apps/game/android`) when another engine version
+ * installed it. Godot refuses to export with it, and unpacking over it would leave files that have moved.
+ */
+export function removeStaleAndroidTemplate(folder, version) {
+  const marker = join(folder, '.build_version');
+  const installed = existsSync(marker) ? readFileSync(marker, 'utf8').trim() : '';
+  if (installed === version || !existsSync(join(folder, 'build'))) return false;
+  rmSync(join(folder, 'build'), { recursive: true, force: true });
+  rmSync(marker, { force: true });
   return true;
 }
 

@@ -596,10 +596,10 @@ ANDROID_DEVICE_CAPTURE_SOURCE_INPUTS = (
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.jar",
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.properties",
     "apps/game/android/build/libs/debug/godot-lib.template_debug.aar",
-    "apps/game/android/build/res/values/themes.xml",
+    "apps/game/android/build/dataLib/src/main/res/values/themes.xml",
     "apps/game/android/build/src/debug/AndroidManifest.xml",
     "apps/game/android/build/src/main/AndroidManifest.xml",
-    "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
+    "apps/game/android/build/dataLib/src/main/java/com/godot/game/GodotApp.java",
     "apps/game/localization/moonlit.csv",
     "apps/game/scripts/util/screen.gd",
     "apps/game/scripts/dev/store_capture_boot.gd",
@@ -649,7 +649,7 @@ ANDROID_DEBUG_CAPTURE_INPUTS = (
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.jar",
     "apps/game/android/build/gradle/wrapper/gradle-wrapper.properties",
     "apps/game/android/build/libs/debug/godot-lib.template_debug.aar",
-    "apps/game/android/build/res/values/themes.xml",
+    "apps/game/android/build/dataLib/src/main/res/values/themes.xml",
 )
 
 RGBA = tuple[int, int, int, int]
@@ -1273,7 +1273,7 @@ def _source_fingerprints() -> dict[str, str]:
         *ANDROID_DEBUG_CAPTURE_INPUTS,
         "apps/game/android/build/src/debug/AndroidManifest.xml",
         "apps/game/android/build/src/main/AndroidManifest.xml",
-        "apps/game/android/build/src/main/java/com/godot/game/GodotApp.java",
+        "apps/game/android/build/dataLib/src/main/java/com/godot/game/GodotApp.java",
         "apps/game/localization/moonlit.csv",
         "apps/game/assets/third_party/fonts/Galmuri11-Multilingual.tres",
         "apps/game/assets/third_party/fonts/Galmuri11-Bold-Multilingual.tres",
