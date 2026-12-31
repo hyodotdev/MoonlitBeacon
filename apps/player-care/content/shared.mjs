@@ -37,13 +37,13 @@ export const STORES = {
 
 export const APP_STORE_ID = '6796293839';
 
-// The trailer in each language, on YouTube. They are unlisted there and also stand on the Play page.
+// The trailer in each language, on the YouTube channel Hyo Dev. They are unlisted there.
 export const TRAILERS = {
-  en: 'SuPVpYm1tQc',
-  ko: '5MjxEzk0I3g',
-  ja: '5DfHzHMzFBg',
-  'zh-Hans': '7DJlrFBKVxI',
-  'zh-Hant': 'HjoSWPG82pc',
+  en: 'PaqwyoWXYWY',
+  ko: 'A-ljA8ymxBc',
+  ja: '_jQ8W3h-Otw',
+  'zh-Hans': 'VVu_bbMU4XM',
+  'zh-Hant': 'pGQ3mpKeNOQ',
 };
 
 // Game Terms locale columns (apps/game/localization/gate_entry.csv header)

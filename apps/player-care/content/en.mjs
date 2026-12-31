@@ -34,7 +34,7 @@ export const CONTENT = {
     google: 'Get it on Google Play',
   },
   homeMarks: 'Apple and the App Store badge are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.',
-  homeTrailer: { h: 'Trailer', play: 'Watch the trailer', note: '39 seconds, on YouTube', sound: 'Turn on the sound' },
+  homeTrailer: { h: 'Trailer', play: 'Watch the trailer', note: '36 seconds, on YouTube', sound: 'Turn on the sound' },
   homeRows: [
     {
       h: 'Slip between the bullets',

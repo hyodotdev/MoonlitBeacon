@@ -33,7 +33,7 @@ export const CONTENT = {
     google: 'Google Playで入手',
   },
   homeMarks: 'AppleおよびApp StoreのバッジはApple Inc.の商標です。Google PlayおよびGoogle PlayロゴはGoogle LLCの商標です。',
-  homeTrailer: { h: 'トレーラー', play: 'トレーラーを見る', note: 'YouTubeで39秒', sound: '音を出す' },
+  homeTrailer: { h: 'トレーラー', play: 'トレーラーを見る', note: 'YouTubeで36秒', sound: '音を出す' },
   homeRows: [
     {
       h: '弾のすき間をすり抜ける',

@@ -33,7 +33,7 @@ export const CONTENT = {
     google: '在Google Play下載',
   },
   homeMarks: 'Apple和App Store徽章是Apple Inc.的商標。Google Play和Google Play標誌是Google LLC的商標。',
-  homeTrailer: { h: '預告片', play: '觀看預告片', note: 'YouTube，39秒', sound: '開啟聲音' },
+  homeTrailer: { h: '預告片', play: '觀看預告片', note: 'YouTube，36秒', sound: '開啟聲音' },
   homeRows: [
     {
       h: '從彈幕的縫裡鑽過去',
