@@ -466,7 +466,7 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | --- | --- |
 | Why | players: gift cards opened twice, the way was hard to find, pick-ups were small and missed, a save lost the place, levels rose too fast, the battery went down fast, the icon was poor |
 | What changed | gifts further apart and never twice; the next place blinks on the small map and the first night explains it; bigger pick-ups that count from the drawn body; a level for each hero; a save brings back the exact place; drawing is capped by `Thrift`; a crescent moon with the beacon's fire as icon, also for themed icons |
-| Versions | Android versionCode 29, iOS build 25. Both built from `5bf40bc`, whose tree is `main` at `7878e95`. 28 and 24 carried the first new icon, a rendered Warden the user turned down; they never left internal testing and App Store Connect |
+| Versions | Android versionCode 29, iOS build 25. Both built from `5bf40bc`, whose tree is `main` at `b54ab6f`. 28 and 24 carried the first new icon, a rendered Warden the user turned down; they never left internal testing and App Store Connect |
 | Found on the way | Android's themed icons showed Godot's robot, because no one-colour icon was set. A coin paid to stand up again was refused on the second tap when the first save had failed; a slow CI machine showed it. Both have a check now |
 | Checks | `verify-fast` 128 checks, none failed; CI green on the merged commit; Apple's validation without errors |
 | Play check | the icon in the app drawer of the Android 34 emulator, from an earlier build of 29 with the same icon files. The game data inside the uploaded bundle was run on a Mac up to the title, without script errors |
@@ -482,7 +482,7 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | --- | --- |
 | Why | players: the battery goes down fast, also after 5.3.0; the user asked for a smaller download with it |
 | What changed | the floor is worked out once when a place opens, every paint grades its own colour instead of a copy of the whole screen, pictures and fonts are packed smaller. Nothing looks or plays differently |
-| Versions | Android versionCode 30, iOS build 26, built from the branch of PR #23, `main` at `764fc5b` |
+| Versions | Android versionCode 30, iOS build 26, built from the branch of PR #23, `main` at `b546aa6` |
 | Measured | iPhone 13 mini, Power Profiler, old and new in turn: graphics chip 3.7 to 3.0, about a fifth less; processor the same. Android package 112.5 to 85.4 MB, iOS file 94.8 MB |
 | Checks | `verify-fast` 129 checks; the one that failed had run beside a second build of the same pages and passes alone. CI green on the merged commit; Apple's validation without errors |
 | Play check | the game data inside the uploaded bundle run on a Mac up to the title; a night of the same code on the Android 34 emulator and on the iPhone, from test builds under another name |
@@ -498,8 +498,8 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | --- | --- |
 | Why | a gift card had to be tapped twice; the small chests were finished; the user wanted both in 5.4.0 and not in a 5.4.1 |
 | What changed | a tap of any finger takes a card while the thumb steers (`FingerButtons`); a card still owed after a guardian waits for the next cycle; small treasure chests |
-| Versions | Android versionCode 33, iOS build 29, both built from `b60bf5b`, which is the commit on `main` |
-| Checks | `verify-fast` 133 checks, none failed; CI and Android packages green on `b60bf5b`; Apple's validation without errors; the data inside the bundle starts on a Mac without an error |
+| Versions | Android versionCode 33, iOS build 29, both built from `37f1af5`, which is the commit on `main` |
+| Checks | `verify-fast` 133 checks, none failed; CI and Android packages green on `37f1af5`; Apple's validation without errors; the data inside the bundle starts on a Mac without an error |
 | On phones | test copies under other names. iPhone 13 mini: a second finger takes a card while the first stays down, all seven kinds of chest at 60 frames a second, the keyboard of the name form comes once and stays. Pixel 2 with Android 11: single taps through `adb` and the second finger take cards, a name was typed and accepted, chests at 44 to 59 frames a second in a debug build |
 | Known | on Android 11 the very first tap after the app starts only brings up the system's buttons. It never reaches the game |
 | Not checked | the store builds themselves on a phone, sign-in, purchases, sound |
@@ -513,7 +513,7 @@ Fuller record: [release-3.0.0.md](../plans/release-3.0.0.md).
 | --- | --- |
 | Why | players started without understanding the game; a hero hardly attacked a guardian from the sixth round on; "one more round" on the result screen erased the saved run; on many phones a name could not be typed, because the keyboard closed each time |
 | What changed | the first night explains each thing once, on a paused slip, and the pause keeps them to read again; circling pieces are used up on contact and saved for the finisher; heroes keep attacking a guardian; a saved run stays; the name form never closes the keyboard and is one row high above it |
-| Versions | Android versionCode 32, iOS build 28, both built from `7e4eb63`, which is the commit on `main`. 31 and 27 had no keyboard fix; 31 only reached internal testing, 27 only App Store Connect |
+| Versions | Android versionCode 32, iOS build 28, both built from `ed5594d`, which is the commit on `main`. 31 and 27 had no keyboard fix; 31 only reached internal testing, 27 only App Store Connect |
 | Keyboard | Google's keyboard on the Android 34 emulator takes 775 of 1080 pixels lying down. With the old form the button lay under it, which is where the old code closed it. With the new one five letters were typed and the button was tapped. The emulator ignores the engine's own calls to open and close a keyboard, because it counts as having one, so the test build opened it through Android and the closing itself was not seen, only its cause |
 | Checks | `verify-fast` 131 checks, none failed; CI green on the merged commit; Apple's validation without errors |
 | Play check | the game data inside the uploaded bundle run on a Mac without script errors; the name form on the emulator from a test build under another name |
