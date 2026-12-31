@@ -232,10 +232,84 @@ test('every start page has its own trailer and both stores, twice', async () => 
       const order = ['data-trailer=', `/art/badge_apple_${locale}.svg`, `/art/badge_google_${locale}.png`, 'class="tagline"']
         .map((part) => body.indexOf(part));
       assert.ok(order.every((at, index) => at > (order[index - 1] ?? 0)), `${locale} ${order}`);
-      assert.ok(!body.includes('<iframe'), `${locale} asks nothing of YouTube by itself`);
+      // Without the program the picture stays a plain link, and the button that needs it is not seen.
+      assert.ok(!body.includes('<iframe'), locale);
+      assert.match(body, /<button class="sound" type="button" hidden>[^<]+<\/button>/u, locale);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/** Runs trailer.js on a page of stand-ins and returns what it built. */
+function openStartPage({ lessMotion = false, saveData = false } = {}) {
+  const frames = [];
+  const handlers = {};
+  const classes = new Set();
+  const classList = { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) };
+  const sound = { hidden: true };
+  const screen = {
+    classList,
+    querySelector: () => sound,
+    append: (frame) => frames.push(frame),
+    addEventListener: (_, handler) => { handlers.screen = handler; },
+  };
+  const link = {
+    parentElement: screen,
+    dataset: { trailer: 'film' },
+    querySelector: () => ({ textContent: 'Trailer' }),
+    addEventListener: (_, handler) => { handlers.link = handler; },
+  };
+  const orders = [];
+  const context = {
+    document: {
+      querySelector: () => link,
+      createElement: () => ({
+        contentWindow: { postMessage: (message) => orders.push(JSON.parse(message)) },
+        remove() { frames.splice(frames.indexOf(this), 1); },
+        focus() {},
+      }),
+    },
+    window: { addEventListener: (_, handler) => { handlers.message = handler; } },
+    location: { origin: 'https://moonlitbeacon.hyo.dev' },
+    navigator: { connection: { saveData } },
+    matchMedia: () => ({ matches: lessMotion }),
+    setInterval: () => 0,
+    clearInterval: () => {},
+  };
+  runInNewContext(readFileSync(new URL('./trailer.js', import.meta.url), 'utf8'), context);
+  const say = (info, origin = 'https://www.youtube-nocookie.com') => handlers.message({
+    origin, source: frames[0]?.contentWindow, data: JSON.stringify({ event: 'infoDelivery', info }),
+  });
+  return { classes, frames, handlers, orders, say, sound };
+}
+
+test('the trailer starts by itself without sound and is seen once it runs', () => {
+  const page = openStartPage();
+  assert.equal(page.frames.length, 1);
+  assert.match(page.frames[0].src, /\/embed\/film\?autoplay=1&mute=1&/u);
+  assert.ok(!page.classes.has('playing'), 'the picture stays until the film runs');
+  page.say({ playerState: 1 }, 'https://example.com');
+  assert.ok(!page.classes.has('playing'), 'only the player is believed');
+  page.say({ playerState: 1 });
+  assert.ok(page.classes.has('playing'));
+  assert.equal(page.sound.hidden, false);
+  page.say({ playerState: 0 });
+  assert.deepEqual(page.orders.map(({ func }) => func), ['seekTo', 'playVideo'], 'it goes round');
+  page.handlers.screen();
+  assert.equal(page.frames.length, 1);
+  assert.match(page.frames[0].src, /mute=0/u);
+  assert.equal(page.sound.hidden, true);
+  page.say({ playerState: 0 });
+  assert.equal(page.frames.length, 0, 'the picture comes back after a film with sound');
+});
+
+test('the trailer waits for a press when less motion or less data is asked for', () => {
+  for (const wish of [{ lessMotion: true }, { saveData: true }]) {
+    const page = openStartPage(wish);
+    assert.equal(page.frames.length, 0);
+    page.handlers.link({ preventDefault() {} });
+    assert.match(page.frames[0].src, /mute=0/u);
   }
 });
 

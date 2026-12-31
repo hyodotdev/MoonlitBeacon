@@ -33,7 +33,7 @@ export const CONTENT = {
     google: 'Google Play에서 받기',
   },
   homeMarks: 'Apple과 App Store 배지는 Apple Inc.의 상표, Google Play와 Google Play 로고는 Google LLC의 상표입니다.',
-  homeTrailer: { h: '트레일러', play: '트레일러 보기', note: 'YouTube에서 39초' },
+  homeTrailer: { h: '트레일러', play: '트레일러 보기', note: 'YouTube에서 39초', sound: '소리 켜기' },
   homeRows: [
     {
       h: '탄 사이로 비집고 다녀요',

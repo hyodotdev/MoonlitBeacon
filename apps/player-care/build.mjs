@@ -32,7 +32,7 @@ const ART_DIR = join(APP_DIR, 'art');
 const ART_FILES = readdirSync(ART_DIR).filter((name) => !name.startsWith('.')).sort();
 
 // The two programs of the site: one sends a visitor to the pages in the language of the browser, the other
-// starts the trailer in place. Everything can be read and reached without them.
+// starts the trailer. Everything can be read and reached without them.
 const SCRIPTS = ['language.js', 'trailer.js'];
 
 const CONTENT_MODULES = Object.fromEntries(
@@ -360,7 +360,8 @@ function homeHead(content) {
   return `<header class="title">
 <section class="trailer" aria-label="${escapeHtml(content.homeTrailer.h)}">
 <div class="screen"><h1>${escapeHtml(content.gameName)}</h1>
-<a href="https://www.youtube.com/watch?v=${video}" data-trailer="${video}"><img src="/art/trailer.webp" alt="" width="1280" height="720" fetchpriority="high"><span class="play"><span class="label">${escapeHtml(content.homeTrailer.play)}</span><span class="note">${escapeHtml(content.homeTrailer.note)}</span></span></a></div></section>
+<a href="https://www.youtube.com/watch?v=${video}" data-trailer="${video}"><img src="/art/trailer.webp" alt="" width="1280" height="720" fetchpriority="high"><span class="play"><span class="label">${escapeHtml(content.homeTrailer.play)}</span><span class="note">${escapeHtml(content.homeTrailer.note)}</span></span></a>
+<button class="sound" type="button" hidden>${escapeHtml(content.homeTrailer.sound)}</button></div></section>
 ${storeLinks(content)}
 <div class="title-words"><p class="tagline">${breakable(content.homeTag)}</p>
 <p class="free">${escapeHtml(content.homeFree)}</p></div>

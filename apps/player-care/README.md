@@ -26,10 +26,10 @@ serve the same content.
 The trailer, the store badges right under it, the night of the title screen, what one does in the game, the six heroes, the six places, and the stores
 once more. Words are in `content/{locale}.mjs`; the names of heroes and places come from the game.
 
-- **Trailer**: one on YouTube for each language (`TRAILERS` in `content/shared.mjs`). The page holds only a picture
-  and a link; `trailer.js` puts the player there when somebody presses play, so nothing is asked of YouTube before.
-  The film is not kept on the site: Firebase's free plan has a daily limit, and passing it would also close the
-  pages the stores need.
+- **Trailer**: one on YouTube for each language (`TRAILERS` in `content/shared.mjs`). `trailer.js` starts it without sound as
+  soon as the page is open, and a press on the film or its button starts it again with sound. The picture with its link stays until the film really runs,
+  and stays for good where a browser or network stops the film or the visitor asks for less motion or data. The player
+  comes from `youtube-nocookie.com`, so opening the start page asks YouTube for it.
 - **Stores**: `STORES` in the same file. The Play address ends in `utm_source=website`. The badges
   (`art/badge_{store}_{locale}`) are the stores' own and are never redrawn, recoloured or cropped:
   `https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ko-kr` and
