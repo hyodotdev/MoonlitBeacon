@@ -124,6 +124,6 @@ That one line runs everything CI's three jobs look at.
 | `check:hygiene` | Terms · do-not-commit · BOM · `project.godot` locked values |
 | `check:assets` | Asset manifest, and every packed picture and sound rebuilt and compared |
 | `check:store-graphics` | Size, opacity, deterministic generation of tracked app/IAP graphics |
-| `test:player-care`, `player-care:check` | Privacy, Terms and support pages: content, links, hosting settings |
+| `test:player-care`, `player-care:check` | Public site: content, links, scripts, hosting settings |
 
 **Do not hand-assemble grep.** Keeping two copies is how they drifted.

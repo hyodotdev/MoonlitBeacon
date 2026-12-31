@@ -24,15 +24,43 @@ export const CONTENT = {
     'zh-Hant': '繁體中文',
   },
 
-  homeTitle: 'Moonlit Beacon — Player Care',
-  homeTag: 'Relic-powered survival',
-  homeLede:
-    'Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end.',
-  homeFeatures: [
-    { h: 'Light three beacons', p: 'Walk the night road, light all three beacons, and lull the Guardian who waits at the end.' },
-    { h: 'Relics shape your weapon', p: 'Every relic you pick changes how you fight. No two nights build the same weapon.' },
-    { h: 'Thirty nights of story', p: 'Talk with the people of the village and find out why Nari disappeared.' },
+  homeTitle: 'Moonlit Beacon: a 3D survival game about dodging',
+  homeDescription:
+    'Your hero attacks, you do the dodging. A free 3D bullet-hell survival game for iPhone and Android with thirty nights of story, no ads, and no need for the internet.',
+  homeTag: 'Your hero attacks. You do the dodging.',
+  homeFree: 'Free, with no ads. It plays without the internet too.',
+  homeStores: {
+    apple: { on: 'iPhone and iPad', label: 'Get it on the App Store' },
+    google: { on: 'Android', label: 'Get it on Google Play' },
+  },
+  homeTrailer: { h: 'Trailer', play: 'Watch the trailer', note: '39 seconds, on YouTube' },
+  homeRows: [
+    {
+      h: 'Slip between the bullets',
+      p: 'One thumb moves you, and the attacks go out by themselves. Dash right before something hits you and the night slows down for a moment, so your next strike lands harder.',
+    },
+    {
+      h: 'Light the beacons again',
+      p: 'Three lit beacons wake the Guardian of the land. Light one gently and it simply burns. Let it roar and spirits come running, but the gifts are bigger.',
+    },
+    {
+      h: 'Throw all your blades at once',
+      p: 'Blades gather around you while you fight. Run them into something right away, or save up six and let them all go in one finisher.',
+    },
+    {
+      h: 'Someone in our village put them out',
+      p: 'Nari has been missing for three days. Walk thirty nights and listen to what the villagers tell you. The hero you play is a suspect too.',
+    },
   ],
+  homeHeroes: {
+    h: 'Six heroes',
+    p: 'The Moonlit Warden is with you from the start and can see every night of the story. The other five are sold in the shop, and each one fights differently.',
+  },
+  homePlaces: 'Nights in six places',
+  homeEnd: {
+    h: 'Play it for free',
+    p: 'Five heroes, beacon colors and coins for carrying on are sold in the game. You can play to the end without buying any of them.',
+  },
 
   privacyTitle: 'Privacy Policy — Moonlit Beacon',
   privacyLede: 'What Moonlit Beacon collects, and how it is handled.',

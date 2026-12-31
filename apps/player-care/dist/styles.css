@@ -1,5 +1,5 @@
-/* Moonlit Beacon player-care pages: a sheet of hanji under the night of the title.
- * No script anywhere. What moves with the scroll is an extra for browsers that can. */
+/* Moonlit Beacon: the start page under the night of the title, and the pages the stores link to on a
+ * sheet of hanji. What moves with the scroll is an extra for browsers that can. */
 @font-face {
   font-family: "Moonlit Beacon Hand";
   src: url("/art/hand.woff2") format("woff2");
@@ -65,7 +65,6 @@ body {
 
 :lang(ko),
 .ridge .name,
-.tagline,
 h1 { word-break: keep-all; }
 
 img { display: block; }
@@ -161,62 +160,6 @@ main :focus-visible { outline-color: var(--vermilion); }
   font-size: 0.875rem;
   color: #d8cde0;
 }
-
-.lang-nav details { position: relative; }
-
-.lang-nav summary {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 1.5px solid #fbf0d666;
-  border-radius: 2rem;
-  background: #14122a99;
-  cursor: pointer;
-  list-style: none;
-  white-space: nowrap;
-}
-
-.lang-nav summary::-webkit-details-marker { display: none; }
-
-.lang-nav summary::after {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-top: -0.25rem;
-  border: solid var(--ochre);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-}
-
-.lang-nav [open] summary::after { margin-top: 0.25rem; rotate: 225deg; }
-.lang-label { color: #d8cde0; font-size: 0.875rem; }
-
-.lang-nav ul {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  min-width: 12rem;
-  margin: 0;
-  padding: 0.5rem;
-  list-style: none;
-  border: 2px solid var(--edge);
-  border-radius: 1rem;
-  background: var(--slip);
-  box-shadow: 0 0.75rem 0 #0d0a1f59;
-}
-
-.lang-nav li a {
-  display: block;
-  padding: 0.5rem 0.875rem;
-  border-radius: 0.625rem;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.lang-nav li a:hover { background: var(--edge); }
-.lang-nav li a[aria-current] { font-weight: 700; color: var(--link); }
 
 /* The ridge: signal fires passed from hill to hill are the menu. */
 .ridge {
@@ -335,14 +278,6 @@ main {
 }
 
 .peek img { width: 9.5rem; height: auto; }
-
-.paper > .peek-row {
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.peek-row img { width: min(16%, 8.25rem); }
 
 h1 {
   margin: 0;
@@ -578,74 +513,238 @@ code {
 
 .paper-support h2 img { flex: none; width: 3.5rem; height: 3.5rem; }
 
-/* ------------------------------------------------------------------ home */
+/* ------------------------------------------------------------------ the start page */
 
-.paper-home .intro { text-align: center; }
-.paper-home :is(.intro p, .features p) { text-wrap: balance; }
-.paper-home .lede { margin-inline: auto; }
-.tagline {
-  margin: 0.5rem 0 0;
-  color: var(--stamp);
-  font: 700 1.375rem/1.4 var(--hand);
-}
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1.5rem 2rem;
-  margin: 2.5rem 0 0;
-  padding: 0;
-  list-style: none;
+.title {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#0a0b27, #0d0e30 14rem, #0d0e30 60%, var(--night) 60%);
   text-align: center;
 }
 
-.features img { margin: 0 auto 0.5rem; width: 5.5rem; height: 5.5rem; }
-.features h2 { display: block; margin: 0; font-size: 1.5rem; }
-.features p { margin: 0.375rem 0 0; }
+/* The hill comes last in the page's height and first in its text: the words stand in its sky. */
+.title { display: flex; flex-direction: column-reverse; }
+/* The lower edge is torn, like the hills behind. */
+.title picture {
+  display: block;
+  margin-top: -16vw;
+  clip-path: polygon(0 0, 100% 0, 100.0% 97.6%, 99.8% 98.7%, 96.9% 97.5%, 93.3% 97.3%, 89.5% 97.5%, 86.1% 97.7%, 82.1% 98.2%, 79.6% 97.7%, 76.7% 97.2%, 72.4% 96.8%, 68.8% 97.8%, 65.0% 98.8%, 62.1% 96.7%, 58.4% 96.5%, 55.2% 97.1%, 52.5% 97.5%, 50.2% 98.4%, 47.1% 98.6%, 43.5% 96.2%, 39.3% 96.5%, 36.8% 96.2%, 33.9% 98.9%, 31.6% 99.2%, 28.5% 98.4%, 24.0% 97.0%, 21.3% 96.1%, 17.1% 98.2%, 14.7% 97.5%, 11.4% 97.5%, 8.0% 96.0%, 4.9% 96.9%, 2.6% 97.1%, 0.0% 96.5%);
+}
 
-.languages {
+.title picture img { width: 100%; height: auto; mask-image: linear-gradient(transparent, #000 16%); }
+
+.title-words {
+  position: relative;
+  z-index: 1;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem 0;
+}
+
+.title h1 {
+  font-size: clamp(3.75rem, 11vw, 7rem);
+  line-height: 1.05;
+  color: #fff6df;
+  text-shadow: 0 0.35rem 0 #0a0b27, 0 0 3rem #ffb34755;
+}
+
+.tagline {
+  margin: 0.75rem 0 0;
+  color: #ffd98a;
+  font: 700 clamp(1.375rem, 3.2vw, 2rem)/1.35 var(--hand);
+  text-wrap: balance;
+}
+
+.tagline:lang(ja) { word-break: keep-all; }
+.free { margin: 1rem 0 0; color: #e3d9ee; text-wrap: balance; }
+.page-home p:not(.tagline):lang(ja) { word-break: auto-phrase; }
+
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A slip of paper cut by hand, so no edge is quite straight. */
+.store {
+  display: block;
+  min-width: 15.5rem;
+  padding: 0.75rem 1.75rem 0.875rem;
+  color: #2a1e26;
+  background: var(--ochre);
+  clip-path: polygon(0.5% 7%, 31% 2%, 68% 5%, 99% 0, 100% 52%, 98.5% 96%, 62% 98%, 27% 95%, 1.5% 100%, 0 45%);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.stores li { filter: drop-shadow(0 0.3125rem 0 #0a0b2799); }
+.stores li:last-child .store { background: var(--hanji); clip-path: polygon(0 3%, 38% 6%, 71% 1%, 99.5% 5%, 98.5% 49%, 100% 98%, 66% 95%, 33% 99%, 1% 94%, 1.5% 50%); }
+.store:hover { translate: 0 -0.1875rem; }
+.store:active { translate: 0 0.125rem; }
+.store .on { display: block; font-size: 0.9375rem; }
+.store .label { display: block; font: 700 1.5rem/1.25 var(--hand); }
+/* The cut edge would cut the ring away as well. */
+.store:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #2a1e26; }
+
+.page-home main { max-width: none; padding: 0; }
+
+.trailer { position: relative; z-index: 1; max-width: 62rem; margin: -3.5rem auto 0; padding: 0 1.25rem; }
+
+.screen {
+  position: relative;
+  padding: 0.625rem;
+  border-radius: 0.375rem 0.625rem 0.5rem 0.75rem;
+  background: var(--hanji);
+  box-shadow: 0 0.75rem 0 #0d0a1f66;
+}
+
+.screen a { position: relative; display: block; overflow: hidden; border-radius: 0.25rem; }
+.screen img,
+.screen iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+.screen a img { transition: scale 0.4s; }
+.screen a:hover img { scale: 1.02; }
+
+.play {
+  position: absolute;
+  left: 5%;
+  bottom: 9%;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.875rem;
+  padding: 0.75rem 1.75rem 0.8125rem 1.375rem;
+  background: var(--vermilion);
+  color: #fffaec;
+  clip-path: polygon(0 6%, 45% 1%, 99% 4%, 100% 94%, 58% 99%, 1.5% 96%);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.play::before {
+  content: "";
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.875rem;
+  background: #fffaec;
+  clip-path: polygon(6% 0, 100% 48%, 0 100%);
+}
+
+.play .label { font: 700 1.5rem/1.2 var(--hand); }
+.play .note { grid-column: 2; font-size: 0.875rem; }
+
+/* This sheet stays light at night: it lies in the dark, and the photographs lie on it. */
+.paper-home {
+  --paper: #fbf0d6;
+  --edge: #d9c39a;
+  --ink: #2a1e26;
+  --grain: 0.55;
+  max-width: 66rem;
+  margin: 4.5rem auto 0;
+  padding-block: 4rem;
+}
+
+.rows { margin: 0; padding: 0; list-style: none; }
+
+.rows li {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.5rem 3rem;
+  align-items: center;
+}
+
+.rows li + li { margin-top: 4rem; }
+.rows li:nth-child(even) { grid-template-columns: 1fr 1.25fr; }
+.rows li:nth-child(even) .words { order: -1; }
+.rows h2 { display: block; font-size: clamp(1.625rem, 3.4vw, 2.125rem); text-wrap: balance; }
+.rows p { margin: 0; text-wrap: pretty; }
+
+.photo {
+  padding: 0.5rem;
+  background: #fffaec;
+  box-shadow: 0 0.375rem 0 #0d0a1f2e, 0 0 0 1px var(--edge);
+  rotate: -1.2deg;
+}
+
+.rows li:nth-child(even) .photo { rotate: 0.9deg; }
+.photo img { width: 100%; height: auto; }
+
+.villagers { display: flex; justify-content: center; padding-inline: 4%; }
+.villagers img { flex: 1 1 0; min-width: 0; width: 24%; height: auto; margin-inline: -2.2%; align-self: flex-end; }
+.villagers img:nth-child(odd) { translate: 0 -12%; }
+
+.heroes { padding-top: 5rem; text-align: center; }
+.heroes h2, .places h2, .end h2 { display: block; font-size: clamp(1.875rem, 4.4vw, 2.75rem); }
+.heroes > p { max-width: 40rem; margin-inline: auto; text-wrap: balance; }
+
+.heroes ul {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5rem 0.75rem;
   margin: 2rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.languages li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 1.125rem 1.25rem;
-  border: 2px solid var(--edge);
-  border-radius: 1rem 1.25rem 0.9375rem 1.1875rem;
-  background: var(--slip);
+.heroes img { width: min(100%, 9rem); height: auto; margin: 0 auto 0.5rem; }
+.heroes span { font: 700 1.1875rem/1.3 var(--hand); }
+
+.places { max-width: 78rem; margin: 0 auto; padding: 5rem 1.25rem 0; text-align: center; }
+
+.places ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.languages .language { order: -1; font: 700 1.5rem/1.4 var(--hand); }
-.languages .title { color: var(--soft); font-size: 0.9375rem; }
+.places li { position: relative; }
+.places img { width: 100%; height: auto; border-radius: 0.375rem 0.625rem 0.5rem 0.75rem; }
+
+.places span {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 1rem 0.3125rem;
+  background: var(--hanji);
+  color: #2a1e26;
+  clip-path: polygon(0 8%, 52% 0, 100% 6%, 98% 95%, 47% 100%, 2% 93%);
+  font: 700 1.1875rem/1.4 var(--hand);
+}
+
+.end { max-width: 46rem; margin: 0 auto; padding: 5rem 1.25rem 1rem; text-align: center; }
+.end > p { margin: 1.5rem 0 0; color: #d8cde0; text-wrap: balance; }
+
+/* ------------------------------------------------------------------ the foot of every page */
 
 footer {
   max-width: 66rem;
-  margin: 2.5rem auto 0;
+  margin: 3rem auto 0;
   padding: 0 1.25rem 3rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 2rem;
+  gap: 0.25rem 2rem;
   color: #d8cde0;
   font-size: 0.9375rem;
 }
 
 footer p { margin: 0.375rem 0; }
 footer a { color: var(--ochre); }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; flex-basis: 100%; margin: 0; padding: 0; list-style: none; }
+footer li a { display: block; padding: 0.375rem 0; }
+.foot-languages a { color: #d8cde0; }
+.foot-languages [aria-current] { color: var(--hanji); text-decoration: none; }
 
 /* ------------------------------------------------------------------ phones */
 
 @media (max-width: 40rem) {
   body { font-size: 1rem; }
   .top { padding-inline: 1rem; }
-  .lang-label { display: none; }
   .site-head::before { --moon: 3rem; --at: 82% 7.5rem; }
   .ridge ul { padding: 1rem 0.25rem 1.25rem; }
   .ridge a { padding: 0.125rem; }
@@ -657,10 +756,30 @@ footer a { color: var(--ochre); }
   main { padding: 8rem 0.75rem 0; }
   .paper { padding-top: 2rem; }
   .peek img { width: 7rem; }
-  .peek-row img { width: 16.5%; }
   .lede { font-size: 1.0625rem; }
   h2 { font-size: 1.4375rem; }
-  .features img { width: 4.5rem; height: 4.5rem; }
+  .title picture { margin-top: -30vw; }
+  .title-words { padding-top: 2.25rem; }
+  .stores { flex-direction: column; align-items: center; gap: 0.875rem; }
+  .store { min-width: min(18rem, 80vw); }
+  .trailer { margin-top: -1.5rem; padding: 0 0.75rem; }
+  .screen { padding: 0.375rem; }
+  .play { padding: 0.5rem 1.25rem 0.5625rem 1rem; column-gap: 0.625rem; bottom: 7%; }
+  .play .label { font-size: 1.25rem; }
+  .play .note { font-size: 0.8125rem; }
+  .paper-home { margin: 2.75rem 0.75rem 0; padding-block: 2rem 2.5rem; }
+  .rows li:nth-child(n) { grid-template-columns: 1fr; gap: 1.25rem; }
+  .rows li + li { margin-top: 3rem; }
+  .rows li:nth-child(even) .words { order: 0; }
+  .photo { margin-inline: -0.5rem; padding: 0.375rem; }
+  .heroes { padding-top: 3.5rem; }
+  .heroes ul { grid-template-columns: repeat(3, 1fr); }
+  .heroes span { font-size: 1.0625rem; }
+  .heroes span:lang(ja) { font-size: 0.9375rem; }
+  .places { padding: 3.5rem 0.75rem 0; }
+  .places ul { grid-template-columns: repeat(2, 1fr); gap: 0.625rem; }
+  .places span { left: 0.375rem; bottom: 0.375rem; padding: 0.125rem 0.625rem 0.1875rem; font-size: 1rem; }
+  .end { padding-top: 3.5rem; }
   .paper-terms section p { grid-template-columns: 2.25rem 1fr; gap: 1rem; align-items: start; font-size: 1.0625rem; }
   .paper-terms section p::after { display: none; }
 }
@@ -676,7 +795,7 @@ footer a { color: var(--ochre); }
 }
 
 @media print {
-  .site-head, .peek, .path, body::before { display: none; }
+  .site-head, .peek, .path, .trailer, body::before { display: none; }
   main { padding: 0; }
   .paper { box-shadow: none; background: none; color: #000; }
 }

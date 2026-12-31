@@ -68,7 +68,7 @@ still read. Do not add briefs there, and do not move the art without changing th
 
 ```text
 apps/game/      Godot project (res:// root)
-apps/player-care/  Privacy, Terms and support pages the stores link to
+apps/player-care/  The public site: start page, and the Privacy, Terms and support pages the stores link to
 docs/           How the game works (game.md), setup, assets and licenses
 services/       Servers. analytics/ takes the opt-in play events; not deployed (see its README)
 notes/          Working notes
@@ -93,7 +93,7 @@ builds/         Build and footage output (not in git)
 | Controls | One floating joystick (full screen) — move. Attack is automatic; dash is a bottom-right button |
 | Package name | `com.crossplatformkorea.moonlitbeacon` — **do not change** even after the repo moved to `hyodotdev` (see below) |
 | Release | Direct-distribution Android APK + itch.io; Google Play and App Store after store review |
-| Public site | `moonlitbeacon.hyo.dev` — privacy, Terms, support |
+| Public site | `moonlitbeacon.hyo.dev` — start page, privacy, Terms, support |
 | Credits | Author credited as `Hyo Dev` |
 
 ---
@@ -444,8 +444,8 @@ and music `loop=true`.
 checks, so they drifted — lowercase `phase` passed locally and died only in
 CI.
 
-The public site is Firebase Hosting at `https://moonlitbeacon.hyo.dev`: privacy, Terms and support in five languages.
-The stores link to these pages, so their addresses must keep working. Sources and the deploy command are in
+The public site is Firebase Hosting at `https://moonlitbeacon.hyo.dev`: a start page with the trailer and store links, privacy, Terms and
+support, in five languages. The stores link to these pages, so their addresses must keep working. Sources and the deploy command are in
 `apps/player-care/README.md`.
 
 ## Commands used often
@@ -454,7 +454,7 @@ The stores link to these pages, so their addresses must keep working. Sources an
 pnpm godot:isolated --timeout 150 --script res://tests/test_x.gd   # one Godot run, throwaway HOME
 godot --path apps/game                                    # run the game
 godot --headless --path apps/game --quit                  # smoke-check (exit 0)
-pnpm player-care:build && pnpm player-care:check           # privacy, Terms and support pages
+pnpm player-care:build && pnpm player-care:check           # the public site
 
 pnpm android:build
 pnpm android:run

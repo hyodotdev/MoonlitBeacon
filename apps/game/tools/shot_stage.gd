@@ -12,7 +12,7 @@ extends Node
 ## sends the bullets back at that frame. `finish=60` throws a full finisher at that frame, `toss=1` has things thrown. `high=1212` makes
 ## the window taller, as on a tablet, `save=9` saves up nine pieces and lets them go out quickly, and `png=1` saves without loss. `chest=0..4` lets a small
 ## chest turn up beside the hero, who opens it from frame 60 on; the number is what is in it (`Treasures.Inside`), 5 is the big
-## moon chest and 6 the false one, whose first look is on frame 60. Lives in `tools/`, so it is never exported.
+## moon chest and 6 the false one, whose first look is on frame 60. `hud=0` leaves only the night. Lives in `tools/`, so it is never exported.
 
 const ARENA: PackedScene = preload("res://scenes/gameplay/arena.tscn")
 const PLACES: Array[String] = ["forest", "field", "camp", "frost", "marsh", "ruins"]
@@ -23,7 +23,7 @@ var _args: Dictionary = {
 	"every": "20", "count": "1", "guardian": "0", "walk": "0", "near": "", "beacon": "0",
 	"gate": "0", "tough": "6", "seed": "20261223", "wide": "1616", "elite": "0", "light": "0", "debug": "0", "fall": "0",
 	"hits": "0", "rain": "0", "solo": "", "answer": "0", "guards": "0", "lang": "en",
-	"finish": "0", "toss": "0", "high": "0", "png": "0", "save": "0", "chest": "",
+	"hud": "1", "finish": "0", "toss": "0", "high": "0", "png": "0", "save": "0", "chest": "",
 }
 var _arena: Node2D = null
 var _player: Node2D = null
@@ -64,6 +64,7 @@ func _run() -> void:
 	(_arena.get("_hud") as Node).call("set_banner_suppressed", true)
 	for debug: String in ["Ui/ArenaTools", "Ui/FrameMeter"]:
 		(_arena.get_node(debug) as CanvasItem).modulate.a = float(_args["debug"])
+	(_arena.get_node("Ui") as CanvasLayer).visible = _args["hud"] == "1"
 	var place: int = PLACES.find(_args["place"])
 	if place > 0:
 		var route: Array = _arena.get("_route")

@@ -29,6 +29,23 @@ export const LINKS = {
   issues: 'https://github.com/hyodotdev/MoonlitBeacon/issues',
 };
 
+// Where the game can be had. The end of the Play address tells the console that somebody came from this site.
+export const STORES = {
+  apple: 'https://apps.apple.com/app/id6796293839',
+  google: 'https://play.google.com/store/apps/details?id=com.crossplatformkorea.moonlitbeacon&referrer=utm_source%3Dwebsite%26utm_medium%3Dhome',
+};
+
+export const APP_STORE_ID = '6796293839';
+
+// The trailer in each language, on YouTube. They are unlisted there and also stand on the Play page.
+export const TRAILERS = {
+  en: 'SuPVpYm1tQc',
+  ko: '5MjxEzk0I3g',
+  ja: '5DfHzHMzFBg',
+  'zh-Hans': '7DJlrFBKVxI',
+  'zh-Hant': 'HjoSWPG82pc',
+};
+
 // Game Terms locale columns (apps/game/localization/gate_entry.csv header)
 // mapped onto site paths. Terms bodies are read from this CSV at build.
 export const GATE_LOCALES = {

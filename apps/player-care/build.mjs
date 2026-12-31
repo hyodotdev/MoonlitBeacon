@@ -10,12 +10,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
+  APP_STORE_ID,
   GATE_LOCALES,
   HREFLANG,
   LINKS,
   LOCALES,
   SITE_BASE,
+  STORES,
   SUPPORT_EMAIL,
+  TRAILERS,
 } from './content/shared.mjs';
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
@@ -27,6 +30,10 @@ const DIST_DIR = join(APP_DIR, 'dist');
 // Pictures and the handwriting, made by the two programs in tools/ and copied as they are.
 const ART_DIR = join(APP_DIR, 'art');
 const ART_FILES = readdirSync(ART_DIR).filter((name) => !name.startsWith('.')).sort();
+
+// The two programs of the site: one sends a visitor to the pages in the language of the browser, the other
+// starts the trailer in place. Everything can be read and reached without them.
+const SCRIPTS = ['language.js', 'trailer.js'];
 
 const CONTENT_MODULES = Object.fromEntries(
   LOCALES.map((locale) => [locale, `./content/${locale}.mjs`]),
@@ -112,6 +119,25 @@ export const TERMS_KEYS = [
   'gate.terms.p8',
 ];
 
+// Names of the heroes and the places as the game writes them, so the two never differ.
+const GAME_CSV_PATH = join(APP_DIR, '..', 'game', 'localization', 'moonlit.csv');
+const HEROES = ['warden', 'dancer', 'keeper', 'knight', 'eclipse', 'sage'];
+const PLACES = ['forest', 'field', 'camp', 'frost', 'marsh', 'ruins'];
+
+export function loadNames(csvText) {
+  const [header, ...rows] = parseCsv(csvText);
+  const byKey = new Map(rows.map((cells) => [cells[0], cells]));
+  const cell = (key, locale) => {
+    const value = byKey.get(key)?.[header.indexOf(GATE_LOCALES[locale])];
+    if (!value) throw new Error(`the game has no ${key} for ${locale}`);
+    return value;
+  };
+  return Object.fromEntries(LOCALES.map((locale) => [locale, {
+    heroes: HEROES.map((hero) => cell(`HERO_${hero.toUpperCase()}_NAME`, locale)),
+    places: PLACES.map((place) => cell(`WORLD_${place.toUpperCase()}`, locale)),
+  }]));
+}
+
 export function loadTerms(csvText) {
   const rows = parseCsv(csvText);
   const header = rows[0];
@@ -164,7 +190,7 @@ function alternates(kind) {
 
 // Some Japanese words are too long for one line under a beacon or on a phone: say where they may break.
 function breakable(label) {
-  return escapeHtml(label).replace(/プライバシー|講座・|烽火を灯す(?=エ)/u, '$&<wbr>');
+  return escapeHtml(label).replace(/プライバシー|攻撃は自動。/u, '$&<wbr>');
 }
 
 // The menu is the row of beacons on the ridge. The one of the open page burns.
@@ -184,20 +210,27 @@ ${item('support', content.navSupport, `${base}/support`)}
 </ul></nav>`;
 }
 
-function languageNav(content, locale, pagePath) {
-  // pagePath: '' (index) | 'privacy' | 'terms' | 'support'; links to the same page.
-  const items = LOCALES.map((target) => {
-    const href = pagePath === '' ? `/${target}/` : `/${target}/${pagePath}`;
-    const currentAttr = target === locale ? ' aria-current="page"' : '';
-    return `<li><a href="${href}"${currentAttr} hreflang="${HREFLANG[target]}" lang="${HREFLANG[target]}">${escapeHtml(content.languageNames[target])}</a></li>`;
+// The language comes from the browser. These quiet links are for whoever wants another one, and for search engines.
+function footerBlock(content, locale, kind) {
+  // kind: '' (start page) | 'privacy' | 'terms' | 'support'; a language leads to the same page.
+  const base = locale === null ? '' : `/${locale}`;
+  const pages = kind === ''
+    ? `<ul class="foot-pages">
+<li><a href="${base}/privacy">${escapeHtml(content.navPrivacy)}</a></li>
+<li><a href="${base}/terms">${escapeHtml(content.navTerms)}</a></li>
+<li><a href="${base}/support">${escapeHtml(content.navSupport)}</a></li>
+</ul>
+`
+    : '';
+  const languages = LOCALES.map((target) => {
+    const currentAttr = target === content.lang ? ' aria-current="true"' : '';
+    return `<li><a href="/${target}/${kind}"${currentAttr} hreflang="${HREFLANG[target]}" lang="${HREFLANG[target]}">${escapeHtml(content.languageNames[target])}</a></li>`;
   }).join('\n');
-  return `<nav class="lang-nav" aria-label="${escapeHtml(content.navLanguageLabel)}"><details><summary><span class="lang-label">${escapeHtml(content.navLanguageLabel)}</span> ${escapeHtml(content.languageNames[locale])}</summary><ul>
-${items}
-</ul></details></nav>`;
-}
-
-function footerBlock(content) {
-  return `<footer><p>${escapeHtml(content.footerContact)}: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p><p>${escapeHtml(content.footerRights)} \u00b7 v${escapeHtml(GAME_VERSION)}</p></footer>`;
+  return `<footer>
+${pages}<ul class="foot-languages" aria-label="${escapeHtml(content.navLanguageLabel)}">
+${languages}
+</ul>
+<p>${escapeHtml(content.footerContact)}: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p><p>${escapeHtml(content.footerRights)}, v${escapeHtml(GAME_VERSION)}</p></footer>`;
 }
 
 // A policy numbers its parts; support puts a picture in front of each instead.
@@ -241,9 +274,9 @@ ${items}
 }
 
 function pageShell({
-  lang, kind, title, description, canonical, alternatesHtml, skipText,
-  brandHref, brandName, brandSub, navHtml, langNavHtml, mainHtml, footerHtml,
+  lang, kind, title, description, canonical, alternatesHtml, skipText, headHtml, mainHtml, footerHtml, choosesLanguage = false,
 }) {
+  const home = kind === 'home';
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -252,23 +285,22 @@ function pageShell({
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="theme-color" content="#191733">
+<meta property="og:type" content="website">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:image" content="${SITE_BASE}/art/icon.png">
-<link rel="canonical" href="${canonical}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${SITE_BASE}/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+${home ? `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}">\n` : ''}<link rel="canonical" href="${canonical}">
 ${alternatesHtml}
 <link rel="icon" href="/art/icon.png">
-<link rel="stylesheet" href="/styles.css">
-</head>
+${choosesLanguage ? '<script src="/language.js"></script>\n' : ''}<link rel="stylesheet" href="/styles.css">
+${home ? '<script src="/trailer.js" defer></script>\n' : ''}</head>
 <body class="page-${kind}">
 <a class="skip" href="#main">${escapeHtml(skipText)}</a>
-<header class="site-head">
-<div class="top">
-<a class="brand" href="${brandHref}"><img src="/art/icon.png" alt="" width="44" height="44"><span><span class="brand-name">${escapeHtml(brandName)}</span><span class="brand-sub">${escapeHtml(brandSub)}</span></span></a>
-${langNavHtml}
-</div>
-${navHtml}
-</header>
+${headHtml}
 <main id="main">
 ${mainHtml}
 </main>
@@ -276,6 +308,16 @@ ${footerHtml}
 </body>
 </html>
 `;
+}
+
+// The night with the row of beacons, over every page but the start page.
+function siteHead(content, locale, current) {
+  return `<header class="site-head">
+<div class="top">
+<a class="brand" href="${locale === null ? '' : `/${locale}`}/"><img src="/art/icon.png" alt="" width="44" height="44"><span><span class="brand-name">${escapeHtml(content.gameName)}</span><span class="brand-sub">${escapeHtml(content.homeName)}</span></span></a>
+</div>
+${navBlock(content, locale, current)}
+</header>`;
 }
 
 // The page heading leaves out the name of the game, which stands right above it.
@@ -298,172 +340,132 @@ ${body}
 </article>`;
 }
 
-const FEATURE_ART = ['beacon_on', 'chest', 'sharp_moon'];
-const HEROES = ['warden', 'dancer', 'keeper', 'knight', 'eclipse', 'sage'];
+function storeLinks(content) {
+  return `<ul class="stores">
+${['apple', 'google'].map((store) => (
+    `<li><a class="store" href="${escapeHtml(STORES[store])}"><span class="on">${escapeHtml(content.homeStores[store].on)}</span><span class="label">${escapeHtml(content.homeStores[store].label)}</span></a></li>`
+  )).join('\n')}
+</ul>`;
+}
 
-function homeMain(content, heading, linksHtml = '') {
-  const features = content.homeFeatures.map((feature, index) => (
-    `<li>${art(FEATURE_ART[index], 88)}<h2>${escapeHtml(feature.h)}</h2><p>${escapeHtml(feature.p)}</p></li>`
-  )).join('\n');
-  return `<div class="paper paper-home">
-<div class="peek peek-row" aria-hidden="true">${HEROES.map((hero) => art(`hero_${hero}`, 132)).join('')}</div>
-<div class="intro"><h1>${escapeHtml(heading)}</h1>
+// The night of the title screen with the name in its sky.
+function homeHead(content) {
+  return `<header class="title">
+<picture><source media="(max-width: 40rem)" srcset="/art/title_tall.webp" width="960" height="1011"><img src="/art/title_wide.webp" alt="" width="2240" height="1280" fetchpriority="high"></picture>
+<div class="title-words"><h1>${escapeHtml(content.gameName)}</h1>
 <p class="tagline">${breakable(content.homeTag)}</p>
-<p class="lede">${escapeHtml(content.homeLede)}</p></div>
-<ul class="features">
-${features}
-</ul>${linksHtml}
-</div>`;
+${storeLinks(content)}
+<p class="free">${escapeHtml(content.homeFree)}</p></div>
+</header>`;
+}
+
+const ROW_ART = ['row_dodge', 'row_beacon', 'row_blades'];
+const VILLAGERS = ['sol', 'postman', 'oki', 'boatman', 'ricecake'];
+
+function homeMain(content, names) {
+  const video = TRAILERS[content.lang];
+  const lazy = ' loading="lazy"';
+  const rows = content.homeRows.map((row, index) => {
+    const picture = index < ROW_ART.length
+      ? `<div class="photo"><img src="/art/${ROW_ART[index]}.webp" alt="" width="1100" height="674"${lazy}></div>`
+      : `<div class="villagers" aria-hidden="true">${VILLAGERS.map((who) => art(`face_${who}`, 200, lazy)).join('')}</div>`;
+    return `<li>${picture}<div class="words"><h2>${escapeHtml(row.h)}</h2><p>${escapeHtml(row.p)}</p></div></li>`;
+  }).join('\n');
+  const heroes = HEROES.map((hero, index) => `<li>${art(`hero_${hero}`, 160, lazy)}<span>${escapeHtml(names.heroes[index])}</span></li>`).join('\n');
+  const places = PLACES.map((place, index) => (
+    `<li><img src="/art/place_${place}.webp" alt="" width="720" height="445"${lazy}><span>${escapeHtml(names.places[index])}</span></li>`
+  )).join('\n');
+  return `<section class="trailer" aria-labelledby="trailer"><h2 id="trailer" class="heard">${escapeHtml(content.homeTrailer.h)}</h2>
+<div class="screen"><a href="https://www.youtube.com/watch?v=${video}" data-trailer="${video}"><img src="/art/trailer.webp" alt="" width="1280" height="720"><span class="play"><span class="label">${escapeHtml(content.homeTrailer.play)}</span><span class="note">${escapeHtml(content.homeTrailer.note)}</span></span></a></div></section>
+<div class="paper paper-home">
+<ul class="rows">
+${rows}
+</ul>
+<section class="heroes" aria-labelledby="heroes"><h2 id="heroes">${escapeHtml(content.homeHeroes.h)}</h2>
+<p>${escapeHtml(content.homeHeroes.p)}</p>
+<ul>
+${heroes}
+</ul></section>
+</div>
+<section class="places" aria-labelledby="places"><h2 id="places">${escapeHtml(content.homePlaces)}</h2>
+<ul>
+${places}
+</ul></section>
+<section class="end" aria-labelledby="get"><h2 id="get">${escapeHtml(content.homeEnd.h)}</h2>
+${storeLinks(content)}
+<p>${escapeHtml(content.homeEnd.p)}</p></section>`;
 }
 
 export async function renderPages() {
   const content = await loadContent();
   const terms = loadTerms(readFileSync(GATE_CSV_PATH, 'utf8'));
+  const names = loadNames(readFileSync(GAME_CSV_PATH, 'utf8'));
   const pages = new Map(); // clean route -> { file bodies per output path, lang }
 
   const emit = (cleanRoute, outputs, body) => {
     pages.set(cleanRoute, { outputs, body });
   };
 
-  // Root chooser (English, x-default).
-  {
-    const en = content.en;
-    const languages = LOCALES.map((locale) => {
-      const strings = content[locale];
-      return `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(strings.languageNames[locale])}</a><span class="title">${escapeHtml(strings.gameName)}</span></li>`;
-    }).join('\n');
-    const main = homeMain(en, en.gameName, `\n<ul class="languages">\n${languages}\n</ul>`);
-    const nav = navBlock(en, null, 'home');
-    const lang = languageNav(en, 'en', '');
-    emit('/', ['index.html'], pageShell({
-      lang: 'en',
-      kind: 'home',
-      title: en.homeTitle,
-      description: en.homeLede,
-      canonical: `${SITE_BASE}/`,
-      alternatesHtml: alternates('index'),
-      skipText: en.skip,
-      brandHref: '/',
-      brandName: en.gameName,
-      brandSub: en.homeName,
-      navHtml: nav,
-      langNavHtml: lang,
-      mainHtml: main,
-      footerHtml: footerBlock(en),
-    }));
-  }
+  const home = (strings, locale) => pageShell({
+    lang: strings.lang,
+    kind: 'home',
+    title: strings.homeTitle,
+    description: strings.homeDescription,
+    canonical: `${SITE_BASE}/${locale === null ? '' : `${locale}/`}`,
+    alternatesHtml: alternates('index'),
+    skipText: strings.skip,
+    headHtml: homeHead(strings),
+    mainHtml: homeMain(strings, names[strings.lang]),
+    footerHtml: footerBlock(strings, locale, ''),
+    choosesLanguage: locale === null,
+  });
+  const article = (strings, locale, kind) => pageShell({
+    lang: strings.lang,
+    kind,
+    title: strings[`${kind}Title`],
+    description: strings[`${kind}Lede`],
+    canonical: `${SITE_BASE}${locale === null ? '' : `/${locale}`}/${kind}`,
+    alternatesHtml: alternates(kind),
+    skipText: strings.skip,
+    headHtml: siteHead(strings, locale, kind),
+    mainHtml: articleMain(strings, { kind, sections: strings[`${kind}Sections`], terms: terms[strings.lang] }),
+    footerHtml: footerBlock(strings, locale, kind),
+    choosesLanguage: locale === null,
+  });
 
-  // x-default privacy/support/terms: full English bodies.
+  // Without a language in the address: English, and the browser of somebody who reads another of the
+  // five languages goes on to that one.
+  emit('/', ['index.html'], home(content.en, null));
   for (const kind of ['privacy', 'support', 'terms']) {
-    const en = content.en;
-    const title = en[`${kind}Title`];
-    const lede = en[`${kind}Lede`];
-    const main = articleMain(en, {
-      kind,
-      sections: en[`${kind}Sections`],
-      terms: terms.en,
-    });
-    const nav = navBlock(en, null, kind);
-    const lang = languageNav(en, 'en', kind);
-    emit(`/${kind}`, [`${kind}.html`, `${kind}/index.html`], pageShell({
-      lang: 'en',
-      kind,
-      title,
-      description: lede,
-      canonical: `${SITE_BASE}/${kind}`,
-      alternatesHtml: alternates(kind),
-      skipText: en.skip,
-      brandHref: '/',
-      brandName: en.gameName,
-      brandSub: en.homeName,
-      navHtml: nav,
-      langNavHtml: lang,
-      mainHtml: main,
-      footerHtml: footerBlock(en),
-    }));
+    emit(`/${kind}`, [`${kind}.html`, `${kind}/index.html`], article(content.en, null, kind));
   }
 
-  // Locale indexes and the 15 localized pages.
+  // The start page and the three others in each language.
   for (const locale of LOCALES) {
-    const strings = content[locale];
-    const indexMain = homeMain(strings, strings.gameName);
-    const indexNav = navBlock(strings, locale, 'home');
-    const indexLang = languageNav(strings, locale, '');
-    emit(`/${locale}/`, [`${locale}.html`, `${locale}/index.html`], pageShell({
-      lang: strings.lang,
-      kind: 'home',
-      title: strings.homeTitle,
-      description: strings.homeLede,
-      canonical: `${SITE_BASE}/${locale}/`,
-      alternatesHtml: alternates('index'),
-      skipText: strings.skip,
-      brandHref: `/${locale}/`,
-      brandName: strings.gameName,
-      brandSub: strings.homeName,
-      navHtml: indexNav,
-      langNavHtml: indexLang,
-      mainHtml: indexMain,
-      footerHtml: footerBlock(strings),
-    }));
-
+    emit(`/${locale}/`, [`${locale}.html`, `${locale}/index.html`], home(content[locale], locale));
     for (const kind of ['privacy', 'support', 'terms']) {
-      const title = strings[`${kind}Title`];
-      const lede = strings[`${kind}Lede`];
-      const main = articleMain(strings, {
-        kind,
-        sections: strings[`${kind}Sections`],
-        terms: terms[locale],
-      });
-      const nav = navBlock(strings, locale, kind);
-      const langNav = languageNav(strings, locale, kind);
-      emit(`/${locale}/${kind}`, [`${locale}/${kind}.html`, `${locale}/${kind}/index.html`], pageShell({
-        lang: strings.lang,
-        kind,
-        title,
-        description: lede,
-        canonical: `${SITE_BASE}/${locale}/${kind}`,
-        alternatesHtml: alternates(kind),
-        skipText: strings.skip,
-        brandHref: `/${locale}/`,
-        brandName: strings.gameName,
-        brandSub: strings.homeName,
-        navHtml: nav,
-        langNavHtml: langNav,
-        mainHtml: main,
-        footerHtml: footerBlock(strings),
-      }));
+      emit(`/${locale}/${kind}`, [`${locale}/${kind}.html`, `${locale}/${kind}/index.html`], article(content[locale], locale, kind));
     }
   }
 
-  // Not-found page (English, links every locale index).
+  // Not-found page (English).
   {
     const en = content.en;
-    const links = LOCALES.map((locale) => (
-      `<li lang="${HREFLANG[locale]}"><a class="language" href="/${locale}/">${escapeHtml(content[locale].languageNames[locale])}</a><span class="title">${escapeHtml(content[locale].gameName)}</span></li>`
-    )).join('\n');
-    const main = `<div class="paper paper-home">
-<div class="peek" aria-hidden="true">${art('face_lost', 200)}</div>
-<div class="intro"><h1>Page not found</h1>
-<p class="lede">This address has no privacy, support, or terms page. Start from a language below.</p></div>
-<ul class="languages">
-${links}
-</ul>
-</div>`;
     emit('/404.html', ['404.html'], pageShell({
       lang: 'en',
-      kind: 'home',
-      title: 'Page not found — Moonlit Beacon',
-      description: 'This address has no privacy, support, or terms page.',
+      kind: 'lost',
+      title: 'Page not found: Moonlit Beacon',
+      description: 'There is no page at this address.',
       canonical: `${SITE_BASE}/404.html`,
       alternatesHtml: alternates('index'),
       skipText: en.skip,
-      brandHref: '/',
-      brandName: en.gameName,
-      brandSub: en.homeName,
-      navHtml: navBlock(en, null, null),
-      langNavHtml: languageNav(en, 'en', ''),
-      mainHtml: main,
-      footerHtml: footerBlock(en),
+      headHtml: siteHead(en, null, null),
+      mainHtml: `<div class="paper paper-lost">
+<div class="peek" aria-hidden="true">${art('face_lost', 200)}</div>
+<div class="intro"><h1>Page not found</h1>
+<p class="lede">There is no page at this address. <a href="/">Go to the start page</a></p></div>
+</div>`,
+      footerHtml: footerBlock(en, null, ''),
     }));
   }
 
@@ -471,7 +473,7 @@ ${links}
 }
 
 export function expectedOutputs(pages) {
-  const outputs = ['styles.css', ...ART_FILES.map((name) => `art/${name}`)];
+  const outputs = ['styles.css', ...SCRIPTS, ...ART_FILES.map((name) => `art/${name}`)];
   for (const { outputs: pageOutputs } of pages.values()) {
     outputs.push(...pageOutputs);
   }
@@ -491,6 +493,7 @@ export async function build(outDir) {
   }
   const css = readFileSync(join(APP_DIR, 'styles.css'), 'utf8');
   writeFileSync(join(outDir, 'styles.css'), css, 'utf8');
+  for (const name of SCRIPTS) copyFileSync(join(APP_DIR, name), join(outDir, name));
   mkdirSync(join(outDir, 'art'), { recursive: true });
   for (const name of ART_FILES) copyFileSync(join(ART_DIR, name), join(outDir, 'art', name));
   return pages;
@@ -586,7 +589,14 @@ const SUPPORT_LOCALE = {
   'zh-Hant': ['恢復購買', '殿堂', '已使用的繼續金幣不能恢復'],
 };
 
-const OUTBOUND_ALLOWLIST = new Set(Object.values(LINKS));
+const OUTBOUND_ALLOWLIST = new Set([
+  ...Object.values(LINKS),
+  ...Object.values(STORES),
+  ...Object.values(TRAILERS).map((video) => `https://www.youtube.com/watch?v=${video}`),
+]);
+
+// The only programs a page may load, each in its one form.
+const SCRIPT_TAGS = ['<script src="/language.js"></script>', '<script src="/trailer.js" defer></script>'];
 
 const BALANCED_TAGS = ['html', 'head', 'body', 'header', 'main', 'footer', 'nav', 'table', 'ul'];
 
@@ -707,7 +717,7 @@ export async function checkBuilt(outDir) {
         problems.push(`${where}: <${tag}> opens ${opens}, closes ${closes}`);
       }
     }
-    const claims = KEPT_DAYS.reduce((rest, kept) => rest.replaceAll(kept, ''), text);
+    const claims = [...KEPT_DAYS, ...SCRIPT_TAGS].reduce((rest, kept) => rest.replaceAll(kept, ''), text);
     for (const [pattern, label] of FORBIDDEN) {
       if (pattern.test(claims)) problems.push(`${where}: ${label}`);
     }
@@ -751,7 +761,7 @@ export async function checkBuilt(outDir) {
 
     // Links: local targets must resolve; outbound must be allowlisted.
     for (const match of text.matchAll(/(?:href|src)="([^"]+)"/gu)) {
-      const href = match[1];
+      const href = match[1].replaceAll('&amp;', '&');
       if (href.startsWith('#')) continue;
       if (href.startsWith('mailto:')) {
         if (href !== `mailto:${SUPPORT_EMAIL}`) {

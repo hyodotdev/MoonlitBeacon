@@ -178,7 +178,7 @@ MoonlitBeacon/
       shaders/             # light, ink, water
       tools/               # the bot that plays, and the cameras
       tests/
-    player-care/           # the support pages
+    player-care/           # the public site
   docs/                    # how the game works, and its assets
   services/analytics/      # receives the play statistics
   builds/                  # build output           (gitignored)

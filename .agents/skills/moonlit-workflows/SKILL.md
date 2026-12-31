@@ -33,7 +33,7 @@ The top-down action game **Moonlit Beacon** built in Godot 4.7.1 (2D rules under
 
 ```text
 apps/game/      Godot project (res:// root)
-apps/player-care/  Privacy, Terms and support pages the stores link to
+apps/player-care/  The public site: start page, and the Privacy, Terms and support pages the stores link to
 docs/           How the game works, setup, assets and licenses
 notes/          Plans, release and growth records
 _downloads/     Original asset ZIPs    (not in git)

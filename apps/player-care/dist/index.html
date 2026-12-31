@@ -3,12 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moonlit Beacon — Player Care</title>
-<meta name="description" content="Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end.">
+<title>Moonlit Beacon: a 3D survival game about dodging</title>
+<meta name="description" content="Your hero attacks, you do the dodging. A free 3D bullet-hell survival game for iPhone and Android with thirty nights of story, no ads, and no need for the internet.">
 <meta name="theme-color" content="#191733">
-<meta property="og:title" content="Moonlit Beacon — Player Care">
-<meta property="og:description" content="Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end.">
-<meta property="og:image" content="https://moonlitbeacon.hyo.dev/art/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Moonlit Beacon: a 3D survival game about dodging">
+<meta property="og:description" content="Your hero attacks, you do the dodging. A free 3D bullet-hell survival game for iPhone and Android with thirty nights of story, no ads, and no need for the internet.">
+<meta property="og:url" content="https://moonlitbeacon.hyo.dev/">
+<meta property="og:image" content="https://moonlitbeacon.hyo.dev/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6796293839">
 <link rel="canonical" href="https://moonlitbeacon.hyo.dev/">
 <link rel="alternate" hreflang="en" href="https://moonlitbeacon.hyo.dev/en/">
 <link rel="alternate" hreflang="ko" href="https://moonlitbeacon.hyo.dev/ko/">
@@ -17,48 +23,72 @@
 <link rel="alternate" hreflang="zh-Hant" href="https://moonlitbeacon.hyo.dev/zh-Hant/">
 <link rel="alternate" hreflang="x-default" href="https://moonlitbeacon.hyo.dev/">
 <link rel="icon" href="/art/icon.png">
+<script src="/language.js"></script>
 <link rel="stylesheet" href="/styles.css">
+<script src="/trailer.js" defer></script>
 </head>
 <body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head">
-<div class="top">
-<a class="brand" href="/"><img src="/art/icon.png" alt="" width="44" height="44"><span><span class="brand-name">Moonlit Beacon</span><span class="brand-sub">Player Care</span></span></a>
-<nav class="lang-nav" aria-label="Language"><details><summary><span class="lang-label">Language</span> English</summary><ul>
-<li><a href="/en/" aria-current="page" hreflang="en" lang="en">English</a></li>
+<header class="title">
+<picture><source media="(max-width: 40rem)" srcset="/art/title_tall.webp" width="960" height="1011"><img src="/art/title_wide.webp" alt="" width="2240" height="1280" fetchpriority="high"></picture>
+<div class="title-words"><h1>Moonlit Beacon</h1>
+<p class="tagline">Your hero attacks. You do the dodging.</p>
+<ul class="stores">
+<li><a class="store" href="https://apps.apple.com/app/id6796293839"><span class="on">iPhone and iPad</span><span class="label">Get it on the App Store</span></a></li>
+<li><a class="store" href="https://play.google.com/store/apps/details?id=com.crossplatformkorea.moonlitbeacon&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome"><span class="on">Android</span><span class="label">Get it on Google Play</span></a></li>
+</ul>
+<p class="free">Free, with no ads. It plays without the internet too.</p></div>
+</header>
+<main id="main">
+<section class="trailer" aria-labelledby="trailer"><h2 id="trailer" class="heard">Trailer</h2>
+<div class="screen"><a href="https://www.youtube.com/watch?v=SuPVpYm1tQc" data-trailer="SuPVpYm1tQc"><img src="/art/trailer.webp" alt="" width="1280" height="720"><span class="play"><span class="label">Watch the trailer</span><span class="note">39 seconds, on YouTube</span></span></a></div></section>
+<div class="paper paper-home">
+<ul class="rows">
+<li><div class="photo"><img src="/art/row_dodge.webp" alt="" width="1100" height="674" loading="lazy"></div><div class="words"><h2>Slip between the bullets</h2><p>One thumb moves you, and the attacks go out by themselves. Dash right before something hits you and the night slows down for a moment, so your next strike lands harder.</p></div></li>
+<li><div class="photo"><img src="/art/row_beacon.webp" alt="" width="1100" height="674" loading="lazy"></div><div class="words"><h2>Light the beacons again</h2><p>Three lit beacons wake the Guardian of the land. Light one gently and it simply burns. Let it roar and spirits come running, but the gifts are bigger.</p></div></li>
+<li><div class="photo"><img src="/art/row_blades.webp" alt="" width="1100" height="674" loading="lazy"></div><div class="words"><h2>Throw all your blades at once</h2><p>Blades gather around you while you fight. Run them into something right away, or save up six and let them all go in one finisher.</p></div></li>
+<li><div class="villagers" aria-hidden="true"><img src="/art/face_sol.webp" alt="" width="200" height="200" loading="lazy"><img src="/art/face_postman.webp" alt="" width="200" height="200" loading="lazy"><img src="/art/face_oki.webp" alt="" width="200" height="200" loading="lazy"><img src="/art/face_boatman.webp" alt="" width="200" height="200" loading="lazy"><img src="/art/face_ricecake.webp" alt="" width="200" height="200" loading="lazy"></div><div class="words"><h2>Someone in our village put them out</h2><p>Nari has been missing for three days. Walk thirty nights and listen to what the villagers tell you. The hero you play is a suspect too.</p></div></li>
+</ul>
+<section class="heroes" aria-labelledby="heroes"><h2 id="heroes">Six heroes</h2>
+<p>The Moonlit Warden is with you from the start and can see every night of the story. The other five are sold in the shop, and each one fights differently.</p>
+<ul>
+<li><img src="/art/hero_warden.webp" alt="" width="160" height="160" loading="lazy"><span>Moonlit Warden</span></li>
+<li><img src="/art/hero_dancer.webp" alt="" width="160" height="160" loading="lazy"><span>Shadow Dancer</span></li>
+<li><img src="/art/hero_keeper.webp" alt="" width="160" height="160" loading="lazy"><span>Beacon Keeper</span></li>
+<li><img src="/art/hero_knight.webp" alt="" width="160" height="160" loading="lazy"><span>Silver Moon Knight</span></li>
+<li><img src="/art/hero_eclipse.webp" alt="" width="160" height="160" loading="lazy"><span>Eclipse Mage</span></li>
+<li><img src="/art/hero_sage.webp" alt="" width="160" height="160" loading="lazy"><span>Constellation Sage</span></li>
+</ul></section>
+</div>
+<section class="places" aria-labelledby="places"><h2 id="places">Nights in six places</h2>
+<ul>
+<li><img src="/art/place_forest.webp" alt="" width="720" height="445" loading="lazy"><span>Night Forest</span></li>
+<li><img src="/art/place_field.webp" alt="" width="720" height="445" loading="lazy"><span>Moonlit Field</span></li>
+<li><img src="/art/place_camp.webp" alt="" width="720" height="445" loading="lazy"><span>Abandoned Camp</span></li>
+<li><img src="/art/place_frost.webp" alt="" width="720" height="445" loading="lazy"><span>Frost Pass</span></li>
+<li><img src="/art/place_marsh.webp" alt="" width="720" height="445" loading="lazy"><span>Mirewood Marsh</span></li>
+<li><img src="/art/place_ruins.webp" alt="" width="720" height="445" loading="lazy"><span>Moonlit Ruins</span></li>
+</ul></section>
+<section class="end" aria-labelledby="get"><h2 id="get">Play it for free</h2>
+<ul class="stores">
+<li><a class="store" href="https://apps.apple.com/app/id6796293839"><span class="on">iPhone and iPad</span><span class="label">Get it on the App Store</span></a></li>
+<li><a class="store" href="https://play.google.com/store/apps/details?id=com.crossplatformkorea.moonlitbeacon&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhome"><span class="on">Android</span><span class="label">Get it on Google Play</span></a></li>
+</ul>
+<p>Five heroes, beacon colors and coins for carrying on are sold in the game. You can play to the end without buying any of them.</p></section>
+</main>
+<footer>
+<ul class="foot-pages">
+<li><a href="/privacy">Privacy Policy</a></li>
+<li><a href="/terms">Terms</a></li>
+<li><a href="/support">Support</a></li>
+</ul>
+<ul class="foot-languages" aria-label="Language">
+<li><a href="/en/" aria-current="true" hreflang="en" lang="en">English</a></li>
 <li><a href="/ko/" hreflang="ko" lang="ko">한국어</a></li>
 <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
 <li><a href="/zh-Hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
 <li><a href="/zh-Hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
-</ul></details></nav>
-</div>
-<nav class="ridge" aria-label="Pages"><ul>
-<li><a href="/" aria-current="page"><span class="beacon" aria-hidden="true"><img src="/art/beacon_off.webp" alt="" width="64" height="64"><img src="/art/beacon_on.webp" alt="" width="64" height="64" class="lit"></span><span class="name">Home</span></a></li>
-<li><a href="/privacy"><span class="beacon" aria-hidden="true"><img src="/art/beacon_off.webp" alt="" width="64" height="64"><img src="/art/beacon_on.webp" alt="" width="64" height="64" class="lit"></span><span class="name">Privacy Policy</span></a></li>
-<li><a href="/terms"><span class="beacon" aria-hidden="true"><img src="/art/beacon_off.webp" alt="" width="64" height="64"><img src="/art/beacon_on.webp" alt="" width="64" height="64" class="lit"></span><span class="name">Terms</span></a></li>
-<li><a href="/support"><span class="beacon" aria-hidden="true"><img src="/art/beacon_off.webp" alt="" width="64" height="64"><img src="/art/beacon_on.webp" alt="" width="64" height="64" class="lit"></span><span class="name">Support</span></a></li>
-</ul></nav>
-</header>
-<main id="main">
-<div class="paper paper-home">
-<div class="peek peek-row" aria-hidden="true"><img src="/art/hero_warden.webp" alt="" width="132" height="132"><img src="/art/hero_dancer.webp" alt="" width="132" height="132"><img src="/art/hero_keeper.webp" alt="" width="132" height="132"><img src="/art/hero_knight.webp" alt="" width="132" height="132"><img src="/art/hero_eclipse.webp" alt="" width="132" height="132"><img src="/art/hero_sage.webp" alt="" width="132" height="132"></div>
-<div class="intro"><h1>Moonlit Beacon</h1>
-<p class="tagline">Relic-powered survival</p>
-<p class="lede">Nari is gone and someone in our village put out the beacons. Light the road, lull the Guardians and solve thirty nights, then go on without end.</p></div>
-<ul class="features">
-<li><img src="/art/beacon_on.webp" alt="" width="88" height="88"><h2>Light three beacons</h2><p>Walk the night road, light all three beacons, and lull the Guardian who waits at the end.</p></li>
-<li><img src="/art/chest.webp" alt="" width="88" height="88"><h2>Relics shape your weapon</h2><p>Every relic you pick changes how you fight. No two nights build the same weapon.</p></li>
-<li><img src="/art/sharp_moon.webp" alt="" width="88" height="88"><h2>Thirty nights of story</h2><p>Talk with the people of the village and find out why Nari disappeared.</p></li>
 </ul>
-<ul class="languages">
-<li lang="en"><a class="language" href="/en/">English</a><span class="title">Moonlit Beacon</span></li>
-<li lang="ko"><a class="language" href="/ko/">한국어</a><span class="title">달빛 봉화</span></li>
-<li lang="ja"><a class="language" href="/ja/">日本語</a><span class="title">月明かりの烽火</span></li>
-<li lang="zh-Hans"><a class="language" href="/zh-Hans/">简体中文</a><span class="title">月光烽火</span></li>
-<li lang="zh-Hant"><a class="language" href="/zh-Hant/">繁體中文</a><span class="title">月光烽火</span></li>
-</ul>
-</div>
-</main>
-<footer><p>Questions: <a href="mailto:hyo@hyo.dev">hyo@hyo.dev</a></p><p>© 2026 Hyo Jang, Hyo Dev · v5.4.0</p></footer>
+<p>Questions: <a href="mailto:hyo@hyo.dev">hyo@hyo.dev</a></p><p>© 2026 Hyo Jang, Hyo Dev, v5.4.0</p></footer>
 </body>
 </html>

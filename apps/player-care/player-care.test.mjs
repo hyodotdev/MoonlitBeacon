@@ -6,8 +6,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { GAME_VERSION, GATE_CSV_PATH, build, checkBuilt, compareTrees, expectedOutputs, loadTerms, renderPages } from './build.mjs';
-import { LINKS, LOCALES, SITE_BASE } from './content/shared.mjs';
+import { LINKS, LOCALES, SITE_BASE, STORES, TRAILERS } from './content/shared.mjs';
 import { FONT_PATH, subsetBody, unpackBody } from './tools/build-font.mjs';
 
 const RETENTION_TOKENS = {
@@ -121,8 +122,8 @@ test('renders every route plus the stylesheet and the pictures', async () => {
   const { dir, pages } = await freshBuild();
   try {
     const outputs = expectedOutputs(pages);
-    // 1 root + 3 x-default x2 + 5 locale indexes x2 + 15 localized x2 + 404 + css
-    assert.equal(outputs.filter((output) => !output.startsWith('art/')).length, 1 + 6 + 10 + 30 + 1 + 1);
+    // 1 root + 3 x-default x2 + 5 locale indexes x2 + 15 localized x2 + 404 + css + two scripts
+    assert.equal(outputs.filter((output) => !output.startsWith('art/')).length, 1 + 6 + 10 + 30 + 1 + 1 + 2);
     assert.ok(outputs.includes('art/hand.woff2'));
     assert.ok(outputs.includes('en/privacy.html'));
     assert.ok(outputs.includes('zh-Hant/support/index.html'));
@@ -177,6 +178,69 @@ test('a day count that nothing keeps is refused', async () => {
     assert.ok(text.includes('deleted after 90 days'));
     writeFileSync(page, text.replace('deleted after 90 days', 'deleted after 60 days'));
     await assert.rejects(checkBuilt(dir), /en\/privacy\.html: invented day-count deadline/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Runs the program of the pages without a language and says where it sends the visitor, if anywhere.
+function sentTo(languages, pathname = '/') {
+  let target = null;
+  runInNewContext(readFileSync(new URL('./language.js', import.meta.url), 'utf8'), {
+    navigator: { languages },
+    location: { pathname, search: '?a=1', hash: '#b', replace: (to) => { target = to; } },
+  });
+  return target;
+}
+
+test('the browser chooses the language, and an English one stays', () => {
+  assert.equal(sentTo(['ko-KR', 'en-US']), '/ko/?a=1#b');
+  assert.equal(sentTo(['ja']), '/ja/?a=1#b');
+  assert.equal(sentTo(['zh-CN']), '/zh-Hans/?a=1#b');
+  assert.equal(sentTo(['zh']), '/zh-Hans/?a=1#b');
+  assert.equal(sentTo(['zh-Hans-HK']), '/zh-Hans/?a=1#b');
+  assert.equal(sentTo(['zh-TW']), '/zh-Hant/?a=1#b');
+  assert.equal(sentTo(['zh-Hant-TW']), '/zh-Hant/?a=1#b');
+  assert.equal(sentTo(['zh-HK']), '/zh-Hant/?a=1#b');
+  assert.equal(sentTo(['fr-FR', 'ko']), '/ko/?a=1#b');
+  assert.equal(sentTo(['ko'], '/privacy'), '/ko/privacy?a=1#b');
+  for (const stays of [['en-US', 'ko'], ['fr'], []]) assert.equal(sentTo(stays), null);
+});
+
+test('only pages without a language in their address look at the browser', async () => {
+  const { dir, pages } = await freshBuild();
+  try {
+    const looking = [...pages].filter(([, { body }]) => body.includes('/language.js')).map(([route]) => route);
+    assert.deepEqual(looking.sort(), ['/', '/privacy', '/support', '/terms']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every start page has its own trailer and both stores, twice', async () => {
+  const { dir, pages } = await freshBuild();
+  try {
+    assert.equal(new Set(Object.values(TRAILERS)).size, LOCALES.length);
+    for (const locale of LOCALES) {
+      const { body } = pages.get(`/${locale}/`);
+      assert.ok(body.includes(`data-trailer="${TRAILERS[locale]}"`), locale);
+      assert.ok(body.includes(`href="https://www.youtube.com/watch?v=${TRAILERS[locale]}"`), locale);
+      for (const store of Object.values(STORES)) {
+        assert.equal(decodeHtmlEntities(body).split(`href="${store}"`).length - 1, 2, `${locale} ${store}`);
+      }
+      assert.ok(!body.includes('<iframe'), `${locale} asks nothing of YouTube by itself`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a program that is not one of ours is refused', async () => {
+  const { dir } = await freshBuild();
+  try {
+    const page = join(dir, 'ko', 'index.html');
+    writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', '<script src="/art/other.js"></script></head>'));
+    await assert.rejects(checkBuilt(dir), /ko\/index\.html: embedded script/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -94,7 +94,7 @@ apps/game/           the Godot project
   scripts/ui/          screens
   scripts/iap/         purchases
   tests/  tools/       checks, the bot that plays, the cameras
-apps/player-care/    privacy, Terms and support pages
+apps/player-care/    the site: start page, privacy, Terms and support
 services/analytics/  server for play statistics, only from players who agree
 docs/                how the game works, and its assets
 notes/               plans, release and growth records
