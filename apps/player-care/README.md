@@ -23,14 +23,18 @@ serve the same content.
 
 ## The start page
 
-The night of the title screen, the trailer, what one does in the game, the six heroes, the six places, and the stores
+The trailer, the store badges right under it, the night of the title screen, what one does in the game, the six heroes, the six places, and the stores
 once more. Words are in `content/{locale}.mjs`; the names of heroes and places come from the game.
 
 - **Trailer**: one on YouTube for each language (`TRAILERS` in `content/shared.mjs`). The page holds only a picture
   and a link; `trailer.js` puts the player there when somebody presses play, so nothing is asked of YouTube before.
   The film is not kept on the site: Firebase's free plan has a daily limit, and passing it would also close the
   pages the stores need.
-- **Stores**: `STORES` in the same file. The Play address ends in `utm_source=website`.
+- **Stores**: `STORES` in the same file. The Play address ends in `utm_source=website`. The badges
+  (`art/badge_{store}_{locale}`) are the stores' own and are never redrawn, recoloured or cropped:
+  `https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ko-kr` and
+  `https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png`, with `en-us`, `ja-jp`,
+  `zh-cn`, `zh-tw` and `en`, `ja`, `zh-cn`, `zh-tw` for the others. The line about trademarks belongs to them.
 - **Pictures**: photographs of the running game, not the store screenshots. To take them again:
 
 ```bash

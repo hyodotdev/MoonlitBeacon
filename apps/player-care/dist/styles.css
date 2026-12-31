@@ -522,29 +522,16 @@ code {
   text-align: center;
 }
 
-/* The hill comes last in the page's height and first in its text: the words stand in its sky. */
-.title { display: flex; flex-direction: column-reverse; }
 /* The lower edge is torn, like the hills behind. */
 .title picture {
   display: block;
-  margin-top: -16vw;
+  margin-top: -5vw;
   clip-path: polygon(0 0, 100% 0, 100.0% 97.6%, 99.8% 98.7%, 96.9% 97.5%, 93.3% 97.3%, 89.5% 97.5%, 86.1% 97.7%, 82.1% 98.2%, 79.6% 97.7%, 76.7% 97.2%, 72.4% 96.8%, 68.8% 97.8%, 65.0% 98.8%, 62.1% 96.7%, 58.4% 96.5%, 55.2% 97.1%, 52.5% 97.5%, 50.2% 98.4%, 47.1% 98.6%, 43.5% 96.2%, 39.3% 96.5%, 36.8% 96.2%, 33.9% 98.9%, 31.6% 99.2%, 28.5% 98.4%, 24.0% 97.0%, 21.3% 96.1%, 17.1% 98.2%, 14.7% 97.5%, 11.4% 97.5%, 8.0% 96.0%, 4.9% 96.9%, 2.6% 97.1%, 0.0% 96.5%);
 }
 
 .title picture img { width: 100%; height: auto; mask-image: linear-gradient(transparent, #000 16%); }
 
-.title-words {
-  position: relative;
-  z-index: 1;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem 0;
-}
-
-.title h1 {
-  font-size: clamp(3.75rem, 11vw, 7rem);
-  line-height: 1.05;
-  color: #fff6df;
-  text-shadow: 0 0.35rem 0 #0a0b27, 0 0 3rem #ffb34755;
-}
+.title-words { position: relative; z-index: 1; padding: 1rem 1.25rem 0; }
 
 .tagline {
   margin: 0.75rem 0 0;
@@ -554,10 +541,15 @@ code {
 }
 
 .tagline:lang(ja) { word-break: keep-all; }
-.free { margin: 1rem 0 0; color: #e3d9ee; text-wrap: balance; }
+.free { margin: 0.375rem 0 0; color: #e3d9ee; text-wrap: balance; }
 .page-home p:not(.tagline):lang(ja) { word-break: auto-phrase; }
 
+/* The badges are the stores' own and stay as they came. Google's pictures have an empty border, wider in the English
+   one, which the margin takes back, so both badges stand equally tall. */
 .stores {
+  --badge: 3.75rem;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -567,31 +559,40 @@ code {
   list-style: none;
 }
 
-/* A slip of paper cut by hand, so no edge is quite straight. */
-.store {
-  display: block;
-  min-width: 15.5rem;
-  padding: 0.75rem 1.75rem 0.875rem;
-  color: #2a1e26;
-  background: var(--ochre);
-  clip-path: polygon(0.5% 7%, 31% 2%, 68% 5%, 99% 0, 100% 52%, 98.5% 96%, 62% 98%, 27% 95%, 1.5% 100%, 0 45%);
-  line-height: 1.3;
-  text-decoration: none;
-  transition: translate 0.15s;
+.stores a { display: block; border-radius: 0.5rem; }
+.stores img { display: block; width: auto; height: var(--badge); }
+.stores .google { --part: calc(var(--badge) / 192); --above: -29; --beside: 0; }
+.stores .google:lang(en) { --part: calc(var(--badge) / 168); --above: -41; --beside: -41; }
+.stores .google img {
+  height: calc(var(--part) * 250);
+  margin: calc(var(--part) * var(--above)) calc(var(--part) * var(--beside));
 }
-
-.stores li { filter: drop-shadow(0 0.3125rem 0 #0a0b2799); }
-.stores li:last-child .store { background: var(--hanji); clip-path: polygon(0 3%, 38% 6%, 71% 1%, 99.5% 5%, 98.5% 49%, 100% 98%, 66% 95%, 33% 99%, 1% 94%, 1.5% 50%); }
-.store:hover { translate: 0 -0.1875rem; }
-.store:active { translate: 0 0.125rem; }
-.store .on { display: block; font-size: 0.9375rem; }
-.store .label { display: block; font: 700 1.5rem/1.25 var(--hand); }
-/* The cut edge would cut the ring away as well. */
-.store:focus-visible { outline: none; box-shadow: inset 0 0 0 4px #2a1e26; }
 
 .page-home main { max-width: none; padding: 0; }
 
-.trailer { position: relative; z-index: 1; max-width: 62rem; margin: -3.5rem auto 0; padding: 0 1.25rem; }
+/* The trailer comes first, and never so tall that the badges under it leave the window. */
+.trailer {
+  position: relative;
+  z-index: 1;
+  width: min(72rem, 100%, max(24rem, (100svh - 10rem) * 16 / 9));
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+
+.screen h1 {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  left: 5%;
+  color: #fff6df;
+  font-size: clamp(2.5rem, 9vw, 6.5rem);
+  line-height: 1.05;
+  text-shadow: 0 0.3rem 0 #0a0b27, 0 0 2.5rem #0a0b27, 0 0 1rem #0a0b27aa;
+  pointer-events: none;
+}
+
+/* The film says the name itself. */
+.screen:has(iframe) h1 { opacity: 0; }
 
 .screen {
   position: relative;
@@ -717,6 +718,7 @@ code {
 }
 
 .end { max-width: 46rem; margin: 0 auto; padding: 5rem 1.25rem 1rem; text-align: center; }
+.end > .marks { font-size: 0.8125rem; color: #a99fb8; }
 .end > p { margin: 1.5rem 0 0; color: #d8cde0; text-wrap: balance; }
 
 /* ------------------------------------------------------------------ the foot of every page */
@@ -758,11 +760,9 @@ footer li a { display: block; padding: 0.375rem 0; }
   .peek img { width: 7rem; }
   .lede { font-size: 1.0625rem; }
   h2 { font-size: 1.4375rem; }
-  .title picture { margin-top: -30vw; }
-  .title-words { padding-top: 2.25rem; }
-  .stores { flex-direction: column; align-items: center; gap: 0.875rem; }
-  .store { min-width: min(18rem, 80vw); }
-  .trailer { margin-top: -1.5rem; padding: 0 0.75rem; }
+  .title picture { margin-top: -20vw; }
+  .stores { --badge: 3rem; gap: 0.875rem; margin-top: 1.25rem; padding-inline: 0.75rem; }
+  .trailer { padding: 0.75rem 0.75rem 0; }
   .screen { padding: 0.375rem; }
   .play { padding: 0.5rem 1.25rem 0.5625rem 1rem; column-gap: 0.625rem; bottom: 7%; }
   .play .label { font-size: 1.25rem; }

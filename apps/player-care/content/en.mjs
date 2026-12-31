@@ -30,9 +30,10 @@ export const CONTENT = {
   homeTag: 'Your hero attacks. You do the dodging.',
   homeFree: 'Free, with no ads. It plays without the internet too.',
   homeStores: {
-    apple: { on: 'iPhone and iPad', label: 'Get it on the App Store' },
-    google: { on: 'Android', label: 'Get it on Google Play' },
+    apple: 'Get it on the App Store',
+    google: 'Get it on Google Play',
   },
+  homeMarks: 'Apple and the App Store badge are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.',
   homeTrailer: { h: 'Trailer', play: 'Watch the trailer', note: '39 seconds, on YouTube' },
   homeRows: [
     {

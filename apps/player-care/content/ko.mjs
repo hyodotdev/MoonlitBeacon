@@ -29,9 +29,10 @@ export const CONTENT = {
   homeTag: '공격은 저절로, 피하는 건 내 손으로',
   homeFree: '무료예요. 광고가 없고 인터넷 없이도 할 수 있어요.',
   homeStores: {
-    apple: { on: '아이폰, 아이패드', label: 'App Store에서 받기' },
-    google: { on: '안드로이드', label: 'Google Play에서 받기' },
+    apple: 'App Store에서 받기',
+    google: 'Google Play에서 받기',
   },
+  homeMarks: 'Apple과 App Store 배지는 Apple Inc.의 상표, Google Play와 Google Play 로고는 Google LLC의 상표입니다.',
   homeTrailer: { h: '트레일러', play: '트레일러 보기', note: 'YouTube에서 39초' },
   homeRows: [
     {

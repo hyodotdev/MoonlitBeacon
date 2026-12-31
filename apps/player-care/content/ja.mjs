@@ -29,9 +29,10 @@ export const CONTENT = {
   homeTag: '攻撃は自動。避けるのは、あなた。',
   homeFree: '無料です。広告はなく、オフラインでも遊べます。',
   homeStores: {
-    apple: { on: 'iPhone、iPad', label: 'App Storeで入手' },
-    google: { on: 'Android', label: 'Google Playで入手' },
+    apple: 'App Storeで入手',
+    google: 'Google Playで入手',
   },
+  homeMarks: 'AppleおよびApp StoreのバッジはApple Inc.の商標です。Google PlayおよびGoogle PlayロゴはGoogle LLCの商標です。',
   homeTrailer: { h: 'トレーラー', play: 'トレーラーを見る', note: 'YouTubeで39秒' },
   homeRows: [
     {

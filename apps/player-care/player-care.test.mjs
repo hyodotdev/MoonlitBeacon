@@ -228,6 +228,10 @@ test('every start page has its own trailer and both stores, twice', async () => 
       for (const store of Object.values(STORES)) {
         assert.equal(decodeHtmlEntities(body).split(`href="${store}"`).length - 1, 2, `${locale} ${store}`);
       }
+      // The trailer is the first thing on the page and the stores' own badges stand right under it.
+      const order = ['data-trailer=', `/art/badge_apple_${locale}.svg`, `/art/badge_google_${locale}.png`, 'class="tagline"']
+        .map((part) => body.indexOf(part));
+      assert.ok(order.every((at, index) => at > (order[index - 1] ?? 0)), `${locale} ${order}`);
       assert.ok(!body.includes('<iframe'), `${locale} asks nothing of YouTube by itself`);
     }
   } finally {

@@ -340,22 +340,31 @@ ${body}
 </article>`;
 }
 
+// The stores' own badges, untouched: Apple's from its marketing tools, Google's from its badge page.
+const BADGES = {
+  apple: { file: 'svg', height: 40, width: { en: 120, ko: 130, ja: 109, 'zh-Hans': 109, 'zh-Hant': 109 } },
+  google: { file: 'png', height: 250, width: { en: 646 } },
+};
+
 function storeLinks(content) {
   return `<ul class="stores">
-${['apple', 'google'].map((store) => (
-    `<li><a class="store" href="${escapeHtml(STORES[store])}"><span class="on">${escapeHtml(content.homeStores[store].on)}</span><span class="label">${escapeHtml(content.homeStores[store].label)}</span></a></li>`
-  )).join('\n')}
+${Object.keys(BADGES).map((store) => {
+    const { file, height, width } = BADGES[store];
+    return `<li class="${store}"><a href="${escapeHtml(STORES[store])}"><img src="/art/badge_${store}_${content.lang}.${file}" alt="${escapeHtml(content.homeStores[store])}" width="${width[content.lang] ?? width.en}" height="${height}"></a></li>`;
+  }).join('\n')}
 </ul>`;
 }
 
-// The night of the title screen with the name in its sky.
 function homeHead(content) {
+  const video = TRAILERS[content.lang];
   return `<header class="title">
-<picture><source media="(max-width: 40rem)" srcset="/art/title_tall.webp" width="960" height="1011"><img src="/art/title_wide.webp" alt="" width="2240" height="1280" fetchpriority="high"></picture>
-<div class="title-words"><h1>${escapeHtml(content.gameName)}</h1>
-<p class="tagline">${breakable(content.homeTag)}</p>
+<section class="trailer" aria-label="${escapeHtml(content.homeTrailer.h)}">
+<div class="screen"><h1>${escapeHtml(content.gameName)}</h1>
+<a href="https://www.youtube.com/watch?v=${video}" data-trailer="${video}"><img src="/art/trailer.webp" alt="" width="1280" height="720" fetchpriority="high"><span class="play"><span class="label">${escapeHtml(content.homeTrailer.play)}</span><span class="note">${escapeHtml(content.homeTrailer.note)}</span></span></a></div></section>
 ${storeLinks(content)}
+<div class="title-words"><p class="tagline">${breakable(content.homeTag)}</p>
 <p class="free">${escapeHtml(content.homeFree)}</p></div>
+<picture><source media="(max-width: 40rem)" srcset="/art/title_tall.webp" width="960" height="1011"><img src="/art/title_wide.webp" alt="" width="2240" height="1280"></picture>
 </header>`;
 }
 
@@ -363,7 +372,6 @@ const ROW_ART = ['row_dodge', 'row_beacon', 'row_blades'];
 const VILLAGERS = ['sol', 'postman', 'oki', 'boatman', 'ricecake'];
 
 function homeMain(content, names) {
-  const video = TRAILERS[content.lang];
   const lazy = ' loading="lazy"';
   const rows = content.homeRows.map((row, index) => {
     const picture = index < ROW_ART.length
@@ -375,9 +383,7 @@ function homeMain(content, names) {
   const places = PLACES.map((place, index) => (
     `<li><img src="/art/place_${place}.webp" alt="" width="720" height="445"${lazy}><span>${escapeHtml(names.places[index])}</span></li>`
   )).join('\n');
-  return `<section class="trailer" aria-labelledby="trailer"><h2 id="trailer" class="heard">${escapeHtml(content.homeTrailer.h)}</h2>
-<div class="screen"><a href="https://www.youtube.com/watch?v=${video}" data-trailer="${video}"><img src="/art/trailer.webp" alt="" width="1280" height="720"><span class="play"><span class="label">${escapeHtml(content.homeTrailer.play)}</span><span class="note">${escapeHtml(content.homeTrailer.note)}</span></span></a></div></section>
-<div class="paper paper-home">
+  return `<div class="paper paper-home">
 <ul class="rows">
 ${rows}
 </ul>
@@ -393,7 +399,8 @@ ${places}
 </ul></section>
 <section class="end" aria-labelledby="get"><h2 id="get">${escapeHtml(content.homeEnd.h)}</h2>
 ${storeLinks(content)}
-<p>${escapeHtml(content.homeEnd.p)}</p></section>`;
+<p>${escapeHtml(content.homeEnd.p)}</p>
+<p class="marks">${escapeHtml(content.homeMarks)}</p></section>`;
 }
 
 export async function renderPages() {

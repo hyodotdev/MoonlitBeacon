@@ -29,9 +29,10 @@ export const CONTENT = {
   homeTag: '攻击自动，躲避靠你',
   homeFree: '免费，没有广告，不联网也能玩。',
   homeStores: {
-    apple: { on: 'iPhone、iPad', label: '在App Store下载' },
-    google: { on: '安卓', label: '在Google Play下载' },
+    apple: '在App Store下载',
+    google: '在Google Play下载',
   },
+  homeMarks: 'Apple和App Store徽章是Apple Inc.的商标。Google Play和Google Play徽标是Google LLC的商标。',
   homeTrailer: { h: '预告片', play: '观看预告片', note: 'YouTube，39秒' },
   homeRows: [
     {
